@@ -81,6 +81,10 @@ const CALLS_BY_ROLE = {
     call("version", "version"), call("history_retention_period", "history_retention_period"),
     call("cache_size", "cache_size"),
     call("lastprice[USTRY]", "lastprice", [assetScVal(USTRY)]),
+    call("lastprice[XLM_SAC]", "lastprice", [assetScVal(XLM_SAC)]),
+    call("lastprice[EURC_SAC]", "lastprice", [assetScVal(EURC_SAC)]),
+    call("lastprice[USDC_SAC]", "lastprice", [assetScVal(USDC_SAC)]),
+    call("lastprice[AQUA_SAC]", "lastprice", [assetScVal(AQUA_SAC)]),
     call("prices[USTRY,4]", "prices", [assetScVal(USTRY), u32(4)]),
   ],
   YieldBlox_pool_oracle: [
@@ -132,6 +136,9 @@ const CALLS_BY_ROLE = {
     call("resolution", "resolution"), call("last_timestamp", "last_timestamp"),
     call("version", "version"), call("history_retention_period", "history_retention_period"),
     call("cache_size", "cache_size"),
+    call("lastprice[Other:XLM]", "lastprice", [assetScVal(XLM)]),
+    call("lastprice[Other:USDC]", "lastprice", [assetScVal(USDC)]),
+    call("lastprice[Other:EURC]", "lastprice", [assetScVal(EURC)]),
   ],
   etherfuse_ustry_source: [
     call("base", "base"), call("decimals", "decimals"), call("assets", "assets"),
