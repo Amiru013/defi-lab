@@ -1,0 +1,130 @@
+# Blend V2.1 Fixed: Oracle and borrower-concentration assessment
+
+**Snapshot:** 2026-12-19 08:55 UTC  
+**Pool:** `CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO`  
+**Oracle aggregator:** `CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS`  
+**Feed:** `CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN` (Reflector CEX)  
+**Pool state:** `admin_active`; snapshot ledger 66,075,840.
+
+## Executive assessment
+
+The Fixed V2.1 pool is a materially larger and more relevant oracle-risk target than the small YieldBlox pools examined earlier. The read-only snapshot reports approximately **$98.49M supplied**, **$11.93M borrowed**, and **12.11% aggregate utilization** across USDC, XLM and EURC. It uses one Reflector CEX feed through a Blend oracle aggregator, not the DEX-derived CALI2 feed.
+
+The most notable configuration is the per-round deviation guard: **60% for XLM** and **20% for USDC/EURC**, with a 300-second feed resolution and 900-second maximum age. The official aggregator implementation compares the newest price to the previous available round; it does not calculate an independent TWAP or median across multiple oracle contracts. The 60% XLM guard is therefore permissive relative to the collateral sensitivity of at least one large borrower position.
+
+A static account stress calculation finds one sampled account whose health factor reaches approximately 1 after an XLM price decline of about **39.96%**. A 60% XLM decline would reduce its modeled health factor to about **0.688**, with gross collateral value about **$6.3K below debt** before liquidation incentives, execution costs, accrued interest and other pool mechanics. This demonstrates that the configured deviation limit does not rule out a price move large enough to create a bad-debt candidate. It does **not** demonstrate that such a move can be induced in the Reflector CEX feed, nor that an attacker can profitably manipulate external exchange prices.
+
+**Current classification: HIGH-PRIORITY ECONOMIC ORACLE RISK / NO CONFIRMED EXPLOIT.**
+
+## 1. Pool liquidity and reserve configuration
+
+| Asset | Supplied | Borrowed | Collateral factor | Liability factor |
+|---|---:|---:|---:|---:|
+| USDC | $13,614,748.62 | $11,807,078.08 | 95% | 95% |
+| XLM | $84,823,417.72 | $80,565.16 | 75% | 75% |
+| EURC | $52,134.14 | $41,742.63 | 95% | 95% |
+| **Total** | **$98,490,300.48** | **$11,929,385.87** | — | — |
+
+The XLM reserve is overwhelmingly collateral-oriented: large supply, very small borrowing. USDC carries most of the pool debt. EURC has a smaller but comparatively high utilization. Reserve values and timestamps are preserved in `data/fixed_v21_reserves_2026-12-19.csv`.
+
+## 2. Oracle configuration verified from Soroban reads
+
+The Fixed V2.1 aggregator instance reports:
+
+- Base asset: `Other:USD`.
+- Aggregator decimals: 7.
+- One configured feed, index 0: Reflector CEX `CAFJZ...`.
+- Feed decimals: 14.
+- Feed resolution: 300 seconds.
+- `max_age = 900` seconds.
+- XLM maps to `Other:XLM`, `max_dev = 60`.
+- USDC maps to `Other:USDC`, `max_dev = 20`.
+- EURC maps to `Other:EURC`, `max_dev = 20`.
+
+The latest on-chain prices were timestamped 08:55 UTC. The CEX feed also returned 21 historical points for each asset. Over those points, XLM's observed range was about 0.699%, and its largest adjacent five-minute move was about 0.257%. USDC and EURC had smaller observed movements. This was a calm market sample, not a stress test.
+
+### What max_dev actually protects against
+
+The deployed oracle aggregator's published source `src/price_data.rs` shows that it:
+1. Fetches the latest available price at the feed's most recent timestamp, walking backward by the feed resolution while the result remains within `max_age`.
+2. If `0 < max_dev < 100`, fetches the previous available price.
+3. Returns `None` if no previous price can be found within the age window, or if the absolute difference is greater than `old_price * max_dev / 100`.
+4. Otherwise returns the latest normalized price.
+
+Consequences:
+- It is a **consecutive-round deviation check**, not a TWAP.
+- It is not a multi-feed median: the Fixed aggregator has only one configured source contract.
+- With XLM's 60% threshold, a single price change up to and including 60% is not rejected by the strict `diff > max_dev` condition, assuming the prior round exists.
+- A series of smaller changes can pass round by round even when the cumulative move is much larger.
+- If the guard rejects a price, or no usable round exists within 900 seconds, the aggregator returns no price. Blend's V2 pool source calls `lastprice(...).unwrap_optimized()` in `Pool::load_price`, so a missing result can revert health/auction paths that need that asset's price. Exact deployed Fixed pool WASM matching remains a separate verification item.
+
+Sources:
+- Blend oracle aggregator source: https://github.com/blend-capital/oracle-aggregator/blob/main/src/price_data.rs
+- Reflector contract architecture: https://github.com/reflector-network/reflector-contract
+- Blend V2 pool price loader: https://github.com/blend-capital/blend-contracts-v2/blob/main/pool/src/pool/pool.rs
+
+## 3. Reflector CEX source model and limitations
+
+Reflector's published architecture says cluster nodes independently fetch external source data and construct deterministic update transactions; node signatures are coordinated through a multisig-protected cluster. Its node README documents default exchange providers as Binance, Bybit, Coinbase, Kraken and OKX when no explicit provider list is configured.
+
+This is meaningful protection against one isolated data provider or one node unilaterally changing the on-chain feed. However:
+- The actual provider list configured by the live cluster operators is not exposed by the feed's on-chain state.
+- A provider can be temporarily removed by node operators; the live exchange set therefore cannot be inferred solely from the default.
+- The Blend pool itself consumes one on-chain Reflector CEX feed contract. It does not independently cross-check Chainlink, RedStone, CoinGecko or Reflector DEX at borrow/liquidation time.
+
+At 08:55 UTC, independent public price observations were close to the CEX feed:
+- XLM: Reflector CEX $0.1215005; CoinGecko $0.121670; RedStone $0.121468.
+- USDC: Reflector CEX $1.000311; CoinGecko $0.999697; RedStone $0.999820.
+- EURC: Reflector CEX $1.066957; CoinGecko $1.066000. Other EURC observations were older.
+
+These cross-checks reduce concern about a current pricing anomaly. They do not prove the feed cannot be manipulated during a future market event. Full observations are in `data/fixed_v21_price_crosscheck_2026-12-19.csv`.
+
+Reflector sources:
+- https://github.com/reflector-network/reflector-contract
+- https://github.com/reflector-network/reflector-node
+
+## 4. Borrower concentration and static health-factor stress
+
+The top-position endpoint returned 24 USDC borrowers, 7 EURC borrowers and 5 XLM borrowers for this pool. For the three largest relevant positions, the sampled account positions across the pool's three reserves were joined and valued using the current reserve prices and collateral factors.
+
+| Account (short) | Main collateral | Debt | Current modeled HF | XLM shock to HF 1 |
+|---|---|---:|---:|---:|
+| `GCTSFIIC...` | $84.73M XLM | $11.77M USDC | 5.398 | about -81.48% |
+| `GB5F2BYP...` | USDC + EURC | $80.34K XLM | 2.527 | about +152.68% |
+| `GA2T6Z2Y...` | $130.21K XLM + $4.26K EURC | $27.06K USDC + $35.62K EURC | 1.623 | about -39.96% |
+
+The largest USDC borrower supplies approximately 99.75% of XLM supplied to the pool and accounts for approximately 99.59% of USDC borrowed. Despite this concentration, its modeled health factor is high in the snapshot; a very large XLM decline would be needed to reach HF 1.
+
+The third account is more price-sensitive. A roughly 40% XLM decline is sufficient to bring its static health factor to 1. A 60% decline would produce a modeled HF around 0.688 and an estimated gross collateral shortfall around $6.3K before liquidation incentives and costs.
+
+This is a deterministic stress calculation over observed positions, not an exploit simulation. It assumes all other asset prices and balances remain unchanged. It does not model liquidation bonuses, auction dynamics, interest accrual, backstop losses, market slippage, or an attacker's cost.
+
+The detailed calculations are in `data/fixed_v21_account_stress_2026-12-19.csv`.
+
+## 5. Risk interpretation
+
+### Confirmed from public reads
+- The pool is active and has substantial supplied liquidity and outstanding debt.
+- Its oracle aggregator uses one Reflector CEX feed.
+- XLM has a 60% per-round max-deviation setting; USDC and EURC have 20%.
+- Feed rounds are 300 seconds apart and aggregator max age is 900 seconds.
+- At least one sampled borrower position reaches HF 1 under an approximately 40% XLM price decline.
+- Borrower and supplier positions are concentrated in a small number of accounts.
+
+### Not confirmed
+- That an attacker can move the Reflector CEX consensus price by 40–60%.
+- Which exact exchanges are currently enabled in the live Reflector node cluster.
+- A profitable flash-loan or collateral extraction route.
+- Actual bad debt under a live or forked liquidation sequence.
+- Whether the deployed Fixed pool WASM hash exactly matches the current public V2 source revision.
+
+## 6. Next read-only work
+
+1. Obtain and verify the Fixed pool's exact deployed WASM hash and compare it with official V2/V2.1 build artifacts.
+2. Inspect the Fixed pool's backstop state and reserve-specific liquidation parameters.
+3. Reconstruct the three large borrower positions directly from Soroban storage, not only the indexer's top-account API.
+4. Build a local, non-submitting test harness for the exact aggregator `max_dev` behavior: one-round shocks, cumulative sub-threshold drift, missing previous rounds, and stale-feed boundary cases.
+5. Estimate liquidation and bad-debt outcomes under static price shocks without submitting any mainnet transaction.
+6. Expand the pool census beyond the 21 currently indexed pools and keep V2, V2.1 and legacy deployments separate.
+
+All actions in this report were read-only. No wallet signing, transaction submission, borrowing, liquidation or market manipulation was performed.
