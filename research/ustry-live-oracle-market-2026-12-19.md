@@ -1,6 +1,6 @@
 # USTRY live oracle and market forensics
 
-**Snapshot window:** Horizon 07:20:16 UTC; Blend 07:19:58 UTC; Soroban 07:20:22 UTC  
+**Snapshot window:** Horizon 07:20:16 UTC; Blend 07:19:58 UTC; Soroban 07:32:31 UTC  
 **Network:** Stellar Mainnet  
 **Mode:** read-only Horizon, public index API, and contract-WASM metadata. No transaction was signed or submitted.
 
@@ -193,31 +193,31 @@ The read-only `lastprice` calls returned the following values:
 
 | Contract / adapter | Asset | Price | Feed timestamp | Interpretation |
 |---|---|---:|---|---|
-| Reflector DEX `CALI2...` | USTRY / USDC | 1.08170993527849 | 07:20 | Live source feed |
-| YieldBlox incident adapter `CD74...` | USTRY / USDC | 1.0817099 | 07:20 | Matches CALI2, rounded to 7 decimals |
-| Etherfuse source `CBWUSO...` | USTRY / USD | 1.08406123099970 | 07:20 | Live source feed; not the archived adapter |
-| Etherfuse adapter `CAVRP...` | USTRY / USD | 1.08406123099970 | 07:20 | Read from archived adapter state; not proof of callability |
-| Blend V2.1 Fixed adapter `CCVTV...` | XLM / USD | 0.1215442 | 07:20 | Live adapter |
-| Blend V2.1 Fixed adapter `CCVTV...` | USDC / USD | 1.0006063 | 07:20 | Live adapter |
-| Blend V2.1 Fixed adapter `CCVTV...` | EURC / USD | 1.0675366 | 07:20 | Live adapter |
-| Orbit adapter `CAD2...` | USTRY | 1.08170993527849 | 07:20 | Live adapter, but its USTRY reserve is archived |
-| ReflectorFusion adapter `CCG7...` | USTRY / USDC | 1.08170993527849 | 07:20 | Archived adapter; treat as last-known read only |
-| New YieldBlox oracle `CBWL56...` | USTRY / USDC | 1.08170993527849 | 07:20 | Live custom oracle; this pool has no USTRY reserve |
+| Reflector DEX `CALI2...` | USTRY / USDC | 1.08170996980898 | 07:30 | Live source feed |
+| YieldBlox incident adapter `CD74...` | USTRY / USDC | 1.0817099 | 07:30 | Matches CALI2, rounded to 7 decimals |
+| Etherfuse source `CBWUSO...` | USTRY / USD | 1.08406198332558 | 07:30 | Live source feed; not the archived adapter |
+| Etherfuse adapter `CAVRP...` | USTRY / USD | 1.08406198332558 | 07:30 | Read from archived adapter state; not proof of callability |
+| Blend V2.1 Fixed adapter `CCVTV...` | XLM / USD | 0.1212014 | 07:30 | Live adapter |
+| Blend V2.1 Fixed adapter `CCVTV...` | USDC / USD | 1.0006180 | 07:30 | Live adapter |
+| Blend V2.1 Fixed adapter `CCVTV...` | EURC / USD | 1.0675285 | 07:30 | Live adapter |
+| Orbit adapter `CAD2...` | USTRY | 1.08170996980898 | 07:30 | Live adapter, but its USTRY reserve is archived |
+| ReflectorFusion adapter `CCG7...` | USTRY / USDC | 1.08170996980898 | 07:30 | Archived adapter; treat as last-known read only |
+| New YieldBlox oracle `CBWL56...` | USTRY / USDC | 1.08170996980898 | 07:30 | Live custom oracle; this pool has no USTRY reserve |
 
 The five latest on-chain Reflector DEX USTRY records were:
-- 07:20 — 1.08170993527849
-- 07:15 — 1.08170992267708
-- 07:10 — 1.08170988096054
-- 07:05 — 1.08170990963448
-- 07:00 — 1.08170642401638
+- 07:30 — 1.08170996980898
+- 07:25 — 1.08170993527849
+- 07:20 — 1.08170992267708
+- 07:15 — 1.08170988096054
+- 07:10 — 1.08170990963448
 
-The newest two differ by approximately **0.000001165%**, far below the incident adapter's 10% threshold. This confirms that the current feed is calm; it does not validate the threshold as a manipulation defense.
+The newest two differ by approximately **0.00000319%**, far below the incident adapter's 10% threshold. This confirms that the current feed is calm; it does not validate the threshold as a manipulation defense.
 
-At the 07:20:16 market snapshot, the USTRY/USDC mid-quote was 1.084055. The live Etherfuse USTRY source `CBWUSO...` read 1.08406123099970 USD at 07:20, about 0.000575% above that mid-quote. The live Reflector DEX feed `CALI2...` read 1.08170993527849 USDC at 07:20, about 0.2163% below the mid-quote. The Etherfuse pool adapter `CAVRP...` itself is archived, so its simulated result is not an operational pool price.
+At the 07:20:16 market snapshot, the USTRY/USDC mid-quote was 1.084055. The live Etherfuse USTRY source `CBWUSO...` read 1.08406198332558 USD at 07:30, about 0.000644% above that mid-quote. The live Reflector DEX feed `CALI2...` read 1.08170996980898 USDC at 07:30, about 0.2163% below the mid-quote. The two observations are ten minutes apart, so this is a cross-check rather than a synchronized price comparison. The Etherfuse pool adapter `CAVRP...` itself is archived, so its simulated result is not an operational pool price.
 
-The Reflector Indexer's `/v1/oracle/latest` response still showed the 07:00 observation while the contract's own `last_timestamp` was 07:20. In this snapshot the indexer lagged the contract by 20 minutes despite its `stale=false` flag. Use direct contract reads for the freshest observation and treat the indexer's quality flag as relative to its indexed data, not proof it is the newest on-chain round.
+The Reflector Indexer's `/v1/oracle/latest` response still showed the 07:00 observation while the contract's own `last_timestamp` was 07:30. In this snapshot the indexer lagged the contract by 30 minutes despite its `stale=false` flag. Use direct contract reads for the freshest observation and treat the indexer's quality flag as relative to its indexed data, not proof it is the newest on-chain round.
 
-The newer custom oracle `CBWL56...` returned `None` for direct `lastprice` calls for XLM, EURC, and USDC; its `price`, `prices`, and `resolution` exports return `NotImplemented` (contract error 100). Its instance storage identifies `CALI2...` as `DEFOrcl` and `CAFJZQ...` as `USDCOrcl`; only a `Blocked(USDC_SAC)=false` entry was found, with no per-asset breaker entries for the tested XLM/EURC keys. This remains a **liveness / configuration candidate**, not a confirmed pool failure: the next check is direct `lastprice` on the default `CALI2...` source for XLM/EURC and the corrected AQUA asset key. The new YieldBlox pool has only about $668 TVL and $59 debt in this snapshot and does not list USTRY as a reserve.
+The newer custom oracle `CBWL56...` returned `None` for XLM and EURC even though its `assets()` list contains the exact reserve SAC keys and its default source `CALI2...` returns live prices for both at 07:30 (XLM 0.12116620477555 USDC; EURC 1.06598085043631 USDC). The same custom oracle returns USTRY and the correctly keyed AQUA price, both matching CALI2. USDC is the base asset and `None` is expected. Its instance storage identifies `CALI2...` as `DEFOrcl` and `CAFJZQ...` as `USDCOrcl`; only a `Blocked(USDC_SAC)=false` entry was found, with no per-asset breaker entries for the tested XLM/EURC keys. Its `price`, `prices`, and `resolution` exports return `NotImplemented` (contract error 100), so historical price views are unavailable. This is a **confirmed price-availability mismatch / potential liveness issue**, not a confirmed exploit. The newer pool has XLM and EURC reserves with nonzero debt (about $0.62 and $0.36 respectively) and collateral/liability factors of 0.75/0.75 and 0.90/0.90; the indexer still reports prices, which may be cached. A pool-context simulation is needed before claiming actual borrow/liquidation failure. The new YieldBlox pool has only about $668 TVL and $59 debt in this snapshot and does not list USTRY as a reserve.
 
 ### Oracle WASM and TTL inventory
 
