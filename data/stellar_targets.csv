@@ -1,0 +1,5 @@
+protocol,network,component,asset_or_scope,priority,status,verification_needed,source
+YieldBlox DAO,Stellar Mainnet,Lending deployment,All pools and historical pool,high,preliminary,"Enumerate pools; verify current lifecycle and balances",https://docs.ybx.script3.io/user-docs/general
+Blend V2,Stellar Mainnet,Isolated lending pools,All permissionless pools,high,preliminary,"Discover pool registry and read per-pool oracle/configuration",https://docs.blend.capital/blend-whitepaper
+Reflector,Stellar Mainnet,Oracle network,USTRY feed and feeds used by lending pools,high,preliminary,"Resolve live feed contract and price-source methodology",https://reflector.network/docs/interface
+Blend YieldBlox incident,Stellar Mainnet,Historical incident pool,USTRY collateral / XLM and USDC debt,critical,historical-incident,"Verify contract addresses, code, ledger history, remediation",https://blockaid.io/blog/73-quarantined-how-blockaid-and-stellar-validators-contained-a-10m-price-manipulation-attack
