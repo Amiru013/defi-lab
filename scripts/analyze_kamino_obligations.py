@@ -233,8 +233,11 @@ def main():
         debt_reconcile=abs(calc_debt-debt_total)/max(debt_total,Decimal("1"))
         unhealthy_reconcile=abs(calc_unhealthy-unhealthy)/max(unhealthy,Decimal("1"))
         position={k:v for k,v in ob.items() if k not in ("owner","deposits","borrows")}
-        model_valid=(debt_reconcile<=Decimal("0.01") and unhealthy_reconcile<=Decimal("0.01") and ob["last_update_stale"]==0)
-        position.update({"scenario_model_valid":model_valid,"stable_collateral_value_usd":str(stable_collateral_value),
+        slot_age=int(slot)-int(ob["last_update_slot"]) if slot is not None else None
+        fresh_by_slot=(slot_age is not None and 0<=slot_age<=5000 and ob["last_update_stale"]==0)
+        model_valid=(debt_reconcile<=Decimal("0.01") and unhealthy_reconcile<=Decimal("0.01") and fresh_by_slot)
+        position.update({"last_update_slot_age":slot_age,"fresh_by_slot":fresh_by_slot,
+          "scenario_model_valid":model_valid,"stable_collateral_value_usd":str(stable_collateral_value),
           "stable_debt_adjusted_value_usd":str(stable_debt_value),
           "calculated_debt_usd":str(calc_debt),"calculated_unhealthy_value_usd":str(calc_unhealthy),
           "debt_reconciliation_error_pct":str(debt_reconcile*100),
@@ -370,18 +373,20 @@ def main():
       "account_owner_mismatch":account_owner_mismatch,"decode_failures":invalid,
       "obligations_with_eligible_floor_collateral":sum(Decimal(x["stable_collateral_value_usd"])>0 for x in positions),
       "reconciled_fresh_obligations_with_eligible_floor_collateral":sum(x["scenario_model_valid"] and Decimal(x["stable_collateral_value_usd"])>0 for x in positions),
-      "fresh_active_debt_obligations":sum(x["last_update_stale"]==0 for x in positions),
-      "stale_active_debt_obligations":sum(x["last_update_stale"]!=0 for x in positions),
-      "reconciled_fresh_active_debt_obligations":sum(x["scenario_model_valid"] for x in positions),
-      "current_liquidatable_obligations_total":sum(x["is_liquidatable"] for x in positions),
-      "current_liquidatable_obligations_fresh":sum(x["is_liquidatable"] and x["last_update_stale"]==0 for x in positions),
-      "current_liquidatable_obligations_reconciled_fresh":sum(x["is_liquidatable"] and x["scenario_model_valid"] for x in positions),
+      "last_update_slot_freshness_threshold":5000,
+      "active_debt_obligations_flag_clear":sum(x["last_update_stale"]==0 for x in positions),
+      "active_debt_obligations_within_5000_slots":sum(x["fresh_by_slot"] for x in positions),
+      "active_debt_obligations_outside_5000_slots_or_flag_stale":sum(not x["fresh_by_slot"] for x in positions),
+      "reconciled_recent_active_debt_obligations":sum(x["scenario_model_valid"] for x in positions),
+      "current_liquidatable_obligations_total_stored":sum(x["is_liquidatable"] for x in positions),
+      "current_liquidatable_obligations_within_5000_slots":sum(x["is_liquidatable"] and x["fresh_by_slot"] for x in positions),
+      "current_liquidatable_obligations_reconciled_recent":sum(x["is_liquidatable"] and x["scenario_model_valid"] for x in positions),
       "debt_reconciliation_max_error_pct":str(max((Decimal(x["debt_reconciliation_error_pct"]) for x in positions),default=Decimal(0))),
       "unhealthy_reconciliation_max_error_pct":str(max((Decimal(x["unhealthy_reconciliation_error_pct"]) for x in positions),default=Decimal(0))),
       "api_floor_collateral_exposure":api_exposure,
       "scenario_summary":[],
       "failures":failures,
-      "methodology_note":"The model revalues stored deposit and borrow market values offline. The protocol-floor path uses the configured CappedFloored floor; the economic path uses the assumed true depeg price. It recalculates unhealthy collateral value using reserve/elevation-group liquidation thresholds and debt using stored borrow-factor-adjusted market values. It is a conditional model, not an exploit or proof of realizable bad debt.",
+      "methodology_note":"The model revalues stored deposit and borrow market values offline. A position is scenario-valid only when debt and unhealthy-value reconciliation are within 1%, the protocol stale flag is clear, and last_update_slot is within 5,000 slots of the getProgramAccounts context slot. This slot-age gate is a conservative research filter, not an on-chain protocol parameter. The protocol-floor path uses the configured CappedFloored floor; the economic path uses the assumed true depeg price. It is a conditional model, not an exploit or proof of realizable bad debt. Stored market values and debt may still require exact current reserve repricing and cumulative-interest accrual for transaction-level health.",
       "layout_reference":"https://github.com/Kamino-Finance/klend/blob/master/libs/klend-interface/src/state/obligation.rs"
     }
     for scenario in sorted(set(x["scenario"] for x in scenario_rows)):
