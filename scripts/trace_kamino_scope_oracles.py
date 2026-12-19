@@ -367,6 +367,10 @@ def main():
       api_price_chain_matches_onchain INTEGER,api_twap_chain_matches_onchain INTEGER,
       max_age_price_seconds INTEGER,max_age_twap_seconds INTEGER,max_twap_divergence_bps INTEGER,
       api_oracle_status TEXT,api_token_mint TEXT,retrieved_at TEXT);
+    CREATE TABLE IF NOT EXISTS kamino_scope_account_provenance(
+      reserve TEXT PRIMARY KEY,reserve_slot INTEGER,price_feed TEXT,scope_prices_owner TEXT,
+      scope_prices_slot INTEGER,oracle_mappings TEXT,scope_mappings_owner TEXT,
+      scope_mappings_slot INTEGER,owner_matches INTEGER,retrieved_at TEXT);
     CREATE TABLE IF NOT EXISTS kamino_scope_reserve_status(
       reserve TEXT PRIMARY KEY,market TEXT,reserve_last_update_stale INTEGER,price_status INTEGER,
       price_loaded INTEGER,price_age_checked INTEGER,twap_checked INTEGER,twap_age_checked INTEGER,
@@ -392,6 +396,15 @@ def main():
           "scope_mappings_owner_match","price_chain","twap_chain","api_price_chain","api_twap_chain",
           "api_price_chain_matches_onchain","api_twap_chain_matches_onchain","max_age_price_seconds","max_age_twap_seconds",
           "max_twap_divergence_bps","api_oracle_status","api_token_mint","retrieved_at"]))
+    for x in reserve_rows:
+        con.execute("""INSERT INTO kamino_scope_account_provenance VALUES(?,?,?,?,?,?,?,?,?,?)
+          ON CONFLICT(reserve) DO UPDATE SET reserve_slot=excluded.reserve_slot,price_feed=excluded.price_feed,
+          scope_prices_owner=excluded.scope_prices_owner,scope_prices_slot=excluded.scope_prices_slot,
+          oracle_mappings=excluded.oracle_mappings,scope_mappings_owner=excluded.scope_mappings_owner,
+          scope_mappings_slot=excluded.scope_mappings_slot,owner_matches=excluded.owner_matches,retrieved_at=excluded.retrieved_at""",
+          (x["reserve"],x.get("reserve_slot"),x["price_feed"],x.get("scope_prices_owner"),x.get("scope_prices_slot"),
+           x["oracle_mappings"],x.get("scope_mappings_owner"),x.get("scope_mappings_slot"),
+           int(bool(x.get("reserve_owner_match") and x.get("scope_prices_owner_match") and x.get("scope_mappings_owner_match"))),now()))
     for x in status_rows:
         con.execute("""INSERT INTO kamino_scope_reserve_status VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
           ON CONFLICT(reserve) DO UPDATE SET market=excluded.market,reserve_last_update_stale=excluded.reserve_last_update_stale,
