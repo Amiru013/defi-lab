@@ -103,22 +103,95 @@ Etherfuse's frozen pool still has an enabled USTRY reserve with collateral and l
 
 The newer YieldBlox pool `CBP7...` does not contain USTRY; its observed reserves are USDC, EURC, XLM, and AQUA. No `admin_active` USTRY-collateral pool was found in the 21 observed records. Because the pool inventory is incomplete, this is not a global absence claim.
 
-## 6. Pool oracle WASM and TTL status
+## 6. On-chain oracle adapter configuration and code semantics
 
-The public contract-WASM API returned 17 unique oracle contracts across the 21 queried pools:
-- 7 had live contract-instance TTL;
-- 10 were archived at the snapshot ledger watermark.
+The Soroban probe used unsigned contract-call envelopes and the raw `simulateTransaction` RPC method only. No transaction was signed, restored, or submitted. The following values were read from live contract storage:
 
-Key contracts:
-| Role | Address | WASM hash | TTL | Versions |
+### Affected YieldBlox adapter `CD74...`
+
+- Its `oracles` list contains exactly one source: Reflector DEX `CALI2...`, cached resolution 300 seconds and 14 decimals.
+- Its base asset is the USDC SAC `CCW67...`; adapter output decimals are 7.
+- `max_age = 900` seconds.
+- USTRY's `asset_configs` entry has `oracle_index = 0` and `max_dev = 10`.
+- Other assets in the same adapter include XLM and USDC; XLM is configured with `max_dev = 0`, which disables the deviation check in the YieldBlox fork's implementation.
+
+### What `max_dev` actually does in the deployed YieldBlox fork
+
+The deployed WASM hash `8cf43882...501cf76` is mapped by the StellarIndex source-level WASM analysis to the YieldBlox fork v2.0.0 of `yieldblox/oracle-aggregator`. The source implementation in `src/price_data.rs` is explicit:
+
+1. When `0 < max_dev < 100`, it requests `prices(asset, 4)`.
+2. It uses only the newest two returned records, `p0` and `p1`.
+3. It accepts and returns `p0` only if `abs(p0 - p1) < p1 * max_dev / 100`.
+4. It does **not** average the four records. The remaining two are not used in the deviation calculation.
+5. When `max_dev = 0` or `max_dev >= 100`, the deviation check is bypassed; it reads the feed's latest timestamp and price.
+6. The selected record must still be no older than `max_age`.
+
+So USTRY's 10% setting is a comparison between the two latest available feed records, not a TWAP or median. Two consecutive manipulated records with similar values can pass the check. This directly explains the historical incident mechanism described by Blockaid and BlockSec. The current pool state (`on_ice`, USTRY collateral factor 0) is the mitigating change; the adapter configuration itself remains single-source and is not a robust multi-round average.
+
+Source code:
+- YieldBlox fork: https://github.com/yieldblox/oracle-aggregator/blob/main/src/price_data.rs
+- YieldBlox fork contract: https://github.com/yieldblox/oracle-aggregator/blob/main/src/contract.rs
+- Upstream Blend aggregator: https://github.com/blend-capital/oracle-aggregator/blob/main/src/price_data.rs
+- StellarIndex WASM-to-source mapping and algorithm comparison: https://github.com/Stellar-Index/StellarIndex/blob/main/docs/operations/wasm-audits/oracle-aggregator.md
+
+### Blend V2.1 Fixed adapter `CCVTV...`
+
+- Exactly one configured source: `CAFJZQ...`, cached resolution 300 seconds and 14 decimals.
+- Base asset: USD; output decimals: 7.
+- `max_age = 900` seconds.
+- XLM uses `max_dev = 60`; USDC and EURC use `max_dev = 20`.
+- The source contract is indexed as Reflector CEX, not the Reflector DEX contract used by the historical USTRY pool.
+- The Fixed V2.1 pool has no USTRY reserve.
+
+The upstream Blend v2.0.0 aggregator also returns the latest accepted price rather than averaging a time window. Its source implementation has a different missing-round fallback from the YieldBlox fork, so the two adapters must not be treated as byte-identical or behavior-identical.
+
+### Etherfuse USTRY adapter `CAVRP...`
+
+The live Soroban simulation successfully read its storage, despite the earlier Stellar Index WASM metadata snapshot marking its TTL as archived. Treat that TTL label as stale/inconsistent until a fresh direct check confirms it.
+
+- Two configured sources: `CBWUSO...` at index 0 and `CAFJZQ...` at index 1; both cached at 300 seconds and 14 decimals.
+- Base asset: USD; output decimals: 14.
+- `max_age = 600` seconds.
+- USTRY uses source index 0 with `max_dev = 5`.
+- XLM uses source index 1 with `max_dev = 10`.
+- USDC uses source index 1 with `max_dev = 5`.
+
+The exact implementation semantics of this distinct WASM hash have not yet been source-matched. Do not assume its `max_dev` check is identical to the YieldBlox fork merely because the storage field has the same name.
+
+### Newer YieldBlox oracle `CBWL56...`
+
+This is a different WASM build, not the `CD74` YieldBlox fork:
+- Base asset: USDC SAC; decimals: 14.
+- Its asset list includes USTRY, but the newer YieldBlox pool currently queried does not use USTRY as a reserve.
+- Its WAT contract specification contains `CircuitBreakerStatus`, `CircuitBreakerTimeout`, and `Blocked` storage keys, plus `block`/`unblock` admin methods.
+- Its `initialize` interface accepts an admin, USDC token, a USDC oracle, and a default oracle for non-USDC assets.
+- The exported `resolution` method returns `NotImplemented` (contract error 100) in the current read-only simulation.
+
+This indicates a separate circuit-breaker-style oracle architecture, but its exact configured underlying oracle addresses and per-asset breaker state still need to be decoded. Do not infer the breaker policy from the storage-key names alone.
+
+### Reflector DEX feed `CALI2...`
+
+- Base asset: USDC SAC.
+- Decimals: 14.
+- Resolution: 300 seconds.
+- Last feed timestamp read from contract: 2026-12-19 07:05:00 UTC.
+- History retention: 86,400 seconds (24 hours).
+- Contract version: 7.
+
+The current indexed observation at 07:00 UTC was 1.08170642401638 USDC/USTRY. The expanded probe is now querying the actual `lastprice(USTRY)` and `prices(USTRY, 4)` methods to cross-check the indexer and inspect the latest rounds directly.
+
+### Oracle WASM and TTL inventory
+
+The public contract-WASM API returned 17 unique oracle contracts across the 21 queried pools: 7 were marked live and 10 archived at the earlier API snapshot. The Soroban simulation successfully read the `CAVRP` instance despite that earlier archived label, so the TTL column must be treated as an API snapshot, not a final current-state verdict.
+
+Key WASM hashes:
+| Role | Address | WASM hash | API TTL label | Versions |
 |---|---|---|---|---:|
 | Reflector DEX feed | `CALI2...` | `25fc3060...1a81439` | live | 5 |
-| Incident YieldBlox pool adapter | `CD74...` | `8cf43882...501cf76` | live | 1 |
-| V2.1 Fixed pool adapter | `CCVTV...` | `41df0489...42680bfd` | live | 1 |
-| Etherfuse USTRY pool adapter | `CAVRP...` | `65300c00...966ff2` | archived | 1 |
-| Orbit USTRY pool adapter | `CAD2...` | `a71a844e...7ae48cab` | live | 2 |
-
-The pool adapters expose methods such as `oracles`, `asset_configs`, and `max_age`; the Reflector contract exposes `lastprice`, `prices`, `resolution`, and history-management methods. WASM exports and hashes are verified, but the per-asset adapter storage has not yet been read. The separate Soroban configuration probe is being adapted to the current RPC/XDR version; no configuration values are claimed from that probe.
+| Incident YieldBlox adapter | `CD74...` | `8cf43882...501cf76` | live | 1 |
+| V2.1 Fixed adapter | `CCVTV...` | `41df0489...42680bfd` | live | 1 |
+| Etherfuse adapter | `CAVRP...` | `65300c00...966ff2` | archived (conflicts with successful simulation) | 1 |
+| Orbit adapter | `CAD2...` | `a71a844e...7ae48cab` | live | 2 |
 
 ## 7. Blend-wide aggregate snapshot
 
@@ -140,7 +213,7 @@ The API excluded 30 rows from its aggregate: 15 withheld, 9 unsupported Blend V1
 3. **Confirmed:** the affected YieldBlox pool is on_ice and its current USTRY collateral factor is zero.
 4. **Confirmed:** two other USTRY collateral-enabled reserves are in admin_frozen pools; one uses an archived oracle instance.
 5. **Not confirmed:** a currently active USTRY-collateral lending pool or a profitable present-day oracle manipulation.
-6. **Pending:** read the actual `oracles`, `asset_configs`, and `max_age` storage from the relevant pool adapters through a compatible Soroban RPC simulation, then compare the configured feed and freshness/deviation rules with the current Reflector DEX feed.
+6. **Confirmed:** the affected YieldBlox adapter is a single-source Reflector DEX wrapper with a 10% two-latest-record deviation check, not a TWAP. The next verification is the direct `lastprice` / `prices` read and the separate Etherfuse / circuit-breaker oracle source behavior.
 
 ## Sources and reproducibility
 
