@@ -60,3 +60,14 @@ Target contracts are listed in `data/stellar_oracle_contracts.csv`. The current 
 - Current USTRY/USDC and USTRY/XLM market liquidity: `data/ustry_market_liquidity_2026-12-19.csv`
 - Constant-product LP spot-impact estimates (not a proven oracle manipulation cost): `data/ustry_lp_spot_impact_estimates_2026-12-19.csv`
 - Adapter configuration and per-asset freshness/deviation settings: `data/oracle_adapter_configs_2026-12-19.csv`
+
+
+### Blend V2.1 Fixed pool oracle assessment (2026-12-19)
+
+- Research report: `research/blend-v2-1-fixed-oracle-risk-2026-12-19.md`
+- Live reserve snapshot: `data/fixed_v21_reserves_2026-12-19.csv`
+- On-chain oracle configuration and round behavior: `data/fixed_v21_oracle_config_2026-12-19.csv`
+- Top borrower static health-factor stress: `data/fixed_v21_account_stress_2026-12-19.csv`
+- Independent price cross-checks: `data/fixed_v21_price_crosscheck_2026-12-19.csv`
+
+Latest verified CI run: `50467871348` (all three jobs succeeded). The run produced Horizon, Soroban oracle configuration, and Blend pool snapshot artifacts. The Blend snapshot covered 21 pools and reported 2 data errors; see the report for scope limitations.
