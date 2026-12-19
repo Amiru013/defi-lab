@@ -145,7 +145,9 @@ def main():
      oracles.append({"network":net,"chain_id":cid,"market_name":market_name,"comet":comet,
        "asset":asset or base,"asset_index":idx,"role":role,"price_feed":feed,"feed_code_present":bool(fcode and fcode!="0x"),
        "feed_code_sha256":hashlib.sha256(bytes.fromhex(fcode[2:])).hexdigest() if fcode and fcode!="0x" else None,
-       "feed_decimals":dec,"feed_description":desc,"latest_answer":la,"aggregator_address":agg,"comet_price":price,
+       "feed_decimals":dec,"feed_description":desc,"latest_answer":la,"aggregator_address":agg,
+       "price_feed_a":feed_a,"price_feed_b":feed_b,"underlying_price_feed":underlying,
+       "constant_price":const_price,"price_feed_scale":scale,"combined_scale":combined,"comet_price":price,
        "latest_round_data":rd,"feed_method_errors":json.dumps(err,separators=(",",":")),
        "comet_get_price_error":price_err,"block_number":bn,"block_timestamp":bt,"rpc":rpc.url,"retrieved_at":now()})
     feed_read(base_feed,"base",base,None)
