@@ -165,6 +165,11 @@ const CALLS_BY_ROLE = {
     call("lastprice[Other:XLM]", "lastprice", [assetScVal(XLM)]),
     call("lastprice[Other:USDC]", "lastprice", [assetScVal(USDC)]),
     call("lastprice[Other:EURC]", "lastprice", [assetScVal(EURC)]),
+    // Read recent Pulse rounds so Blend's temporal max_dev check can be
+    // independently evaluated against the underlying feed history.
+    call("prices[Other:XLM,20]", "prices", [assetScVal(XLM), u32(20)]),
+    call("prices[Other:USDC,20]", "prices", [assetScVal(USDC), u32(20)]),
+    call("prices[Other:EURC,20]", "prices", [assetScVal(EURC), u32(20)]),
   ],
   etherfuse_ustry_source: [
     call("base", "base"), call("decimals", "decimals"), call("assets", "assets"),
