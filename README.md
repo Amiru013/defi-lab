@@ -115,3 +115,6 @@ The 10:05 UTC CEX snapshot / 10:06 UTC Soroban snapshot is ledger `66076690`. Fi
 - sUSDS/USDT vault mechanics assessment: [data/phase39_susds_usdt_mechanics_2026-12-19.csv](data/phase39_susds_usdt_mechanics_2026-12-19.csv)
 
 Key correction: the SQLite snapshot confirms 607 oracle-dependency-complete market rows (not the stale pre-Round-2 443). The sUSDS/USDT oracle has an active ERC4626 conversion path, but the reviewed sUSDS implementation computes conversions from chi/ssr/time rather than raw token balance; a direct donation attack is therefore not established. Continue with implementation-slot pinning, privileged-rate/upgrade review, feed freshness/depeg stress and executable liquidation-liquidity modelling.
+
+- Old/new sUSDS/USDT market and migration-bot review: [research/morpho-susds-usdt-migration-and-oracle-2026-12-19.md](research/morpho-susds-usdt-migration-and-oracle-2026-12-19.md)
+- Old/new market comparison: [data/morpho_susds_usdt_old_new_2026-12-19.csv](data/morpho_susds_usdt_old_new_2026-12-19.csv)
