@@ -71,3 +71,14 @@ Target contracts are listed in `data/stellar_oracle_contracts.csv`. The current 
 - Independent price cross-checks: `data/fixed_v21_price_crosscheck_2026-12-19.csv`
 
 Latest verified CI run: `50467871348` (all three jobs succeeded). The run produced Horizon, Soroban oracle configuration, and Blend pool snapshot artifacts. The Blend snapshot covered 21 pools and reported 2 data errors; see the report for scope limitations.
+
+
+### Fixed V2.1 deeper verification (2026-12-19)
+
+- Direct Soroban reserve snapshot: `data/fixed_v21_direct_reserves_2026-12-19.csv`
+- Direct-position health-factor stress (Blend collateral and liability-factor math): `data/fixed_v21_account_stress_2026-12-19.csv`
+- Oracle configuration and latest 09:15 UTC rounds: `data/fixed_v21_oracle_config_2026-12-19.csv`
+- Both deployed WASM hashes match official release artifacts: `data/fixed_v21_wasm_verification_2026-12-19.csv`
+- Research report: `research/blend-v2-1-fixed-oracle-risk-2026-12-19.md`
+
+Latest CI run `50470397974` succeeded. The Soroban job read 17 contracts, completed 118 view simulations across 5 reachable RPC endpoints, read the Fixed V2.1 backstop and three large borrower positions, and verified both pool and oracle WASM hashes against official release binaries. The pool census still covers 21 indexed pools and reports 2 missing asset metadata lookups (404); those are not pool-snapshot failures.
