@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-19T20:34:31.725094+00:00",
-  "completed_at": "2026-12-19T20:34:32.780780+00:00",
+  "started_at": "2026-12-19T20:36:04.211383+00:00",
+  "completed_at": "2026-12-19T20:36:05.273633+00:00",
   "reserves_with_scope_config": 307,
   "reserves_with_verified_scope_prices": 306,
   "reserves_with_verified_scope_mappings": 306,
@@ -38,11 +38,11 @@
         "max_twap_divergence_bps": 300,
         "api_oracle_status": "live",
         "api_token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-        "retrieved_at": "2026-12-19T20:34:32.746485+00:00"
+        "retrieved_at": "2026-12-19T20:36:05.231092+00:00"
       },
       "max_ltv": "0.8",
       "liquidation_ltv": "0.9",
-      "supply_usd": "0.099983952",
+      "supply_usd": "0.099988",
       "borrow_usd": "0",
       "cap_aware_liquidity_usd": "0",
       "oracle_status": "live",
@@ -58,13 +58,13 @@
           "twap_source": 65535,
           "twap_enabled": 0,
           "ref_price": 65535,
-          "price_value": 99983588,
+          "price_value": 99983600,
           "price_exp": 8,
-          "price_decimal": "0.99983588",
-          "last_updated_slot": 483536677,
-          "unix_timestamp": 1797712446,
+          "price_decimal": "0.999836",
+          "last_updated_slot": 483536966,
+          "unix_timestamp": 1797712509,
           "generic_data_hex": "000000000000000000000000000000000000000000000000",
-          "age_seconds": 25,
+          "age_seconds": 55,
           "decoded": {
             "source_entry": 8
           },
@@ -83,10 +83,10 @@
               "price_value": 99983951,
               "price_exp": 8,
               "price_decimal": "0.99983951",
-              "last_updated_slot": 483536672,
-              "unix_timestamp": 1797712446,
-              "generic_data_hex": "808bc08b02630600e4a0f50500000000808bc08b02630600",
-              "age_seconds": 25,
+              "last_updated_slot": 483536961,
+              "unix_timestamp": 1797712509,
+              "generic_data_hex": "40d9818f02630600f0a0f5050000000040d9818f02630600",
+              "age_seconds": 55,
               "decoded": {
                 "feed_id": 7,
                 "exponent": 8,
@@ -97,9 +97,9 @@
               },
               "children": [],
               "pyth_lazer_stored": {
-                "spot_feed_update_timestamp_us": 1797712446000000,
-                "ema_price_value": 99983588,
-                "ema_feed_update_timestamp_us": 1797712446000000
+                "spot_feed_update_timestamp_us": 1797712509000000,
+                "ema_price_value": 99983600,
+                "ema_feed_update_timestamp_us": 1797712509000000
               }
             }
           ]
@@ -128,11 +128,11 @@
         "max_twap_divergence_bps": 300,
         "api_oracle_status": "live",
         "api_token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-        "retrieved_at": "2026-12-19T20:34:32.747809+00:00"
+        "retrieved_at": "2026-12-19T20:36:05.232681+00:00"
       },
       "max_ltv": "0.8",
       "liquidation_ltv": "0.9",
-      "supply_usd": "0.099983952",
+      "supply_usd": "0.099988",
       "borrow_usd": "0",
       "cap_aware_liquidity_usd": "0",
       "oracle_status": "live",
@@ -148,13 +148,13 @@
           "twap_source": 65535,
           "twap_enabled": 0,
           "ref_price": 65535,
-          "price_value": 99983588,
+          "price_value": 99983600,
           "price_exp": 8,
-          "price_decimal": "0.99983588",
-          "last_updated_slot": 483536677,
-          "unix_timestamp": 1797712446,
+          "price_decimal": "0.999836",
+          "last_updated_slot": 483536966,
+          "unix_timestamp": 1797712509,
           "generic_data_hex": "000000000000000000000000000000000000000000000000",
-          "age_seconds": 25,
+          "age_seconds": 55,
           "decoded": {
             "source_entry": 8
           },
@@ -173,10 +173,10 @@
               "price_value": 99983951,
               "price_exp": 8,
               "price_decimal": "0.99983951",
-              "last_updated_slot": 483536672,
-              "unix_timestamp": 1797712446,
-              "generic_data_hex": "808bc08b02630600e4a0f50500000000808bc08b02630600",
-              "age_seconds": 25,
+              "last_updated_slot": 483536961,
+              "unix_timestamp": 1797712509,
+              "generic_data_hex": "40d9818f02630600f0a0f5050000000040d9818f02630600",
+              "age_seconds": 55,
               "decoded": {
                 "feed_id": 7,
                 "exponent": 8,
@@ -187,9 +187,9 @@
               },
               "children": [],
               "pyth_lazer_stored": {
-                "spot_feed_update_timestamp_us": 1797712446000000,
-                "ema_price_value": 99983588,
-                "ema_feed_update_timestamp_us": 1797712446000000
+                "spot_feed_update_timestamp_us": 1797712509000000,
+                "ema_price_value": 99983600,
+                "ema_feed_update_timestamp_us": 1797712509000000
               }
             }
           ]
@@ -218,12 +218,12 @@
         "max_twap_divergence_bps": 300,
         "api_oracle_status": "live",
         "api_token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-        "retrieved_at": "2026-12-19T20:34:32.752067+00:00"
+        "retrieved_at": "2026-12-19T20:36:05.237756+00:00"
       },
       "max_ltv": "0.8",
       "liquidation_ltv": "0.9",
-      "supply_usd": "24.843467899067318864",
-      "borrow_usd": "24.84346789906731886308610030590970918496",
+      "supply_usd": "24.844473724062668362",
+      "borrow_usd": "24.84447372406266836184123825578828892446",
       "cap_aware_liquidity_usd": "0",
       "oracle_status": "live",
       "trees": [
@@ -238,13 +238,13 @@
           "twap_source": 65535,
           "twap_enabled": 0,
           "ref_price": 65535,
-          "price_value": 99983588,
+          "price_value": 99983600,
           "price_exp": 8,
-          "price_decimal": "0.99983588",
-          "last_updated_slot": 483536677,
-          "unix_timestamp": 1797712446,
+          "price_decimal": "0.999836",
+          "last_updated_slot": 483536966,
+          "unix_timestamp": 1797712509,
           "generic_data_hex": "000000000000000000000000000000000000000000000000",
-          "age_seconds": 25,
+          "age_seconds": 55,
           "decoded": {
             "source_entry": 8
           },
@@ -263,10 +263,10 @@
               "price_value": 99983951,
               "price_exp": 8,
               "price_decimal": "0.99983951",
-              "last_updated_slot": 483536672,
-              "unix_timestamp": 1797712446,
-              "generic_data_hex": "808bc08b02630600e4a0f50500000000808bc08b02630600",
-              "age_seconds": 25,
+              "last_updated_slot": 483536961,
+              "unix_timestamp": 1797712509,
+              "generic_data_hex": "40d9818f02630600f0a0f5050000000040d9818f02630600",
+              "age_seconds": 55,
               "decoded": {
                 "feed_id": 7,
                 "exponent": 8,
@@ -277,9 +277,9 @@
               },
               "children": [],
               "pyth_lazer_stored": {
-                "spot_feed_update_timestamp_us": 1797712446000000,
-                "ema_price_value": 99983588,
-                "ema_feed_update_timestamp_us": 1797712446000000
+                "spot_feed_update_timestamp_us": 1797712509000000,
+                "ema_price_value": 99983600,
+                "ema_feed_update_timestamp_us": 1797712509000000
               }
             }
           ]
@@ -308,13 +308,13 @@
         "max_twap_divergence_bps": 300,
         "api_oracle_status": "live",
         "api_token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-        "retrieved_at": "2026-12-19T20:34:32.755887+00:00"
+        "retrieved_at": "2026-12-19T20:36:05.242303+00:00"
       },
       "max_ltv": "0.8",
       "liquidation_ltv": "0.9",
-      "supply_usd": "74181157.115186569466",
-      "borrow_usd": "70757751.059475307380237305933401321318",
-      "cap_aware_liquidity_usd": "3434350.0527506694197",
+      "supply_usd": "74183039.217412791415",
+      "borrow_usd": "70760622.37660879761333110638947656485103",
+      "cap_aware_liquidity_usd": "3433362.29269052656",
       "oracle_status": "live",
       "trees": [
         {
@@ -328,13 +328,13 @@
           "twap_source": 65535,
           "twap_enabled": 0,
           "ref_price": 65535,
-          "price_value": 99983588,
+          "price_value": 99983600,
           "price_exp": 8,
-          "price_decimal": "0.99983588",
-          "last_updated_slot": 483536677,
-          "unix_timestamp": 1797712446,
+          "price_decimal": "0.999836",
+          "last_updated_slot": 483536966,
+          "unix_timestamp": 1797712509,
           "generic_data_hex": "000000000000000000000000000000000000000000000000",
-          "age_seconds": 25,
+          "age_seconds": 55,
           "decoded": {
             "source_entry": 8
           },
@@ -353,10 +353,10 @@
               "price_value": 99983951,
               "price_exp": 8,
               "price_decimal": "0.99983951",
-              "last_updated_slot": 483536672,
-              "unix_timestamp": 1797712446,
-              "generic_data_hex": "808bc08b02630600e4a0f50500000000808bc08b02630600",
-              "age_seconds": 25,
+              "last_updated_slot": 483536961,
+              "unix_timestamp": 1797712509,
+              "generic_data_hex": "40d9818f02630600f0a0f5050000000040d9818f02630600",
+              "age_seconds": 55,
               "decoded": {
                 "feed_id": 7,
                 "exponent": 8,
@@ -367,9 +367,9 @@
               },
               "children": [],
               "pyth_lazer_stored": {
-                "spot_feed_update_timestamp_us": 1797712446000000,
-                "ema_price_value": 99983588,
-                "ema_feed_update_timestamp_us": 1797712446000000
+                "spot_feed_update_timestamp_us": 1797712509000000,
+                "ema_price_value": 99983600,
+                "ema_feed_update_timestamp_us": 1797712509000000
               }
             }
           ]
@@ -398,13 +398,13 @@
         "max_twap_divergence_bps": 300,
         "api_oracle_status": "live",
         "api_token_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
-        "retrieved_at": "2026-12-19T20:34:32.761359+00:00"
+        "retrieved_at": "2026-12-19T20:36:05.248889+00:00"
       },
       "max_ltv": "0.8",
       "liquidation_ltv": "0.9",
-      "supply_usd": "7420988.2242391518195",
-      "borrow_usd": "6359192.104954902733956278246021357663555",
-      "cap_aware_liquidity_usd": "1062498.5929477085577",
+      "supply_usd": "7420990.9307005541476",
+      "borrow_usd": "6358305.821868710408003394012313657586554",
+      "cap_aware_liquidity_usd": "1063388.185682342363",
       "oracle_status": "live",
       "trees": [
         {
@@ -418,13 +418,13 @@
           "twap_source": 65535,
           "twap_enabled": 0,
           "ref_price": 65535,
-          "price_value": 99921404,
+          "price_value": 99921427,
           "price_exp": 8,
-          "price_decimal": "0.99921404",
-          "last_updated_slot": 483536677,
-          "unix_timestamp": 1797712446,
+          "price_decimal": "0.99921427",
+          "last_updated_slot": 483536966,
+          "unix_timestamp": 1797712509,
           "generic_data_hex": "000000000000000000000000000000000000000000000000",
-          "age_seconds": 25,
+          "age_seconds": 55,
           "decoded": {
             "source_entry": 119
           },
@@ -440,13 +440,13 @@
               "twap_source": 65535,
               "twap_enabled": 0,
               "ref_price": 65535,
-              "price_value": 99922503,
+              "price_value": 99922500,
               "price_exp": 8,
-              "price_decimal": "0.99922503",
-              "last_updated_slot": 483536672,
-              "unix_timestamp": 1797712446,
-              "generic_data_hex": "808bc08b02630600fcadf40500000000808bc08b02630600",
-              "age_seconds": 25,
+              "price_decimal": "0.999225",
+              "last_updated_slot": 483536961,
+              "unix_timestamp": 1797712509,
+              "generic_data_hex": "40d9818f0263060013aef4050000000040d9818f02630600",
+              "age_seconds": 55,
               "decoded": {
                 "feed_id": 8,
                 "exponent": 8,
@@ -457,9 +457,9 @@
               },
               "children": [],
               "pyth_lazer_stored": {
-                "spot_feed_update_timestamp_us": 1797712446000000,
-                "ema_price_value": 99921404,
-                "ema_feed_update_timestamp_us": 1797712446000000
+                "spot_feed_update_timestamp_us": 1797712509000000,
+                "ema_price_value": 99921427,
+                "ema_feed_update_timestamp_us": 1797712509000000
               }
             }
           ]
