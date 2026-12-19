@@ -26,14 +26,17 @@ jobs:
           {
             echo "## Blend oracle-aggregator WASM comparison"
             echo
-            echo "- Official release: `v2.0.0_oracle-aggregator_cli22.0.1`"
-            echo "- Source commit: `b97e0a83283e585ca92016c9388320f210268cf1`"
-            echo "- Downloaded bytes: `$size`"
-            echo "- Downloaded SHA-256: `$actual`"
-            echo "- Deployed V2.1 adapter SHA-256: `$expected`"
+            echo "- Official release: v2.0.0_oracle-aggregator_cli22.0.1"
+            echo "- Source commit: b97e0a83283e585ca92016c9388320f210268cf1"
+            echo "- Downloaded bytes: $size"
+            echo "- Downloaded SHA-256: $actual"
+            echo "- Deployed V2.1 adapter SHA-256: $expected"
           } >> "$GITHUB_STEP_SUMMARY"
           echo "actual_sha256=$actual" >> "$GITHUB_OUTPUT"
           echo "downloaded_bytes=$size" >> "$GITHUB_OUTPUT"
+          echo "Downloaded bytes=$size"
+          echo "Downloaded SHA-256=$actual"
+          echo "Expected deployed SHA-256=$expected"
           if [[ "$actual" == "$expected" ]]; then
             echo "result=MATCH" >> "$GITHUB_OUTPUT"
             echo "- Result: **MATCH**. The official release binary is byte-identical to the deployed adapter." >> "$GITHUB_STEP_SUMMARY"
