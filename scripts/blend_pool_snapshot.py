@@ -127,6 +127,7 @@ def main() -> int:
             seeded[address]["directory_summary"] = row
 
     output_rows = []
+    reserve_rows = []
     per_pool = {}
     for address, meta in sorted(seeded.items()):
         path = "/v1/lending/pools/" + quote(address, safe="") + "/reserves"
@@ -136,38 +137,92 @@ def main() -> int:
         body = unwrap(payload) if payload is not None else {}
         if not isinstance(body, dict):
             body = {}
-        summary = body.get("summary") if isinstance(body.get("summary"), dict) else body
         reserves = body.get("reserves")
         if not isinstance(reserves, list):
-            reserves = body.get("data", {}).get("reserves", []) if isinstance(body.get("data"), dict) else []
+            reserves = []
         directory_summary = meta.get("directory_summary", {})
+        if not isinstance(directory_summary, dict):
+            directory_summary = {}
+        pool_summary = directory_summary.get("summary")
+        if not isinstance(pool_summary, dict):
+            pool_summary = {}
+        pool_config = body.get("pool_config")
+        if not isinstance(pool_config, dict):
+            pool_config = {}
+        omitted = body.get("omitted_reserves", [])
+        if not isinstance(omitted, list):
+            omitted = []
+        response_flags = payload.get("flags", {}) if isinstance(payload, dict) else {}
         output_rows.append({
             "pool_address": address,
             "blend_version": meta.get("blend_version", "unknown"),
             "discovery_source": meta.get("discovery_source", "unknown"),
             "seed_status": meta.get("seed_status", "unknown"),
-            "pool_name": body.get("name") or directory_summary.get("name", ""),
-            "tvl_usd": summary.get("tvl_usd", ""),
-            "borrowed_usd": summary.get("borrowed_usd", ""),
-            "utilization_pct": summary.get("utilization_pct", ""),
-            "reserve_count": summary.get("reserve_count", len(reserves) if isinstance(reserves, list) else ""),
+            "pool_name": pool_config.get("name") or directory_summary.get("name", ""),
+            "oracle_address": pool_config.get("oracle", ""),
+            "pool_status": pool_config.get("status_label", ""),
+            "pool_admin": pool_config.get("admin", ""),
+            "tvl_usd": body.get("tvl_usd") or pool_summary.get("tvl_usd", ""),
+            "borrowed_usd": pool_summary.get("borrowed_usd", ""),
+            "utilization_pct": pool_summary.get("utilization_pct", ""),
+            "reserve_count": len(reserves) + len(omitted),
+            "omitted_reserves": ";".join(omitted),
+            "as_of_ledger": body.get("as_of_ledger", ""),
+            "stale_flag": response_flags.get("stale", ""),
+            "degraded_flag": response_flags.get("degraded", ""),
             "reserve_read_status": "ok" if source else "unavailable",
             "source_url": source.get("url", "") if source else "",
         })
+        for reserve in reserves:
+            if not isinstance(reserve, dict):
+                continue
+            config = reserve.get("config") if isinstance(reserve.get("config"), dict) else {}
+            reserve_rows.append({
+                "pool_address": address,
+                "blend_version": meta.get("blend_version", "unknown"),
+                "oracle_address": pool_config.get("oracle", ""),
+                "asset": reserve.get("asset", ""),
+                "decimals": reserve.get("decimals", ""),
+                "supplied_base_units": reserve.get("supplied", ""),
+                "borrowed_base_units": reserve.get("borrowed", ""),
+                "supplied_usd": reserve.get("supplied_usd", ""),
+                "borrowed_usd": reserve.get("borrowed_usd", ""),
+                "price_usd": reserve.get("price_usd", ""),
+                "price_stale": reserve.get("price_stale", ""),
+                "price_basis": reserve.get("price_basis", ""),
+                "collateral_factor": config.get("collateral_factor", ""),
+                "liability_factor": config.get("liability_factor", ""),
+                "reserve_enabled": config.get("enabled", ""),
+                "supply_cap_base_units": config.get("supply_cap", ""),
+                "last_update": reserve.get("last_update", ""),
+                "archived": reserve.get("archived", False),
+            })
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     csv_path = out_dir / "blend_pool_snapshot.csv"
+    reserves_csv_path = out_dir / "blend_reserves_snapshot.csv"
     json_path = out_dir / "blend_pool_snapshot.json"
     fields = list(output_rows[0].keys()) if output_rows else [
         "pool_address", "blend_version", "discovery_source", "seed_status", "pool_name",
-        "tvl_usd", "borrowed_usd", "utilization_pct", "reserve_count",
-        "reserve_read_status", "source_url"
+        "oracle_address", "pool_status", "pool_admin", "tvl_usd", "borrowed_usd",
+        "utilization_pct", "reserve_count", "omitted_reserves", "as_of_ledger",
+        "stale_flag", "degraded_flag", "reserve_read_status", "source_url"
     ]
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         writer.writerows(output_rows)
+    reserve_fields = list(reserve_rows[0].keys()) if reserve_rows else [
+        "pool_address", "blend_version", "oracle_address", "asset", "decimals",
+        "supplied_base_units", "borrowed_base_units", "supplied_usd", "borrowed_usd",
+        "price_usd", "price_stale", "price_basis", "collateral_factor",
+        "liability_factor", "reserve_enabled", "supply_cap_base_units", "last_update", "archived"
+    ]
+    with reserves_csv_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=reserve_fields)
+        writer.writeheader()
+        writer.writerows(reserve_rows)
 
     report = {
         "generated_at": stamp,
@@ -186,7 +241,7 @@ def main() -> int:
         "known_and_discovered_pool_count": len(output_rows),
         "pools": per_pool,
         "errors": errors,
-        "artifacts": {"csv": str(csv_path), "json": str(json_path)},
+        "artifacts": {"pools_csv": str(csv_path), "reserves_csv": str(reserves_csv_path), "json": str(json_path)},
     }
     json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps({
@@ -196,6 +251,7 @@ def main() -> int:
         "protocol_request_ok": protocol_source is not None,
         "errors": len(errors),
         "csv": str(csv_path),
+        "reserves_csv": str(reserves_csv_path),
         "json": str(json_path),
     }, indent=2))
     return 0 if directory_source or protocol_source else 2
