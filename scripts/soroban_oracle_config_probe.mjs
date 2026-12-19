@@ -184,6 +184,83 @@ function decodeReturnValue(encoded) {
   const value = xdr.ScVal.fromXDR(encoded, "base64");
   return scValToNative(value);
 }
+function contractDataLedgerKey(contractId, key) {
+  const data = new xdr.LedgerKeyContractData({
+    contract: new Address(contractId).toScAddress(),
+    key,
+    durability: xdr.ContractDataDurability.persistent(),
+  });
+  return xdr.LedgerKey.contractData(data);
+}
+function aggregatorDataKey(variant, asset) {
+  return xdr.ScVal.scvVec([
+    xdr.ScVal.scvSymbol(variant),
+    assetScVal(asset),
+  ]);
+}
+async function readCustomOracleStorage(contractId, reachableUrls) {
+  const assets = [
+    ["USTRY_SAC", USTRY], ["XLM_SAC", XLM_SAC], ["USDC_SAC", USDC_SAC],
+    ["EURC_SAC", EURC_SAC], ["AQUA_SAC", AQUA_SAC],
+    ["XLM_OTHER", XLM], ["USDC_OTHER", USDC], ["EURC_OTHER", EURC], ["AQUA_OTHER", AQUA],
+  ];
+  const specs = [{ label: "contract_instance", key: xdr.ScVal.scvLedgerKeyContractInstance() }];
+  for (const [assetLabel, asset] of assets) {
+    for (const variant of ["AssetConfig", "CircuitBreakerStatus", "CircuitBreakerTimeout", "Blocked"]) {
+      specs.push({ label: variant + ":" + assetLabel, key: aggregatorDataKey(variant, asset) });
+    }
+  }
+  const encoded = specs.map(s => contractDataLedgerKey(contractId, s.key).toXDR("base64"));
+  const errors = [];
+  for (const url of reachableUrls) {
+    try {
+      const response = await rpcCall(url, "getLedgerEntries", { keys: encoded });
+      const entries = [];
+      for (let i = 0; i < (response.entries || []).length; i++) {
+        const entry = response.entries[i];
+        let decoded = null;
+        try {
+          const ledgerEntry = xdr.LedgerEntryData.fromXDR(entry.xdr, "base64");
+          const contractData = ledgerEntry.contractData();
+          const val = contractData.val();
+          if (val.switch() === xdr.ScValType.scvContractInstance()) {
+            const storage = val.instance().storage();
+            decoded = storage ? storage.toArray().map(item => ({
+              key: scValToNative(item.key()),
+              value: scValToNative(item.val()),
+            })) : [];
+          } else {
+            decoded = scValToNative(val);
+          }
+        } catch (error) {
+          decoded = { decode_error: String(error), raw_xdr: entry.xdr };
+        }
+        const requestedKey = entry.key || "";
+        const specIndex = requestedKey ? encoded.indexOf(requestedKey) : i;
+        entries.push({
+          label: specs[specIndex]?.label || "unmatched_entry_" + i,
+          key_xdr: requestedKey,
+          last_modified_ledger: entry.lastModifiedLedgerSeq || null,
+          live_until_ledger: entry.liveUntilLedgerSeq || null,
+          value: decoded,
+        });
+      }
+      return {
+        status: "read",
+        rpc_url: url,
+        latest_ledger: response.latestLedger || null,
+        requested_key_count: specs.length,
+        found_entry_count: entries.length,
+        entries,
+        errors,
+      };
+    } catch (error) {
+      errors.push({ url, error: String(error) });
+    }
+  }
+  return { status: "all_rpc_endpoints_failed", requested_key_count: specs.length, errors };
+}
+
 async function simulateView(contractId, callSpec, account, reachableUrls) {
   const errors = [];
   if (!account) return { status: "no_simulation_account", errors: [] };
@@ -265,6 +342,9 @@ async function main() {
         rpc_url: result.rpc_url || "",
         error: result.errors?.map(e => e.error).join(" | ") || "",
       });
+    }
+    if (target.role === "YieldBlox_new_pool_oracle") {
+      contractResult.storage_reads = await readCustomOracleStorage(contractId, reachableUrls);
     }
     contracts.push(contractResult);
   }
