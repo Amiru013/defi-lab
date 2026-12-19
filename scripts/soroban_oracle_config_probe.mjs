@@ -184,11 +184,13 @@ function decodeReturnValue(encoded) {
   const value = xdr.ScVal.fromXDR(encoded, "base64");
   return scValToNative(value);
 }
-function contractDataLedgerKey(contractId, key) {
+function contractDataLedgerKey(contractId, key, durability = "persistent") {
   const data = new xdr.LedgerKeyContractData({
     contract: new Address(contractId).toScAddress(),
     key,
-    durability: xdr.ContractDataDurability.persistent(),
+    durability: durability === "temporary"
+      ? xdr.ContractDataDurability.temporary()
+      : xdr.ContractDataDurability.persistent(),
   });
   return xdr.LedgerKey.contractData(data);
 }
@@ -207,10 +209,12 @@ async function readCustomOracleStorage(contractId, reachableUrls) {
   const specs = [{ label: "contract_instance", key: xdr.ScVal.scvLedgerKeyContractInstance() }];
   for (const [assetLabel, asset] of assets) {
     for (const variant of ["AssetConfig", "CircuitBreakerStatus", "CircuitBreakerTimeout", "Blocked"]) {
-      specs.push({ label: variant + ":" + assetLabel, key: aggregatorDataKey(variant, asset) });
+      for (const durability of ["persistent", "temporary"]) {
+        specs.push({ label: variant + ":" + assetLabel + ":" + durability, key: aggregatorDataKey(variant, asset), durability });
+      }
     }
   }
-  const encoded = specs.map(s => contractDataLedgerKey(contractId, s.key).toXDR("base64"));
+  const encoded = specs.map(s => contractDataLedgerKey(contractId, s.key, s.durability || "persistent").toXDR("base64"));
   const errors = [];
   for (const url of reachableUrls) {
     try {
