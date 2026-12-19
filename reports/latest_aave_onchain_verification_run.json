@@ -1,0 +1,11 @@
+{
+  "started_at": "2026-12-19T20:22:07.512358+00:00",
+  "completed_at": "2026-12-19T20:22:09.211820+00:00",
+  "markets_checked": 9,
+  "pool_and_reserve_list_match": 9,
+  "pool_code_present_but_mismatch_or_empty": 0,
+  "rpc_verification_failed": 0,
+  "failures": [],
+  "method": "eth_getCode + eth_call getReservesList() at latest; compare reserve addresses with AaveKit snapshot.",
+  "verification_limit": "This verifies Pool deployment and reserve-list consistency only. It does not yet verify PoolAddressesProvider, oracle getter, individual reserve configuration, or oracle feed freshness."
+}

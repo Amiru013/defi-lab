@@ -1,0 +1,11 @@
+{
+  "name": "SOL/BTC Market",
+  "isPrimary": true,
+  "description": "SOL/BTC Pool",
+  "lendingMarket": "7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF",
+  "lookupTable": "FGMSBiyVE8TvZcdQnZETAAKw28tkQJ2ccZy6pyp95URb",
+  "isCurated": false,
+  "isVisibleInUi": true,
+  "listedOn": "2023-11-16",
+  "lendingMarketOwner": "24LjDBukaUSHgPowcF2wY1XscnhChcBUDETN2UhBZMMT"
+}

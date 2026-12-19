@@ -1,12 +1,17 @@
 {
-  "run_id": "20261219T201918Z",
-  "started_at": "2026-12-19T20:19:18.122926+00:00",
-  "completed_at": "2026-12-19T20:19:53.656782+00:00",
+  "run_id": "20261219T202131Z",
+  "started_at": "2026-12-19T20:21:31.544371+00:00",
+  "completed_at": "2026-12-19T20:22:06.163920+00:00",
   "api_base": "https://api.morpho.org",
   "status": "success",
   "total_markets": 7463,
   "sample_enriched": 75,
   "sample_per_chain": 15,
+  "priority_market_ids": {
+    "1": [
+      "0x26b178d49895f80ca3c39b2745efc4cd9adcddfcc73dae93e531e86977ec4d96"
+    ]
+  },
   "chains": {
     "1": {
       "chain": "Ethereum",
