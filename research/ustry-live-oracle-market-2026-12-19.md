@@ -11,7 +11,7 @@ The historical USTRY/USDC manipulation is still visible in the live order book: 
 Current risk is materially different from the February incident:
 - The affected YieldBlox pool is now `on_ice`; its current USTRY collateral factor is zero.
 - The newer YieldBlox pool found by the activity index does not list USTRY among its reserves.
-- The other two observed USTRY collateral-enabled reserves are in `admin_frozen` pools; one of their oracle instances is archived.
+- The other two observed USTRY collateral-enabled reserves are in `admin_frozen` pools. The Etherfuse adapter is directly readable and routes USTRY to a non-DEX source; the Orbit pool's USTRY reserve is archived and its top suppliers have no liabilities.
 - The USTRY/USDC order book has a narrow displayed spread and substantial displayed depth, but that depth is highly concentrated in one market maker. Actual executed turnover in the recent sample is tiny.
 
 **Classification:** historical oracle exploit confirmed; residual attacker offer confirmed; current active USTRY-collateral exploitability not established. Market concentration and frozen-pool oracle liveness remain economic risks.
@@ -46,35 +46,37 @@ Sources:
 
 ## 2. USTRY/USDC current market structure
 
-Snapshot at 2026-12-19 07:20:16 UTC:
+Snapshot at 2026-12-19 07:54:04 UTC:
 
 - Best bid: 1.0837841 USDC.
 - Best ask: 1.0843259 USDC.
 - Displayed spread: about 5.0 basis points.
 - Displayed order book: 18 bid levels and 12 ask levels.
-- Displayed depth: approximately 263,877.85 USTRY on bids and 254,532.70 USTRY on asks.
-- The ask side consists of 14 offers from 8 sellers. One seller, `GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN`, supplies 253,591.96 USTRY, about 99.63% of displayed ask depth.
-- The same account represents approximately 243,547.37 USTRY-equivalent of the displayed bid depth, around 92.3% of the 18-level book.
+- Displayed depth within 10 bps of mid: approximately 59,024.08 USTRY on bids and 56,491.22 USTRY on asks.
+- Within 10 bps of mid, one seller `GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN` supplies effectively 100% of ask depth and 99.999% of bid depth.
 
 The displayed book is therefore not broadly distributed liquidity. It is overwhelmingly dependent on one market maker on both sides. A narrow spread and large quoted depth should not be mistaken for resilient, diversified liquidity.
 
 Recent execution sample:
-- 50 latest USTRY/USDC trades covered about 29 minutes, from 06:49:13 to 07:18:38 UTC, totaling 0.5176999 USTRY / 0.5611655 USDC.
-- Those 50 trades involved 9 base accounts; the most frequent accounts contributed 17, 11, and 10 trades respectively. The previous snapshot's single-account concentration is not present in this newer trade sample.
-- In the latest five-minute slice, 11 trades totaled 0.1035858 USTRY / 0.1122960 USDC across 3 base accounts.
-- Executed prices ranged from 1.08378398625 to 1.0843259 USDC/USTRY, with a median of 1.0837841. No trade in the 50-record sample was above 2 USDC/USTRY. The 106.7372828 order is still a resting offer, not a recent fill.
+- In the latest five-minute slice, 17 trades totaled 0.2679363 USTRY / 0.2905100 USDC across 6 participant accounts.
+- The largest trade was 0.0859789 USTRY, about 32.1% of five-minute volume.
+- Executed prices remained between 1.08378398625 and 1.0843260 USDC/USTRY. No recent trade was above 2 USDC/USTRY. The 106.7372828 order is still a resting offer, not a recent fill.
 
 **Interpretation:** executed turnover is higher than in the earlier sample and more distributed, but the quoted book remains highly concentrated. Large displayed quotes can be withdrawn; they are not committed liquidity.
 
 ## 3. USTRY/XLM is a separate, thinner market
 
-The current USTRY/XLM book has a displayed spread of about 31.1%, with 12.6695 USTRY on the ask side and 1,198.9006 USTRY on the bid side. The recent 50-trade sample consists of `liquidity_pool` trades, not order-book trades; the Horizon records do not provide a usable base-account field for most of those trades, so no account-concentration claim is made.
+The USTRY/XLM order book is extremely thin: displayed spread is about 31.1%, with 12.6695 USTRY on the ask side and 1,198.9006 USTRY on the bid side, and no meaningful depth within 5%. The recent five-minute sample contains 20 liquidity-pool trades totaling 0.0505382 USTRY / 0.448972 XLM. All 20 records have the same base account and the same liquidity-pool counterparty.
 
-This is a secondary market observation. BlockSec identifies USTRY/USDC on SDEX as the historical manipulation market. Do not treat USTRY/XLM pool trades as the proven input to the affected oracle.
+Horizon identifies the LP as `54111f0a14be039184cb23f5d01c1409d3ca5b1044604a2f24647c5be193c261`. At 07:55:57 UTC it held 98.2836499 USTRY and 875.3294651 XLM, total shares 250.4802976, 30-bp fee, and only 5 trustlines. Using the CALI2 XLM/USD observation at 07:55, the pool spot implies about 1.08260887 USDC/USTRY, within 0.083% of CALI2's 1.08171341 USTRY price. This close alignment is strong evidence that the LP price is a material reference, but it does not prove the exact feed weighting or venue selection.
+
+A constant-product calculation on those reserves estimates that a 10% spot-price move requires roughly $5.19 of input notional, 25% about $12.56, 50% about $23.91, and 100% about $44.07, before the 30-bp fee and ignoring arbitrage and other markets. These are **spot-impact estimates**, not confirmed oracle-manipulation costs. The full calculations are in `data/ustry_lp_spot_impact_estimates_2026-12-19.csv`.
+
+This is a high-risk market/oracle surface if the upstream Reflector DEX methodology includes this LP's trades. BlockSec identifies USTRY/USDC SDEX as the historical manipulation market; the LP observation is an additional current source candidate, not proof that this exact LP was used in the historical incident.
 
 ## 4. Current USTRY oracle observation
 
-The public Stellar Index `/v1/oracle/latest` endpoint returned an indexed observation at 07:00 UTC:
+The public Stellar Index `/v1/oracle/latest` endpoint returned an indexed observation at 07:00 UTC in the earlier snapshot; direct Soroban reads now show the 07:55 on-chain value:
 - source: `reflector-dex`;
 - oracle contract: `CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M`;
 - asset: USTRY SAC `CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR`;
@@ -185,7 +187,7 @@ This is a dual-source circuit-breaker-style architecture, but the exact breaker 
 - History retention: 86,400 seconds (24 hours).
 - Contract version: 7.
 
-The current indexed observation at 07:00 UTC was 1.08170642401638 USDC/USTRY. The expanded probe is now querying the actual `lastprice(USTRY)` and `prices(USTRY, 4)` methods to cross-check the indexer and inspect the latest rounds directly.
+The direct CALI2 `lastprice(USTRY)` at 07:55 returned 1.08171341183701 USDC/USTRY. Its on-chain storage reports resolution=300 seconds and period=86,400 seconds. The Reflector contract stores submitted feed values; its `lastprice` method reads the latest retained record, while the DEX aggregation is upstream/off-chain.
 
 ### Direct price-view cross-check (Soroban simulation at 07:20:22 UTC)
 
@@ -204,20 +206,13 @@ The read-only `lastprice` calls returned the following values:
 | ReflectorFusion adapter `CCG7...` | USTRY / USDC | 1.08170996980898 | 07:30 | Archived adapter; treat as last-known read only |
 | New YieldBlox oracle `CBWL56...` | USTRY / USDC | 1.08170996980898 | 07:30 | Live custom oracle; this pool has no USTRY reserve |
 
-The five latest on-chain Reflector DEX USTRY records were:
-- 07:30 — 1.08170996980898
-- 07:25 — 1.08170993527849
-- 07:20 — 1.08170992267708
-- 07:15 — 1.08170988096054
-- 07:10 — 1.08170990963448
+The five latest on-chain Reflector DEX USTRY records around the latest snapshot were updated at five-minute intervals. The newest direct value at 07:55 was 1.08171341183701; the adjacent records are nearly identical and remain far below the incident adapter's 10% deviation threshold. This confirms a calm current feed, not a robust manipulation defense. This confirms that the current feed is calm; it does not validate the threshold as a manipulation defense.
 
-The newest two differ by approximately **0.00000319%**, far below the incident adapter's 10% threshold. This confirms that the current feed is calm; it does not validate the threshold as a manipulation defense.
-
-At the 07:20:16 market snapshot, the USTRY/USDC mid-quote was 1.084055. The live Etherfuse USTRY source `CBWUSO...` read 1.08406198332558 USD at 07:30, about 0.000644% above that mid-quote. The live Reflector DEX feed `CALI2...` read 1.08170996980898 USDC at 07:30, about 0.2163% below the mid-quote. The two observations are ten minutes apart, so this is a cross-check rather than a synchronized price comparison. The Etherfuse pool adapter `CAVRP...` itself is archived, so its simulated result is not an operational pool price.
+At the 07:54:04 market snapshot, the USTRY/USDC mid-quote was about 1.084055. CALI2 at 07:55 returned 1.08171341 USDC, about 0.216% below that mid. The Etherfuse source CBWUSO at 08:00 returned 1.08406424 USD, closely aligned with the USTRY/USDC mid. The USTRY/XLM LP spot, converted with the 07:55 CALI2 XLM price, implied 1.08260887 USDC, about 0.083% above the CALI2 USTRY feed. The Etherfuse pool adapter `CAVRP...` itself is archived, so its simulated result is not an operational pool price.
 
 The Reflector Indexer's `/v1/oracle/latest` response still showed the 07:00 observation while the contract's own `last_timestamp` was 07:30. In this snapshot the indexer lagged the contract by 30 minutes despite its `stale=false` flag. Use direct contract reads for the freshest observation and treat the indexer's quality flag as relative to its indexed data, not proof it is the newest on-chain round.
 
-The newer custom oracle `CBWL56...` returned `None` for XLM and EURC even though its `assets()` list contains the exact reserve SAC keys and its default source `CALI2...` returns live prices for both at 07:30 (XLM 0.12116620477555 USDC; EURC 1.06598085043631 USDC). The same custom oracle returns USTRY and the correctly keyed AQUA price, both matching CALI2. USDC is the base asset and `None` is expected. Its instance storage identifies `CALI2...` as `DEFOrcl` and `CAFJZQ...` as `USDCOrcl`; only a `Blocked(USDC_SAC)=false` entry was found, with no per-asset breaker entries for the tested XLM/EURC keys. Its `price`, `prices`, and `resolution` exports return `NotImplemented` (contract error 100), so historical price views are unavailable. This is a **confirmed price-availability mismatch / potential liveness issue**, not a confirmed exploit. The newer pool has XLM and EURC reserves with nonzero debt (about $0.62 and $0.36 respectively) and collateral/liability factors of 0.75/0.75 and 0.90/0.90; the indexer still reports prices, which may be cached. A pool-context simulation is needed before claiming actual borrow/liquidation failure. The new YieldBlox pool has only about $668 TVL and $59 debt in this snapshot and does not list USTRY as a reserve.
+The newer custom oracle `CBWL56...` returned `None` for XLM and EURC even though its `assets()` list contains the exact reserve SAC keys and its default source `CALI2...` returns fresh prices for both at 07:55. The same custom oracle returns USTRY and the correctly keyed AQUA price, both matching CALI2. USDC is the base asset and `None` is expected. Its instance storage identifies `CALI2...` as `DEFOrcl` and `CAFJZQ...` as `USDCOrcl`; only a `Blocked(USDC_SAC)=false` entry was found, with no per-asset breaker entries for the tested XLM/EURC keys. Its `price`, `prices`, and `resolution` exports return `NotImplemented` (contract error 100), so historical price views are unavailable. This is a **confirmed price-availability mismatch / potential liveness issue**, not a confirmed exploit. The newer pool has XLM and EURC reserves with nonzero debt (about $0.62 and $0.36 respectively) and collateral/liability factors of 0.75/0.75 and 0.90/0.90; the indexer still reports prices, which may be cached. The deployed pool WASM exactly matches Blend V1.0.0, whose `load_price` unwraps `lastprice`; direct `get_positions` reads confirm 9 user accounts with XLM/EURC liabilities. This makes the health-check/liquidation liveness risk high-confidence, although no failing state-changing call was submitted. The new YieldBlox pool has only about $668 TVL and $59 debt in this snapshot and does not list USTRY as a reserve.
 
 ### Oracle WASM and TTL inventory
 
@@ -229,7 +224,7 @@ Key WASM hashes:
 | Reflector DEX feed | `CALI2...` | `25fc3060...1a81439` | live | 5 |
 | Incident YieldBlox adapter | `CD74...` | `8cf43882...501cf76` | live | 1 |
 | V2.1 Fixed adapter | `CCVTV...` | `41df0489...42680bfd` | live | 1 |
-| Etherfuse adapter | `CAVRP...` | `65300c00...966ff2` | archived (simulation read does not establish live callability) | 1 |
+| Etherfuse adapter | `CAVRP...` | `65300c00...966ff2` | direct instance read at ledger 66,075,168; earlier API label archived | 1 |
 | Orbit adapter | `CAD2...` | `a71a844e...7ae48cab` | live | 2 |
 
 ## 7. Blend-wide aggregate snapshot
@@ -296,3 +291,17 @@ The adapter instance storage was decoded directly; do not treat all wrappers as 
 - **New YieldBlox custom oracle CBWL...**: DEFOrcl=CALI2... and USDCOrcl=CAFJZQ..., base USDC SAC, decimals=14. No explicit MaxAge or per-asset max_dev fields were found in instance storage; do not assume the 900-second or 600-second settings from other adapters apply.
 
 The underlying CALI2 and CAFJZQ contracts share Reflector v7.1.0 WASM hash 25fc306065cbb9b05461db78ec259802cb916053ba5b3ab911b0a72dd1a81439. CALI2 stores base USDC, resolution=300 seconds, and period=86,400 seconds. The verified Reflector source shows lastprice only resolves the asset index and reads the most recent stored price record; it returns None only when the asset is unsupported or has no retained record. Thus the DEX VWAP/aggregation is upstream/off-chain, not computed by the on-chain price-feed contract itself. Source: https://github.com/reflector-network/reflector-contract/blob/b006d297ac1a11dbf97de5f74b9e45dac1acb14a/oracle/src/price_oracle.rs. Adapter config details are in the decoded Soroban artifact and the cross-pool CSV.
+
+
+## 9. Current USTRY DEX manipulation surface and lending exposure verdict
+
+The 07:54–07:56 Horizon/Soroban snapshots show a materially thin and concentrated USTRY/XLM LP. Its reserves are about 98.28 USTRY and 875.33 XLM, with only 5 trustlines and a 30-bp fee. The spot price implied by the reserves, converted using the contemporaneous XLM/USD feed, is within about 0.083% of the CALI2 USTRY price. The 5-minute LP trade sample is only 0.0505382 USTRY and all trades come from one participant account. A constant-product spot-impact calculation estimates a 10% move at about $5.19 notional, before fees and arbitrage. This is a **high-risk upstream oracle-market surface** if the Reflector DEX aggregation includes this LP; the exact feed venue weighting is not visible in the on-chain feed contract, so this is not proof of a currently exploitable lending attack.
+
+The current lending exposure limits the practical impact in the observed pool set:
+- **CCCC incident pool:** on_ice; USTRY collateral factor 0; residual USTRY debt about 0.2770633; oracle CD74 uses CALI2 with MaxAge=900s and USTRY max_dev=10%. No USTRY collateral leverage remains.
+- **CDMAV Etherfuse pool:** admin_frozen; USTRY collateral/liability factors 0.9; USTRY supply about 506.56 and debt about 3.1023. A supplier has about 463.159 USTRY collateral while borrowing USDC, but the pool is frozen and its CAVRP adapter routes USTRY to CBWUSO (Etherfuse), MaxAge=600s, USTRY max_dev=5%, not to CALI2.
+- **CAE7 Orbit pool:** admin_frozen; USTRY collateral factor 0.9, liability factor 0; USTRY reserve archived; no USTRY borrowers. The two largest suppliers have no liabilities in direct get_positions reads. Its adapter CAD2 routes Stellar assets to CALI2, but no current USTRY-backed borrowing was found.
+
+Therefore, within the 21 pools observed, the DEX-derived USTRY oracle market is economically fragile, but no currently active, borrow-enabled USTRY-collateral pool with outstanding debt was found. The only current USTRY collateral borrowing position is in an admin_frozen pool using the Etherfuse source. This is not a global absence claim because the pool census is incomplete.
+
+Supporting datasets: `data/ustry_cross_pool_exposure_2026-12-19.csv`, `data/ustry_market_liquidity_2026-12-19.csv`, and `data/ustry_lp_spot_impact_estimates_2026-12-19.csv`.
