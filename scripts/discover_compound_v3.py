@@ -33,7 +33,7 @@ def string(h):
  return bytes.fromhex(raw[off*2+64:off*2+64+n*2]).decode("utf-8","replace")
 
 class RPC:
- def __init__(self,urls):self.urls=urls;self.url=None;self.s=requests.Session();self.i=0;self.failures=[]
+ def __init__(self,urls):self.urls=urls;self.url=None;self.s=requests.Session();self.i=0;self.failures=[];self.block_tag="latest"
  def call(self,method,params):
   urls=([self.url] if self.url else [])+[x for x in self.urls if x!=self.url];last=None
   for u in urls:
@@ -65,7 +65,7 @@ class RPC:
    except Exception as e:out.append({"error":str(e)})
   return out
  def ethcall(self,to,sig,args=""):
-  return self.call("eth_call",[{"to":to,"data":data(sig,args)},"latest"])
+  return self.call("eth_call",[{"to":to,"data":data(sig,args)},self.block_tag])
 
 def main():
  ap=argparse.ArgumentParser()
@@ -96,6 +96,7 @@ def main():
     code=rpc.call("eth_getCode",[comet,"latest"])
     if not code or code=="0x":raise ValueError("Comet address has no code")
     block=rpc.call("eth_getBlockByNumber",["latest",False]);bn=int(block["number"],16);bt=int(block["timestamp"],16)
+    rpc.block_tag=hex(bn)
     base=address(rpc.ethcall(comet,"baseToken()"))
     base_feed=address(rpc.ethcall(comet,"baseTokenPriceFeed()"))
     n=word(rpc.ethcall(comet,"numAssets()"))
