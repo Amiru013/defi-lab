@@ -1,0 +1,5 @@
+component_role,blend_version,network,address,description,evidence_status,source,verification_needed
+pool_factory,V2.1,Stellar Mainnet,CACUXRNBUF7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL,Blend V2.1 pool factory,official-deployment-docs,https://docs.blend.capital/mainnet-deployments,Enumerate all deploy events independently
+backstop,V2.1,Stellar Mainnet,CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ,Blend V2.1 backstop,official-deployment-docs,https://docs.blend.capital/mainnet-deployments,Read storage and verify configured factory and LP token
+lending_pool,V2.1,Stellar Mainnet,CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO,Fixed V2.1 lending pool,community-deployment-report,https://github.com/blend-capital/blend-contracts-v2/discussions/64,Verify current status reserves oracle and positions
+comet_lp_pool,V2.1,Stellar Mainnet,CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE,BLND-USDC Comet V1.1 LP used as V2.1 backstop asset,official-deployment-docs,https://docs.blend.capital/mainnet-deployments,Verify deployed WASM hash token balances LP supply and backstop holdings
