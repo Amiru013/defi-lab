@@ -52,10 +52,15 @@ class RPC:
    chunk=addresses[start:start+100]
    try:
     result=self.call("getMultipleAccounts",[chunk,{"encoding":"base64","commitment":"finalized"}])
-    for address,value in zip(chunk,result.get("value",[])):out[address]=value
+    for address,value in zip(chunk,result.get("value",[])):
+     if value is not None:value=dict(value);value["_context_slot"]=result.get("context",{}).get("slot")
+     out[address]=value
    except Exception as e:
     for address in chunk:
-     try:out[address]=self.call("getAccountInfo",[address,{"encoding":"base64","commitment":"finalized"}]).get("value")
+     try:
+      result=self.call("getAccountInfo",[address,{"encoding":"base64","commitment":"finalized"}]);value=result.get("value")
+      if value is not None:value=dict(value);value["_context_slot"]=result.get("context",{}).get("slot")
+      out[address]=value
      except Exception as ee:out[address]={"error":str(ee)}
   return out
 def b58encode(raw):
@@ -69,7 +74,7 @@ def decode_account(address,value):
  raw=base64.b64decode(value["data"][0]) if value.get("data") else b""
  owner=value.get("owner");is_token=owner in TOKEN_PROGRAMS
  out={"address":address,"exists":True,"owner":owner,"owner_type":TOKEN_PROGRAMS.get(owner,ORACLE_PROGRAMS.get(owner,"other")),
-  "lamports":value.get("lamports"),"executable":value.get("executable"),"rent_epoch":value.get("rentEpoch"),
+  "lamports":value.get("lamports"),"executable":value.get("executable"),"rent_epoch":value.get("rentEpoch"),"context_slot":value.get("_context_slot"),
   "data_length":len(raw),"data_sha256":hashlib.sha256(raw).hexdigest() if raw else None,
   "is_spl_mint_layout_candidate":bool(is_token and len(raw)==82),
   "mint_decimals":raw[44] if is_token and len(raw)==82 else None,
@@ -155,7 +160,7 @@ def main():
    balances[side]={"amount":amount,"decimals":dec,
     "ui_amount":(int(amount)/(10**dec)) if amount is not None and dec is not None else None,
     "vault_owner":vinfo.get("owner"),"vault_state":vinfo.get("token_account_state")}
-  whirlpool_details.append({"pool_account":w["address"],"tick_spacing":w.get("whirlpool_tick_spacing"),
+  whirlpool_details.append({"pool_account":w["address"],"context_slot":w.get("context_slot"),"tick_spacing":w.get("whirlpool_tick_spacing"),
    "fee_rate":w.get("whirlpool_fee_rate"),"liquidity_raw":w.get("whirlpool_liquidity_raw"),
    "sqrt_price_x64":w.get("whirlpool_sqrt_price_x64"),"tick_current_index":w.get("whirlpool_tick_current_index"),
    "token_mint_a":w["whirlpool_token_mint_a"],"token_a_decimals":da,
