@@ -1,7 +1,7 @@
 # Stellar Oracle Risk Triage: YieldBlox DAO, Blend V2, Reflector
 
 **Snapshot date:** 2026-12-19  
-**Status:** Preliminary, source-backed; on-chain verification pending  
+**Status:** Preliminary, source-backed, with read-only on-chain configuration and price verification; current exploitability not established  
 **Scope:** Read-only research. No live transaction or manipulation testing.
 
 ## Executive summary
@@ -146,13 +146,28 @@ A read-only collector has been added at `scripts/blend_pool_snapshot.py`. It que
 
 ## Live snapshot update — 2026-12-19
 
-The latest read-only snapshot and residual attacker-offer investigation are documented in [USTRY live oracle and market forensics](ustry-live-oracle-market-2026-12-19.md). The collector now records pool/reserve/asset data, oracle WASM hashes and code history, latest indexed oracle observations, and Horizon order-book offers/trades. Key result: attacker offer `1824788980` remains open at `106.7372828` USDC/USTRY with `1.1684309` USTRY remaining; its single historical fill maps to BlockSec Tx 2. The affected YieldBlox pool is currently `on_ice` and its USTRY collateral factor is zero. Current pool inventory is still incomplete, and the adapter's on-chain `oracles` / `asset_configs` storage remains the next verification target.
+The latest read-only snapshot and residual attacker-offer investigation are documented in [USTRY live oracle and market forensics](ustry-live-oracle-market-2026-12-19.md). The collector now records pool/reserve/asset data, oracle WASM hashes and code history, latest indexed oracle observations, and Horizon order-book offers/trades. Key result: attacker offer `1824788980` remains open at `106.7372828` USDC/USTRY with `1.1684309` USTRY remaining; its single historical fill maps to BlockSec Tx 2. The affected YieldBlox pool is currently `on_ice` and its USTRY collateral factor is zero. Current pool inventory remains incomplete, but the affected adapter's on-chain oracles, asset_configs, max_age, and per-asset max_dev have now been read directly. The residual offer is still not evidence of a profitable current attack.
 
 
 ## On-chain oracle configuration verified — 2026-12-19
 
 The Soroban read-only simulation now reads the affected YieldBlox adapter's storage directly. Adapter `CD74...` has exactly one underlying source, Reflector DEX `CALI2...`, resolution 300s, `max_age=900s`, base USDC SAC, and USTRY `max_dev=10` with `oracle_index=0`. The deployed YieldBlox fork source shows that for `0 < max_dev < 100`, it requests four prices but compares only the newest two and returns the newest price if the strict deviation bound passes; it does not average the records. With `max_dev=0` or `>=100`, the deviation check is bypassed. This is consistent with the historical two-window manipulation explanation, but the affected pool is now `on_ice` and USTRY collateral factor is zero.
 
-The V2.1 Fixed adapter `CCVTV...` has one Reflector CEX source `CAFJZQ...`, `max_age=900s`, XLM `max_dev=60`, USDC/EURC `max_dev=20`. Etherfuse's frozen USTRY pool adapter `CAVRP...` has archived last-known storage listing two sources, USTRY `max_dev=5` on source index 0, and `max_age=600s`; the stored values are not proof of current callability, and its code semantics remain source-unverified. The newer YieldBlox oracle `CBWL56...` is a distinct circuit-breaker-style build with `CircuitBreakerStatus`, `CircuitBreakerTimeout`, and `Blocked` storage keys; its per-asset source configuration still needs further decoding.
+The V2.1 Fixed adapter `CCVTV...` has one Reflector CEX source `CAFJZQ...`, `max_age=900s`, XLM `max_dev=60`, USDC/EURC `max_dev=20`. Etherfuse's frozen USTRY pool adapter `CAVRP...` has archived last-known storage listing two sources, USTRY `max_dev=5` on source index 0, and `max_age=600s`; the stored values are not proof of current callability, and its code semantics remain source-unverified. The newer YieldBlox oracle CBWL56... is a distinct circuit-breaker-style build. Direct contract-instance storage confirms DEFOrcl=CALI2... (Reflector DEX) and USDCOrcl=CAFJZQ... (Reflector external CEX/DEX), with USDC SAC as base and 14 decimals. Its lastprice returns None for XLM and EURC even though those exact assets are listed by assets() and CALI2 returns current prices for them; USTRY and AQUA work. Only Blocked(USDC_SAC)=false was found, with no per-asset breaker entries for XLM/EURC. Its price, prices, and resolution views return NotImplemented. The newer YieldBlox pool has nonzero XLM/EURC debt, so this is a confirmed price-availability mismatch and potential liveness issue, not a confirmed exploit. A pool-context simulation is still required to prove whether borrowing/liquidation actually fails.
 
 Detailed results, current market depth, the residual attacker offer, pool reserve configs, WASM hashes, and reproducibility links are in [USTRY live oracle and market forensics](ustry-live-oracle-market-2026-12-19.md). Source code references: [YieldBlox oracle aggregator](https://github.com/yieldblox/oracle-aggregator/blob/main/src/price_data.rs), [Blend oracle aggregator](https://github.com/blend-capital/oracle-aggregator/blob/main/src/price_data.rs), and [StellarIndex WASM/source mapping](https://github.com/Stellar-Index/StellarIndex/blob/main/docs/operations/wasm-audits/oracle-aggregator.md).
+
+## Newer YieldBlox custom-oracle availability mismatch — 2026-12-19
+
+The newer YieldBlox pool CBP7... uses custom oracle CBWL56.... The contract instance storage was decoded through read-only getLedgerEntries:
+
+- DEFOrcl=CALI2... (Reflector DEX, base USDC SAC).
+- USDCOrcl=CAFJZQ... (Reflector external CEX/DEX).
+- Base = USDC SAC; decimals = 14; initialized = true.
+- The oracle assets() list includes the exact pool reserve keys for XLM, EURC, USDC, and AQUA.
+- At 07:30 UTC, direct CALI2 lastprice returned XLM = 0.12116620477555 USDC and EURC = 1.06598085043631 USDC. The custom CBWL lastprice returned None for both XLM and EURC, while USTRY and the correctly keyed AQUA returned prices matching CALI2. USDC is the base asset, so None is expected there.
+- The pool snapshot reports nonzero XLM and EURC debt (approximately $0.62 and $0.36) and collateral/liability factors of 0.75/0.75 and 0.90/0.90. The indexer still reports reserve prices; these may be cached and do not prove the oracle view is currently returning them.
+- Only Blocked(USDC_SAC)=false was found among the queried storage keys. No per-asset AssetConfig, CircuitBreakerStatus, CircuitBreakerTimeout, or Blocked entries were found for XLM/EURC in persistent or temporary storage. This does not reveal why the custom oracle returns None.
+- The custom oracle price, prices, and resolution exports return NotImplemented (contract error 100), so historical price views are unavailable. The exact breaker/asset-routing logic remains source-unverified because WASM verification failed for missing source_repo and source_rev metadata.
+
+This is a **confirmed oracle price-availability mismatch** and a **potential pool liveness issue**. It is not proof of an exploitable price manipulation or of a failed liquidation. Next step is a read-only pool-context simulation for the XLM/EURC reserve paths, plus a source-level or bytecode-level explanation of the custom oracle's None behavior. Detailed per-asset evidence is in data/cbwl_price_availability_2026-12-19.csv and data/ustry_oracle_prices_2026-12-19.csv.
