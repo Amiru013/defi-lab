@@ -108,7 +108,7 @@ def main():
 
             markets = con.execute("""SELECT market_uid,network,protocol,market_name,market_id,
               market_address,oracle_address,oracle_dependency_complete,oracle_dependency_notes,
-              underlying_price_sources,extras_json FROM buff_markets""").fetchall()
+              verification_status,underlying_price_sources,extras_json FROM buff_markets""").fetchall()
 
             node_count = 0
             edge_count = 0
@@ -136,7 +136,7 @@ def main():
 
             for row in markets:
                 (muid,network,protocol,mname,mid,maddr,oracle,dep_flag,dep_notes,
-                 price_sources_raw,extras_raw) = row
+                 verification_status,price_sources_raw,extras_raw) = row
                 extras = json_load(extras_raw) or {}
                 price_sources = json_load(price_sources_raw) or []
                 dep = dep_rows.get(muid,{})
@@ -146,13 +146,16 @@ def main():
 
                 market_label = mname or mid or muid
                 market_addr = maddr or mid or muid
-                mk = add_node(muid,"market","market",market_addr,market_label,True,
-                              {"network":network,"protocol":protocol,"market_id":mid})
+                market_verified = bool(extras.get("onchain_params_match")) or "onchain" in str(verification_status or "").lower()
+                mk = add_node(muid,"market","market",market_addr,market_label,market_verified,
+                              {"network":network,"protocol":protocol,"market_id":mid,"verification_status":verification_status})
                 if not oracle:
                     graph_summary.append((muid,int(bool(dep_flag)),"incomplete",1,0,1,dep_notes or "missing oracle"))
                     continue
-                ok = add_node(muid,"oracle","price_oracle",oracle,oracle,True,
-                              {"oracle_dependency_flag":bool(dep_flag),"notes":dep_notes})
+                source_meta = (extras.get("oracle_resolution_round2") or {}).get("source") or {}
+                oracle_verified = bool(source_meta.get("has_source")) or source_meta.get("match") in ("exact_match","match")
+                ok = add_node(muid,"oracle","price_oracle",oracle,oracle,oracle_verified,
+                              {"oracle_dependency_flag":bool(dep_flag),"notes":dep_notes,"source":source_meta})
                 add_edge(muid,mk,ok,"uses_oracle",0,{"source":"buff_markets.oracle_address"})
 
                 unresolved = 0
@@ -168,7 +171,7 @@ def main():
                     add_edge(muid,ok,vk,"reads_vault_conversion",1,{"role":v.get("role")})
                     asset=v.get("asset")
                     if asset:
-                        ak=add_node(muid,"underlying_asset","vault_asset",asset,asset,v.get("has_code"),
+                        ak=add_node(muid,"underlying_asset","vault_asset",asset,asset,None,
                                     {"source":"vault.asset","vault":address})
                         add_edge(muid,vk,ak,"vault_asset",2,{"asset":asset})
                     else:
@@ -181,7 +184,7 @@ def main():
                         unresolved += 1
                         continue
                     fk=add_node(muid,"price_feed",feed.get("role"),address,
-                                feed.get("description") or feed.get("role"),True,
+                                feed.get("description") or feed.get("role"),None,
                                 {"feed":feed,"source":"markets.underlying_price_sources"})
                     feed_by_address[address.lower()]=fk
                     add_edge(muid,ok,fk,"reads_price_feed",1,{"role":feed.get("role")})
@@ -216,9 +219,10 @@ def main():
 
                 node_n=con.execute("SELECT COUNT(*) FROM buff_oracle_dependency_nodes_v2 WHERE market_uid=?",(muid,)).fetchone()[0]
                 edge_n=con.execute("SELECT COUNT(*) FROM buff_oracle_dependency_edges_v2 WHERE market_uid=?",(muid,)).fetchone()[0]
+                has_sources = bool(feed_by_address) or bool(vaults)
                 if unresolved:
                     status="partial"
-                elif edge_n <= 1:
+                elif not has_sources:
                     status="incomplete"
                 else:
                     status="direct_dependencies_reconstructed"
@@ -229,6 +233,8 @@ def main():
               [(muid,flag,status,nodes,edges,unresolved,notes,imported_at)
                for muid,flag,status,nodes,edges,unresolved,notes in graph_summary])
             graph_market_count = len(graph_summary)
+            node_count = con.execute("SELECT COUNT(*) FROM buff_oracle_dependency_nodes_v2").fetchone()[0]
+            edge_count = con.execute("SELECT COUNT(*) FROM buff_oracle_dependency_edges_v2").fetchone()[0]
 
             # Import the exported top-priority shortlist as a separate snapshot table.
             priority_member = "reports/priority_markets.csv"
