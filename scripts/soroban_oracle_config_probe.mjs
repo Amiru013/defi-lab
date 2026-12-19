@@ -116,6 +116,12 @@ const CALLS_BY_ROLE = {
     call("max_age", "max_age"), call("base", "base"), call("decimals", "decimals"),
     call("assets", "assets"), call("lastprice[USTRY]", "lastprice", [assetScVal(USTRY)]),
   ],
+  Blend_V2_1_Fixed_pool: [
+    call("get_config", "get_config"), call("get_reserve_list", "get_reserve_list"),
+    call("get_reserve[XLM]", "get_reserve", [new Address("CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA").toScVal()]),
+    call("get_reserve[USDC]", "get_reserve", [new Address("CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75").toScVal()]),
+    call("get_reserve[EURC]", "get_reserve", [new Address("CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV").toScVal()]),
+  ],
   Blend_V2_1_Fixed_oracle: [
     call("oracles", "oracles"), call("asset_configs", "asset_configs"),
     call("max_age", "max_age"), call("base", "base"), call("decimals", "decimals"),
