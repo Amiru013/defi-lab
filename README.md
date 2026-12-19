@@ -118,3 +118,12 @@ Key correction: the SQLite snapshot confirms 607 oracle-dependency-complete mark
 
 - Old/new sUSDS/USDT market and migration-bot review: [research/morpho-susds-usdt-migration-and-oracle-2026-12-19.md](research/morpho-susds-usdt-migration-and-oracle-2026-12-19.md)
 - Old/new market comparison: [data/morpho_susds_usdt_old_new_2026-12-19.csv](data/morpho_susds_usdt_old_new_2026-12-19.csv)
+
+
+### Phase 39 — Raw Buff package intake and database reconciliation (2026-12-19)
+
+- Detailed intake, scope, limitations and research candidates: [research/phase39-buff-dataset-intake-2026-12-19.md](research/phase39-buff-dataset-intake-2026-12-19.md)
+- Protocol-level structured snapshot from the supplied SQLite database: [data/phase39-buff-db-snapshot-2026-12-19.csv](data/phase39-buff-db-snapshot-2026-12-19.csv)
+- Archive SHA-256, file counts and SQLite table inventory: [data/phase39-buff-archive-manifest-2026-12-19.json](data/phase39-buff-archive-manifest-2026-12-19.json)
+
+The supplied database and coverage CSV confirm **607** oracle-dependency-complete records (not 443); 443 is the pre-Round-2 figure retained in the opening report text. The original ZIP binaries are not stored in this Git commit; their SHA-256 hashes and package inventory are recorded in the manifest.
