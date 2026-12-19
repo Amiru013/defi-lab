@@ -85,6 +85,11 @@ const CALLS_BY_ROLE = {
     call("get_positions[USTRY_supplier_2]", "get_positions", [new Address("CA3SO5RRKOONAPWVR5XY6CMOYZGN4M4QKVIGX5DFRIIJUJW2SFSELBXL").toScVal()]),
     call("get_positions[USTRY_supplier_3]", "get_positions", [new Address("GC2YM7ZWTKJ7STL272N2VESSRCEANUERDNTYNWDPMQHGTZLY2MC2UIXE").toScVal()]),
   ],
+  Orbit_other_source: [
+    call("lastprice[USD]", "lastprice", [assetScVal({ kind: "Other", value: "USD" })]),
+    call("lastprice[MXN]", "lastprice", [assetScVal({ kind: "Other", value: "MXN" })]),
+    call("lastprice[BRL]", "lastprice", [assetScVal({ kind: "Other", value: "BRL" })]),
+  ],
   Orbit_USTRY_pool: [
     call("get_positions[USTRY_supplier_1]", "get_positions", [new Address("GCTDHRMLMYROIUJKVXZ2VOV6OC37UX6LUPX44CIBQQ2HX3FPHNL3SEK2").toScVal()]),
     call("get_positions[USTRY_supplier_2]", "get_positions", [new Address("GAETN3MSNJDPK62CJ6JVOUNOD63RJN3HWHVLZLJMQXN7RJEMZPJ3SZ6X").toScVal()]),
