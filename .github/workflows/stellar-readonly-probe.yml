@@ -1,6 +1,14 @@
 name: Stellar read-only market and Blend pool probes
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/stellar_horizon_probe.py"
+      - "scripts/blend_pool_snapshot.py"
+      - "data/blend_v2_legacy_pools.csv"
+      - "data/blend_v2_1_components.csv"
+      - ".github/workflows/stellar-readonly-probe.yml"
   workflow_dispatch:
     inputs:
       asset_code:
