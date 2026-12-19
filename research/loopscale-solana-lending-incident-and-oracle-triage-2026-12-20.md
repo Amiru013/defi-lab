@@ -1,6 +1,6 @@
 # Loopscale Solana Lending — Incident, Oracle and Vault-Risk Triage
 **Research date:** 2026-12-20  
-**Status:** high-priority candidate; public-source triage complete and core/BEAM executable program accounts independently confirmed on Solana Mainnet. ProgramData upgrade-authority decoding is queued.  
+**Status:** high-priority candidate; public-source triage complete, core/BEAM executable program accounts independently confirmed on Solana Mainnet, and Loopscale's public legacy asset/oracle registry extracted for read-only account verification. ProgramData upgrade-authority decoding and current loan-to-market binding remain queued.  
 **Scope:** defensive review of public documentation and incident statements. No live transaction, market manipulation, or state change was performed.
 
 ## Executive summary
@@ -9,7 +9,7 @@ Loopscale is an order-book-based Solana lending protocol with curated vaults. It
 2. It had a public security incident in November 2026 affecting the SOL and USDC Genesis Vaults. The protocol described one path involving a collateral asset-pricing configuration mismatch and another involving an abnormal-rate loan affecting vault NAV/redemption accounting.
 3. Its vault architecture can route idle liquidity into external variable-rate lending protocols (currently described in its documentation as Marginfi), adding a dependency beyond the core order-book program.
 
-The protocol stated that affected vaults were made whole and no user deposits incurred losses. It reported restoration of deposits, withdrawals and loan management on November 7. A December 3 public update separately said the Hylo USDC and hyUSD vaults were paused as a precaution while the Hylo team investigated, while other Loopscale markets and vaults continued operating normally. These are protocol-reported statements and should be independently reconciled against on-chain state.
+The protocol stated that affected vaults were made whole and no user deposits incurred losses. It reported restoration of deposits, withdrawals and loan management on November 7. A December 11 public update said the Hylo USDC and hyUSD vaults were paused while Hylo investigated unusual activity; Loopscale said the pause would remain until more information was available and that other markets and vaults continued operating normally. A December 16 Loopscale post announced a new SMB Leverage vault, but that does not establish that the two Hylo vaults had reopened. These are protocol-reported statements and should be independently reconciled against on-chain state.
 
 ## Architecture and risk surface
 ### Core lending model
@@ -22,6 +22,20 @@ Official documentation states that:
 - Curators can enable Optimized Liquidity, which routes idle capital to external variable-rate lending protocols (the documentation names Marginfi).
 - A liquidity buffer supports instant withdrawals; if liquidity is low, a withdrawal queue or fee may apply.
 - Vault LP positions for Genesis vaults may themselves be used as collateral.
+
+### Published asset/oracle registry
+
+Loopscale's public legacy documentation publishes separate principal and collateral asset tables. The principal table lists USDC, USDT, SOL, EURC, BONK and WEN with oracle account addresses. The collateral table publishes asset-specific LTV, liquidation-ratio and oracle fields for a much wider set, including SOL, stablecoins, WEN, JitoSOL, JTO, mSOL, bSOL, JUP, wrapped BTC/ETH, Pyth, Wormhole W, WIF, RLB, BONK, wstETH, Orca and numerous liquid-staking derivatives and LP tokens. This is a useful candidate registry, not a verified live market inventory: the documentation is from the legacy docs repository and may be stale.
+
+The risk-management documentation states that each loan may have principal and collateral pricing oracles selected in the initial order, while the connected oracle set is determined by the Loopscale team. The docs also explicitly warn that manipulated or incorrect oracle inputs can cause premature liquidations or bad debt. This makes the per-loan binding between asset mint, order terms, oracle account and actual deployed oracle program a critical verification target.
+
+A new read-only script, scripts/probe_loopscale_oracle_registry.py, parses these published tables, probes each oracle and mint account at Solana finalized commitment, records account owner/data length/executable status, and flags cases where the documented oracle address is identical to the SPL token mint. It does not yet decode Pyth/Switchboard/BEAM payloads or prove that a documented mapping is still active.
+
+### December 11, 2026 Hylo collateral event
+
+A December 13 report says the December 11 Hylo Earn Pool incident burned 9,863,670 hyUSD; the pool balance reportedly fell from about 12.66 million to 2.89 million hyUSD, approximately 78% gross reduction. The affected Loopscale Hylo USDC Vault accepted eHYUSD shares and related Hylo positions as collateral for USDC loans. Loopscale paused its Hylo USDC and hyUSD vaults while Hylo investigated. The available reporting says the other Loopscale markets/vaults continued operating normally at that time and provides no current loan-by-collateral breakdown, collateral valuations or liquidation recoveries.
+
+This is a current collateral/NAV dependency risk, not proof of an oracle code defect. The economic transmission path is conditional: loss in the underlying Hylo pool can reduce the backing value of eHYUSD shares; if those shares collateralize outstanding USDC loans, borrower health and liquidation recovery can deteriorate. Whether this creates bad debt depends on active loan balances, share redemption mechanics, liquidation execution and recoveries, none of which are yet independently quantified.
 
 ### Defensive control priorities
 1. **Asset identity and price binding:** ensure collateral mint, collateral identifier, oracle feed and loan-market configuration are bound to the same asset. Reject mismatched asset identifiers and stale or ambiguous mappings.
@@ -50,15 +64,20 @@ Candidate addresses queued for read-only Solana RPC checks:
 The addresses were initially drawn from public protocol/security research and program directories, then independently read through Solana Mainnet RPC at slot 483560077 (core) and 483560078 (BEAM). Both accounts were found, marked executable, owned by `BPFLoaderUpgradeab1e11111111111111111111111`, and had 36-byte Program account data. This verifies deployed executable program accounts, not the current lending-market state or the oracle's configured price sources. The next automated run decodes the associated ProgramData accounts to record deployment slot and upgrade authority. Follow-up work must inspect the deployed BEAM configuration and price mappings.
 
 ## Current classification
-- **Confirmed from public protocol statements:** November 2026 incident, two described classes of accounting/configuration failure, temporary pause, stated restoration on November 7, and December 3 Hylo vault pause.
+- **Confirmed from public protocol statements:** November 2026 incident, two described classes of accounting/configuration failure, temporary pause, stated restoration on November 7, and December 11 Hylo USDC/hyUSD vault pause.
 - **Confirmed from official documentation:** order-book model, curator-set collateral/loan terms, vault allocation, liquidity-buffer behavior, and optional external idle-capital deployment.
 - **Confirmed on-chain:** core and BEAM executable program accounts exist and are owned by the upgradeable BPF loader.
-- **Pending on-chain verification:** ProgramData upgrade authority, current vault accounts, active market state, current oracle configuration and actual price-source mappings.
+- **Pending on-chain verification:** ProgramData upgrade authority, current vault accounts, active market state, current oracle configuration and actual price-source mappings; the newly parsed legacy asset/oracle registry account probes are also pending.
 - **Not established:** current exploitable weakness, unremediated incident path, current user loss, or a profitable attack path.
 
 ## References
 - Loopscale docs — Vaults: https://docs.loopscale.com/using-loopscale/earn
 - Loopscale docs — Advanced Lending: https://docs.loopscale.com/using-loopscale/advanced-lend
+- Legacy asset/oracle registry: https://github.com/LoopscaleLabs/legacy-docs/blob/18e13425320bbf57f00bd76ec341b3ec7f43729f/docs/concepts/loopscale/asset-parameters.md
+- Legacy risk management/oracle policy: https://github.com/LoopscaleLabs/legacy-docs/blob/18e13425320bbf57f00bd76ec341b3ec7f43729f/docs/concepts/loopscale/risk-management.md
+- Loopscale public IDL repository: https://github.com/LoopscaleLabs/jpeg-idls
+- Loopscale Dec 11 Hylo pause statement: https://www.teapawt.org/loopscale
+- Dec 11 Hylo Earn Pool event coverage and collateral context: https://www.cropty.io/wallets/news/loopscale-pauses-two-hylo-vaults-after-earn-pool-attack
 - Loopscale public program repository: https://github.com/LoopscaleLabs/loopscale-program-library
 - Loopscale core program candidate: `1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78`
 - Loopscale BEAM oracle candidate: `beamVVkNmKeXcuZ6zLpC9eM5YgVyAn4Z9xdPrz3gCW2`
