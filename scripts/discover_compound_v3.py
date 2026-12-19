@@ -100,6 +100,7 @@ def main():
    try:
     code=rpc.call("eth_getCode",[comet,"latest"])
     if not code or code=="0x":raise ValueError("Comet address has no code")
+    comet_code_bytes=bytes.fromhex(code[2:])
     block=rpc.call("eth_getBlockByNumber",["latest",False]);bn=int(block["number"],16);bt=int(block["timestamp"],16)
     rpc.block_tag=hex(bn)
     base=address(rpc.ethcall(comet,"baseToken()"))
@@ -181,7 +182,8 @@ def main():
     base_usd=(base_price/1e8) if base_price is not None else None
     scale=10**base_dec
     market_row={"network":net,"chain_id":cid,"chain_name":cname,"market_name":market_name,"comet":comet,
-      "base_token":base,"base_symbol":base_sym,"base_decimals":base_dec,"base_price_feed":base_feed,
+      "comet_code_size_bytes":len(comet_code_bytes),"comet_code_sha256":hashlib.sha256(comet_code_bytes).hexdigest(),
+      "block_hash":block.get("hash"),"base_token":base,"base_symbol":base_sym,"base_decimals":base_dec,"base_price_feed":base_feed,
       "base_price_raw":base_price,"base_price_usd":base_usd,
       "total_supply_base":str(total_supply),"total_borrow_base":str(total_borrow),
       "total_supply_usd":total_supply/scale*base_usd if base_usd else None,
