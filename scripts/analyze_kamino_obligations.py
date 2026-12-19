@@ -214,7 +214,8 @@ def main():
         debt_reconcile=abs(calc_debt-debt_total)/max(debt_total,Decimal("1"))
         unhealthy_reconcile=abs(calc_unhealthy-unhealthy)/max(unhealthy,Decimal("1"))
         position={k:v for k,v in ob.items() if k not in ("owner","deposits","borrows")}
-        position.update({"stable_collateral_value_usd":str(stable_collateral_value),
+        model_valid=(debt_reconcile<=Decimal("0.01") and unhealthy_reconcile<=Decimal("0.01"))
+        position.update({"scenario_model_valid":model_valid,"stable_collateral_value_usd":str(stable_collateral_value),
           "stable_debt_adjusted_value_usd":str(stable_debt_value),
           "calculated_debt_usd":str(calc_debt),"calculated_unhealthy_value_usd":str(calc_unhealthy),
           "debt_reconciliation_error_pct":str(debt_reconcile*100),
@@ -256,13 +257,14 @@ def main():
                     affected_debt+=value
                 protocol_hf=protocol_unhealthy/protocol_debt if protocol_debt>0 else None
                 economic_hf=economic_unhealthy/economic_debt if economic_debt>0 else None
-                missed=bool(economic_hf is not None and protocol_hf is not None and economic_hf<1 and protocol_hf>=1)
-                deficit=max(Decimal(0),economic_debt-economic_unhealthy)
+                missed=bool(model_valid and economic_hf is not None and protocol_hf is not None and economic_hf<1 and protocol_hf>=1) if model_valid else None
+                deficit=max(Decimal(0),economic_debt-economic_unhealthy) if model_valid else None
                 scenario_rows.append({"obligation":ob["obligation"],"scenario":scenario_name,
                   "scenario_true_price":str(scenario),"affected_collateral_value_usd":str(affected_collateral),
                   "affected_debt_value_usd":str(affected_debt),"protocol_hf_with_floor":str(protocol_hf) if protocol_hf is not None else None,
                   "economic_hf_at_true_price":str(economic_hf) if economic_hf is not None else None,
-                  "missed_liquidation_under_floor":missed,"economic_unhealthy_deficit_usd":str(deficit),
+                  "scenario_model_valid":model_valid,"missed_liquidation_under_floor":missed,
+                  "economic_unhealthy_deficit_usd":str(deficit) if deficit is not None else None,
                   "current_hf":ob["health_factor"],"elevation_group":ob["elevation_group"]})
     # API-side aggregate debt exposure by collateral reserve (independent fallback/cross-check).
     api_exposure=[]
@@ -353,9 +355,11 @@ def main():
     for scenario in sorted(set(x["scenario"] for x in scenario_rows)):
         rows=[x for x in scenario_rows if x["scenario"]==scenario]
         summary["scenario_summary"].append({"scenario":scenario,"positions":len(rows),
-          "missed_liquidation_positions":sum(x["missed_liquidation_under_floor"] for x in rows),
-          "gross_unhealthy_deficit_usd":str(sum((Decimal(x["economic_unhealthy_deficit_usd"]) for x in rows),Decimal(0))),
-          "max_economic_deficit_usd":str(max((Decimal(x["economic_unhealthy_deficit_usd"]) for x in rows),default=Decimal(0)))})
+          "valid_positions":sum(x["scenario_model_valid"] for x in rows),
+          "invalid_positions":sum(not x["scenario_model_valid"] for x in rows),
+          "missed_liquidation_positions":sum(x["missed_liquidation_under_floor"] is True for x in rows),
+          "gross_unhealthy_deficit_usd":str(sum((Decimal(x["economic_unhealthy_deficit_usd"]) for x in rows if x["economic_unhealthy_deficit_usd"] is not None),Decimal(0))),
+          "max_economic_deficit_usd":str(max((Decimal(x["economic_unhealthy_deficit_usd"]) for x in rows if x["economic_unhealthy_deficit_usd"] is not None),default=Decimal(0)))})
     (out/"kamino_obligations_snapshot.json").write_text(json.dumps(summary,indent=2),encoding="utf-8")
     print(json.dumps(summary,indent=2))
     return 0 if obligations else 1
