@@ -118,3 +118,12 @@ Blend's own technical documentation says the emitter points to the backstop, the
 - The collector must record provider, endpoint, query time, ledger range, HTTP/RPC status, and whether a result is complete or retention-limited. If one provider fails, continue with another configured provider and preserve the error in the output.
 
 Sources: https://stellar.expert/api-docs (API access and endpoint pricing); https://stellar.expert/api-docs/contract-api/queryContractEvents (contract events endpoint marked Paid); https://github.com/stellar/ecosystem-resources/blob/main/infrastructure/README.md (public RPC/Horizon endpoint guidance); https://www.alchemy.com/docs/chains/stellar/stellar-api-endpoints/get-events (bounded recent event history behavior).
+
+
+## Legacy Blend V2 pool inventory lead (third-party, 2026-04-30 snapshot)
+
+A public StellarIndex audit note reports nine lifetime `deploy` events from the legacy V2 factory as of 2026-04-30 and lists the resulting pool addresses and deployment timestamps. The incident pool `CCCCIQ...` is among them. This is a valuable starting index, **not a current inventory** and not an independent verification by this project. The complete reported list is stored in `data/blend_v2_legacy_pools.csv`.
+
+The same note explains that the factory's `deploy()` event carries the deployed pool address and that historical event enumeration is needed because the factory has no pool-list view function. It also notes public Soroban RPC event retention is too short for the factory's full history, while StellarExpert historical contract-event API is paid. Source: https://github.com/Stellar-Index/StellarIndex/blob/main/docs/operations/wasm-audits/blend.md .
+
+**Important version boundary:** this nine-pool list is for legacy V2 factory `CDSYO...` only. It must not be used as the V2.1 pool list. V2.1 factory `CACUX...` needs its own independent event inventory.
