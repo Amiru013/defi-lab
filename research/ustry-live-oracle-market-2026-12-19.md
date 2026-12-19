@@ -149,12 +149,12 @@ The upstream Blend v2.0.0 aggregator also returns the latest accepted price rath
 
 The Soroban simulation returned the stored configuration, but the latest Stellar Index snapshot (ledger watermark 66,074,685) still marks the contract instance archived since ledger 64,970,335. Treat the returned values as last-known archived storage, not proof that the adapter is callable in a normal transaction. A restore transaction would be required before operational use; this research did not attempt one.
 
-- Two configured sources: `CBWUSO...` at index 0 and `CAFJZQ...` at index 1; both cached at 300 seconds and 14 decimals.
+- The last-known archived storage lists two sources: `CBWUSO...` at index 0 and `CAFJZQ...` at index 1; both cached at 300 seconds and 14 decimals.
 - Base asset: USD; output decimals: 14.
-- `max_age = 600` seconds.
-- USTRY uses source index 0 with `max_dev = 5`.
-- XLM uses source index 1 with `max_dev = 10`.
-- USDC uses source index 1 with `max_dev = 5`.
+- Last-known `max_age = 600` seconds.
+- USTRY used source index 0 with `max_dev = 5`.
+- XLM used source index 1 with `max_dev = 10`.
+- USDC used source index 1 with `max_dev = 5`.
 
 The exact implementation semantics of this distinct WASM hash have not yet been source-matched. Do not assume its `max_dev` check is identical to the YieldBlox fork merely because the storage field has the same name.
 
