@@ -1,7 +1,7 @@
 as_of_ledger,price_timestamp_utc,shock_asset,shock_pct,borrower_count,direct_positions_read,health_factor_below_1,gross_collateral_deficit_accounts,total_gross_collateral_deficit_usd,notes
 66076357,2026-12-19T09:35:00Z,XLM,-15,27,27,2,0,0,Two borrowers become liquidatable in static model; no gross collateral deficit
 66076357,2026-12-19T09:35:00Z,XLM,-40,27,27,13,2,90.15,Thirteen borrowers below HF 1; two gross deficits
-66076357,2026-12-19T09:35:00Z,XLM,-60,27,27,15,13,11580.12,Fifteen borrowers below HF 1; thirteen gross deficits; price move is within the 60 percent per-round max_dev boundary
+66076357,2026-12-19T09:35:00Z,XLM,-59.999999999995,27,27,15,13,11580.12,Fifteen borrowers below HF 1; thirteen gross deficits; price move is within the 60 percent per-round max_dev boundary
 66076357,2026-12-19T09:35:00Z,XLM,15,27,27,1,0,0,One XLM-liability borrower becomes liquidatable
 66076357,2026-12-19T09:35:00Z,XLM,40,27,27,1,0,0,One XLM-liability borrower becomes liquidatable
 66076357,2026-12-19T09:35:00Z,XLM,60,27,27,2,1,0.27,Two borrowers below HF 1; one small gross deficit
