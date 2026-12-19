@@ -10,6 +10,7 @@ DOC_URL="https://raw.githubusercontent.com/LoopscaleLabs/legacy-docs/18e13425320
 RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"]
 TOKEN_PROGRAMS={"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA":"spl-token",
  "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb":"token-2022"}
+ORACLE_PROGRAMS={"rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ":"pyth-receiver","FsJ3A3u2vn5cTVofAjvy6y5kwABJAqYWpe4975bi2epH":"pyth-legacy","SW1TCH7qEPTdLsDHRgPuMQjbQxKdH2aBStViMFnt64f":"switchboard-v2","SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY":"sanctum-single-validator","SPMBzsVUuoHA4Jm6KunbsotaahvVikZs1JyTW6iJvbn":"sanctum","SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy":"spl-stake-pool","24Uqj9JCLxUeoC3hGfh5W3s9FM9uCHDS2SG3LYwBpyTi":"meteora-vault","whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc":"orca-whirlpool"}
 HEADERS={"User-Agent":"defi-lab-readonly-research/1.0","Content-Type":"application/json"}
 def now():return datetime.now(timezone.utc).isoformat()
 def parse_registry(md):
@@ -79,7 +80,8 @@ def main():
   o=decoded.get(x["oracle"],{});m=decoded.get(x["mint"],{})
   x.update({"oracle_exists":o.get("exists"),"oracle_owner":o.get("owner"),"oracle_owner_type":o.get("owner_type"),
    "oracle_data_length":o.get("data_length"),"oracle_executable":o.get("executable"),
-   "oracle_equals_mint":x["oracle"]==x["mint"],"oracle_is_token_mint":o.get("is_spl_mint_layout_candidate",False),
+   "asset_address":x["mint"],"asset_account_owner":m.get("owner"),"asset_account_owner_type":m.get("owner_type"),"asset_address_is_spl_mint":m.get("is_spl_mint_layout_candidate",False),
+   "oracle_equals_asset_address":x["oracle"]==x["mint"],"oracle_is_token_mint":o.get("is_spl_mint_layout_candidate",False),
    "mint_exists":m.get("exists"),"mint_owner":m.get("owner"),"mint_owner_type":m.get("owner_type"),
    "mint_decimals":m.get("mint_decimals"),"mint_supply_raw":m.get("mint_supply_raw"),
    "mint_initialized":m.get("mint_initialized"),"retrieved_at":now()})
@@ -102,10 +104,12 @@ def main():
  report={"started_at":started,"completed_at":now(),"source":DOC_URL,"registry_rows":len(rows),
   "principal_rows":sum(x["role"]=="principal" for x in rows),"collateral_rows":sum(x["role"]=="collateral" for x in rows),
   "unique_oracle_accounts":len({x["oracle"] for x in rows}),"unique_token_mints":len({x["mint"] for x in rows}),
-  "oracle_equals_mint_rows":sum(x["oracle_equals_mint"] for x in rows),
+  "oracle_equals_asset_address_rows":sum(x["oracle_equals_asset_address"] for x in rows),
+  "asset_addresses_that_are_not_spl_mint_layout":sum(not x["asset_address_is_spl_mint"] for x in rows),
   "oracle_accounts_found":sum(decoded[x["oracle"]].get("exists") is True for x in rows),
   "oracle_accounts_missing":sum(decoded[x["oracle"]].get("exists") is False for x in rows),
   "oracle_accounts_that_are_spl_mint_layout":sum(bool(decoded[x["oracle"]].get("is_spl_mint_layout_candidate")) for x in rows),
+  "oracle_owner_program_counts":{owner:sum(1 for x in decoded.values() if x.get("owner")==owner) for owner in sorted({x.get("owner") for x in decoded.values() if x.get("owner")})},
   "rpc":rpc.url,"rpc_failures":rpc.failures,
   "limitations":"This is a read-only parse of the public Loopscale asset-parameter documentation and Solana account-owner/layout probe. It does not decode Pyth/Switchboard/BEAM price payloads, establish that every documented asset remains active, or prove that the listed oracle is the live oracle for every loan. Treat documentation as a published configuration list pending current market/account binding."}
  (out/"loopscale_oracle_registry_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
