@@ -15,7 +15,7 @@ reserve,market,reserve_last_update_stale,price_status,price_loaded,price_age_che
 2cDCaQ8jtB9XFrQTgA7t8x8q3guhF1xMofNFaMNmtBbH,3koBPZPPV4Ag4DPWCyTdAVGxzxABWw9vEZ9vX8sjbbM2,0,63,True,True,True,True,True,True,True,True,950,1005,3,0
 2erD9GTGcaQbLsVSQweg3HvMpfKxScmz95raWv8H4iPN,BJnbcRHqvppTyGesLzWASGKnmnF1wq9jZu6ExrjT7wvF,0,63,True,True,True,True,True,True,True,True,985,1001,3,0
 2gFjdQLFaFqTKMv4nFGMAP4bX2F5KAsyiJn8yZQHPKSE,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,0,0,0,0
-2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,0,False,False,False,False,False,False,False,False,98,101,2,0
+2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,98,101,2,0
 2jerdAXR8r2B6z3P7P6VgSiePQX7wqcpbEqdDbm8mgeB,5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua,0,63,True,True,True,True,True,True,True,True,4000,9000,1,0
 2ov3CMqPBYG3jNBmmpXgK9KMW5GmU5GWZNGcwf7w3BC1,DxXdAyU3kCjnyggvHmY5nAwg5cRbbmdyX3npfDMjjMek,0,63,True,True,True,True,True,True,True,True,98,101,2,0
 2qPuTzqVa1mjTvMTXqtTccCo6ybAx8wsAq6S2BEBpCPw,BGMWvDxeo3p4VQMSBmAgP1iDE6jNXEWWS7wDEM1fRH6c,0,63,True,True,True,True,True,True,True,True,98,101,2,0
@@ -83,7 +83,7 @@ reserve,market,reserve_last_update_stale,price_status,price_loaded,price_age_che
 6bR98MJTH68s7eV8ssyBgfuuH5oR2bEt58P9rZPLpBrC,8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr,0,0,False,False,False,False,False,False,False,False,98,101,2,0
 6e8XcrdencrXBjXtTqYkRS63nS36petvzkV3gBf2ezbH,GBJ3bzUiMfwC9ugaF3MM68EXMDyTUb5UryRRAcVjEowd,1,0,False,False,False,False,False,False,False,False,4000,20000,1,0
 6ekGhgbrVyL86SkFUjvoMyVNY4sFrfDbu6KCRhWkTUwS,DxXdAyU3kCjnyggvHmY5nAwg5cRbbmdyX3npfDMjjMek,0,63,True,True,True,True,True,True,True,True,98,101,2,0
-6gTJfuPHEg6uRAijRkMqNc9kan4sVZejKMxmvx2grT1p,H6rHXmXoCQvq8Ue81MqNh7ow5ysPa1dSozwW3PU1dDH6,0,63,True,True,True,True,True,True,True,True,0,0,0,0
+6gTJfuPHEg6uRAijRkMqNc9kan4sVZejKMxmvx2grT1p,H6rHXmXoCQvq8Ue81MqNh7ow5ysPa1dSozwW3PU1dDH6,0,0,False,False,False,False,False,False,False,False,0,0,0,0
 6kmkjcVrp7RfyRBrfCoKbe6Wss3urVaaB1Lez5kSNHd1,47tfyEG9SsdEnUm9cw5kY9BXngQGqu3LBoop9j5uTAv8,0,63,True,True,True,True,True,True,True,True,98,101,2,0
 6nk5K3PiV3EHtW4LLFhfMc1uR4kNwEfibvTdWqxCm6WF,3hd61ZpG35tBwrmDvdmYVJoazC2mjJxHb6rEYEWs4QhH,0,61,True,False,True,True,True,True,False,False,95,110,2,0
 6pazpY4icuXZ5sb2jMWAqdG4TtbUoY1SJ45237Fjht9h,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,98,101,2,0
@@ -144,7 +144,7 @@ AXV5zVP6XnmGpfsJaXkmJK6vfFBYF4K1gNACXc9jVp14,BGMWvDxeo3p4VQMSBmAgP1iDE6jNXEWWS7w
 AYL4LMc4ZCVyq3Z7XPJGWDM4H9PiWjqXAAuuHBEGVR2Z,47tfyEG9SsdEnUm9cw5kY9BXngQGqu3LBoop9j5uTAv8,0,0,False,False,False,False,False,False,False,False,98,101,2,0
 AZJAPDubfJuqzSsdeWQS3EG44nQRpwmKDTG1SKHrEMVy,GMqmFygF5iSm5nkckYU6tieggFcR42SyjkkhK5rswFRs,0,0,False,False,False,False,False,False,False,False,98,105,2,0
 Adk21h55pWks3hymqA6NpRGpfdptFzXeuyRJ2NHaTqHv,7WQeTuLsFrZsgnHW7ddFdNfhfJAViqH4mvcFZPQ5zuQ9,0,63,True,True,True,True,True,True,True,True,98,105,2,0
-ApQkX32ULJUzszZDe986aobLDLMNDoGQK8tRm6oD6SsA,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,98,101,2,0
+ApQkX32ULJUzszZDe986aobLDLMNDoGQK8tRm6oD6SsA,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,0,False,False,False,False,False,False,False,False,98,101,2,0
 Atj6UREVWa7WxbF2EMKNyfmYUY1U1txughe2gjhcPDCo,6WEGfej9B9wjxRs6t4BYpb9iCXd8CpTpJ8fVSNzHCC5y,0,63,True,True,True,True,True,True,True,True,98,101,2,0
 Au2Cg9CNNTX1KfzVhNnpi1ouHX74CwMMBvmSchmqS5ZW,3hd61ZpG35tBwrmDvdmYVJoazC2mjJxHb6rEYEWs4QhH,0,0,False,False,False,False,False,False,False,False,98,101,2,0
 Au5Bn2tzz8pQGZX2beFZhikqakTYfj5Kz7rGinCCu3Km,3EZEy7vBTJ8Q9PWxKwdLVULRdsvVLT51rpBG3gH1TSJ5,0,63,True,True,True,True,True,True,True,True,0,0,0,0
@@ -160,7 +160,7 @@ BQoJXkYHjA8szR6ncD3TptUzoSZXR7aeWqKwfWVehRXX,J21qWrb66pvEYhk24P98JYNHamxGFDcGZB4
 BUTND9T7Ux4KR8RAEgd4WoZwnP7xA279oA1y3iPVcvSh,CqAoLuqWtavaVE8deBjMKe8ZfSt9ghR6Vb8nfsyabyHA,0,63,True,True,True,True,True,True,True,True,100,110,2,0
 BeioefxkyAUqWCJZXUWc9NZRWw6qLJ7QPvyH5Pr3QF4K,4iRHKGsTq3e4uut6e4PfyV9AEbNuXaMu9JaSP378p9qy,0,53,True,False,True,False,True,True,False,False,65000,250000,2,0
 BiSRKTadXSiyTSpiqw9nJge33N32AXewUPY7skFJwMvA,6WEGfej9B9wjxRs6t4BYpb9iCXd8CpTpJ8fVSNzHCC5y,0,63,True,True,True,True,True,True,True,True,98,101,2,0
-BjYjt425msuKSNtf6kMT9dvUWdieXnnYHANYLHKsW77D,JEHjKcf2JhU6sZTsGSAZ31XCMRcQqDkZ5rTB2cFYz7XZ,0,63,True,True,True,True,True,True,True,True,98,101,2,0
+BjYjt425msuKSNtf6kMT9dvUWdieXnnYHANYLHKsW77D,JEHjKcf2JhU6sZTsGSAZ31XCMRcQqDkZ5rTB2cFYz7XZ,0,0,False,False,False,False,False,False,False,False,98,101,2,0
 BjZ3HvRJHTNdQDxvJRCgR97Tsgv5ULZtywbiMmmTXycF,GMqmFygF5iSm5nkckYU6tieggFcR42SyjkkhK5rswFRs,0,0,False,False,False,False,False,False,False,False,98,105,2,0
 BnYNV7TdhwASUab7mQCRhzHvasjp8o8xmmvVtKnPe3Zi,CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw,1,0,False,False,False,False,False,False,False,False,98,105,2,0
 Bpc4kAh29J3YDQUMJJdGdr1zBAhTQjC48R1B8YTWudsi,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,95,101,2,0
@@ -189,17 +189,17 @@ CySzZo6sLLYnnwUvcZRvc9kJnAHPqVzdwwZjxTW3tpcc,B8zJcFyc6qH5BeVthzaptq1hZP4BN9XkS16
 D1ZdZSNfn6nfzEyK6uvFCcRi8SzihnPdYHLtnjBjwxGn,CTthJu49dgPkCgu9TKQProuaQnkHsRPQV33sSJ96vxpG,1,53,True,False,True,False,True,True,False,False,60,110,2,0
 D4c6nsTRjD2Kv7kYEUjtXiw72YKP8a1XHd33g38UpaV8,ByYiZxp8QrdN9qbdtaAiePN8AAr3qvTPppNJDpf5DVJ5,0,63,True,True,True,True,True,True,True,True,90,105,2,0
 D5QSTWhPHBqTbkY3SA7CDvyFAtUJFobytEGCQ6feEZSR,F4Pn9mAvbUazDmWET5yYATTiyLHLaCRTWgGex4tiMXAs,0,63,True,True,True,True,True,True,True,True,0,0,0,0
-D6q6wuQSrifJKZYpR1M8R4YawnLDtDsMmWM1NbBmgJ59,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,0,False,False,False,False,False,False,False,False,98,101,2,0
+D6q6wuQSrifJKZYpR1M8R4YawnLDtDsMmWM1NbBmgJ59,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,98,101,2,0
 DARCdqsV1SjdiLM9d5wLqex49TKrUX6NtuN6vFogrWWQ,9Y7uwXgQ68mGqRtZfuFaP4hc4fxeJ7cE9zTtqTxVhfGU,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 DD4RN8t37nmw7EANW37ejdDEuFz9Tmf3TZTN7jxKsE8i,FteaGMVCLDF4eonrTiQkRQ5kby5ohwCfaMD2mNiPkZL7,0,0,False,False,False,False,False,False,False,False,98,102,2,0
 DD4WL5EPXdumjuCcrxrSJBfmQvkPspNRKu5Ltx2YdvKV,GZVi6AnNEwRQ4Xh3whTds5DkThp3tEs61ErAca9KLX3W,0,0,False,False,False,False,False,False,False,False,98,101,2,0
 DGQZWCY17gGtBUgdaFs1VreJWsodkjFxndPsskwFKGpp,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 DNeWUVHeYQMKzGm4gGcstCpaXxgRD3agQJh8yGzKNPpn,8gRpXAAW9Acjdafzbpq5yp3f1fEsSwwkWhGyMfwFQPL7,0,63,True,True,True,True,True,True,True,True,0,0,0,0
-DQ126djx5db6SMCbejHLNxoosonVes3qW5eVVUQuT93v,GVDUXFwS8uvBG35RjZv6Y8S1AkV5uASiMJ9qTUKqb5PL,0,63,True,True,True,True,True,True,True,True,0,0,0,0
+DQ126djx5db6SMCbejHLNxoosonVes3qW5eVVUQuT93v,GVDUXFwS8uvBG35RjZv6Y8S1AkV5uASiMJ9qTUKqb5PL,0,0,False,False,False,False,False,False,False,False,0,0,0,0
 DSyZ8en9YR19PcGydimK1uWE4un6ur87szaCKBJEmj47,GMqmFygF5iSm5nkckYU6tieggFcR42SyjkkhK5rswFRs,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 DaGyAQJrdkLCzYZiUWg49NV8vabDnhR7ETwLu5eQgL56,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,90,106,2,0
 Dd7KhG2zJbrEDCq1rJJWg9mcDSfrdt3ExtzcA12zy1f9,ByYiZxp8QrdN9qbdtaAiePN8AAr3qvTPppNJDpf5DVJ5,0,63,True,True,True,True,True,True,True,True,0,0,0,0
-DdTmCCjv7zHRD1hJv3E8bpnSEQBzdKkzB1j9ApXX5QoP,DxXdAyU3kCjnyggvHmY5nAwg5cRbbmdyX3npfDMjjMek,0,63,True,True,True,True,True,True,True,True,2,6,0,0
+DdTmCCjv7zHRD1hJv3E8bpnSEQBzdKkzB1j9ApXX5QoP,DxXdAyU3kCjnyggvHmY5nAwg5cRbbmdyX3npfDMjjMek,1,0,False,False,False,False,False,False,False,False,2,6,0,0
 DgreyuThAZKkyD7nk19kdhuemH4derQf8gqj1PjFFHEY,9Y7uwXgQ68mGqRtZfuFaP4hc4fxeJ7cE9zTtqTxVhfGU,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 DidQ9f4FQg1snFjEjNUdidSbyz1ixsmRZqBWKfqDzUoS,F4Pn9mAvbUazDmWET5yYATTiyLHLaCRTWgGex4tiMXAs,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 DirRG9xRg9T9SXhKNZMZbQP5WQDJZ2Nh6XVY1FdsBUKx,45MBhfB6SNw2rRSWzUwBqG3e9JJnS6UWvDDdQvBsUnds,0,0,False,False,False,False,False,False,False,False,98,101,2,0
@@ -215,7 +215,7 @@ EDf6dGbVnCCABbNhE3mp5i1jV2JhDAVmTWb1ztij1Yhs,BJnbcRHqvppTyGesLzWASGKnmnF1wq9jZu6
 EGPE45iPkme8G8C1xFDNZoZeHdP3aRYtaAfAQuuwrcGZ,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,1,63,True,True,True,True,True,True,True,True,95,130,2,0
 EKsTccsuzjNQmueZZ9UVTY4mHmmRJurDf26BRKsA27vH,ByYiZxp8QrdN9qbdtaAiePN8AAr3qvTPppNJDpf5DVJ5,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 EMyn5A2HhvYhojiibR3znk5QyafRVnK4oZ725XYzzf2s,E6UUxGzgDwL44yHySozsJM1dhdnNgVXK1RtwprdwPcjV,0,63,True,True,True,True,True,True,True,True,0,0,0,0
-ESCkPWKHmgNE7Msf77n9yzqJd5kQVWWGy3o5Mgxhvavp,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,0,False,False,False,False,False,False,False,False,98,101,2,0
+ESCkPWKHmgNE7Msf77n9yzqJd5kQVWWGy3o5Mgxhvavp,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,98,101,2,0
 EVbyPKrHG6WBfm4dLxLMJpUDY43cCAcHSpV3KYjKsktW,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 EW9vT7g2VH2aTFfcbaXRUCbF7jEfaLwMiJpckwDZwUZd,GBJ3bzUiMfwC9ugaF3MM68EXMDyTUb5UryRRAcVjEowd,0,0,False,False,False,False,False,False,False,False,98,102,2,0
 EfMKdLdPKooewofAcGSNTw9FNjc98oDMjbRMHXLJ6QqS,BVJ1FvFfYuLbGX4qDNezqU6z2N3p8M2XNeGzabm86BzE,0,63,True,True,True,True,True,True,True,True,98,102,2,0
@@ -234,7 +234,7 @@ FCiu3ZDsyMQXEeLsa3k2P9NnaPtbX8w2RCG9aKL2dnJP,4UwtBqa8DDtcWV6nWFregeMVkGdfWfiYeFx
 FMbsZf4HuQ1a8a7VdmALT3S8WRfu3EocphRKPXxRsfGd,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 FPAwg5jadDs8AvUtvtAbit2RCZdkZES6yY5X6nCSuEw9,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,61,True,False,True,True,True,True,False,False,0,0,0,0
 FQnQgBYzJkiVfUZgggfTRn4FGKE3FN94UoZgBreZMgTR,CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw,1,63,True,True,True,True,True,True,True,True,110,120,1,0
-FSMWJh3geL7dgeMauFWkjCpU2pvXocGpXcUpVsMQULki,6WEGfej9B9wjxRs6t4BYpb9iCXd8CpTpJ8fVSNzHCC5y,0,63,True,True,True,True,True,True,True,True,98,101,2,0
+FSMWJh3geL7dgeMauFWkjCpU2pvXocGpXcUpVsMQULki,6WEGfej9B9wjxRs6t4BYpb9iCXd8CpTpJ8fVSNzHCC5y,0,0,False,False,False,False,False,False,False,False,98,101,2,0
 FZWgLGd8W19eoKZrmRsQPhEhAmyZCjr17NpM7HFCJqb6,9wmqLq3n3KdQBbNfwqrF3PwcLgZ9edZ7hW5TsaC3o6uj,0,63,True,True,True,True,True,True,True,True,98,105,2,0
 FbzMgi8k4953bf1GRaa7843Xz5ukpRWAcYw4ioxHDzGM,8gRpXAAW9Acjdafzbpq5yp3f1fEsSwwkWhGyMfwFQPL7,0,63,True,True,True,True,True,True,True,True,98,105,2,0
 Fkkcc8cnydDcR8QJvrpUk2pRKjgY87Qa2puu1wMDUPS3,3aUnPBJLWVy62i9jPt8WpVRm6KWuo2qBaWJmEJVdYywS,0,63,True,True,True,True,True,True,True,True,70,100,2,0
@@ -243,7 +243,7 @@ FmSEWWt4ZhCvaHdoyziAk9G2WpmBRNs642n49KbttfxK,JEHjKcf2JhU6sZTsGSAZ31XCMRcQqDkZ5rT
 FpBj2PbPYQSf8D7Pheto23ajzbsURceQG5z3hrqUX1Bd,2jhQAxCiHhP4kdG5YzgF6m8ZvrXVofTyMaLjzW6MH5WW,0,63,True,True,True,True,True,True,True,True,90,125,2,0
 FpxvmGFWqZGZ2immVcfkR3K3zXRktfrvf23zLbVk9dTa,2XqjBVY1hQNqoihSVawnY1iXF57pp9KY9nwuh3FbFf3o,0,63,True,True,True,True,True,True,True,True,80,101,2,0
 Fqjbo3L4NAyzPcy6swv1XXLm1c7tUTKWMDkjCo9mfSDq,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,0,0,0,0
-FswUCVjvfAuzHCgPDF95eLKscGsLHyJmD6hzkhq26CLe,DxXdAyU3kCjnyggvHmY5nAwg5cRbbmdyX3npfDMjjMek,0,0,False,False,False,False,False,False,False,False,98,101,2,0
+FswUCVjvfAuzHCgPDF95eLKscGsLHyJmD6hzkhq26CLe,DxXdAyU3kCjnyggvHmY5nAwg5cRbbmdyX3npfDMjjMek,0,63,True,True,True,True,True,True,True,True,98,101,2,0
 Fw511HVZ1u77qPs3rPJDcECRiQiXdTKpCij6Kyh5ZSeG,J21qWrb66pvEYhk24P98JYNHamxGFDcGZB4pYuSuMCBr,0,63,True,True,True,True,True,True,True,True,98,105,2,0
 G31zKdH2SkDZPhmoQraep5xbTSPyk3VZxAeBdC3nmq5J,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 G6wtWpanuKmtqqjkpHpLsp21d7DKJpWQydKojGs2kuHQ,ByYiZxp8QrdN9qbdtaAiePN8AAr3qvTPppNJDpf5DVJ5,0,63,True,True,True,True,True,True,True,True,0,0,0,0
@@ -251,7 +251,7 @@ G7YQiHzmoKaFCNB5BnoHmRh3ktySDyDsmdPzEsyJsxDD,52FSGeeokLpgvgAMdqxyt5Hoc2TbUYj5b8y
 G85AgoBdW8zSQBq5i4E8aBLCDdRYGgK44CzU1d1NdBzX,Btu8835QDYgdTnMJJBSidbfQhrZzryZbMhCpty6h6Xdk,1,63,True,True,True,True,True,True,True,True,100,110,2,0
 G9T3ajJ5NL4m5v3bbu5KuSmVojWgaMGufDorLAHgJuYE,ByYiZxp8QrdN9qbdtaAiePN8AAr3qvTPppNJDpf5DVJ5,0,47,True,True,True,True,False,True,False,True,90,106,2,0
 GA6bM6mampbrYcsnjkUHUjEMJ2kKQJW3LowZWBKY6gf3,ByYiZxp8QrdN9qbdtaAiePN8AAr3qvTPppNJDpf5DVJ5,0,63,True,True,True,True,True,True,True,True,0,0,0,0
-GCRm26EuqzHtH8U3zTsXMEnq864qAGkkcAjMBL4dw9XC,CqAoLuqWtavaVE8deBjMKe8ZfSt9ghR6Vb8nfsyabyHA,0,63,True,True,True,True,True,True,True,True,98,101,2,0
+GCRm26EuqzHtH8U3zTsXMEnq864qAGkkcAjMBL4dw9XC,CqAoLuqWtavaVE8deBjMKe8ZfSt9ghR6Vb8nfsyabyHA,0,0,False,False,False,False,False,False,False,False,98,101,2,0
 GFLLgX9V6PR1PzhgsGzeyUddpt2ws2PBRAxRwoLrboGp,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 GYaaVSmduEok8sZi4Le33PgGH8NH8SXbv9y9zHBEw4io,E6Tq3XV4Dgqx1QwEUT1u4goM7794sPmb1cGvr7V4Xf6J,0,63,True,True,True,True,True,True,True,True,98,105,2,0
 Ga4rZytCpq1unD4DbEJ5bkHeUz9g3oh9AAFEi6vSauXp,DxXdAyU3kCjnyggvHmY5nAwg5cRbbmdyX3npfDMjjMek,0,63,True,True,True,True,True,True,True,True,98,101,2,0
@@ -265,8 +265,8 @@ GrtBFz6BSky1PiyVBL7jy3w4Z1hKz2wvSjT4vd2iouC3,4iRHKGsTq3e4uut6e4PfyV9AEbNuXaMu9Ja
 GvPEtF7MsZceLbrrjprfcKN9quJ7EW221c4H9TVuWQUo,ByYiZxp8QrdN9qbdtaAiePN8AAr3qvTPppNJDpf5DVJ5,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 H2pmnDSjfxeQ8zUeyUohokegYbXZgkjH4kgmoQVybyAX,9Y7uwXgQ68mGqRtZfuFaP4hc4fxeJ7cE9zTtqTxVhfGU,0,63,True,True,True,True,True,True,True,True,98,105,2,0
 H3BoWpiaV9CzbxwHwpKXV2Nb2bBJvKvFzwBhPWyPP2Xb,BGMWvDxeo3p4VQMSBmAgP1iDE6jNXEWWS7wDEM1fRH6c,0,63,True,True,True,True,True,True,True,True,98,101,2,0
-H3t6qZ1JkguCNTi9uzVKqQ7dvt2cum4XiXWom6Gn5e5S,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,1,63,True,True,True,True,True,True,True,True,98,101,2,0
-H8t4gGHEhrWzUXhQevc8A6zJ5Mn5dFwEAU47JbbVJfDs,FteaGMVCLDF4eonrTiQkRQ5kby5ohwCfaMD2mNiPkZL7,1,63,True,True,True,True,True,True,True,True,3000,15000,2,0
+H3t6qZ1JkguCNTi9uzVKqQ7dvt2cum4XiXWom6Gn5e5S,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,98,101,2,0
+H8t4gGHEhrWzUXhQevc8A6zJ5Mn5dFwEAU47JbbVJfDs,FteaGMVCLDF4eonrTiQkRQ5kby5ohwCfaMD2mNiPkZL7,1,0,False,False,False,False,False,False,False,False,3000,15000,2,0
 H9vmCVd77N1HZa36eBn3UnftYmg4vQzPfm1RxabHAMER,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 HD93Fq3gmVh3J7euJJ5MBw8Ph3ebeMFS699JQePN4XgN,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 HDYDmHLYykJGAxyYscDRLxTDUUXyDqi7MPU7yZRHTgK5,E6Tq3XV4Dgqx1QwEUT1u4goM7794sPmb1cGvr7V4Xf6J,0,63,True,True,True,True,True,True,True,True,0,0,0,0
@@ -295,7 +295,7 @@ QmaBj7hMxacAVfAx85xyTEbjb18uGPiN6p8VUYKBzpz,AYninZeX272BYiEVZNa7wnebFVN49ncEMfNK
 StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 USdC3HcnsXpPD4ZWf6X2DJ6dHE64AeLqUyNHTr8L5zB,ByYiZxp8QrdN9qbdtaAiePN8AAr3qvTPppNJDpf5DVJ5,0,63,True,True,True,True,True,True,True,True,98,105,2,0
 UvXjBuC7YZYaGB9Rn1PpBD1GySmjzunXgE8Zev9ua8d,5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua,0,63,True,True,True,True,True,True,True,True,5150,8580,1,0
-d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,1,0,False,False,False,False,False,False,False,False,0,0,0,0
+d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,0,False,False,False,False,False,False,False,False,0,0,0,0
 edvzA1zGyCWqsgM2EBEPhLgn9dfiqrYwJM4VwLg4wBx,ByYiZxp8QrdN9qbdtaAiePN8AAr3qvTPppNJDpf5DVJ5,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 fa1u4EjzrQN2g3SwCphMYei2RmyCiZhZ8sBMmrXQm7H,F4Pn9mAvbUazDmWET5yYATTiyLHLaCRTWgGex4tiMXAs,0,63,True,True,True,True,True,True,True,True,0,0,0,0
 febGYTnFX4GbSGoFHFeJXUHgNaK53fB23uDins9Jp1E,7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF,0,63,True,True,True,True,True,True,True,True,0,0,0,0
