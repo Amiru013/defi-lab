@@ -25,8 +25,16 @@ PROGRAMS={
   "Jet Protocol legacy": {"program_id":"JPv1rCqrhagNNmJVM5J1he7msQ5ybtvE1nNuHpDHMNU","known_market":None},
 }
 HEADERS={"User-Agent":"defi-lab-readonly-research/1.0","Accept":"application/json","Content-Type":"application/json"}
+B58="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+UPGRADEABLE_LOADER="BPFLoaderUpgradeab1e11111111111111111111111"
 
 def now(): return datetime.now(timezone.utc).isoformat()
+def b58encode(raw):
+    n=int.from_bytes(raw,"big"); out=""
+    while n:
+        n,rem=divmod(n,58); out=B58[rem]+out
+    zeros=len(raw)-len(raw.lstrip(b"\\x00"))
+    return "1"*zeros+(out or ("" if zeros else "1"))
 
 def get_json(session,url,params=None):
     errors=[]
@@ -89,6 +97,10 @@ def main():
       label TEXT,address TEXT,probe_type TEXT,rpc TEXT,status TEXT,slot INTEGER,
       owner TEXT,executable INTEGER,lamports INTEGER,data_length INTEGER,retrieved_at TEXT,raw_json TEXT,
       PRIMARY KEY(label,address,probe_type));
+    CREATE TABLE IF NOT EXISTS solana_program_upgrade_controls(
+      label TEXT,program_id TEXT,programdata_address TEXT,deployment_slot INTEGER,
+      upgrade_authority TEXT,immutable INTEGER,programdata_owner TEXT,programdata_slot INTEGER,
+      retrieved_at TEXT,raw_json TEXT,PRIMARY KEY(label,program_id));
     CREATE TABLE IF NOT EXISTS solana_discovery_failures(
       run_id TEXT,source TEXT,occurred_at TEXT,error TEXT);
     """)
@@ -115,8 +127,44 @@ def main():
         for typ,address in [("program",info["program_id"]),("known_market",info.get("known_market")),("known_group",info.get("known_group"))]:
             if not address: continue
             result,errs=rpc_probe(session,address); result.update({"label":label,"probe_type":typ})
-            probes.append(result)
             for e in errs: failures.append({"source":"solana_rpc","error":json.dumps(e)})
+            if typ=="program" and result.get("status")=="account_found" and result.get("owner")==UPGRADEABLE_LOADER:
+                try:
+                    account=json.loads(result["raw_json"])["result"]["value"]
+                    program_bytes=base64.b64decode(account["data"][0])
+                    state=int.from_bytes(program_bytes[:4],"little")
+                    if state==2 and len(program_bytes)>=36:
+                        pd_address=b58encode(program_bytes[4:36])
+                        pd_probe,pd_errs=rpc_probe(session,pd_address)
+                        for e in pd_errs: failures.append({"source":"solana_rpc","error":json.dumps(e)})
+                        pd_info={"programdata_address":pd_address,"deployment_slot":None,"upgrade_authority":None,
+                          "immutable":None,"programdata_owner":pd_probe.get("owner"),"programdata_slot":pd_probe.get("slot"),
+                          "programdata_status":pd_probe.get("status"),"programdata_state":None,"programdata_data_sha256":None}
+                        if pd_probe.get("status")=="account_found":
+                            pd_body=json.loads(pd_probe["raw_json"])["result"]["value"]
+                            pd_bytes=base64.b64decode(pd_body["data"][0])
+                            pd_info["programdata_state"]=int.from_bytes(pd_bytes[:4],"little") if len(pd_bytes)>=4 else None
+                            pd_info["deployment_slot"]=int.from_bytes(pd_bytes[4:12],"little") if len(pd_bytes)>=12 else None
+                            if len(pd_bytes)>=13:
+                                option=pd_bytes[12]
+                                pd_info["immutable"]=(option==0) if option in (0,1) else None
+                                if option==1 and len(pd_bytes)>=45: pd_info["upgrade_authority"]=b58encode(pd_bytes[13:45])
+                            import hashlib
+                            pd_info["programdata_data_sha256"]=hashlib.sha256(pd_bytes).hexdigest()
+                            pd_probe["raw_json"]=json.dumps({"owner":pd_probe.get("owner"),"data_length":pd_probe.get("data_length"),
+                              "state":pd_info["programdata_state"],"deployment_slot":pd_info["deployment_slot"],
+                              "upgrade_authority":pd_info["upgrade_authority"],"immutable":pd_info["immutable"],
+                              "data_sha256":pd_info["programdata_data_sha256"]},separators=(",",":"))
+                        result.update(pd_info)
+                        pd_probe.update({"label":label,"probe_type":"programdata"})
+                        probes.append(pd_probe)
+                        con.execute("INSERT OR REPLACE INTO solana_program_upgrade_controls VALUES(?,?,?,?,?,?,?,?,?,?)",
+                          (label,address,pd_address,pd_info["deployment_slot"],pd_info["upgrade_authority"],
+                           int(pd_info["immutable"]) if pd_info["immutable"] is not None else None,
+                           pd_info["programdata_owner"],pd_info["programdata_slot"],now(),json.dumps(pd_info,separators=(",",":"))))
+                except Exception as e:
+                    result["programdata_decode_error"]=str(e)
+            probes.append(result)
             con.execute("""INSERT INTO solana_program_probes VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
               ON CONFLICT(label,address,probe_type) DO UPDATE SET rpc=excluded.rpc,status=excluded.status,
               slot=excluded.slot,owner=excluded.owner,executable=excluded.executable,lamports=excluded.lamports,
@@ -129,12 +177,15 @@ def main():
       (run_id,started,completed,kamino_status,len(records),keyed,len(probes),json.dumps(failures)))
     con.commit(); con.close()
     with (out/"solana_program_probes.csv").open("w",newline="",encoding="utf-8") as f:
-        cols=["label","address","probe_type","rpc","status","slot","owner","executable","lamports","data_length","retrieved_at"]
+        cols=["label","address","probe_type","rpc","status","slot","owner","executable","lamports","data_length",
+          "programdata_address","deployment_slot","upgrade_authority","immutable","programdata_owner","programdata_slot",
+          "programdata_state","programdata_data_sha256","retrieved_at"]
         w=csv.DictWriter(f,fieldnames=cols); w.writeheader(); w.writerows([{k:p.get(k) for k in cols} for p in probes])
     report={"run_id":run_id,"started_at":started,"completed_at":completed,"network":"Solana Mainnet",
       "kamino_endpoint":KAMINO_URL,"kamino_status":kamino_status,"kamino_records":len(records),
       "kamino_records_with_recognized_market_key":keyed,"program_account_probes":probes,"failures":failures,
       "verification_note":"Kamino API rows and account existence probes are discovery evidence only. Decode and independently verify market/reserve accounts, program ownership, oracle accounts, liquidity, debt and risk parameters before market-level confirmation.",
+      "upgrade_authority_note":"For executable accounts owned by the Solana upgradeable loader, the ProgramData PDA is decoded read-only to record deployment slot, upgrade authority and immutable status. This identifies administrative control but does not assess multisig policy or timelocks.",
       "coverage_note":"This pass probes program/account existence for Kamino, Save, Project 0/marginfi, Drift/Velocity, Jupiter Lend Earn/Liquidity/Vaults, Loopscale core/BEAM oracle and legacy Jet. These are candidate probes only; the pass does not enumerate every protocol market or verify oracle and liquidity state for all candidates.",
       "references":["https://api.kamino.finance/documentation/","https://docs.marginfi.com/protocol-overview/program-addresses","https://docs.marginfi.com/protocol-overview/architecture","https://docs.save.finance/architecture/addresses/mainnet/main-pools","https://docs.save.finance/access-controls","https://github.com/jup-ag/jupiter-lend","https://github.com/LoopscaleLabs/loopscale-program-library","https://docs.loopscale.com/using-loopscale/advanced-lend"]}
     (out/"solana_discovery_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
