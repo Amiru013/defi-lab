@@ -95,6 +95,7 @@ def main():
  for cid in sorted({m["chain_id"] for m in markets}):
   rpc=RPC(RPCS[cid])
   for m in [x for x in markets if x["chain_id"]==cid]:
+   net=m["network"];market_name=m["market_name"]
    comet=m["comet"]
    try:
     code=rpc.call("eth_getCode",[comet,"latest"])
