@@ -81,8 +81,15 @@ const CALLS_BY_ROLE = {
   ],
   Etherfuse_USTRY_pool: [
     call("get_positions[USTRY_borrower]", "get_positions", [new Address("GBTCIFMWQ63FIYT7D6Z7FT77IFWEPOXNHCIWLQIZI2K5O4NKCLMY6XH7").toScVal()]),
+    call("get_positions[USTRY_supplier_1]", "get_positions", [new Address("GAFE6HR3CH7ZVBHMC4CZJCBSGM4B24SBS32GYSYEL7SVNF3WFEJGT3MB").toScVal()]),
+    call("get_positions[USTRY_supplier_2]", "get_positions", [new Address("CA3SO5RRKOONAPWVR5XY6CMOYZGN4M4QKVIGX5DFRIIJUJW2SFSELBXL").toScVal()]),
+    call("get_positions[USTRY_supplier_3]", "get_positions", [new Address("GC2YM7ZWTKJ7STL272N2VESSRCEANUERDNTYNWDPMQHGTZLY2MC2UIXE").toScVal()]),
   ],
-  Orbit_USTRY_pool: [],
+  Orbit_USTRY_pool: [
+    call("get_positions[USTRY_supplier_1]", "get_positions", [new Address("GCTDHRMLMYROIUJKVXZ2VOV6OC37UX6LUPX44CIBQQ2HX3FPHNL3SEK2").toScVal()]),
+    call("get_positions[USTRY_supplier_2]", "get_positions", [new Address("GAETN3MSNJDPK62CJ6JVOUNOD63RJN3HWHVLZLJMQXN7RJEMZPJ3SZ6X").toScVal()]),
+    call("get_positions[USTRY_supplier_3]", "get_positions", [new Address("CB5FP32DQKDA7Z7SJ7DGP2FRJRQLPXBSRMSK2KNLGC3V4SXWIIWLJWKM").toScVal()]),
+  ],
   YieldBlox_new_pool: [
     ...YIELDBLOX_POSITION_ACCOUNTS.map((address, index) =>
       call("get_positions[" + index + "]", "get_positions", [new Address(address).toScVal()])
