@@ -9,9 +9,9 @@ Read-only research workspace for DeFi oracle security and economic risk.
 The investigation maps lending pools, collateral and debt assets, configured oracle contracts, price-source dependencies, liquidity, active debt, and publicly documented mitigations. The February 2026 YieldBlox incident is treated as a historical case study, not evidence that the same condition remains exploitable.
 
 Latest detailed results:
-- [Blend V2.1 Reflector Pulse 20-round history analysis](research/blend-v21-pulse-history-analysis-2026-12-19.md): 21 contiguous records per asset, 20 five-minute intervals, max observed 15-minute deviations, and comparison with the configured temporal max_dev limits.
+- [Blend V2.1 Reflector Pulse history analysis](research/blend-v21-pulse-history-analysis-2026-12-19.md): two 100-minute windows, 21 contiguous records per asset per window, observed 15-minute deviations, and comparison with temporal max_dev limits.
+- [Blend V2.1 / Reflector pricing-path review](research/reflector-pulse-v7.1.0-pricing-path-2026-12-19.md): Pulse v7.1.0 binary match, Blend adapter exact match to the official v2.0.0 release WASM, temporal guard semantics, and unresolved production node configuration.
 - [Blend V2.1 live oracle and exposure follow-up](research/blend-v21-live-oracle-exposure-2026-12-19.md): active fixed pool snapshot, direct oracle configuration reads, reserve-level position concentration, and remaining verification tasks.
-- [Reflector Pulse v7.1.0 pricing-path review](research/reflector-pulse-v7.1.0-pricing-path-2026-12-19.md): exact Pulse WASM hash match, public Reflector node aggregation path, exchange connector logic, and Blend's temporal `max_dev` semantics.
 - [USTRY live oracle and market forensics](research/ustry-live-oracle-market-2026-12-19.md): residual attacker offer, current order-book concentration, USTRY reserve exposure, deployed oracle adapter configuration, and YieldBlox `max_dev` source logic. Historical exploit confirmed; current active USTRY-collateral exploitability not established.
 
 ## Safety boundary
@@ -50,6 +50,10 @@ node scripts/soroban_oracle_config_probe.mjs
 ```
 
 Target contracts are listed in `data/stellar_oracle_contracts.csv`. The current verified configuration snapshot is summarized in `data/oracle_adapter_configs_2026-12-19.csv`; direct on-chain price observations are in `data/ustry_oracle_prices_2026-12-19.csv`; the newer YieldBlox per-asset price availability comparison is in `data/cbwl_price_availability_2026-12-19.csv`. Targeted per-account supply/borrow positions are captured in the `blend_top_accounts_snapshot.csv` and `blend_top_accounts_summary.csv` GitHub Actions artifacts.
+
+## Blend oracle binary provenance check
+
+The manual/push-triggered workflow `.github/workflows/blend-oracle-wasm-verification.yml` downloads the official Blend oracle-aggregator v2.0.0 release binary and compares its SHA-256 with the deployed V2.1 adapter hash. Successful run: [50531427392](https://github.com/Amiru013/defi-lab/actions/runs/50531427392). The official 16,039-byte release artifact matched the deployed hash exactly; the tag resolves to source commit `b97e0a83283e585ca92016c9388320f210268cf1`.
 
 ## Reproducible Blend snapshots
 
