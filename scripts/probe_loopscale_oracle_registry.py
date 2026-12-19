@@ -83,6 +83,8 @@ def decode_account(address,value):
  if "error" in value:return {"address":address,"exists":None,"error":value["error"]}
  raw=base64.b64decode(value["data"][0]) if value.get("data") else b""
  owner=value.get("owner");is_token=owner in TOKEN_PROGRAMS
+ is_mint=bool(is_token and (len(raw)==82 or (owner=="TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb" and len(raw)>=166 and raw[165]==1)))
+ is_token_account=bool(is_token and (len(raw)==165 or (owner=="TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb" and len(raw)>=166 and raw[165]==2)))
  out={"address":address,"exists":True,"owner":owner,"owner_type":TOKEN_PROGRAMS.get(owner,ORACLE_PROGRAMS.get(owner,"other")),
   "lamports":value.get("lamports"),"executable":value.get("executable"),"rent_epoch":value.get("rentEpoch"),"context_slot":value.get("_context_slot"),
   "data_length":len(raw),"data_sha256":hashlib.sha256(raw).hexdigest() if raw else None,
