@@ -136,13 +136,21 @@ def main():
                   ("eth_call",[{"to":source,"data":call_data("maxPriceDeviation()")},"latest"]),
                   ("eth_call",[{"to":source,"data":call_data("getLatestRoundId()")},"latest"]),
                   ("eth_call",[{"to":source,"data":call_data("version()")},"latest"]),
+                  ("eth_call",[{"to":source,"data":call_data("ASSET_TO_USD_AGGREGATOR()")},"latest"]),
+                  ("eth_call",[{"to":source,"data":call_data("getPriceCap()")},"latest"]),
+                  ("eth_call",[{"to":source,"data":call_data("isCapped()")},"latest"]),
+                  ("eth_call",[{"to":source,"data":call_data("ACL_MANAGER()")},"latest"]),
+                  ("eth_call",[{"to":source,"data":call_data("RATIO_PROVIDER()")},"latest"]),
+                  ("eth_call",[{"to":source,"data":call_data("BASE_TO_USD_AGGREGATOR()")},"latest"]),
                 ]
             fvals=rpc.batch(feed_calls) if feed_calls else []
             for j,source in enumerate(unique):
-                chunk=fvals[j*8:j*8+8]
+                chunk=fvals[j*14:j*14+14]
                 code=chunk[0].get("result"); dec=chunk[1].get("result"); desc=chunk[2].get("result")
                 la=chunk[3].get("result"); rd=chunk[4].get("result")
                 maxdev=chunk[5].get("result"); latest_id=chunk[6].get("result"); version=chunk[7].get("result")
+                asset_agg=chunk[8].get("result"); price_cap=chunk[9].get("result"); is_capped=chunk[10].get("result")
+                acl_manager=chunk[11].get("result"); ratio_provider=chunk[12].get("result"); base_agg=chunk[13].get("result")
                 latest_answer=None
                 if la and len(la)>=66:
                     latest_answer=decode_word(la)
@@ -156,6 +164,12 @@ def main():
                       "max_price_deviation_wad":int(maxdev,16) if maxdev and len(maxdev)>=66 else None,
                       "llamaguard_latest_round_id":int(latest_id,16) if latest_id and len(latest_id)>=66 else None,
                       "aggregator_version":int(version,16) if version and len(version)>=66 else None,
+                      "asset_to_usd_aggregator":decode_addr(asset_agg) if asset_agg and len(asset_agg)>=66 else None,
+                      "price_cap_raw":(decode_word(price_cap)-2**256 if price_cap and len(price_cap)>=66 and decode_word(price_cap)>=2**255 else decode_word(price_cap)) if price_cap and len(price_cap)>=66 else None,
+                      "is_capped":bool(decode_word(is_capped)) if is_capped and len(is_capped)>=66 else None,
+                      "acl_manager":decode_addr(acl_manager) if acl_manager and len(acl_manager)>=66 else None,
+                      "ratio_provider":decode_addr(ratio_provider) if ratio_provider and len(ratio_provider)>=66 else None,
+                      "base_to_usd_aggregator":decode_addr(base_agg) if base_agg and len(base_agg)>=66 else None,
                       "round_id":None,"answer":None,"started_at":None,"updated_at":None,
                       "answered_in_round":None,"round_complete":None,"age_seconds":None,
                       "latest_round_data_error":chunk[4].get("error")}
@@ -204,7 +218,12 @@ def main():
                   "latest_answer_error":feed.get("latest_answer_error"),"round_data_available":feed.get("round_id") is not None,
                   "max_price_deviation_wad":feed.get("max_price_deviation_wad"),
                   "llamaguard_latest_round_id":feed.get("llamaguard_latest_round_id"),
-                  "aggregator_version":feed.get("aggregator_version"),"is_authorized_asset_on_source":is_authorized_asset,
+                  "aggregator_version":feed.get("aggregator_version"),
+                  "asset_to_usd_aggregator":feed.get("asset_to_usd_aggregator"),
+                  "price_cap_raw":feed.get("price_cap_raw"),"is_capped":feed.get("is_capped"),
+                  "acl_manager":feed.get("acl_manager"),"ratio_provider":feed.get("ratio_provider"),
+                  "base_to_usd_aggregator":feed.get("base_to_usd_aggregator"),
+                  "is_authorized_asset_on_source":is_authorized_asset,
                   "round_id":feed.get("round_id"),
                   "answer":feed.get("answer"),"started_at":feed.get("started_at"),"updated_at":feed.get("updated_at"),
                   "answered_in_round":feed.get("answered_in_round"),"round_complete":feed.get("round_complete"),
@@ -261,6 +280,9 @@ def main():
       "reserve_rows_with_latest_answer_matching_aave_oracle_price":sum(x.get("latest_answer_matches_oracle_price") is True for x in reserve_rows),
       "reserve_rows_authorized_by_source_if_supported":sum(x.get("is_authorized_asset_on_source") is True for x in reserve_rows),
       "reserve_rows_with_authorization_check_supported":sum(x.get("is_authorized_asset_on_source") is not None for x in reserve_rows),
+      "reserve_rows_with_asset_to_usd_aggregator":sum(bool(x.get("asset_to_usd_aggregator")) for x in reserve_rows),
+      "reserve_rows_with_ratio_provider":sum(bool(x.get("ratio_provider")) for x in reserve_rows),
+      "reserve_rows_with_base_to_usd_aggregator":sum(bool(x.get("base_to_usd_aggregator")) for x in reserve_rows),
       "reserve_rows_without_latest_round_data":sum(x.get("round_data_available") is False for x in reserve_rows),
       "fallback_oracles":sorted({x["fallback_oracle"] for x in market_rows if x.get("fallback_oracle") and x["fallback_oracle"]!=ZERO}),
       "chains":chains,"failures":failures,"rpc_failures":[f for x in market_rows for f in []],
