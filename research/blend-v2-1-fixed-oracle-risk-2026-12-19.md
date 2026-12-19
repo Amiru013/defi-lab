@@ -4,7 +4,7 @@
 **Pool:** `CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO`  
 **Oracle aggregator:** `CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS`  
 **Feed:** `CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN` (Reflector CEX)  
-**Pool state:** `admin_active`; snapshot ledger 66,075,840. **Direct pool WASM hash:** `a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e`. **Oracle WASM hash:** `41df04894bf2d8291492326f7a6ab9c90a90cc9828e31990ce8aeeab42680bfd`. Pool config also reports `max_positions=6`.
+**Pool state:** `admin_active`; direct Soroban snapshot ledger 66,076,121 (09:19 UTC). **Direct pool WASM hash:** `a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e`. **Oracle WASM hash:** `41df04894bf2d8291492326f7a6ab9c90a90cc9828e31990ce8aeeab42680bfd`. Pool config also reports `max_positions=6`.
 
 ## Executive assessment
 
@@ -72,7 +72,7 @@ This is meaningful protection against one isolated data provider or one node uni
 - A provider can be temporarily removed by node operators; the live exchange set therefore cannot be inferred solely from the default.
 - The Blend pool itself consumes one on-chain Reflector CEX feed contract. It does not independently cross-check Chainlink, RedStone, CoinGecko or Reflector DEX at borrow/liquidation time.
 
-At 08:55 UTC, independent public price observations were close to the CEX feed:
+At the earlier 08:55 UTC cross-check, independent public price observations were close to the CEX feed. The 09:15 on-chain prices are separately recorded in `data/fixed_v21_oracle_config_2026-12-19.csv`.
 - XLM: Reflector CEX $0.1215005; CoinGecko $0.121670; RedStone $0.121468.
 - USDC: Reflector CEX $1.000311; CoinGecko $0.999697; RedStone $0.999820.
 - EURC: Reflector CEX $1.066957; CoinGecko $1.066000. Other EURC observations were older.
@@ -93,7 +93,7 @@ The top-position endpoint returned 24 USDC borrowers, 7 EURC borrowers and 5 XLM
 | `GB5F2BYP...` | USDC + EURC | $80.34K XLM | 2.527 | about +152.68% |
 | `GA2T6Z2Y...` | $130.21K XLM + $4.26K EURC | $27.06K USDC + $35.62K EURC | 1.623 | about -39.96% |
 
-The largest USDC borrower supplies approximately 99.75% of XLM supplied to the pool and accounts for approximately 99.59% of USDC borrowed. Despite this concentration, its modeled health factor is high in the snapshot; a very large XLM decline would be needed to reach HF 1.
+The largest USDC borrower supplies approximately 99.75% of XLM supplied to the pool and accounts for approximately 99.59% of USDC borrowed in the 08:55 top-account indexer snapshot; its direct Soroban position read at ledger 66,076,121 confirms the same two-asset exposure. Despite this concentration, its modeled health factor is high in the snapshot; a very large XLM decline would be needed to reach HF 1.
 
 The third account is more price-sensitive. A roughly 36.48% XLM decline is sufficient to bring its static health factor to 1; a 40% decline moves it to HF about 0.948. A 60% decline produces modeled HF around 0.652 and an estimated gross collateral shortfall around $6.43K before liquidation incentives and costs. This threshold is below the aggregator's 60% per-round XLM deviation ceiling.
 
@@ -116,12 +116,12 @@ The detailed calculations are in `data/fixed_v21_account_stress_2026-12-19.csv`.
 - Which exact exchanges are currently enabled in the live Reflector node cluster.
 - A profitable flash-loan or collateral extraction route.
 - Actual bad debt under a live or forked liquidation sequence.
-- Whether the deployed oracle aggregator WASM hash matches a particular public build artifact; the pool WASM itself is byte-for-byte verified.
+- Whether the deployed oracle aggregator WASM hash matches the official release asset; a second automated comparison is now included in CI.
 
 ## 7. Next read-only work
 
 1. Verify the deployed oracle aggregator WASM hash against its official build artifact; the pool WASM is already verified against the official V2.0.0 release.
-2. Inspect the Fixed pool's backstop state and reserve-specific liquidation parameters.
+2. Inspect reserve-specific liquidation parameters and simulate auction outcomes using the verified pool WASM.
 3. Expand direct Soroban position reads to all large borrowers, not only the three sampled accounts.
 4. Build a local, non-submitting test harness for the exact aggregator `max_dev` behavior: one-round shocks, cumulative sub-threshold drift, missing previous rounds, and stale-feed boundary cases.
 5. Estimate liquidation and bad-debt outcomes under static price shocks without submitting any mainnet transaction.
