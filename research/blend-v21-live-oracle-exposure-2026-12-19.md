@@ -135,3 +135,12 @@ The workflow uses `continue-on-error: true` for the Horizon and Blend collection
 - Reflector oracle documentation: https://reflector.network/
 - GitHub Actions run 65: https://github.com/Amiru013/defi-lab/actions/runs/50467490322
 - Artifact: blend-pool-snapshot, run 65; soroban-oracle-config, run 65; stellar-horizon-probe, run 65.
+
+
+## 7. Source-code follow-up (2026-12-19)
+
+A deeper review after this snapshot identified the configured upstream feed as **Reflector Pulse v7.1.0**: the live Pulse contract WASM hash exactly matches the official release asset digest. The public Reflector node implementation includes a multi-exchange connector, median aggregation with a 4% outlier filter, and majority agreement on identical volume samples across nodes. The exact production node configuration for this Pulse contract remains off-chain and unverified.
+
+The public Blend `oracle-aggregator` implementation's `max_dev` is a temporal check against an older price from the same feed, not a comparison against a second independent oracle. It returns no price if the temporal deviation exceeds the configured bound or if it cannot find an older record. For this pool, the live settings remain XLM 60%, USDC 20%, and EURC 20%. The deployed adapter WASM has not yet been reproducibly rebuilt to confirm byte-for-byte source equivalence.
+
+The source-level methodology, exact Pulse release match, code paths, and caveats are documented in [Reflector Pulse v7.1.0 pricing-path review](reflector-pulse-v7.1.0-pricing-path-2026-12-19.md). The collector has been updated to request 20 historical Pulse observations for XLM, USDC, and EURC; the new run is tracked here: https://github.com/Amiru013/defi-lab/actions/runs/50467871348.
