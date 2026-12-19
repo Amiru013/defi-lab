@@ -114,7 +114,7 @@ def trade_summary(payload: dict, snapshot_ts: int) -> dict:
     }
 
 
-def summarize_offers(payload: dict, side: str) -> dict:
+def summarize_offers(payload: dict, side: str, mid_price: Decimal | None = None) -> dict:
     records = payload.get("_embedded", {}).get("records", [])
     grouped = {}
     outliers = []
@@ -151,12 +151,39 @@ def summarize_offers(payload: dict, side: str) -> dict:
     total_base = sum((x["base_amount"] for x in sellers), Decimal(0))
     top1_share = sellers[0]["base_amount"] / total_base if sellers and total_base else None
     top2_share = sum((x["base_amount"] for x in sellers[:2]), Decimal(0)) / total_base if sellers and total_base else None
+    near_mid = {}
+    if mid_price is not None:
+        for bps in (10, 25, 50, 100):
+            fraction = Decimal(bps) / Decimal(10000)
+            seller_amounts = {}
+            for row in records:
+                try:
+                    amount = Decimal(str(row.get("amount", "0")))
+                    raw_price = Decimal(str(row.get("price", "0")))
+                    quote_per_base = raw_price if side == "asks" else (Decimal(1) / raw_price if raw_price else Decimal(0))
+                    base_amount = amount if side == "asks" else amount * raw_price
+                    within = quote_per_base <= mid_price * (Decimal(1) + fraction) if side == "asks" else quote_per_base >= mid_price * (Decimal(1) - fraction)
+                    if within:
+                        seller = row.get("seller", "unknown")
+                        seller_amounts[seller] = seller_amounts.get(seller, Decimal(0)) + base_amount
+                except (InvalidOperation, TypeError, ZeroDivisionError):
+                    continue
+            ranked = sorted(seller_amounts.items(), key=lambda item: item[1], reverse=True)
+            band_total = sum(seller_amounts.values(), Decimal(0))
+            near_mid[str(bps) + "_bps"] = {
+                "seller_count": len(ranked),
+                "total_base_asset_amount": str(band_total),
+                "top_seller": ranked[0][0] if ranked else None,
+                "top_seller_share": str(ranked[0][1] / band_total) if ranked and band_total else None,
+                "top_two_seller_share": str(sum((x[1] for x in ranked[:2]), Decimal(0)) / band_total) if ranked and band_total else None,
+            }
     return {
         "offer_count": len(records),
         "seller_count": len(sellers),
         "total_base_asset_amount": str(total_base),
         "top_seller_share": str(top1_share) if top1_share is not None else None,
         "top_two_seller_share": str(top2_share) if top2_share is not None else None,
+        "near_mid_concentration": near_mid,
         "top_sellers": [
             {
                 "seller": x["seller"], "offer_count": x["offer_count"],
@@ -228,10 +255,13 @@ def probe_pair(asset_code: str, issuer: str, counter: dict, limit: int, snapshot
         "counter_asset": counter,
         "results": {},
     }
+    mid_price = None
     try:
         book = get_json("/order_book", order_params)
         result["results"]["order_book"] = book
         result["results"]["order_book_summary"] = order_book_summary(book)
+        raw_mid = result["results"]["order_book_summary"].get("mid_price")
+        mid_price = Decimal(raw_mid) if raw_mid is not None else None
     except requests.RequestException as exc:
         result["results"]["order_book_error"] = request_error(exc)
     try:
@@ -245,7 +275,7 @@ def probe_pair(asset_code: str, issuer: str, counter: dict, limit: int, snapshot
         try:
             offers = get_json("/offers", params)
             result["results"][side + "_offers"] = offers
-            result["results"][side + "_offers_summary"] = summarize_offers(offers, side)
+            result["results"][side + "_offers_summary"] = summarize_offers(offers, side, mid_price)
             for offer in offers.get("_embedded", {}).get("records", []):
                 try:
                     price = Decimal(str(offer.get("price", "0")))
