@@ -154,21 +154,22 @@ def main():
                   ("eth_call",[{"to":source,"data":call_data("getSnapshotTimestamp()")},rpc.block_tag]),
                   ("eth_call",[{"to":source,"data":call_data("getMaxYearlyGrowthRatePercent()")},rpc.block_tag]),
                   ("eth_call",[{"to":source,"data":call_data("getMaxRatioGrowthPerSecond()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("getMaxRatioGrowthPerSecondScaled()")},rpc.block_tag]),
                   ("eth_call",[{"to":source,"data":call_data("MINIMUM_SNAPSHOT_DELAY()")},rpc.block_tag]),
                   ("eth_call",[{"to":source,"data":call_data("RATIO_DECIMALS()")},rpc.block_tag]),
                   ("eth_call",[{"to":source,"data":call_data("DECIMALS()")},rpc.block_tag]),
                 ]
             fvals=rpc.batch(feed_calls) if feed_calls else []
             for j,source in enumerate(unique):
-                chunk=fvals[j*22:j*22+22]
+                chunk=fvals[j*23:j*23+23]
                 code=chunk[0].get("result"); dec=chunk[1].get("result"); desc=chunk[2].get("result")
                 la=chunk[3].get("result"); rd=chunk[4].get("result")
                 maxdev=chunk[5].get("result"); latest_id=chunk[6].get("result"); version=chunk[7].get("result")
                 asset_agg=chunk[8].get("result"); price_cap=chunk[9].get("result"); is_capped=chunk[10].get("result")
                 acl_manager=chunk[11].get("result"); ratio_provider=chunk[12].get("result"); base_agg=chunk[13].get("result")
                 ratio=chunk[14].get("result"); snapshot_ratio=chunk[15].get("result"); snapshot_ts=chunk[16].get("result")
-                max_growth=chunk[17].get("result"); max_growth_per_sec=chunk[18].get("result")
-                min_snapshot_delay=chunk[19].get("result"); ratio_decimals=chunk[20].get("result"); adapter_decimals=chunk[21].get("result")
+                max_growth=chunk[17].get("result"); max_growth_per_sec=chunk[18].get("result"); max_growth_per_sec_scaled=chunk[19].get("result")
+                min_snapshot_delay=chunk[20].get("result"); ratio_decimals=chunk[21].get("result"); adapter_decimals=chunk[22].get("result")
                 latest_answer=None
                 if la and len(la)>=66:
                     latest_answer=decode_word(la)
@@ -193,6 +194,7 @@ def main():
                       "snapshot_timestamp":decode_word(snapshot_ts) if snapshot_ts and len(snapshot_ts)>=66 else None,
                       "max_yearly_growth_percent":decode_word(max_growth) if max_growth and len(max_growth)>=66 else None,
                       "max_ratio_growth_per_second":decode_word(max_growth_per_sec) if max_growth_per_sec and len(max_growth_per_sec)>=66 else None,
+                      "max_ratio_growth_per_second_scaled":decode_word(max_growth_per_sec_scaled) if max_growth_per_sec_scaled and len(max_growth_per_sec_scaled)>=66 else None,
                       "minimum_snapshot_delay":decode_word(min_snapshot_delay) if min_snapshot_delay and len(min_snapshot_delay)>=66 else None,
                       "ratio_decimals":decode_word(ratio_decimals) if ratio_decimals and len(ratio_decimals)>=66 else None,
                       "adapter_decimals":decode_word(adapter_decimals) if adapter_decimals and len(adapter_decimals)>=66 else None,
