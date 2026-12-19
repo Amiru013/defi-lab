@@ -5,6 +5,7 @@ on:
     paths:
       - "scripts/discover_protocol_candidates.py"
       - "scripts/discover_morpho_blue_markets.py"
+      - "scripts/inspect_morpho_susds_oracle.py"
       - "scripts/discover_aave_v3_markets.py"
       - "scripts/discover_solana_lending_candidates.py"
       - "scripts/verify_aave_v3_markets_onchain.py"
