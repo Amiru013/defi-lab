@@ -64,6 +64,9 @@ SEL = {
     "ssr": "03607ceb",
     "wards": "bf353dbb",
     "balanceOf": "70a08231",
+    "getImplementation": "aaf10f42",
+    "source": "67e828bf",
+    "maxPrice": "e38d6b5c",
     "idToMarketParams": "2c3c9157",
     "market": "5c60e39a",
 }
@@ -132,18 +135,46 @@ def code_info(address):
     b = bytes.fromhex(raw[2:]) if raw and raw != "0x" else b""
     return {"address": address, "code_bytes": len(b), "sha256": hashlib.sha256(b).hexdigest(), "has_code": bool(b)}
 
-def feed_info(address):
+def feed_info(address, include_underlying=True):
     if not address or int(address, 16) == 0:
         return None
+    norm = address.lower()
     result = {"address": address}
+    known_heartbeat = {
+        "0xff30586cd0f29ed462364c7e81375fc0c71219b1": {
+            "seconds": 86400, "deviation_pct": "0.30",
+            "reference": "https://developers.term.finance/term-finance-protocol/protocol-contracts/price-feeds"
+        },
+        "0x3e7d1eab13ad0104d2750b8863b489d65364e32d": {
+            "seconds": 86400, "deviation_pct": "0.25",
+            "reference": "https://aspern.org/lending/compound-v3-ethereum-usdt"
+        },
+    }
+    if norm in known_heartbeat:
+        hb=known_heartbeat[norm]
+        result["published_heartbeat_seconds"]=hb["seconds"]
+        result["published_deviation_threshold_pct"]=hb["deviation_pct"]
+        result["heartbeat_reference"]=hb["reference"]
     try:
         result["decimals"] = call_word(address, "decimals")
     except Exception as exc:
         result["decimals_error"] = str(exc)
-    try:
-        result["description"] = decode_string(call(address, selector("description")))
-    except Exception as exc:
-        result["description_error"] = str(exc)
+    if norm == "0x533244d8b685a9ca031f06130b38d718c489e4c6":
+        result["wrapper_type"] = "CappedOracleFeed"
+        result["description"] = "Not implemented by wrapper (intentional)"
+        result["description_implemented"] = False
+        try:
+            result["source"] = call_address(address, "source")
+            result["max_price_raw"] = str(call_word(address, "maxPrice"))
+        except Exception as exc:
+            result["wrapper_config_error"] = str(exc)
+    else:
+        try:
+            result["description"] = decode_string(call(address, selector("description")))
+            result["description_implemented"] = True
+        except Exception as exc:
+            result["description_error"] = str(exc)
+            result["description_implemented"] = False
     try:
         w = decode_words(call(address, selector("latestRoundData")))
         if len(w) >= 5:
@@ -157,8 +188,28 @@ def feed_info(address):
                 "answer_positive": answer > 0,
                 "round_complete": w[4] >= w[0],
             })
+            if result.get("published_heartbeat_seconds") is not None:
+                result["within_published_heartbeat"] = result["age_seconds"] <= result["published_heartbeat_seconds"]
+                result["heartbeat_margin_seconds"] = result["published_heartbeat_seconds"] - result["age_seconds"]
     except Exception as exc:
         result["latest_round_data_error"] = str(exc)
+    if result.get("wrapper_type") == "CappedOracleFeed" and include_underlying and result.get("source"):
+        try:
+            underlying = feed_info(result["source"], include_underlying=False)
+            result["underlying_source"] = underlying
+            max_price = int(result.get("max_price_raw") or "0")
+            if underlying and underlying.get("answer_raw") is not None:
+                source_answer = int(underlying["answer_raw"])
+                expected = min(source_answer, max_price)
+                result["expected_capped_answer_raw"] = str(expected)
+                result["cap_binding"] = source_answer > max_price
+                result["answer_matches_cap"] = int(result.get("answer_raw", "0")) == expected
+                result["round_metadata_matches_source"] = all(
+                    result.get(k) == underlying.get(k)
+                    for k in ("round_id","started_at","updated_at","answered_in_round")
+                )
+        except Exception as exc:
+            result["underlying_source_error"] = str(exc)
     try:
         result.update(code_info(address))
     except Exception as exc:
