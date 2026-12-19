@@ -29,9 +29,15 @@ def main():
     max_age = int(xlm["max_age_seconds"])
     resolution = int(xlm["feed_resolution_seconds"])
     current = float(xlm["latest_price"])
+    with open(args.stress, newline="") as f:
+        stress_rows = list(csv.DictReader(f))
+    third = next(r for r in stress_rows if r["account_label"] == "third_relevant_borrower")
+    xlm_borrower = next(r for r in stress_rows if r["account_label"] == "largest_XLM_borrower")
+    hf1_down = float(third["xlm_price_shock_to_hf1_pct"])
+    hf1_up = float(xlm_borrower["xlm_price_shock_to_hf1_pct"])
 
     scenarios = []
-    for shock_pct in [-36.4818, -40, -60, -60.01, 60, 90.3723]:
+    for shock_pct in [hf1_down, -40, -60, -60.01, 60, hf1_up]:
         old = current
         new = old * (1 + shock_pct / 100)
         ok, reason = accepts(new, old, max_dev)
@@ -40,7 +46,7 @@ def main():
             "shock_pct": shock_pct,
             "accepted": ok,
             "reason": reason,
-            "health_factor_context": "The -36.48% shock is the sampled third borrower's static HF=1 threshold; this is not a manipulation feasibility claim.",
+            "health_factor_context": f"The {hf1_down:.4f}% shock is the sampled third borrower's static HF=1 threshold; this is not a manipulation feasibility claim.",
         })
 
     price = current
