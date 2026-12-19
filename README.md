@@ -44,7 +44,7 @@ npm install --no-save @stellar/stellar-sdk@16.4.1
 node scripts/soroban_oracle_config_probe.mjs
 ```
 
-Target contracts are listed in `data/stellar_oracle_contracts.csv`. The current verified configuration snapshot is summarized in `data/oracle_adapter_configs_2026-12-19.csv`; direct on-chain price observations are in `data/ustry_oracle_prices_2026-12-19.csv`; the full JSON/CSV run output is uploaded as a GitHub Actions artifact.
+Target contracts are listed in `data/stellar_oracle_contracts.csv`. The current verified configuration snapshot is summarized in `data/oracle_adapter_configs_2026-12-19.csv`; direct on-chain price observations are in `data/ustry_oracle_prices_2026-12-19.csv`; the newer YieldBlox per-asset price availability comparison is in `data/cbwl_price_availability_2026-12-19.csv`. Targeted per-account supply/borrow positions are captured in the `blend_top_accounts_snapshot.csv` and `blend_top_accounts_summary.csv` GitHub Actions artifacts.
 
 ## Reproducible Blend snapshots
 
