@@ -134,3 +134,13 @@ Key correction: the SQLite snapshot confirms 607 oracle-dependency-complete mark
 - Archive SHA-256, file counts and SQLite table inventory: [data/phase39-buff-archive-manifest-2026-12-19.json](data/phase39-buff-archive-manifest-2026-12-19.json)
 
 The supplied database and coverage CSV confirm **607** oracle-dependency-complete records (not 443); 443 is the pre-Round-2 figure retained in the opening report text. The original ZIP binaries are not stored in this Git commit; their SHA-256 hashes and package inventory are recorded in the manifest.
+
+
+## DeFi Intelligence mission and discovery bootstrap
+
+- Mission scope and evidence rules: [MISSION_CHARTER.md](MISSION_CHARTER.md)
+- Free API and official source register: [research/discovery-source-register-2026-12-19.md](research/discovery-source-register-2026-12-19.md)
+- Cross-network protocol candidate collector: `scripts/discover_protocol_candidates.py`
+- Scheduled read-only discovery workflow: `.github/workflows/defi-intelligence-discovery.yml`
+
+The first collector intentionally produces protocol candidates only. It does not claim market-level or on-chain verification. Market-level integrations (Morpho Read API, Aave official market data, EVM RPC and Solana program discovery) are staged separately and must preserve independent evidence.
