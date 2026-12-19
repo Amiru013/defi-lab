@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Read-only Aave V3 oracle dependency tracer across supported EVM networks."""
+from __future__ import annotations
+import argparse, csv, json, sqlite3, sys, time
+from datetime import datetime, timezone
+from pathlib import Path
+import requests
+from Crypto.Hash import keccak
+
+RPCS={
+  1:["https://ethereum-rpc.publicnode.com","https://eth.llamarpc.com"],
+  42161:["https://arbitrum-one-rpc.publicnode.com","https://arb1.arbitrum.io/rpc"],
+  8453:["https://base-rpc.publicnode.com","https://mainnet.base.org"],
+  10:["https://optimism-rpc.publicnode.com","https://mainnet.optimism.io"],
+  56:["https://bsc-rpc.publicnode.com","https://bsc-dataseed.binance.org"],
+  137:["https://polygon-bor-rpc.publicnode.com","https://polygon-rpc.com"],
+}
+HEADERS={"User-Agent":"defi-lab-readonly-research/1.0","Content-Type":"application/json"}
+ZERO="0x"+"0"*40
+
+def now(): return datetime.now(timezone.utc).isoformat()
+def selector(sig):
+    h=keccak.new(digest_bits=256); h.update(sig.encode()); return "0x"+h.hexdigest()[:8]
+def word_addr(a): return a.lower().replace("0x","").rjust(64,"0")
+def call_data(sig,args=""): return selector(sig)+args
+def decode_word(h,i=0): return int(h[2+i*64:2+(i+1)*64],16)
+def decode_addr(h,i=0): return "0x"+h[2+i*64+24:2+(i+1)*64].lower()
+def decode_string(h):
+    if not h or h=="0x": return None
+    raw=h[2:]; off=int(raw[:64],16); n=int(raw[off*2:off*2+64],16)
+    return bytes.fromhex(raw[off*2+64:off*2+64+n*2]).decode("utf-8","replace")
+
+class RPC:
+    def __init__(self,urls):
+        self.urls=urls; self.url=None; self.s=requests.Session(); self.n=0; self.failures=[]
+    def request(self,method,params):
+        candidates=([self.url] if self.url else [])+[x for x in self.urls if x!=self.url]
+        last=None
+        for url in candidates:
+            try:
+                self.n+=1
+                r=self.s.post(url,headers=HEADERS,json={"jsonrpc":"2.0","id":self.n,"method":method,"params":params},timeout=(8,25))
+                r.raise_for_status(); b=r.json()
+                if b.get("error"): raise RuntimeError(str(b["error"]))
+                self.url=url; return b.get("result")
+            except Exception as e:
+                last=f"{url}: {type(e).__name__}: {e}"
+                self.failures.append({"rpc":url,"method":method,"error":last,"time":now()})
+        raise RuntimeError(last or method)
+    def batch(self,calls):
+        payload=[]
+        for method,params in calls:
+            self.n+=1; payload.append({"jsonrpc":"2.0","id":self.n,"method":method,"params":params})
+        candidates=([self.url] if self.url else [])+[x for x in self.urls if x!=self.url]
+        last=None
+        for url in candidates:
+            try:
+                r=self.s.post(url,headers=HEADERS,json=payload,timeout=(8,40)); r.raise_for_status()
+                body=r.json()
+                if not isinstance(body,list): raise ValueError("RPC batch response was not a list")
+                byid={x.get("id"):x for x in body}
+                results=[]
+                for x in payload:
+                    b=byid.get(x["id"],{})
+                    if b.get("error"): results.append({"error":b["error"]})
+                    else: results.append({"result":b.get("result")})
+                self.url=url; return results
+            except Exception as e:
+                last=f"{url}: {type(e).__name__}: {e}"
+                self.failures.append({"rpc":url,"method":"batch","error":last,"time":now()})
+        raise RuntimeError(last or "batch")
+    def eth_call(self,to,data):
+        return self.request("eth_call",[{"to":to,"data":data},"latest"])
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--market-csv",default="artifacts/aave/aave_v3_markets.csv")
+    ap.add_argument("--reserve-csv",default="artifacts/aave/aave_v3_reserves.csv")
+    ap.add_argument("--db",default="database/defi_intelligence.sqlite")
+    ap.add_argument("--out-dir",default="artifacts/aave")
+    a=ap.parse_args(); started=now()
+    out=Path(a.out_dir); out.mkdir(parents=True,exist_ok=True)
+    with open(a.market_csv,encoding="utf-8",newline="") as f: markets=list(csv.DictReader(f))
+    reserves_by_market={}
+    with open(a.reserve_csv,encoding="utf-8",newline="") as f:
+        for x in csv.DictReader(f):
+            key=(int(x["chain_id"]),x["market_address"].lower())
+            reserves_by_market.setdefault(key,{})[x["token_address"].lower()]=x
+    market_rows=[]; reserve_rows=[]; failures=[]; chains={}
+    for m in markets:
+        cid=int(m["chain_id"]); pool=m["market_address"].lower()
+        rpc=RPC(RPCS.get(cid,[])); errors=[]; stamp=now()
+        try:
+            pool_code=rpc.request("eth_getCode",[pool,"latest"])
+            if not pool_code or pool_code=="0x": raise ValueError("Pool has no code")
+            provider=decode_addr(rpc.eth_call(pool,call_data("ADDRESSES_PROVIDER()")))
+            oracle=decode_addr(rpc.eth_call(provider,call_data("getPriceOracle()")))
+            sentinel=decode_addr(rpc.eth_call(provider,call_data("getPriceOracleSentinel()")))
+            oracle_code=rpc.request("eth_getCode",[oracle,"latest"])
+            fallback=decode_addr(rpc.eth_call(oracle,call_data("getFallbackOracle()")))
+            base_currency=decode_addr(rpc.eth_call(oracle,call_data("BASE_CURRENCY()")))
+            base_unit=decode_word(rpc.eth_call(oracle,call_data("BASE_CURRENCY_UNIT()")))
+            block=rpc.request("eth_getBlockByNumber",["latest",False])
+            block_num=int(block["number"],16); block_ts=int(block["timestamp"],16)
+            assets=sorted(reserves_by_market.get((cid,pool),{}))
+            # Batch source and oracle price reads for every reserve asset.
+            calls=[]
+            for asset in assets:
+                arg=word_addr(asset)
+                calls += [("eth_call",[{"to":oracle,"data":call_data("getSourceOfAsset(address)",arg)},"latest"]),
+                          ("eth_call",[{"to":oracle,"data":call_data("getAssetPrice(address)",arg)},"latest"])]
+            vals=rpc.batch(calls) if calls else []
+            feeds={}
+            for i,asset in enumerate(assets):
+                sr=vals[i*2]; pr=vals[i*2+1]
+                source=decode_addr(sr["result"]) if sr.get("result") and len(sr["result"])>=66 else ZERO
+                price=int(pr["result"],16) if pr.get("result") and len(pr["result"])>=66 else None
+                feeds[asset]={"source":source,"price":price,"source_error":sr.get("error"),"price_error":pr.get("error")}
+            unique=sorted({x["source"] for x in feeds.values() if x["source"]!=ZERO})
+            feed_calls=[]
+            for source in unique:
+                feed_calls += [
+                  ("eth_getCode",[source,"latest"]),
+                  ("eth_call",[{"to":source,"data":call_data("decimals()")},"latest"]),
+                  ("eth_call",[{"to":source,"data":call_data("description()")},"latest"]),
+                  ("eth_call",[{"to":source,"data":call_data("latestRoundData()")},"latest"]),
+                ]
+            fvals=rpc.batch(feed_calls) if feed_calls else []
+            for j,source in enumerate(unique):
+                chunk=fvals[j*4:j*4+4]
+                code=chunk[0].get("result"); dec=chunk[1].get("result"); desc=chunk[2].get("result"); rd=chunk[3].get("result")
+                feed={"source":source,"code_present":bool(code and code!="0x"),
+                      "decimals":int(dec,16) if dec and len(dec)>=66 else None,
+                      "description":decode_string(desc) if desc else None,
+                      "round_id":None,"answer":None,"started_at":None,"updated_at":None,
+                      "answered_in_round":None,"round_complete":None,"age_seconds":None,
+                      "latest_round_data_error":chunk[3].get("error")}
+                if rd and len(rd)>=2+5*64:
+                    words=[decode_word(rd,k) for k in range(5)]
+                    rid,ans,st,up,air=words
+                    if ans >= 2**255: ans-=2**256
+                    feed.update({"round_id":rid,"answer":ans,"started_at":st,"updated_at":up,
+                      "answered_in_round":air,"round_complete":air>=rid,
+                      "age_seconds":max(0,block_ts-up) if up else None})
+                feeds_by_source=feed
+                for asset in assets:
+                    if feeds[asset]["source"]==source: feeds[asset]["feed"]=feeds_by_source
+            for asset in assets:
+                x=reserves_by_market[(cid,pool)][asset]; f=feeds[asset]; feed=f.get("feed") or {}
+                source=f["source"]; price=f["price"]
+                fallback_price=None; fallback_error=None
+                if source==ZERO or price is None or price<=0:
+                    try:
+                        raw=rpc.eth_call(fallback,call_data("getAssetPrice(address)",word_addr(asset))) if fallback!=ZERO else None
+                        fallback_price=int(raw,16) if raw else None
+                    except Exception as e: fallback_error=str(e)
+                reserve_rows.append({
+                  "chain_id":cid,"chain_name":m.get("chain_name"),"market_address":pool,"market_name":m.get("market_name"),
+                  "asset":asset,"symbol":x.get("symbol"),"oracle":oracle,"price_raw":price,
+                  "base_currency":base_currency,"base_currency_unit":base_unit,"source":source,
+                  "fallback_oracle":fallback,"fallback_price_raw":fallback_price,
+                  "feed_code_present":feed.get("code_present"),"feed_decimals":feed.get("decimals"),
+                  "feed_description":feed.get("description"),"round_id":feed.get("round_id"),
+                  "answer":feed.get("answer"),"started_at":feed.get("started_at"),"updated_at":feed.get("updated_at"),
+                  "answered_in_round":feed.get("answered_in_round"),"round_complete":feed.get("round_complete"),
+                  "feed_age_seconds":feed.get("age_seconds"),"feed_round_error":feed.get("latest_round_data_error"),
+                  "block_number":block_num,"block_timestamp":block_ts,"rpc":rpc.url,"retrieved_at":now()
+                })
+            market_rows.append({"chain_id":cid,"chain_name":m.get("chain_name"),"market_name":m.get("market_name"),
+              "pool":pool,"provider":provider,"oracle":oracle,"oracle_code_present":bool(oracle_code and oracle_code!="0x"),
+              "sentinel":sentinel,"fallback_oracle":fallback,"base_currency":base_currency,
+              "base_currency_unit":base_unit,"reserve_count":len(assets),"unique_feed_count":len(unique),
+              "block_number":block_num,"block_timestamp":block_ts,"rpc":rpc.url,"status":"success","error":""})
+        except Exception as e:
+            errors.append(str(e)); failures.append({"chain_id":cid,"market":pool,"error":str(e),"rpc_failures":rpc.failures})
+            market_rows.append({"chain_id":cid,"chain_name":m.get("chain_name"),"market_name":m.get("market_name"),
+              "pool":pool,"status":"failed","error":str(e),"rpc":rpc.url})
+        chains[str(cid)]={"chain":m.get("chain_name"),"markets":sum(x["chain_id"]==cid for x in market_rows),
+          "successful_markets":sum(x["chain_id"]==cid and x.get("status")=="success" for x in market_rows),
+          "reserve_oracle_rows":sum(x["chain_id"]==cid for x in reserve_rows)}
+    def write_csv(name,rows):
+        if not rows:return
+        fields=list(dict.fromkeys(k for row in rows for k in row.keys()))
+        with (out/name).open("w",newline="",encoding="utf-8") as f:
+            w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(rows)
+    write_csv("aave_oracle_markets.csv",market_rows)
+    write_csv("aave_oracle_reserve_sources.csv",reserve_rows)
+    db=Path(a.db); db.parent.mkdir(parents=True,exist_ok=True); con=sqlite3.connect(db)
+    con.execute("""CREATE TABLE IF NOT EXISTS aave_v3_oracle_markets(
+      chain_id INTEGER,market_address TEXT,oracle_address TEXT,provider_address TEXT,
+      sentinel_address TEXT,fallback_oracle TEXT,block_number INTEGER,retrieved_at TEXT,
+      raw_json TEXT,PRIMARY KEY(chain_id,market_address))""")
+    con.execute("""CREATE TABLE IF NOT EXISTS aave_v3_oracle_reserve_sources(
+      chain_id INTEGER,market_address TEXT,asset TEXT,oracle_address TEXT,source_address TEXT,
+      price_raw TEXT,fallback_price_raw TEXT,feed_description TEXT,feed_decimals INTEGER,
+      updated_at INTEGER,answered_in_round TEXT,round_id TEXT,round_complete INTEGER,
+      feed_age_seconds INTEGER,block_number INTEGER,retrieved_at TEXT,raw_json TEXT,
+      PRIMARY KEY(chain_id,market_address,asset))""")
+    for x in market_rows:
+        con.execute("INSERT OR REPLACE INTO aave_v3_oracle_markets VALUES(?,?,?,?,?,?,?,?,?)",
+          (x["chain_id"],x["pool"],x.get("oracle"),x.get("provider"),x.get("sentinel"),x.get("fallback_oracle"),
+           x.get("block_number"),now(),json.dumps(x,separators=(",",":"))))
+    for x in reserve_rows:
+        con.execute("INSERT OR REPLACE INTO aave_v3_oracle_reserve_sources VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+          (x["chain_id"],x["market_address"],x["asset"],x["oracle"],x["source"],str(x.get("price_raw")),
+           str(x.get("fallback_price_raw")),x.get("feed_description"),x.get("feed_decimals"),x.get("updated_at"),
+           str(x.get("answered_in_round")),str(x.get("round_id")),int(bool(x.get("round_complete"))) if x.get("round_complete") is not None else None,
+           x.get("feed_age_seconds"),x.get("block_number"),x.get("retrieved_at"),json.dumps(x,separators=(",",":"))))
+    con.commit(); con.close()
+    report={"started_at":started,"completed_at":now(),"markets":len(market_rows),
+      "successful_markets":sum(x.get("status")=="success" for x in market_rows),
+      "failed_markets":sum(x.get("status")!="success" for x in market_rows),
+      "reserve_oracle_rows":len(reserve_rows),"unique_sources":len({x["source"] for x in reserve_rows if x["source"]!=ZERO}),
+      "fallback_oracles":sorted({x["fallback_oracle"] for x in market_rows if x.get("fallback_oracle") and x["fallback_oracle"]!=ZERO}),
+      "chains":chains,"failures":failures,"rpc_failures":[f for x in market_rows for f in []],
+      "verification_note":"Pool ADDRESSES_PROVIDER, provider price oracle/sentinel, AaveOracle source/fallback, asset price and Chainlink-compatible latestRoundData were read-only queried at latest. A source may be custom/non-Chainlink; missing latestRoundData is not proof of no price source.",
+      "freshness_note":"AaveOracle may consume latestAnswer() rather than latestRoundData. This tracer records feed updatedAt/answeredInRound for independent freshness review; it does not assume the consumer enforces those checks.",
+      "references":["https://aave.com/docs/aave-v3/smart-contracts/pool-addresses-provider","https://aave.com/docs/aave-v3/smart-contracts/oracles"]}
+    (out/"aave_oracle_trace_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+    print(json.dumps(report,indent=2))
+    return 0 if report["successful_markets"] else 2
+if __name__=="__main__": sys.exit(main())
