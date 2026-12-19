@@ -35,7 +35,7 @@ const USTRY = { kind: "Stellar", value: "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJT
 const XLM = { kind: "Other", value: "XLM" };
 const USDC = { kind: "Other", value: "USDC" };
 const EURC = { kind: "Other", value: "EURC" };
-const AQUA = { kind: "Stellar", value: "CBHIQPUXLFLC5O44ZJVUTCL5LMZFLVGU5DEIGSYKBSAPFMOGTKOQEPFM" };
+const AQUA = { kind: "Other", value: "AQUA" };
 let requestId = 1;
 
 function parseCsv(text) {
@@ -110,7 +110,7 @@ const CALLS_BY_ROLE = {
     call("lastprice[USDC]", "lastprice", [assetScVal(USDC)]),
     call("lastprice[EURC]", "lastprice", [assetScVal(EURC)]),
     call("lastprice[XLM]", "lastprice", [assetScVal(XLM)]),
-    call("lastprice[AQUA]", "lastprice", [assetScVal(AQUA)]),
+    call("lastprice[Other:AQUA]", "lastprice", [assetScVal(AQUA)]),
     call("prices[USTRY,4]", "prices", [assetScVal(USTRY), u32(4)]),
   ],
   ReflectorFusion_oracle: [
