@@ -229,10 +229,27 @@ async function readCustomOracleStorage(contractId, reachableUrls) {
           const val = contractData.val();
           if (val.switch() === xdr.ScValType.scvContractInstance()) {
             const storage = val.instance().storage();
-            decoded = storage ? storage.toArray().map(item => ({
-              key: scValToNative(item.key()),
-              value: scValToNative(item.val()),
-            })) : [];
+            const storageDebug = storage ? {
+              is_array: Array.isArray(storage),
+              constructor: storage.constructor?.name || null,
+              own_keys: Object.keys(storage),
+              own_properties: Object.getOwnPropertyNames(storage),
+              prototype_properties: Object.getOwnPropertyNames(Object.getPrototypeOf(storage)),
+            } : null;
+            let storageItems = [];
+            if (Array.isArray(storage)) storageItems = storage;
+            else if (storage && typeof storage.toArray === "function") storageItems = storage.toArray();
+            else if (storage && typeof storage.value === "function") storageItems = storage.value();
+            else if (storage && Array.isArray(storage.value)) storageItems = storage.value;
+            else if (storage && Array.isArray(storage._value)) storageItems = storage._value;
+            else if (storage && Number.isInteger(storage.length)) storageItems = Array.from({ length: storage.length }, (_, index) => storage[index]);
+            decoded = {
+              storage_debug: storageDebug,
+              storage: storageItems.map(item => ({
+                key: scValToNative(item.key()),
+                value: scValToNative(item.val()),
+              })),
+            };
           } else {
             decoded = scValToNative(val);
           }
