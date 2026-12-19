@@ -106,6 +106,13 @@ def decode_reserve(raw):
       "max_age_price_seconds":u64(raw,token_info_start+64),
       "max_age_twap_seconds":u64(raw,token_info_start+72),
       "reserve_last_update_slot":u64(raw,16),
+      "reserve_last_update_stale":raw[24],"price_status":raw[25],
+      "price_loaded":bool(raw[25]&1),"price_age_checked":bool(raw[25]&2),
+      "twap_checked":bool(raw[25]&4),"twap_age_checked":bool(raw[25]&8),
+      "heuristic_checked":bool(raw[25]&16),"price_usage_allowed":bool(raw[25]&32),
+      "borrow_checks_pass":(raw[25]&63)==63,"liquidation_checks_pass":(raw[25]&35)==35,
+      "heuristic_lower":u64(raw,token_info_start+32),"heuristic_upper":u64(raw,token_info_start+40),
+      "heuristic_exp":u64(raw,token_info_start+48),"block_price_usage":raw[token_info_start+224],
       "reserve_last_update_timestamp":u32(raw,28),
       "reserve_version":u64(raw,8)
     }
@@ -325,6 +332,13 @@ def main():
           "api_twap_chain_matches_onchain":api_twap_ids==onchain_twap_ids,
           "max_age_price_seconds":cfg["max_age_price_seconds"],"max_age_twap_seconds":cfg["max_age_twap_seconds"],
           "max_twap_divergence_bps":cfg["max_twap_divergence_bps"],
+          "reserve_last_update_stale":cfg["reserve_last_update_stale"],"price_status":cfg["price_status"],
+          "price_loaded":cfg["price_loaded"],"price_age_checked":cfg["price_age_checked"],
+          "twap_checked":cfg["twap_checked"],"twap_age_checked":cfg["twap_age_checked"],
+          "heuristic_checked":cfg["heuristic_checked"],"price_usage_allowed":cfg["price_usage_allowed"],
+          "borrow_checks_pass":cfg["borrow_checks_pass"],"liquidation_checks_pass":cfg["liquidation_checks_pass"],
+          "heuristic_lower":cfg["heuristic_lower"],"heuristic_upper":cfg["heuristic_upper"],
+          "heuristic_exp":cfg["heuristic_exp"],"block_price_usage":cfg["block_price_usage"],
           "api_oracle_status":api.get("oracleStatus"),"api_token_mint":api.get("token"),
           "retrieved_at":now()})
     def write_csv(name,rows):
@@ -334,6 +348,8 @@ def main():
     write_csv("kamino_scope_reserve_traces.csv",reserve_rows)
     write_csv("kamino_scope_entry_details.csv",entry_rows)
     write_csv("kamino_scope_entry_trees.csv",tree_rows)
+    status_rows=[{k:x[k] for k in ["reserve","market","reserve_last_update_stale","price_status","price_loaded","price_age_checked","twap_checked","twap_age_checked","heuristic_checked","price_usage_allowed","borrow_checks_pass","liquidation_checks_pass","heuristic_lower","heuristic_upper","heuristic_exp","block_price_usage"]} for x in reserve_rows]
+    write_csv("kamino_scope_reserve_status.csv",status_rows)
     db=Path(a.db); db.parent.mkdir(parents=True,exist_ok=True)
     con=sqlite3.connect(db)
     con.executescript("""
@@ -344,6 +360,11 @@ def main():
       api_price_chain_matches_onchain INTEGER,api_twap_chain_matches_onchain INTEGER,
       max_age_price_seconds INTEGER,max_age_twap_seconds INTEGER,max_twap_divergence_bps INTEGER,
       api_oracle_status TEXT,api_token_mint TEXT,retrieved_at TEXT);
+    CREATE TABLE IF NOT EXISTS kamino_scope_reserve_status(
+      reserve TEXT PRIMARY KEY,market TEXT,reserve_last_update_stale INTEGER,price_status INTEGER,
+      price_loaded INTEGER,price_age_checked INTEGER,twap_checked INTEGER,twap_age_checked INTEGER,
+      heuristic_checked INTEGER,price_usage_allowed INTEGER,borrow_checks_pass INTEGER,liquidation_checks_pass INTEGER,
+      heuristic_lower TEXT,heuristic_upper TEXT,heuristic_exp TEXT,block_price_usage INTEGER,retrieved_at TEXT);
     CREATE TABLE IF NOT EXISTS kamino_scope_entry_details(
       reserve TEXT,chain_kind TEXT,root_entry INTEGER,entry_id INTEGER,oracle_type TEXT,raw_type INTEGER,
       frozen INTEGER,mapping_identifier TEXT,price TEXT,price_exp INTEGER,unix_timestamp INTEGER,
@@ -364,6 +385,18 @@ def main():
           "scope_mappings_owner_match","price_chain","twap_chain","api_price_chain","api_twap_chain",
           "api_price_chain_matches_onchain","api_twap_chain_matches_onchain","max_age_price_seconds","max_age_twap_seconds",
           "max_twap_divergence_bps","api_oracle_status","api_token_mint","retrieved_at"]))
+    for x in status_rows:
+        con.execute("""INSERT INTO kamino_scope_reserve_status VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+          ON CONFLICT(reserve) DO UPDATE SET market=excluded.market,reserve_last_update_stale=excluded.reserve_last_update_stale,
+          price_status=excluded.price_status,price_loaded=excluded.price_loaded,price_age_checked=excluded.price_age_checked,
+          twap_checked=excluded.twap_checked,twap_age_checked=excluded.twap_age_checked,heuristic_checked=excluded.heuristic_checked,
+          price_usage_allowed=excluded.price_usage_allowed,borrow_checks_pass=excluded.borrow_checks_pass,
+          liquidation_checks_pass=excluded.liquidation_checks_pass,heuristic_lower=excluded.heuristic_lower,
+          heuristic_upper=excluded.heuristic_upper,heuristic_exp=excluded.heuristic_exp,block_price_usage=excluded.block_price_usage,
+          retrieved_at=excluded.retrieved_at""",
+          tuple(x[k] for k in ["reserve","market","reserve_last_update_stale","price_status","price_loaded","price_age_checked",
+          "twap_checked","twap_age_checked","heuristic_checked","price_usage_allowed","borrow_checks_pass","liquidation_checks_pass",
+          "heuristic_lower","heuristic_upper","heuristic_exp","block_price_usage"])+(now(),))
     for x in entry_rows:
         con.execute("""INSERT INTO kamino_scope_entry_details VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
           ON CONFLICT(reserve,chain_kind,root_entry,entry_id) DO UPDATE SET oracle_type=excluded.oracle_type,
@@ -385,6 +418,8 @@ def main():
             trees=[t for t in tree_rows if t["reserve"]==x["reserve"]]
             stable_rows.append({"token":"USDC" if x["api_token_mint"]==stable_mints["USDC"] else "USDT",
               "reserve":x["reserve"],"config":x,"max_ltv":stats.get(x["reserve"],{}).get("maxLTV"),
+              "price_status":x["price_status"],"borrow_checks_pass":x["borrow_checks_pass"],
+              "liquidation_checks_pass":x["liquidation_checks_pass"],"block_price_usage":x["block_price_usage"],
               "liquidation_ltv":stats.get(x["reserve"],{}).get("liqLTV"),
               "supply_usd":stats.get(x["reserve"],{}).get("totalSupplyUsd"),
               "borrow_usd":stats.get(x["reserve"],{}).get("totalBorrowUsd"),
@@ -399,6 +434,10 @@ def main():
       "unique_price_feed_accounts":len(price_feeds),"unique_oracle_mappings_accounts":len(mappings),
       "unique_mapping_identifiers":len({x["mapping_identifier"] for x in entry_rows if x.get("mapping_identifier")}),"frozen_entry_rows":sum(x["frozen"] for x in entry_rows),
       "reserve_age_check_failures":sum(x["reserve_age_check_pass"] is False for x in entry_rows),
+      "borrow_checks_pass_reserves":sum(x["borrow_checks_pass"] for x in reserve_rows),
+      "liquidation_checks_pass_reserves":sum(x["liquidation_checks_pass"] for x in reserve_rows),
+      "reserve_stale_count":sum(x["reserve_last_update_stale"]!=0 for x in reserve_rows),
+      "price_usage_blocked_count":sum(not x["price_usage_allowed"] for x in reserve_rows),
       "capped_floored_entries":sum(x["oracle_type"]=="CappedFloored" for x in entry_rows),
       "most_recent_of_entries":sum(x["oracle_type"]=="MostRecentOf" for x in entry_rows),
       "capped_most_recent_of_entries":sum(x["oracle_type"]=="CappedMostRecentOf" for x in entry_rows),
@@ -411,6 +450,7 @@ def main():
           "ref_price":MAPPING_REF_PRICE_OFFSET,"generic":MAPPING_GENERIC_OFFSET}},
       "verification_note":"This decodes live Reserve, Scope OraclePrices and OracleMappings accounts and checks their program ownership. Chainlink mappings store feed IDs (not Solana accounts); Pyth Lazer mappings store feed ID and validation parameters in generic data. A feed identifier is not itself proof of the off-chain source's operation.",
       "time_note":"Price ages are calculated against the local UTC clock at collection time. The account slots and on-chain unix timestamps are retained for independent reproduction.",
+      "price_status_note":"Borrow operations require all six price status checks; liquidations require PRICE_LOADED, PRICE_AGE_CHECKED and PRICE_USAGE_ALLOWED only. A TWAP divergence or age failure can therefore block borrowing while leaving the price eligible for liquidation, subject to the other liquidation checks. Source: Kamino klend programs/klend/src/state/last_update.rs and lending_market/lending_operations.rs.",
       "mapping_identifier_note":"Chainlink mapping identifiers are 32-byte Chainlink FeedIDs, not Solana account addresses. Pyth Lazer feed IDs and generic-data parameters are decoded separately. This script does not query mapping_identifier values as accounts.",
       "references":["https://github.com/Kamino-Finance/klend/blob/master/libs/klend-interface/src/state/reserve.rs","https://github.com/Kamino-Finance/klend/blob/master/programs/klend/src/utils/prices/scope.rs","https://github.com/Kamino-Finance/scope/blob/master/programs/scope/src/states/oracle_mappings.rs","https://github.com/Kamino-Finance/scope/blob/master/programs/scope/src/oracles/capped_floored.rs","https://github.com/Kamino-Finance/scope/blob/master/programs/scope/src/oracles/most_recent_of.rs"]}
     (out/"kamino_scope_oracle_trace_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
