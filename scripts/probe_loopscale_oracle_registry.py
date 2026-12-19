@@ -89,7 +89,7 @@ def main():
  decoded={k:decode_account(k,v) for k,v in values.items()}
  market_info_accounts={};market_info_failures=[]
  try:
-  discovered=rpc.call("getProgramAccounts",[LOOPSCALE_PROGRAM,{"encoding":"base64","commitment":"finalized","filters":[{"dataSize":25777},{"memcmp":{"offset":0,"bytes":"ZYucWUDnGKv"}}]}])
+  discovered=rpc.call("getProgramAccounts",[LOOPSCALE_PROGRAM,{"encoding":"base64","commitment":"finalized","filters":[{"dataSize":25785},{"memcmp":{"offset":0,"bytes":"ZYucWUDnGKv"}}]}])
   for item in discovered:market_info_accounts[item["pubkey"]]=item["account"]
  except Exception as e:market_info_failures.append({"source":"getProgramAccounts_market_information","error":str(e)})
  for address in MARKET_INFO_CANDIDATES:
@@ -104,11 +104,11 @@ def main():
  for address,value in market_info_accounts.items():
   if value is None:market_info_failures.append({"source":"market_info_decode","address":address,"error":"account_not_found"});continue
   raw=base64.b64decode(value["data"][0]) if value.get("data") else b""
-  if len(raw)!=25777 or raw[:8]!=bytes([194,154,190,99,64,111,37,205]):
+  if len(raw)<25777 or raw[:8]!=bytes([194,154,190,99,64,111,37,205]):
    market_info_failures.append({"source":"market_info_decode","address":address,"error":"size_or_discriminator_mismatch","data_length":len(raw)});continue
   authority=b58encode(raw[8:40]);delegate=b58encode(raw[40:72]);principal=b58encode(raw[72:104])
   market_info_rows.append({"market_information":address,"owner":value.get("owner"),"authority":authority,"delegate":delegate,
-   "principal_mint":principal,"account_data_length":len(raw),"version":raw[25776],"retrieved_at":now()})
+   "principal_mint":principal,"account_data_length":len(raw),"trailing_bytes_after_decoded_layout":len(raw)-25777,"version":raw[25776],"retrieved_at":now()})
   for idx in range(200):
    off=104+idx*128;asset=b58encode(raw[off:off+32])
    if asset=="11111111111111111111111111111111":continue
