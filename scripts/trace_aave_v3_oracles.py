@@ -68,7 +68,12 @@ class RPC:
             except Exception as e:
                 last=f"{url}: {type(e).__name__}: {e}"
                 self.failures.append({"rpc":url,"method":"batch","error":last,"time":now()})
-        raise RuntimeError(last or "batch")
+        # Some public RPCs disable JSON-RPC batching; retry calls individually.
+        results=[]
+        for item in payload:
+            try: results.append({"result":self.request(item["method"],item["params"])})
+            except Exception as e: results.append({"error":str(e)})
+        return results
     def eth_call(self,to,data):
         return self.request("eth_call",[{"to":to,"data":data},"latest"])
 
