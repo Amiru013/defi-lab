@@ -4,7 +4,7 @@
 **Pool:** `CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO`  
 **Oracle aggregator:** `CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS`  
 **Feed:** `CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN` (Reflector CEX)  
-**Pool state:** `admin_active`; snapshot ledger 66,075,840.
+**Pool state:** `admin_active`; snapshot ledger 66,075,840. **Direct pool WASM hash:** `a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e`. **Oracle WASM hash:** `41df04894bf2d8291492326f7a6ab9c90a90cc9828e31990ce8aeeab42680bfd`. Pool config also reports `max_positions=6`.
 
 ## Executive assessment
 
@@ -125,6 +125,6 @@ The detailed calculations are in `data/fixed_v21_account_stress_2026-12-19.csv`.
 3. Reconstruct the three large borrower positions directly from Soroban storage, not only the indexer's top-account API.
 4. Build a local, non-submitting test harness for the exact aggregator `max_dev` behavior: one-round shocks, cumulative sub-threshold drift, missing previous rounds, and stale-feed boundary cases.
 5. Estimate liquidation and bad-debt outcomes under static price shocks without submitting any mainnet transaction.
-6. Expand the pool census beyond the 21 currently indexed pools and keep V2, V2.1 and legacy deployments separate.
+6. Expand the pool census beyond the 21 currently indexed pools and keep V2, V2.1 and legacy deployments separate.\n7. Compare the direct pool WASM hash above against the official `pool_v2.0.0.wasm` release artifact; the automated CI verifier is being added, and its result is not yet available in this report.
 
 All actions in this report were read-only. No wallet signing, transaction submission, borrowing, liquidation or market manipulation was performed.
