@@ -10,6 +10,7 @@ The investigation maps lending pools, collateral and debt assets, configured ora
 
 Latest detailed results:
 - [Blend V2.1 live oracle and exposure follow-up](research/blend-v21-live-oracle-exposure-2026-12-19.md): active fixed pool snapshot, direct oracle configuration reads, reserve-level position concentration, and remaining verification tasks.
+- [Reflector Pulse v7.1.0 pricing-path review](research/reflector-pulse-v7.1.0-pricing-path-2026-12-19.md): exact Pulse WASM hash match, public Reflector node aggregation path, exchange connector logic, and Blend's temporal `max_dev` semantics.
 - [USTRY live oracle and market forensics](research/ustry-live-oracle-market-2026-12-19.md): residual attacker offer, current order-book concentration, USTRY reserve exposure, deployed oracle adapter configuration, and YieldBlox `max_dev` source logic. Historical exploit confirmed; current active USTRY-collateral exploitability not established.
 
 ## Safety boundary
@@ -40,7 +41,7 @@ The probe uses Stellar's public Horizon API and only performs GET requests. It i
 
 ## Soroban oracle configuration probe
 
-The Soroban probe requires Node 22 and uses public RPC endpoints with fallbacks and sends unsigned contract-call envelopes only to `simulateTransaction`. It never signs, restores, or submits a transaction. It reads adapter storage such as `oracles`, `asset_configs`, and `max_age`, plus selected `lastprice` and price-history views. Install the SDK and run:
+The Soroban probe requires Node 22 and uses public RPC endpoints with fallbacks and sends unsigned contract-call envelopes only to `simulateTransaction`. It never signs, restores, prepares, or submits a transaction. It reads adapter storage such as `oracles`, `asset_configs`, and `max_age`, plus selected `lastprice` and price-history views. Install the SDK and run:
 
 ```bash
 npm install --no-save @stellar/stellar-sdk@16.4.1
