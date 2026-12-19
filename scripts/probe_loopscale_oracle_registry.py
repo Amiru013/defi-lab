@@ -121,6 +121,18 @@ def main():
     "ltv_raw":int.from_bytes(raw[off+104:off+108],"little"),
     "liquidation_threshold_raw":int.from_bytes(raw[off+108:off+112],"little"),
     "collateral_caps_hex":raw[off+112:off+128].hex(),"retrieved_at":now()})
+ market_asset_oracle_addresses=sorted({x[k] for x in market_info_asset_rows for k in ("asset_identifier","quote_mint","oracle_account") if x.get(k)})
+ market_asset_oracle_values=rpc.multiple(market_asset_oracle_addresses) if market_asset_oracle_addresses else {}
+ market_asset_oracle_decoded={k:decode_account(k,v) for k,v in market_asset_oracle_values.items()}
+ decoded.update(market_asset_oracle_decoded)
+ for x in market_info_asset_rows:
+  aa=decoded.get(x["asset_identifier"],{});oo=decoded.get(x.get("oracle_account"),{});qq=decoded.get(x.get("quote_mint"),{})
+  x.update({"asset_account_exists":aa.get("exists"),"asset_account_owner":aa.get("owner"),
+   "asset_account_owner_type":aa.get("owner_type"),"asset_is_spl_mint":aa.get("is_spl_mint_layout_candidate"),
+   "asset_mint_decimals":aa.get("mint_decimals"),"oracle_account_exists":oo.get("exists"),
+   "oracle_account_owner":oo.get("owner"),"oracle_account_owner_type":oo.get("owner_type"),
+   "oracle_account_data_length":oo.get("data_length"),"quote_account_owner":qq.get("owner"),
+   "quote_account_owner_type":qq.get("owner_type")})
  whirlpools=[v for v in decoded.values() if v.get("owner_type")=="orca-whirlpool" and v.get("whirlpool_token_mint_a")]
  extra_mints=sorted({v[k] for v in whirlpools for k in ("whirlpool_token_mint_a","whirlpool_token_mint_b")})
  extra_values=rpc.multiple(extra_mints) if extra_mints else {}
@@ -187,6 +199,10 @@ def main():
   "orca_whirlpool_accounts_decoded":sum(bool(decoded[addr].get("whirlpool_token_mint_a")) for addr in {r["oracle"] for r in rows}),
   "whirlpool_pool_details_rows":len(whirlpool_details),
   "market_information_accounts_decoded":len(market_info_rows),"market_information_asset_rows":len(market_info_asset_rows),
+  "unique_market_asset_addresses":len({x["asset_identifier"] for x in market_info_asset_rows}),
+  "unique_market_oracle_accounts":len({x["oracle_account"] for x in market_info_asset_rows if x.get("oracle_account")}),
+  "market_oracle_accounts_found":sum(decoded[x].get("exists") is True for x in {r["oracle_account"] for r in market_info_asset_rows if r.get("oracle_account")}),
+  "market_oracle_owner_program_counts":{owner:sum(1 for addr in {r["oracle_account"] for r in market_info_asset_rows if r.get("oracle_account")} if decoded[addr].get("owner")==owner) for owner in sorted({decoded[addr].get("owner") for addr in {r["oracle_account"] for r in market_info_asset_rows if r.get("oracle_account")} if decoded[addr].get("owner")})},
   "market_information_discovery_failures":market_info_failures,
   "rpc":rpc.url,"rpc_failures":rpc.failures,
   "limitations":"This is a read-only parse of the public Loopscale asset-parameter documentation and Solana account-owner/layout probe. It does not decode Pyth/Switchboard/BEAM price payloads, establish that every documented asset remains active, or prove that the listed oracle is the live oracle for every loan. Treat documentation as a published configuration list pending current market/account binding."}
