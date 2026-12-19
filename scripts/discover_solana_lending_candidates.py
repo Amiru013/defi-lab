@@ -13,8 +13,16 @@ import requests
 KAMINO_URL="https://api.kamino.finance/v2/kamino-market"
 RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"]
 PROGRAMS={
+  "Kamino KLend": {"program_id":"KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD","known_market":"7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF"},
   "Save (Solend)": {"program_id":"So1endDq2YkqhipRh3WViPa8hdiSpxWy6z3Z6tMCpAo","known_market":"4UpD2fh7xH3VP9QQaXtsS1YY3bxzWhtfpks7FatyKvdY"},
-  "Project 0 / marginfi v2": {"program_id":"MFv2hWf31Z9kbCa1snEPYctwafyhdvnV7FZnsebVacA","known_market":None},
+  "Project 0 / marginfi v2": {"program_id":"MFv2hWf31Z9kbCa1snEPYctwafyhdvnV7FZnsebVacA","known_market":"4qp6Fx6tnZkY5Wropq9wUYgtFxXKwE6viZxFHg3rdAG8"},
+  "Drift / Velocity cross-margin": {"program_id":"dRiftyHA39MWEi3m9aunc5MzRF1JYuBsbn6VPcn33UH","known_market":None},
+  "Jupiter Lend Earn": {"program_id":"jup3YeL8QhtSx1e253b2FDvsMNC87fDrgQZivbrndc9","known_market":None},
+  "Jupiter Lend Liquidity": {"program_id":"jupeiUmn818Jg1ekPURTpr4mFo29p46vygyykFJ3wZC","known_market":None},
+  "Jupiter Lend Vaults": {"program_id":"jupr81YtYssSyPt8jbnGuiWon5f6x9TcDEFxYe3Bdzi","known_market":None},
+  "Loopscale lending": {"program_id":"1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78","known_market":None},
+  "Loopscale BEAM oracle": {"program_id":"beamVVkNmKeXcuZ6zLpC9eM5YgVyAn4Z9xdPrz3gCW2","known_market":None},
+  "Jet Protocol legacy": {"program_id":"JPv1rCqrhagNNmJVM5J1he7msQ5ybtvE1nNuHpDHMNU","known_market":None},
 }
 HEADERS={"User-Agent":"defi-lab-readonly-research/1.0","Accept":"application/json","Content-Type":"application/json"}
 
@@ -127,8 +135,8 @@ def main():
       "kamino_endpoint":KAMINO_URL,"kamino_status":kamino_status,"kamino_records":len(records),
       "kamino_records_with_recognized_market_key":keyed,"program_account_probes":probes,"failures":failures,
       "verification_note":"Kamino API rows and account existence probes are discovery evidence only. Decode and independently verify market/reserve accounts, program ownership, oracle accounts, liquidity, debt and risk parameters before market-level confirmation.",
-      "coverage_note":"This initial Solana pass seeds Kamino, Save and Project 0/marginfi. It is not a complete Solana lending-market inventory; no broad getProgramAccounts scan is performed.",
-      "references":["https://api.kamino.finance/documentation/","https://docs.marginfi.com/protocol-overview/program-addresses","https://docs.marginfi.com/protocol-overview/architecture","https://docs.save.finance/architecture/addresses/mainnet/main-pools","https://docs.save.finance/access-controls"]}
+      "coverage_note":"This pass probes program/account existence for Kamino, Save, Project 0/marginfi, Drift/Velocity, Jupiter Lend Earn/Liquidity/Vaults, Loopscale core/BEAM oracle and legacy Jet. These are candidate probes only; the pass does not enumerate every protocol market or verify oracle and liquidity state for all candidates.",
+      "references":["https://api.kamino.finance/documentation/","https://docs.marginfi.com/protocol-overview/program-addresses","https://docs.marginfi.com/protocol-overview/architecture","https://docs.save.finance/architecture/addresses/mainnet/main-pools","https://docs.save.finance/access-controls","https://github.com/jup-ag/jupiter-lend","https://github.com/LoopscaleLabs/loopscale-program-library","https://docs.loopscale.com/using-loopscale/advanced-lend"]}
     (out/"solana_discovery_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(json.dumps(report,indent=2))
     return 0 if kamino_status=="success" or any(p.get("status")=="account_found" for p in probes) else 2
