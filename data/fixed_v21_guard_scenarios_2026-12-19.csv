@@ -1,9 +1,13 @@
 scenario,per_round_xlm_shock_pct,cumulative_xlm_shock_pct,accepted_by_max_dev,reason,implication
 single_round_to_most_sensitive_borrower_HF1,-12.8135,-12.8135,true,within_60_percent_deviation_guard,Most XLM-sensitive sampled borrower reaches HF 1 while price is accepted
 single_round_40pct_drop,-40,-40,true,within_60_percent_deviation_guard,13 of 27 borrowers fall below HF 1; two gross deficits total about 90.15 USD
-single_round_60pct_drop,-60,-60,true,equality_is_not_rejected_by_diff_greater_than_threshold,15 of 27 borrowers fall below HF 1; 13 gross deficits total about 11580.12 USD
+theoretical_single_round_60pct_drop,-60,-60,false,integer_floor_makes_rounded_60pct_move_one_raw_unit_over_limit,Near-60-percent boundary is accepted; exact rounded 60.00 percent move can be rejected
+max_dev_integer_boundary_down,-59.999999999995,-59.999999999995,true,exact_integer_max_deviation_boundary,15 of 27 borrowers fall below HF 1; 13 gross deficits total about 11580.12 USD
+one_raw_unit_beyond_max_dev_down,-59.999999999996,-59.999999999996,false,deviation_exceeded,One price unit beyond integer max deviation returns no price
 single_round_60_01pct_drop,-60.01,-60.01,false,deviation_exceeded,Aggregator returns no price; Blend price loader unwrap can revert health and liquidation paths
 ten_rounds_10pct_drop,-10,-65.1322,true,each_adjacent_round_is_below_60_percent,No cumulative drift cap; 65.13 percent cumulative decline passes this source-derived model
 single_round_to_most_sensitive_XLM_debt_borrower_HF1,12.7033,12.7033,true,within_60_percent_deviation_guard,Most sensitive XLM-liability borrower reaches HF 1 on an XLM price increase
+max_dev_integer_boundary_up,59.999999999995,59.999999999995,true,exact_integer_max_deviation_boundary,Price increase at exact integer boundary is accepted
+one_raw_unit_beyond_max_dev_up,60.000000000005,60.000000000005,false,deviation_exceeded,One price unit beyond integer max deviation returns no price
 staleness_900s,0,0,true,age_at_max_age_boundary_is_eligible_if_price_exists,Aggregator can return a price exactly at max_age
 staleness_901s,0,0,false,older_than_max_age,Aggregator returns no price when the newest usable round is older than 900 seconds
