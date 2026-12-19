@@ -72,7 +72,7 @@ jobs:
           cp artifacts/solana/kamino_scope_oracle_trace_run.json reports/latest_kamino_scope_oracle_trace_run.json 2>/dev/null || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add artifacts/discovery artifacts/morpho artifacts/aave artifacts/solana database/defi_intelligence.sqlite reports/latest_discovery_run.json reports/latest_morpho_discovery_run.json reports/latest_aave_v3_discovery_run.json reports/latest_aave_onchain_verification_run.json reports/latest_solana_discovery_run.json reports/latest_kamino_onchain_verification_run.json reports/latest_kamino_full_enrichment_run.json reports/latest_kamino_scope_oracle_trace_run.json 2>/dev/null || true
+          git add artifacts/discovery artifacts/morpho artifacts/aave artifacts/solana database/defi_intelligence.sqlite reports/latest_discovery_run.json reports/latest_morpho_discovery_run.json reports/latest_aave_v3_discovery_run.json reports/latest_aave_onchain_verification_run.json reports/latest_solana_discovery_run.json reports/latest_kamino_onchain_verification_run.json reports/latest_kamino_full_enrichment_run.json reports/latest_kamino_scope_oracle_trace_run.json reports/latest_kamino_obligations_snapshot.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "chore: persist DeFi discovery snapshot"
             git pull --rebase origin main
