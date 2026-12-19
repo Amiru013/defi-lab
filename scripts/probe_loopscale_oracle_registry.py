@@ -13,7 +13,16 @@ MARKET_INFO_CANDIDATES=["Go6kfCbT9f1R1MFSfbh9uYviWE4TAG9MFrTWot8s7rCB","6TBbDMm1
 BEAM_PRICE_CANDIDATES=["E22Z2nKBdA3RpJhM8G2mB35zFA95Qdbs3WGbMNxFhmuH"]
 TOKEN_PROGRAMS={"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA":"spl-token",
  "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb":"token-2022"}
-ORACLE_PROGRAMS={"rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ":"pyth-receiver","FsJ3A3u2vn5cTVofAjvy6y5kwABJAqYWpe4975bi2epH":"pyth-legacy","SW1TCH7qEPTdLsDHRgPuMQjbQxKdH2aBStViMFnt64f":"switchboard-v2","SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY":"sanctum-single-validator","SPMBzsVUuoHA4Jm6KunbsotaahvVikZs1JyTW6iJvbn":"sanctum","SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy":"spl-stake-pool","24Uqj9JCLxUeoC3hGfh5W3s9FM9uCHDS2SG3LYwBpyTi":"meteora-vault","whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc":"orca-whirlpool"}
+ORACLE_PROGRAMS={"rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ":"pyth-receiver","FsJ3A3u2vn5cTVofAjvy6y5kwABJAqYWpe4975bi2epH":"pyth-legacy","SW1TCH7qEPTdLsDHRgPuMQjbQxKdH2aBStViMFnt64f":"switchboard-v2","SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY":"sanctum-single-validator","SPMBzsVUuoHA4Jm6KunbsotaahvVikZs1JyTW6iJvbn":"sanctum","SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy":"spl-stake-pool","24Uqj9JCLxUeoC3hGfh5W3s9FM9uCHDS2SG3LYwBpyTi":"meteora-vault","whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc":"orca-whirlpool",
+ "1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78":"loopscale-core",
+ "beamVVkNmKeXcuZ6zLpC9eM5YgVyAn4Z9xdPrz3gCW2":"loopscale-beam",
+ "BondyhA24H696Y1HudTyBGzZH58PMPCeAoSinHdWMa1f":"etherfuse-stablebond",
+ "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK":"raydium-clmm",
+ "Eo7WjKq67rjJQSZxS6z3YkapzY3eMj6Xy8X5EQVn5UaB":"meteora-pools",
+ "ExponentnaRg3CQbW6dqQNZKXp7gtZ9DGMp1cwC4HAS7":"exponent-core",
+ "NUMERUNsFCP3kuNmWZuXtm1AaQCPj9uw6Guv2Ekoi5P":"perena-numeraire",
+ "SBondMDrcV3K4kxZR1HNVT7osZxAHVHgYXL5Ze1oMUv":"switchboard-on-demand",
+ "swapNyd8XiQwJ6ianp9snpu4brUqFxadzvHebnAXjJZ":"stabble-stable-swap"}
 HEADERS={"User-Agent":"defi-lab-readonly-research/1.0","Content-Type":"application/json"}
 def now():return datetime.now(timezone.utc).isoformat()
 def parse_registry(md):
