@@ -56,7 +56,7 @@ Consequences:
 - It is not a multi-feed median: the Fixed aggregator has only one configured source contract.
 - With XLM's 60% threshold, a single price change up to and including 60% is not rejected by the strict `diff > max_dev` condition, assuming the prior round exists.
 - A series of smaller changes can pass round by round even when the cumulative move is much larger.
-- If the guard rejects a price, or no usable round exists within 900 seconds, the aggregator returns no price. Blend's V2 pool source calls `lastprice(...).unwrap_optimized()` in `Pool::load_price`, so a missing result can revert health/auction paths that need that asset's price. Exact deployed Fixed pool WASM matching remains a separate verification item.
+- If the guard rejects a price, or no usable round exists within 900 seconds, the aggregator returns no price. Blend's V2 pool source calls `lastprice(...).unwrap_optimized()` in `Pool::load_price`, so a missing result can revert health/auction paths that need that asset's price. The exact deployed Fixed pool WASM hash was read directly from the contract instance and matched byte-for-byte to the official `pool_v2.0.0.wasm` release artifact in CI; see `data/fixed_v21_pool_wasm_verification_2026-12-19.csv`.
 
 Sources:
 - Blend oracle aggregator source: https://github.com/blend-capital/oracle-aggregator/blob/main/src/price_data.rs
