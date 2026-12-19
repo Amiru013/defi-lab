@@ -91,7 +91,7 @@ def main():
         for x in csv.DictReader(f):
             key=(int(x["chain_id"]),x["market_address"].lower())
             reserves_by_market.setdefault(key,{})[x["token_address"].lower()]=x
-    market_rows=[]; reserve_rows=[]; failures=[]; chains={}
+    market_rows=[]; reserve_rows=[]; underlying_rows=[]; failures=[]; chains={}
     for m in markets:
         cid=int(m["chain_id"]); pool=m["market_address"].lower()
         rpc=RPC(RPCS.get(cid,[])); errors=[]; stamp=now()
@@ -242,6 +242,57 @@ def main():
         chains[str(cid)]={"chain":m.get("chain_name"),"markets":sum(x["chain_id"]==cid for x in market_rows),
           "successful_markets":sum(x["chain_id"]==cid and x.get("status")=="success" for x in market_rows),
           "reserve_oracle_rows":sum(x["chain_id"]==cid for x in reserve_rows)}
+    # Trace the direct underlying USD feeds exposed by capped adapters.
+    parents={}
+    for x in reserve_rows:
+        for field in ("asset_to_usd_aggregator","base_to_usd_aggregator"):
+            addr=x.get(field)
+            if addr and addr.lower()!=ZERO:
+                key=(x["chain_id"],addr.lower())
+                parents.setdefault(key,[]).append({"market":x["market_address"],"asset":x["asset"],
+                  "source":x["source"],"adapter_description":x.get("feed_description"),"relation":field})
+    for cid in sorted({k[0] for k in parents}):
+        rpc=RPC(RPCS.get(cid,[])); addresses=sorted({addr for chain,addr in parents if chain==cid})
+        calls=[]
+        for addr in addresses:
+            calls += [
+              ("eth_getCode",[addr,"latest"]),
+              ("eth_call",[{"to":addr,"data":call_data("decimals()")},"latest"]),
+              ("eth_call",[{"to":addr,"data":call_data("description()")},"latest"]),
+              ("eth_call",[{"to":addr,"data":call_data("latestAnswer()")},"latest"]),
+              ("eth_call",[{"to":addr,"data":call_data("latestRoundData()")},"latest"]),
+              ("eth_call",[{"to":addr,"data":call_data("aggregator()")},"latest"]),
+            ]
+        try:
+            values=rpc.batch(calls) if calls else []
+            block=rpc.request("eth_getBlockByNumber",["latest",False])
+            block_num=int(block["number"],16); block_ts=int(block["timestamp"],16)
+            for i,addr in enumerate(addresses):
+                chunk=values[i*6:i*6+6]
+                code,dec,desc,la,rd,agg=[v.get("result") for v in chunk]
+                latest_answer=None
+                if la and len(la)>=66:
+                    latest_answer=decode_word(la)
+                    if latest_answer>=2**255: latest_answer-=2**256
+                code_bytes=bytes.fromhex(code[2:]) if code and code!="0x" else b""
+                round_data={"round_id":None,"answer":None,"updated_at":None,"answered_in_round":None,
+                  "round_complete":None,"age_seconds":None}
+                if rd and len(rd)>=2+5*64:
+                    words=[decode_word(rd,k) for k in range(5)]
+                    rid,ans,st,up,air=words
+                    if ans>=2**255: ans-=2**256
+                    round_data={"round_id":rid,"answer":ans,"updated_at":up,"answered_in_round":air,
+                      "round_complete":air>=rid,"age_seconds":max(0,block_ts-up) if up else None}
+                aggregator=decode_addr(agg) if agg and len(agg)>=66 else None
+                underlying_rows.append({"chain_id":cid,"address":addr,"code_present":bool(code_bytes),
+                  "code_size_bytes":len(code_bytes),"code_sha256":hashlib.sha256(code_bytes).hexdigest() if code_bytes else None,
+                  "decimals":int(dec,16) if dec and len(dec)>=66 else None,
+                  "description":decode_string(desc) if desc else None,"latest_answer":latest_answer,
+                  "latest_answer_error":chunk[3].get("error"),"round_data_error":chunk[4].get("error"),
+                  "aggregator_address":aggregator,**round_data,"block_number":block_num,"block_timestamp":block_ts,
+                  "parents":json.dumps(parents[(cid,addr)],separators=(",",":")),"rpc":rpc.url,"retrieved_at":now()})
+        except Exception as e:
+            failures.append({"source":"aave_underlying_feed_trace","chain_id":cid,"error":str(e),"rpc_failures":rpc.failures})
     def write_csv(name,rows):
         if not rows:return
         fields=list(dict.fromkeys(k for row in rows for k in row.keys()))
@@ -249,6 +300,7 @@ def main():
             w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(rows)
     write_csv("aave_oracle_markets.csv",market_rows)
     write_csv("aave_oracle_reserve_sources.csv",reserve_rows)
+    write_csv("aave_oracle_underlying_feeds.csv",underlying_rows)
     db=Path(a.db); db.parent.mkdir(parents=True,exist_ok=True); con=sqlite3.connect(db)
     con.execute("""CREATE TABLE IF NOT EXISTS aave_v3_oracle_markets(
       chain_id INTEGER,market_address TEXT,oracle_address TEXT,provider_address TEXT,
@@ -283,6 +335,8 @@ def main():
       "reserve_rows_with_asset_to_usd_aggregator":sum(bool(x.get("asset_to_usd_aggregator")) for x in reserve_rows),
       "reserve_rows_with_ratio_provider":sum(bool(x.get("ratio_provider")) for x in reserve_rows),
       "reserve_rows_with_base_to_usd_aggregator":sum(bool(x.get("base_to_usd_aggregator")) for x in reserve_rows),
+      "unique_underlying_feed_addresses":len({x["address"] for x in underlying_rows}),
+      "underlying_feed_rows":len(underlying_rows),
       "reserve_rows_without_latest_round_data":sum(x.get("round_data_available") is False for x in reserve_rows),
       "fallback_oracles":sorted({x["fallback_oracle"] for x in market_rows if x.get("fallback_oracle") and x["fallback_oracle"]!=ZERO}),
       "chains":chains,"failures":failures,"rpc_failures":[f for x in market_rows for f in []],
