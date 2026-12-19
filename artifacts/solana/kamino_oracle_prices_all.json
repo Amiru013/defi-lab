@@ -1,0 +1,3086 @@
+[
+  {
+    "name": "SOL/BTC Market",
+    "isPrimary": true,
+    "description": "SOL/BTC Pool",
+    "lendingMarket": "7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF",
+    "lookupTable": "FGMSBiyVE8TvZcdQnZETAAKw28tkQJ2ccZy6pyp95URb",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2023-11-16",
+    "prices": [
+      {
+        "mint": "sctmY8fJucsJatwHz6P48RuWBBkdBMNmSMuBYrWFdrw",
+        "name": "adraSOL",
+        "maxAgeInSeconds": "120",
+        "price": "66.907730251127444118",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Dso1bDeDjCQxTrWHqUUi63oBvV7Mdm6WaobLbQ7gnPQ",
+        "name": "dSOL",
+        "maxAgeInSeconds": "120",
+        "price": "73.573553043388270568",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "So11111111111111111111111111111111111111112",
+        "name": "SOL",
+        "maxAgeInSeconds": "120",
+        "price": "59.78328810718577",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs",
+        "name": "ETH",
+        "maxAgeInSeconds": "120",
+        "price": "1546.3992418152723",
+        "timestamp": "1797711907",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "3orqhCKM5admbcHkHQhRAEKbXhUT5VPgsQqz7fBa6QdF",
+        "name": "fBTC",
+        "maxAgeInSeconds": "120",
+        "price": "46943.53231982698",
+        "timestamp": "1797711881",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "picobAEvs6w7QEknPce34wAE4gknZA9v5tTonnmHYdX",
+        "name": "picoSOL",
+        "maxAgeInSeconds": "120",
+        "price": "73.888080506719582593",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "stke7uu3fXHsGqKVVjKnkmj65LRPVrqr4bLG2SJg7rh",
+        "name": "stkeSOL",
+        "maxAgeInSeconds": "120",
+        "price": "63.093262997043015842",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+        "name": "PYUSD",
+        "maxAgeInSeconds": "300",
+        "price": "0.99962988",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+        "name": "cbBTC",
+        "maxAgeInSeconds": "120",
+        "price": "46943.53231982698",
+        "timestamp": "1797711881",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "name": "JUP",
+        "maxAgeInSeconds": "120",
+        "price": "0.20044316",
+        "timestamp": "1797711927",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "CtzPWv73Sn1dMGVU3ZtLv9yWSyUAanBni19YWDaznnkn",
+        "name": "xBTC",
+        "maxAgeInSeconds": "120",
+        "price": "46943.53231982698",
+        "timestamp": "1797711881",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "ZScHuTtqZukUrtZS43teTKGs2VqkKL8k4QCouR2n6Uo",
+        "name": "wstETH",
+        "maxAgeInSeconds": "180",
+        "price": "1546.83238484",
+        "timestamp": "1797711927",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "9HB4kAMLSYfGFfN142DKMyPyHyZQ8pXF8M1STbDudodY",
+        "name": "kSOLBSOLOrca",
+        "maxAgeInSeconds": "150",
+        "price": "1",
+        "timestamp": "1797711844",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "3jsFX1tx2Z8ewmamiwSU851GzyzM2DJMq7KWW5DM8Py3",
+        "name": "CHAI",
+        "maxAgeInSeconds": "120",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Bybit2vBJGhPF52GBdNaQfUJ6ZpThSgHBobjWZpLPb4B",
+        "name": "bbSOL",
+        "maxAgeInSeconds": "120",
+        "price": "70.840303912987145709",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+        "name": "USD1",
+        "maxAgeInSeconds": "180",
+        "price": "0.99897012",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "GYiUmJ8reqYAdTQtx6CRFawHqPXx9yzkUFvaUVE8PskP",
+        "name": "kSOLJITOSOLRaydium",
+        "maxAgeInSeconds": "150",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "sctmTAsDn4tLUcemqoqYijfuRkiEfAMPi84PNq2EueR",
+        "name": "nxSOL",
+        "maxAgeInSeconds": "120",
+        "price": "66.094311069134948614",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "cPQPBN7WubB3zyQDpzTK2ormx1BMdAym9xkrYUJsctm",
+        "name": "fwdSOL",
+        "maxAgeInSeconds": "120",
+        "price": "63.572645252801149714",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "7dHbWXmci3dT8UFYWYZweBLXgycu7Y3iL6trKn1Y7ARj",
+        "name": "STSOL",
+        "maxAgeInSeconds": "120",
+        "price": "59.80861237",
+        "timestamp": "1797711927",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+        "name": "JTO",
+        "maxAgeInSeconds": "120",
+        "price": "0.15437394",
+        "timestamp": "1797711872",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "strng7mqqc1MBJJV6vMzYbEqnwVGvKKGKedeCvtktWA",
+        "name": "strongSOL",
+        "maxAgeInSeconds": "120",
+        "price": "72.707254469284597716",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
+        "name": "CASH",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711924",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "4G9USgnbg6fDTQ5AUfpCjM89zqbzWj32xfqvsaAu66DM",
+        "name": "kUXDUSDCOrca",
+        "maxAgeInSeconds": "450",
+        "price": "1",
+        "timestamp": "1797711885",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "HUBsveNpjo5pWqNkH57QzxjQASdTVXcSK7bVKTSZtcSX",
+        "name": "hubSOL",
+        "maxAgeInSeconds": "120",
+        "price": "72.422683453645686642",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+        "name": "USDS",
+        "maxAgeInSeconds": "300",
+        "price": "0.99982114",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "9zNQRsGLjNKwCUU5Gq5LR8beUCPzQMVMqKAi3SSZh54u",
+        "name": "FDUSD",
+        "maxAgeInSeconds": "300",
+        "price": "0.9978858",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "CgnTSoL3DgY9SFHxcLj6CgCgKKoTBr6tp4CPAEWy25DE",
+        "name": "cgntSOL",
+        "maxAgeInSeconds": "120",
+        "price": "78.619542023912334092",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "he1iusmfkpAdwvxLNGV8Y1iSbj4rUy6yMhEA3fotn9A",
+        "name": "hSOL",
+        "maxAgeInSeconds": "120",
+        "price": "71.853253138502293673",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "vSoLxydx6akxyMD9XEcPvGYNGq6Nn66oqVb3UkGkei7",
+        "name": "vSOL",
+        "maxAgeInSeconds": "120",
+        "price": "70.899386536970767778",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "sctmB7GPi5L2Q5G9tUSzXvhZ4YiDMEGcRov9KfArQpx",
+        "name": "dfdvSOL",
+        "maxAgeInSeconds": "120",
+        "price": "66.534949179464109017",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v",
+        "name": "JupSOL",
+        "maxAgeInSeconds": "120",
+        "price": "73.267295440237446901",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "USDH1SM1ojwWUga67PGrgFWUHibbjqMvuMaDkRJTgkX",
+        "name": "USDH",
+        "maxAgeInSeconds": "200",
+        "price": "1",
+        "timestamp": "1797711885",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
+        "name": "JLP",
+        "maxAgeInSeconds": "250",
+        "price": "3.30742114",
+        "timestamp": "1797711894",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
+        "name": "EURC",
+        "maxAgeInSeconds": "180",
+        "price": "1.06685",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "180",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+        "name": "JITOSOL",
+        "maxAgeInSeconds": "120",
+        "price": "78.775710039203290985",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+        "name": "MSOL",
+        "maxAgeInSeconds": "120",
+        "price": "85.188709154131200047",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "CDCSoLckzozyktpAp9FWT3w92KFJVEUxAU7cNu2Jn3aX",
+        "name": "cdcSOL",
+        "maxAgeInSeconds": "120",
+        "price": "66.899154051036365047",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "3Fb5DMRWoBLWD36Lp4BtG41LaFjVeEJNCH9YLNPYdVqj",
+        "name": "kSOLMSOLRaydium",
+        "maxAgeInSeconds": "150",
+        "price": "1",
+        "timestamp": "1797711844",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "BNso1VUJnh4zcfpZa6986Ea66P6TCp59hvtNJ8b1X85",
+        "name": "bnSOL",
+        "maxAgeInSeconds": "120",
+        "price": "68.476192308248185859",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "StepAscQoEioFxxWGnh2sLBDFp9d8rvKz2Yp39iDpyT",
+        "name": "STEP",
+        "maxAgeInSeconds": "120",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Dk2X1HCbwJae44P7FpqdFoeT6LEw4JVyyHvZMHUzHWbi",
+        "name": "kSOLJITOSOLOrca",
+        "maxAgeInSeconds": "120",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "xStpgUCss9piqeFUk2iLVcvJEGhAdJxJQuwLkXP555G",
+        "name": "xSTEP",
+        "maxAgeInSeconds": "300",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "7kbnvuGBxxj8AG9qp8Scn56muWGaRaFqxg1FsRp3PaFT",
+        "name": "UXD",
+        "maxAgeInSeconds": "200",
+        "price": "1",
+        "timestamp": "1797711844",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "name": "USDT",
+        "maxAgeInSeconds": "300",
+        "price": "0.999225",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1",
+        "name": "bSOL",
+        "maxAgeInSeconds": "120",
+        "price": "79.631908120085900949",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "7Q2afV64in6N6SeZsAAB81TJzwDoD6zpqmHkzi9Dcavn",
+        "name": "jSOL",
+        "maxAgeInSeconds": "120",
+        "price": "83.272257645478834591",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "LAinEtNLgpmCP9Rvsf5Hn8W6EhNiKLZQti1xfWMLy6X",
+        "name": "laineSOL",
+        "maxAgeInSeconds": "120",
+        "price": "81.000014560761005507",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "pSo1f9nQXWgXibFtKf7NWYxb5enAM4qfP6UJSiXRQfL",
+        "name": "pSOL",
+        "maxAgeInSeconds": "120",
+        "price": "66.507033275005164668",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+        "name": "WBTC",
+        "maxAgeInSeconds": "120",
+        "price": "46943.53231982698",
+        "timestamp": "1797711881",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "6DNSN2BJsaPFdFFc1zP37kkeNe4Usc1Sqkzr9C9vPWcU",
+        "name": "tBTC",
+        "maxAgeInSeconds": "120",
+        "price": "46943.53231982698",
+        "timestamp": "1797711881",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "BonK1YhkXEGLZzwtcvRTip3gAL9nCeQD7ppZBLXhtTs",
+        "name": "bonkSOL",
+        "maxAgeInSeconds": "120",
+        "price": "72.625977265474056073",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "LnTRntk2kTfWEY6cVB8K9649pgJbt6dJLS1Ns1GZCWg",
+        "name": "lanternSOL",
+        "maxAgeInSeconds": "120",
+        "price": "75.136925680042612812",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "JLP Market",
+    "isPrimary": false,
+    "description": "JLP Pool",
+    "lendingMarket": "DxXdAyU3kCjnyggvHmY5nAwg5cRbbmdyX3npfDMjjMek",
+    "lookupTable": "GprZNyWk67655JhX6Rq9KoebQ6WkQYRhATWzkx2P2LNc",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2024-03-04",
+    "prices": [
+      {
+        "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "name": "USDT",
+        "maxAgeInSeconds": "300",
+        "price": "0.999225",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+        "name": "USD1",
+        "maxAgeInSeconds": "180",
+        "price": "0.99897012",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "180",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
+        "name": "JLP",
+        "maxAgeInSeconds": "250",
+        "price": "3.30742114",
+        "timestamp": "1797711894",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "So11111111111111111111111111111111111111112",
+        "name": "SOL",
+        "maxAgeInSeconds": "120",
+        "price": "59.80861237",
+        "timestamp": "1797711927",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+        "name": "PYUSD",
+        "maxAgeInSeconds": "300",
+        "price": "0.99962988",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Altcoins Market",
+    "isPrimary": false,
+    "description": "Altcoins Pool",
+    "lendingMarket": "ByYiZxp8QrdN9qbdtaAiePN8AAr3qvTPppNJDpf5DVJ5",
+    "lookupTable": "x2uEQSaqrZs5UnyXjiNktRhrAy6iNFeSKai9VNYFFuy",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2024-03-07",
+    "prices": [
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC 5m 3%",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Grass7B4RdKfBCjTKgSqnXkqjwiGvQyFbuSCUJr3XXjs",
+        "name": "GRASS",
+        "maxAgeInSeconds": "120",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC 15m 5%",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+        "name": "MEW",
+        "maxAgeInSeconds": "120",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "name": "JUP",
+        "maxAgeInSeconds": "120",
+        "price": "0.20044316",
+        "timestamp": "1797711927",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+        "name": "POPCAT",
+        "maxAgeInSeconds": "120",
+        "price": "0.02479129",
+        "timestamp": "1797711894",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+        "name": "JTO",
+        "maxAgeInSeconds": "120",
+        "price": "0.15437394",
+        "timestamp": "1797711872",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "DriFtupJYLTosbwoN8koMbEYSx54aFAVLddWsbksjwg7",
+        "name": "DRIFT",
+        "maxAgeInSeconds": "120",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS",
+        "name": "KMNO",
+        "maxAgeInSeconds": "120",
+        "price": "0.01719662",
+        "timestamp": "1797711872",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "4LLbsb5ReP3yEtYzmXewyGjcir5uXtKFURtaEUVC2AHs",
+        "name": "PRCL",
+        "maxAgeInSeconds": "120",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
+        "name": "PENGU",
+        "maxAgeInSeconds": "120",
+        "price": "0.0033763",
+        "timestamp": "1797711872",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "name": "BONK",
+        "maxAgeInSeconds": "120",
+        "price": "0.0000020245",
+        "timestamp": "1797711872",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+        "name": "PYUSD",
+        "maxAgeInSeconds": "300",
+        "price": "0.99962988",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ",
+        "name": "W",
+        "maxAgeInSeconds": "120",
+        "price": "0.00666691",
+        "timestamp": "1797711872",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "TNSRxcUxoT9xBG3de7PiJyTDYu7kskLqcpddxnEJAS6",
+        "name": "TNSR",
+        "maxAgeInSeconds": "120",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump",
+        "name": "GOAT",
+        "maxAgeInSeconds": "120",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "WENWENvqqNya429ubCdR81ZmD69brwQaaBYY6p3LCpk",
+        "name": "WEN",
+        "maxAgeInSeconds": "120",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "USDH1SM1ojwWUga67PGrgFWUHibbjqMvuMaDkRJTgkX",
+        "name": "USDH",
+        "maxAgeInSeconds": "200",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+        "name": "TRUMP",
+        "maxAgeInSeconds": "120",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+        "name": "WIF",
+        "maxAgeInSeconds": "120",
+        "price": "0.11865535",
+        "timestamp": "1797711894",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "A8C3xuqscfmyLrte3VmTqrAq8kgMASius9AFNANwpump",
+        "name": "FWOG",
+        "maxAgeInSeconds": "120",
+        "price": "0.000001",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
+        "name": "PYTH",
+        "maxAgeInSeconds": "120",
+        "price": "0.04475794",
+        "timestamp": "1797711872",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "5oVNBeEEQvYi1cX3ir8Dx5n1P7pdxydbGF2X4TxVusJm",
+        "name": "INF",
+        "maxAgeInSeconds": "120",
+        "price": "87.9361440049101792",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Ethena Market",
+    "isPrimary": false,
+    "description": "Ethena Pool",
+    "lendingMarket": "BJnbcRHqvppTyGesLzWASGKnmnF1wq9jZu6ExrjT7wvF",
+    "lookupTable": "5Cx8pxA2LuCPnt8RZG9LKjKc7PnzWwvCx6xJZis7MTwm",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2024-08-07",
+    "prices": [
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT",
+        "name": "USDe",
+        "maxAgeInSeconds": "300",
+        "price": "0.999225",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "name": "USDT",
+        "maxAgeInSeconds": "300",
+        "price": "0.99922505",
+        "timestamp": "1797711880",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "600",
+        "price": "0.99984482",
+        "timestamp": "1797711880",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+        "name": "PYUSD",
+        "maxAgeInSeconds": "300",
+        "price": "0.99962988",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Eh6XEPhSwoLv5wFApukmnaVSHQ6sAnoD9BmgmwQoN2sN",
+        "name": "sUSDe",
+        "maxAgeInSeconds": "300",
+        "price": "1.26440492",
+        "timestamp": "1797711894",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Jito Market",
+    "isPrimary": false,
+    "description": "Jito Pool",
+    "lendingMarket": "H6rHXmXoCQvq8Ue81MqNh7ow5ysPa1dSozwW3PU1dDH6",
+    "lookupTable": "7J58uyRavy93zY3NMStRJCKHd7G2kt7wu3mpscAUGte1",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2024-11-04",
+    "prices": [
+      {
+        "mint": "kySo1nETpsZE2NWe5vj2C64mPSciH1SppmHb4XieQ7B",
+        "name": "kySOL",
+        "maxAgeInSeconds": "120",
+        "price": "79.06966596551870037",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "So11111111111111111111111111111111111111112",
+        "name": "SOL",
+        "maxAgeInSeconds": "120",
+        "price": "59.78328810718577",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "ezSoL6fY1PVdJcJsUpe5CM3xkfmy3zoVCABybm5WtiC",
+        "name": "ezSOL",
+        "maxAgeInSeconds": "120",
+        "price": "79.136359017470285653",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+        "name": "JITOSOL",
+        "maxAgeInSeconds": "120",
+        "price": "78.775710039203290985",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Fartcoin Market",
+    "isPrimary": false,
+    "description": "Fartcoin Pool",
+    "lendingMarket": "4UwtBqa8DDtcWV6nWFregeMVkGdfWfiYeFxoHaR2hm9c",
+    "lookupTable": "BxHAiZXuTGxH1uT43e64679t5Z6QDtw1KHxJSqVTnXYr",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-05-22",
+    "prices": [
+      {
+        "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "name": "FARTCOIN",
+        "maxAgeInSeconds": "120",
+        "price": "0.06755681",
+        "timestamp": "1797711872",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "name": "USDT",
+        "maxAgeInSeconds": "300",
+        "price": "0.999225",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Bitcoin Market",
+    "isPrimary": false,
+    "description": "Bitcoin Pool",
+    "lendingMarket": "GMqmFygF5iSm5nkckYU6tieggFcR42SyjkkhK5rswFRs",
+    "lookupTable": "Do7GVz5YQtyhG8ZaPPVXAQGxFHiyMEuw2m2WvxYDtr4n",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-05-22",
+    "prices": [
+      {
+        "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+        "name": "WBTC",
+        "maxAgeInSeconds": "120",
+        "price": "46943.53231982698",
+        "timestamp": "1797711881",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "zBTCug3er3tLyffELcvDNrKkCymbPWysGcWihESYfLg",
+        "name": "zBTC",
+        "maxAgeInSeconds": "120",
+        "price": "46962.68069362",
+        "timestamp": "1797711927",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "180",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "name": "USDT",
+        "maxAgeInSeconds": "300",
+        "price": "0.999225",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "LBTCgU4b3wsFKsPwBn1rRZDx5DoFutM6RPiEt1TPDsY",
+        "name": "LBTC",
+        "maxAgeInSeconds": "120",
+        "price": "47282.718475999811869",
+        "timestamp": "1797711869",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "9zNQRsGLjNKwCUU5Gq5LR8beUCPzQMVMqKAi3SSZh54u",
+        "name": "FDUSD",
+        "maxAgeInSeconds": "300",
+        "price": "0.9978858",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Jupiter Market",
+    "isPrimary": false,
+    "description": "Jupiter Pool",
+    "lendingMarket": "3EZEy7vBTJ8Q9PWxKwdLVULRdsvVLT51rpBG3gH1TSJ5",
+    "lookupTable": "2M9kp24x79L6vBwfppH4xEXNYCF9AaxxLm4USR6U52ap",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-05-22",
+    "prices": [
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "name": "JUP",
+        "maxAgeInSeconds": "120",
+        "price": "0.20044316",
+        "timestamp": "1797711927",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "name": "USDT",
+        "maxAgeInSeconds": "300",
+        "price": "0.999225",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "JTO Market",
+    "isPrimary": false,
+    "description": "JTO Pool",
+    "lendingMarket": "9wmqLq3n3KdQBbNfwqrF3PwcLgZ9edZ7hW5TsaC3o6uj",
+    "lookupTable": "6CCxvN4KXbJWeG3jV8HyPAThhqjX9o4uUyey5a5qnARf",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-05-22",
+    "prices": [
+      {
+        "mint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
+        "name": "JTO",
+        "maxAgeInSeconds": "120",
+        "price": "0.15437394",
+        "timestamp": "1797711872",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "name": "USDT",
+        "maxAgeInSeconds": "300",
+        "price": "0.999225",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Marinade Market",
+    "isPrimary": false,
+    "description": "Marinade Pool",
+    "lendingMarket": "GVDUXFwS8uvBG35RjZv6Y8S1AkV5uASiMJ9qTUKqb5PL",
+    "lookupTable": "9JLvnXRXEQTdqZjNUFpSZqh4WjNozQpmoM47XX8tY8Ua",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-05-22",
+    "prices": [
+      {
+        "mint": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
+        "name": "MSOL",
+        "maxAgeInSeconds": "120",
+        "price": "85.188709154131200047",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "So11111111111111111111111111111111111111112",
+        "name": "SOL",
+        "maxAgeInSeconds": "120",
+        "price": "59.78328810718577",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Exponent PT-SOL Market",
+    "isPrimary": false,
+    "description": "Exponent PT-SOL Pool",
+    "lendingMarket": "F4Pn9mAvbUazDmWET5yYATTiyLHLaCRTWgGex4tiMXAs",
+    "lookupTable": "CZ4WMyfH8BzkRsc6oXmhmj6ntjkBhdWB32aHrck3H8WM",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-05-22",
+    "prices": [
+      {
+        "mint": "Bw6zsBWadivcKo1n2wEyF79pSrKDGyggif4a7wv3dtVi",
+        "name": "PT-bulkSOL-26FEB26",
+        "maxAgeInSeconds": "120",
+        "price": "59.78328810718577",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "FxT7bPGvkS5jKF2vgnJ16MciHqtsNqxbcWTfFg7L136h",
+        "name": "PT-kySOL-14JUN25",
+        "maxAgeInSeconds": "120",
+        "price": "59.80861237",
+        "timestamp": "1797711927",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "So11111111111111111111111111111111111111112",
+        "name": "SOL",
+        "maxAgeInSeconds": "120",
+        "price": "59.78328810718577",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "WFRGSWjaz8tbAxsJitmbfRuFV2mSNwy7BMWcCwaA28U",
+        "name": "fragSOL",
+        "maxAgeInSeconds": "300",
+        "price": "59.78328810718577",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "8adRViFUNTe3yexj2gbQtx929zBJtWJRM8TeTzYbQBgx",
+        "name": "PT-fragSOL-10JUL25",
+        "maxAgeInSeconds": "120",
+        "price": "59.80861237",
+        "timestamp": "1797711927",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "HNapfhQhXPCw5DsEJtkQPQqyNLC767Ax7CVxSkFZRtTB",
+        "name": "PT-fragSOL-12FEB26",
+        "maxAgeInSeconds": "120",
+        "price": "59.78328810718577",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Aby6y5DYtTrhQD8i7JXLs4H3jdUTwSXDraYqnwn5tKbt",
+        "name": "PT-fragSOL-31OCT25",
+        "maxAgeInSeconds": "120",
+        "price": "59.80861237",
+        "timestamp": "1797711927",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "CuP74kGMbkJqMt5qmTytuFPSi3kjRvnFgiPPrPcMUfxB",
+        "name": "PT-kySOL-30SEP25",
+        "maxAgeInSeconds": "120",
+        "price": "59.80861237",
+        "timestamp": "1797711927",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Bonk Market",
+    "isPrimary": false,
+    "description": "BONK Pool",
+    "lendingMarket": "7WQeTuLsFrZsgnHW7ddFdNfhfJAViqH4mvcFZPQ5zuQ9",
+    "lookupTable": "HUZH4YfFJFmB8srDgcwBKcjjTkdKxESXVxAEJUsayPyv",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-05-22",
+    "prices": [
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "name": "USDT",
+        "maxAgeInSeconds": "300",
+        "price": "0.999225",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "So11111111111111111111111111111111111111112",
+        "name": "SOL",
+        "maxAgeInSeconds": "120",
+        "price": "59.78328810718577",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "BonK1YhkXEGLZzwtcvRTip3gAL9nCeQD7ppZBLXhtTs",
+        "name": "bonkSOL",
+        "maxAgeInSeconds": "120",
+        "price": "72.625977265474056073",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "name": "BONK",
+        "maxAgeInSeconds": "120",
+        "price": "0.0000020245",
+        "timestamp": "1797711872",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "rstSOL/bbSOL Leverage Market",
+    "isPrimary": false,
+    "description": "rstSOL Leverage Pool",
+    "lendingMarket": "SZ8MbzSojH84K41jYGUvMJDSCTCWgemh3vanWtCx181",
+    "lookupTable": "7hmm3mTCKWpuMzfUVf1CBcFUpJrXnoJTN49Fg9Tsnq1n",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-05-22",
+    "prices": [
+      {
+        "mint": "Bybit2vBJGhPF52GBdNaQfUJ6ZpThSgHBobjWZpLPb4B",
+        "name": "bbSOL",
+        "maxAgeInSeconds": "120",
+        "price": "70.87031193915853961",
+        "timestamp": "1797711883",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "7qhJsFDPfx4v6eoo3461Um3oL4J8AE2hoB95aqMb7oxE",
+        "name": "rstSOL",
+        "maxAgeInSeconds": "120",
+        "price": "70.769463608706999643",
+        "timestamp": "1797711874",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "So11111111111111111111111111111111111111112",
+        "name": "SOL",
+        "maxAgeInSeconds": "120",
+        "price": "59.78328810718577",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Maple Market",
+    "isPrimary": false,
+    "description": "Maple Pool",
+    "lendingMarket": "6WEGfej9B9wjxRs6t4BYpb9iCXd8CpTpJ8fVSNzHCC5y",
+    "lookupTable": "CC6dR5rz9tuhdxzvePGvVhqJPnBu9BFyc1qdRjxbquWZ",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-06-05",
+    "prices": [
+      {
+        "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+        "name": "PYUSD",
+        "maxAgeInSeconds": "300",
+        "price": "0.99962988",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "AvZZF1YaZDziPY2RCK4oJrRVrbN3mTD9NL24hPeaZeUj",
+        "name": "syrupUSDC",
+        "maxAgeInSeconds": "300",
+        "price": "1.1986564696405337013",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+        "name": "USDS",
+        "maxAgeInSeconds": "300",
+        "price": "0.99982114",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
+        "name": "CASH",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711924",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
+        "name": "USD1",
+        "maxAgeInSeconds": "300",
+        "price": "0.99897012",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Huma Market",
+    "isPrimary": false,
+    "description": "Huma Pool",
+    "lendingMarket": "52FSGeeokLpgvgAMdqxyt5Hoc2TbUYj5b8yxrEdZ37Vf",
+    "lookupTable": "HL5NDn96NtGvHmd1N3rV512Z1FD4gAU8JiKEGtWUfxhC",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-08-07",
+    "prices": [
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+        "name": "USDS",
+        "maxAgeInSeconds": "300",
+        "price": "0.99982114",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "59obFNBzyTBGowrkif5uK7ojS58vsuWz3ZCvg6tfZAGw",
+        "name": "PST",
+        "maxAgeInSeconds": "600",
+        "price": "1.1550098989516269672",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Apollo Market",
+    "isPrimary": false,
+    "description": "Apollo Pool",
+    "lendingMarket": "3koBPZPPV4Ag4DPWCyTdAVGxzxABWw9vEZ9vX8sjbbM2",
+    "lookupTable": "CLKJQ4UjRDtDpfAvJAGaKKjL2YW5e2oRHGQ2KikrENxW",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-06-13",
+    "prices": [
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "180",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "59CwZq5b6drmDizgGfxECG7f16hxDpG1nXrxPoQx4y8g",
+        "name": "sACRED",
+        "maxAgeInSeconds": "2020",
+        "price": "1",
+        "timestamp": "1797711844",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Zeus Bitcoin Market",
+    "isPrimary": false,
+    "description": "Zeus Bitcoin Pool",
+    "lendingMarket": "E6Tq3XV4Dgqx1QwEUT1u4goM7794sPmb1cGvr7V4Xf6J",
+    "lookupTable": "E82PkPY2yaKnVgg36xeWHqvP8VbFvTco59tRmEJAzgfV",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-07-17",
+    "prices": [
+      {
+        "mint": "9zNQRsGLjNKwCUU5Gq5LR8beUCPzQMVMqKAi3SSZh54u",
+        "name": "FDUSD",
+        "maxAgeInSeconds": "300",
+        "price": "0.9978858",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "zBTCug3er3tLyffELcvDNrKkCymbPWysGcWihESYfLg",
+        "name": "ZBTC",
+        "maxAgeInSeconds": "120",
+        "price": "46943.53231982698",
+        "timestamp": "1797711881",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "xStocks Market",
+    "isPrimary": false,
+    "description": "xStocks Pool",
+    "lendingMarket": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+    "lookupTable": "8ofreL6hKfEet1DnhHVGvCTnSdz4pg85PpbuCUHnEcKm",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-07-14",
+    "prices": [
+      {
+        "mint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+        "name": "SPYx",
+        "maxAgeInSeconds": "300",
+        "price": "734.867923444424685",
+        "timestamp": "1797711884",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
+        "name": "QQQx",
+        "maxAgeInSeconds": "300",
+        "price": "680.706972285568496",
+        "timestamp": "1797711884",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg",
+        "name": "HOODx",
+        "maxAgeInSeconds": "300",
+        "price": "73.800000000000005",
+        "timestamp": "1797711911",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+        "name": "GOOGLx",
+        "maxAgeInSeconds": "300",
+        "price": "284.340532716066006",
+        "timestamp": "1797711911",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+        "name": "CRCLx",
+        "maxAgeInSeconds": "300",
+        "price": "46.0858999999999975",
+        "timestamp": "1797711911",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+        "name": "cbBTC",
+        "maxAgeInSeconds": "120",
+        "price": "46943.53231982698",
+        "timestamp": "1797711881",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+        "name": "TSLAx",
+        "maxAgeInSeconds": "300",
+        "price": "393.4575",
+        "timestamp": "1797711884",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+        "name": "NVDAx",
+        "maxAgeInSeconds": "300",
+        "price": "141.422703833161607",
+        "timestamp": "1797711911",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu",
+        "name": "METAx",
+        "maxAgeInSeconds": "300",
+        "price": "716.260811255216607",
+        "timestamp": "1797711911",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+        "name": "AAPLx",
+        "maxAgeInSeconds": "300",
+        "price": "339.623961711157803",
+        "timestamp": "1797711911",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
+        "name": "MSTRx",
+        "maxAgeInSeconds": "300",
+        "price": "60.60645",
+        "timestamp": "1797711911",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "180",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "OnRe Market",
+    "isPrimary": false,
+    "description": "OnRe Pool",
+    "lendingMarket": "47tfyEG9SsdEnUm9cw5kY9BXngQGqu3LBoop9j5uTAv8",
+    "lookupTable": "6D8Roriqv9yeDotBSFFKwDdHtvvn4eXYopdFx2zpBbDP",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-08-05",
+    "prices": [
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "AUSD1jCcCyPLybk1YnvPWsHQSrZ46dxwoMniN4N2UEB9",
+        "name": "AUSD",
+        "maxAgeInSeconds": "2020",
+        "price": "1",
+        "timestamp": "1797711844",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+        "name": "USDS",
+        "maxAgeInSeconds": "300",
+        "price": "0.99982114",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2W5zZccVq8AMdrg7P4b3NvBKJyzbdnytRy2CKEDHvhiJ",
+        "name": "PT-ONyc-10SEP26",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711885",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "5Y8NV33Vv7WbnLfq3zBcKSdYPrk7g2KoiQoe7M2tcxp5",
+        "name": "ONyc",
+        "maxAgeInSeconds": "600",
+        "price": "1.17755858",
+        "timestamp": "1797711880",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "HH7FiYbEfDwQoK2ZJpkMz1T6wG6TqPsWcxWCtEVgigrZ",
+        "name": "PT-ONyc-10JAN27",
+        "maxAgeInSeconds": "300",
+        "price": "0.985142758",
+        "timestamp": "1797711880",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "name": "USDT",
+        "maxAgeInSeconds": "300",
+        "price": "0.999225",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "PUMP Market",
+    "isPrimary": false,
+    "description": "PUMP Pool",
+    "lendingMarket": "J21qWrb66pvEYhk24P98JYNHamxGFDcGZB4pYuSuMCBr",
+    "lookupTable": "EHLe5YcpXKi73Sw6VVsERUDBbCm5JFwQWU1Y1h1G5er6",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-09-08",
+    "prices": [
+      {
+        "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+        "name": "PUMP",
+        "maxAgeInSeconds": "180",
+        "price": "0.00287274",
+        "timestamp": "1797711921",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Solstice Market",
+    "isPrimary": false,
+    "description": "Solstice Pool",
+    "lendingMarket": "9Y7uwXgQ68mGqRtZfuFaP4hc4fxeJ7cE9zTtqTxVhfGU",
+    "lookupTable": "BwR37YKGzrAx6C6G7gk3UvmRKVHBTsD2DgD4R4stDGJ9",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-10-08",
+    "prices": [
+      {
+        "mint": "BNR2FsHo8JrYGWx2V8yxG5GBWiG3uU8voi2eMGBHFwEj",
+        "name": "PT-eUSX-01JUN26",
+        "maxAgeInSeconds": "300",
+        "price": "0.999823",
+        "timestamp": "1797711871",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "CAuiv9V7HrgxbDTsC9qqvzrbpRM1pqr7he2nY8vFKNfz",
+        "name": "PT-eUSX-01DEC26",
+        "maxAgeInSeconds": "300",
+        "price": "0.999823",
+        "timestamp": "1797711871",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "6oiDcfve7ybKUC8ysZmncC9iSuxQG2vrRkh3dgV7EKR4",
+        "name": "PT-eUSX-11MAR26",
+        "maxAgeInSeconds": "300",
+        "price": "0.999823",
+        "timestamp": "1797711871",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "FVS7CoMmdQRfby3ZrFwLDj236VCzGcd9tytZPxq5Q3rh",
+        "name": "PT-USX-01DEC26",
+        "maxAgeInSeconds": "300",
+        "price": "0.999823",
+        "timestamp": "1797711871",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "3ThdFZQKM6kRyVGLG48kaPg5TRMhYMKY1iCRa9xop1WC",
+        "name": "eUSX",
+        "maxAgeInSeconds": "300",
+        "price": "1.05574504004662",
+        "timestamp": "1797711871",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "3kctCXgt6pP3uZcek8SqNK2KZdQ6cqtj9hc3U46jhgBk",
+        "name": "PT-USX-01JUN26",
+        "maxAgeInSeconds": "300",
+        "price": "0.999823",
+        "timestamp": "1797711871",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "6gUU7UXtGgJ3tmeb2gXxQcVeM2L82bg9MzRYxu2YUspu",
+        "name": "PT-USX-16SEP26",
+        "maxAgeInSeconds": "300",
+        "price": "0.999823",
+        "timestamp": "1797711871",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "7vWj1UriSscGmz5wadAC8EkA8ndoU3M7WUifqxTC3Ysf",
+        "name": "PT-USX-9FEB26",
+        "maxAgeInSeconds": "300",
+        "price": "0.999823",
+        "timestamp": "1797711871",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2wZkuwSiDyHZuuZfS9C9kFkZNsgwHGjKtCxX3B6Ck6EX",
+        "name": "PT-eUSX-16SEP26",
+        "maxAgeInSeconds": "300",
+        "price": "0.999823",
+        "timestamp": "1797711871",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG",
+        "name": "USX",
+        "maxAgeInSeconds": "300",
+        "price": "0.999823",
+        "timestamp": "1797711871",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Superstate Opening Bell Market",
+    "isPrimary": false,
+    "description": "Superstate Pool",
+    "lendingMarket": "CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw",
+    "lookupTable": "EDGGH4ZrHDgX44F7ZmipZ2SdGKiJR7Jc8jm2ZfvHj8MD",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-12-18",
+    "prices": [
+      {
+        "mint": "7GzQgf6DPo6ZANjnbhe9tNCpkGTv3zqHbsDx74jyQf9",
+        "name": "FWDI",
+        "maxAgeInSeconds": "185",
+        "price": "2.655",
+        "timestamp": "1797627599",
+        "oracleStatus": "stale"
+      },
+      {
+        "mint": "2HehXG149TXuVptQhbiWAWDjbbuCsXSAtLTB5wc2aajK",
+        "name": "GLXY",
+        "maxAgeInSeconds": "185",
+        "price": "10.92",
+        "timestamp": "1797641999",
+        "oracleStatus": "stale"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC-Dep",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
+        "name": "CASH",
+        "maxAgeInSeconds": "180",
+        "price": "1",
+        "timestamp": "1797711924",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "CCz3SGVziFeLYk2xfEstkiqJfYkjaSWb2GCABYsVcjo2",
+        "name": "USTB",
+        "maxAgeInSeconds": "300",
+        "price": "11.318129",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "BTRR3sj1Bn2ZjuemgbeQ6SCtf84iXS81CS7UDTSxUCaK",
+        "name": "USCC",
+        "maxAgeInSeconds": "300",
+        "price": "11.839714",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Figure Market",
+    "isPrimary": false,
+    "description": "Prime Pool",
+    "lendingMarket": "CqAoLuqWtavaVE8deBjMKe8ZfSt9ghR6Vb8nfsyabyHA",
+    "lookupTable": "44QQVDfvjD7CH1akKrkLcDHDjWpDvd1PKo4YT6xkXfUz",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2025-12-04",
+    "prices": [
+      {
+        "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+        "name": "PYUSD",
+        "maxAgeInSeconds": "300",
+        "price": "0.99962988",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
+        "name": "wYLDS",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+        "name": "USDS",
+        "maxAgeInSeconds": "300",
+        "price": "0.99982114",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
+        "name": "wYLDS",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "3b8X44fLF9ooXaUm3hhSgjpmVs6rZZ3pPoGnGahc3Uu7",
+        "name": "PRIME",
+        "maxAgeInSeconds": "180",
+        "price": "1.0773409712102908747",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "name": "USDT",
+        "maxAgeInSeconds": "300",
+        "price": "0.999225",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
+        "name": "CASH",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711924",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "STRCx Market",
+    "isPrimary": false,
+    "description": "STRCx Pool",
+    "lendingMarket": "B7a2Dmdnfg8zfZX2814d6Xo6ctxs22jnTuCcjTq5KcPD",
+    "lookupTable": "364yzKPF3mRWfAjgur9f9i2RWECzRq1Fyye14PEttRsx",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2026-05-27",
+    "prices": [
+      {
+        "mint": "Xs78JED6PFZxWc2wCEPspZW9kL3Se5J7L5TChKgsidH",
+        "name": "STRCx",
+        "maxAgeInSeconds": "300",
+        "price": "106.142858942007806",
+        "timestamp": "1797711892",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "XAUT0 Market",
+    "isPrimary": false,
+    "description": "XAUT0 Pool",
+    "lendingMarket": "8gRpXAAW9Acjdafzbpq5yp3f1fEsSwwkWhGyMfwFQPL7",
+    "lookupTable": "9SP37hk7qmmD1aDw55FEa5chzbQv3oxSHh7VNXxqQpt9",
+    "isCurated": false,
+    "isVisibleInUi": false,
+    "listedOn": null,
+    "prices": [
+      {
+        "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "name": "USDT",
+        "maxAgeInSeconds": "180",
+        "price": "0.999225",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+        "name": "XAUT0",
+        "maxAgeInSeconds": "300",
+        "price": "3657.6800000000003",
+        "timestamp": "1797711869",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "AUTO Market",
+    "isPrimary": false,
+    "description": "AUTO Pool",
+    "lendingMarket": "Btu8835QDYgdTnMJJBSidbfQhrZzryZbMhCpty6h6Xdk",
+    "lookupTable": "FyaVYPP6WN4drZ66DTWjjBaq3M5BLy2MGZmsGdJ1jKA2",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2026-07-29",
+    "prices": [
+      {
+        "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
+        "name": "wYLDS",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
+        "name": "wYLDS",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+        "name": "PYUSD",
+        "maxAgeInSeconds": "180",
+        "price": "0.99962988",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
+        "name": "wYLDS",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
+        "name": "wYLDS",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
+        "name": "wYLDS",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "GNE6oDS6jHrfaV3GQVVCCp37fDnT7PiPuewMKBj2bqNm",
+        "name": "AUTO",
+        "maxAgeInSeconds": "180",
+        "price": "1.04576475423058833",
+        "timestamp": "1797711912",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Offchain Collateral Market",
+    "isPrimary": false,
+    "description": "Offchain Collateral Pool",
+    "lendingMarket": "4pEmnimmqXkx9dRbQdLCGuYu9ZhhATjhTkC9wu9ezKUc",
+    "lookupTable": "11111111111111111111111111111111",
+    "isCurated": false,
+    "isVisibleInUi": false,
+    "listedOn": null,
+    "prices": [
+      {
+        "mint": "ASoL6BTh6vHMpsdC5Ei82gPNbnG3SndccY9faEa1KF4c",
+        "name": "aSOL",
+        "maxAgeInSeconds": "600",
+        "price": "22574788.749728384335",
+        "timestamp": "1797711865",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "GM-Sanctum",
+    "isPrimary": false,
+    "description": "Sanctum Pool",
+    "lendingMarket": "eNLm5e5KVDX2vEcCkt75PpZ2GMfXcZES3QrFshgpVzp",
+    "lookupTable": "EZgA8QnSfXLVhijCho5DYGakiSA9kyz5FDB4dbgt1xri",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2025-05-22",
+    "prices": [
+      {
+        "mint": "sctmB7GPi5L2Q5G9tUSzXvhZ4YiDMEGcRov9KfArQpx",
+        "name": "dfdvSOL",
+        "maxAgeInSeconds": "120",
+        "price": "66.563133452907403617",
+        "timestamp": "1797711883",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "5oVNBeEEQvYi1cX3ir8Dx5n1P7pdxydbGF2X4TxVusJm",
+        "name": "INF",
+        "maxAgeInSeconds": "180",
+        "price": "87.9228896408681288",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "So11111111111111111111111111111111111111112",
+        "name": "SOL",
+        "maxAgeInSeconds": "180",
+        "price": "59.78328810718577",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "GM-Solblaze",
+    "isPrimary": false,
+    "description": "Solblaze Pool",
+    "lendingMarket": "C7h9YnjPrDvNhe2cWWDhCu4CZEB1XTTH4RzjmsHuengV",
+    "lookupTable": "CPM1EHHTqYMoR4Kyp2fZTwrSWc9bXvoki8MgiaTR1ciu",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2025-05-22",
+    "prices": [
+      {
+        "mint": "So11111111111111111111111111111111111111112",
+        "name": "SOL",
+        "maxAgeInSeconds": "180",
+        "price": "59.78328810718577",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1",
+        "name": "BSOL",
+        "maxAgeInSeconds": "180",
+        "price": "79.631908120085900949",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Adrena Market",
+    "isPrimary": false,
+    "description": "Adrena Pool",
+    "lendingMarket": "CTthJu49dgPkCgu9TKQProuaQnkHsRPQV33sSJ96vxpG",
+    "lookupTable": "21panSyApMiGzwPAMMu6NY3tkvjq9PDcZ2dR93PUVKpN",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2025-07-08",
+    "prices": [
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "4yCLi5yWGzpTWMQ1iWHG5CrGYAdBkhyEdsuSugjDUqwj",
+        "name": "ALP",
+        "maxAgeInSeconds": "180",
+        "price": "1",
+        "timestamp": "1797711844",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Flash Trade Market",
+    "isPrimary": false,
+    "description": "FlashTrade Pool",
+    "lendingMarket": "EyV4jxSMd6vpuRgrxMFem7CKRhcB4Vv6WMRDtxPQNP4",
+    "lookupTable": "BWE9oW8E3uDaBTbgH7mxEoSBpaQcJngEeLVwsMAy5sq5",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2025-09-10",
+    "prices": [
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "NUZ3FDWTtN5SP72BsefbsqpnbAY5oe21LE8bCSkqsEK",
+        "name": "FLP",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711885",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Raiku Market",
+    "isPrimary": false,
+    "description": "Raiku Pool",
+    "lendingMarket": "E6UUxGzgDwL44yHySozsJM1dhdnNgVXK1RtwprdwPcjV",
+    "lookupTable": "hgqQQ5rv73793xY8hCQu7e1Kk7issCZH6nyDErsW1mA",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-06-09",
+    "prices": [
+      {
+        "mint": "7zRr8i3LvnaKtZYykmYPZfJNm6WFvUdtnLeM6M35VTYZ",
+        "name": "PT-rkuSOL-14JAN27",
+        "maxAgeInSeconds": "180",
+        "price": "58.736431797067479845",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "58XmRhDKVsCEt6dD3zxqHth8uzMY8BHhEyeAiUa5UPw9",
+        "name": "PT-rkuSOL-31OCT26",
+        "maxAgeInSeconds": "180",
+        "price": "59.78328810718577",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "So11111111111111111111111111111111111111112",
+        "name": "SOL",
+        "maxAgeInSeconds": "180",
+        "price": "59.78328810718577",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "rkubjTrZYioRSeXwDnhwGQzvW3qkcin72JSxUt3WMVp",
+        "name": "rkuSOL",
+        "maxAgeInSeconds": "180",
+        "price": "61.557943060030301985",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "HYPE Market",
+    "isPrimary": false,
+    "description": "HYPE Pool",
+    "lendingMarket": "FteaGMVCLDF4eonrTiQkRQ5kby5ohwCfaMD2mNiPkZL7",
+    "lookupTable": "9tAawYwre46atSCX1kVWMMjLZdJ7cdBgzu838PMEAdGc",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-07-02",
+    "prices": [
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g",
+        "name": "HYPE",
+        "maxAgeInSeconds": "180",
+        "price": "66.54792727",
+        "timestamp": "1797711884",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "ZEC Market",
+    "isPrimary": false,
+    "description": "ZEC Pool",
+    "lendingMarket": "GBJ3bzUiMfwC9ugaF3MM68EXMDyTUb5UryRRAcVjEowd",
+    "lookupTable": "4X1udqAdw8912WyBUfUFnpkNTsiL2YSNRgXevWKowxu2",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-09-07",
+    "prices": [
+      {
+        "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+        "name": "ZEC",
+        "maxAgeInSeconds": "180",
+        "price": "671.62913372",
+        "timestamp": "1797711884",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "PAXG Market",
+    "isPrimary": false,
+    "description": "PAXG Pool",
+    "lendingMarket": "7G9hUEyKbxLdRmvNwpe5V1D23gXdcXoSuwoFRCBa2c2j",
+    "lookupTable": "7YPnuc8ikTUHnptLv7YmHFkwhoe1FF4uBthBtrtcb9af",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-07-24",
+    "prices": [
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "300",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
+        "name": "PAX Gold",
+        "maxAgeInSeconds": "180",
+        "price": "3657.6800000000003",
+        "timestamp": "1797711869",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Obligate Market",
+    "isPrimary": false,
+    "description": "Obligate Pool",
+    "lendingMarket": "3hd61ZpG35tBwrmDvdmYVJoazC2mjJxHb6rEYEWs4QhH",
+    "lookupTable": "7Gyu9kGKsGiupjwubDLroAUNsfnrNZmLcEXc4RMriYST",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-07-30",
+    "prices": [
+      {
+        "mint": "BwB3tNH92jKw6naNGDYDbDwRo8bvYxZVvZjRZRcoWR2h",
+        "name": "oTFY",
+        "maxAgeInSeconds": "600",
+        "price": "1.038627",
+        "timestamp": "1797326212",
+        "oracleStatus": "stale"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "reUSD Market",
+    "isPrimary": false,
+    "description": "reUSD Pool",
+    "lendingMarket": "45MBhfB6SNw2rRSWzUwBqG3e9JJnS6UWvDDdQvBsUnds",
+    "lookupTable": "8AqjCVr2KA8KKw3E5UEnZV5uRvvAr7ire4XutwnAAqit",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-08-13",
+    "prices": [
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "180",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2uxaYT1fVrp6Fg2BrxQcyKSW91hefM6dG9krpbeDiirT",
+        "name": "reUSD",
+        "maxAgeInSeconds": "180",
+        "price": "1.1209362449037373",
+        "timestamp": "1797711912",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "MF-ONE Market",
+    "isPrimary": false,
+    "description": "MF-ONE Pool",
+    "lendingMarket": "9tN8sAJfHU4FppipfRdByfxH9xtWSjzDBor1nwemM6FZ",
+    "lookupTable": "D4oB79WJ3hS56xxZX1TVpqteiUrNu8m7LY2ZqxP36iLC",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-08-25",
+    "prices": [
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "ESS9fuAbDiyDXy6y1ZAt9VSaiGPSqG8NwaWVX7dePdR7",
+        "name": "mF-ONE",
+        "maxAgeInSeconds": "180",
+        "price": "1.02723169",
+        "timestamp": "1797711865",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "180",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Plume Vaults Market",
+    "isPrimary": false,
+    "description": "Plume Vaults Pool",
+    "lendingMarket": "HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC",
+    "lookupTable": "En4CnNmktWAzmsFVVAdD8ojavj3Z7tcm3Uk9QxPBoFuH",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-09-03",
+    "prices": [
+      {
+        "mint": "GArhnnDj3GYhmQeApKVXaRv4TQFwhPcs3SNF6FXsTeXq",
+        "name": "nOPAL",
+        "maxAgeInSeconds": "180",
+        "price": "1.126423",
+        "timestamp": "1797711921",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "G6SkPqYTbtVFYU4krZLDgHf5MVMfARG57G1kog4RYH2n",
+        "name": "nBASIS",
+        "maxAgeInSeconds": "180",
+        "price": "1.085263",
+        "timestamp": "1797711921",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Sentora xStocks Market",
+    "isPrimary": false,
+    "description": "Sentora xStocks Pool",
+    "lendingMarket": "8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr",
+    "lookupTable": "4kWGZx51U4RqnjtBVaLVmENnuhMi5cDddxV5MEAsmJ3o",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-09-22",
+    "prices": [
+      {
+        "mint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
+        "name": "QQQx",
+        "maxAgeInSeconds": "300",
+        "price": "680.706972285568496",
+        "timestamp": "1797711884",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+        "name": "NVDAx",
+        "maxAgeInSeconds": "300",
+        "price": "141.422703833161607",
+        "timestamp": "1797711911",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+        "name": "PYUSD",
+        "maxAgeInSeconds": "300",
+        "price": "0.99962988",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+        "name": "SPYx",
+        "maxAgeInSeconds": "300",
+        "price": "734.867923444424685",
+        "timestamp": "1797711884",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Schuman EUROP Prime Market",
+    "isPrimary": false,
+    "description": "Schuman EUROP Prime Pool",
+    "lendingMarket": "2jhQAxCiHhP4kdG5YzgF6m8ZvrXVofTyMaLjzW6MH5WW",
+    "lookupTable": "9cV57QWGGwm8Arh6Z2US5aShk8actwQfW9MDA6UJ3TeX",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-09-11",
+    "prices": [
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v",
+        "name": "JupSOL",
+        "maxAgeInSeconds": "120",
+        "price": "73.267295440237446901",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "euro5sNHrZC2wu2RoLvy6xxoVMc3Qnd1vjxoWf4MftA",
+        "name": "EUROP",
+        "maxAgeInSeconds": "240",
+        "price": "1.06682574343277881",
+        "timestamp": "1797711925",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "tGBP Market",
+    "isPrimary": false,
+    "description": "tGBP Pool",
+    "lendingMarket": "GZVi6AnNEwRQ4Xh3whTds5DkThp3tEs61ErAca9KLX3W",
+    "lookupTable": "4XJmou6vdFTXHxWswh33LBieYEyXhDPXcWPo81qWZVR1",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-09-23",
+    "prices": [
+      {
+        "mint": "2zMqyX4AYCk6mgy5UZ2S7zUaLxwERhK5WjqDzkPPbSpW",
+        "name": "tGBP",
+        "maxAgeInSeconds": "180",
+        "price": "1.27718",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+        "name": "JITOSOL",
+        "maxAgeInSeconds": "180",
+        "price": "78.775710039203290985",
+        "timestamp": "1797711890",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+        "name": "cbBTC",
+        "maxAgeInSeconds": "180",
+        "price": "46943.53231982698",
+        "timestamp": "1797711881",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "sUSDai Market",
+    "isPrimary": false,
+    "description": "sUSDai Pool",
+    "lendingMarket": "BVJ1FvFfYuLbGX4qDNezqU6z2N3p8M2XNeGzabm86BzE",
+    "lookupTable": "ECViCukpEUUxRVzdRSRs2oofLkMNCBP3sAQkHVEKyTjs",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-09-24",
+    "prices": [
+      {
+        "mint": "sUSDai6Y3GxysDEtA9BVcEFTaog6UZpYUVxJiMhAKYE",
+        "name": "sUSDai",
+        "maxAgeInSeconds": "180",
+        "price": "1.1331793476268294417",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Apyx Market",
+    "isPrimary": false,
+    "description": "Apyx Pool",
+    "lendingMarket": "3aUnPBJLWVy62i9jPt8WpVRm6KWuo2qBaWJmEJVdYywS",
+    "lookupTable": "HZPxqNvCztikBTa7GBz22CTJJpn6vXi2FG34PFjpxbwA",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-10-06",
+    "prices": [
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "300",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Ex8hKasfFCfj3yGuN5TyYRUjHePgVs3uYUJRT8geT7rv",
+        "name": "apyUSD",
+        "maxAgeInSeconds": "300",
+        "price": "1.3775337538858592424",
+        "timestamp": "1797711865",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "HAYQtfJEQ9DbDbaHEhxfGsWbSZ3ywthdsVB3PuB72DYe",
+        "name": "apxUSD",
+        "maxAgeInSeconds": "300",
+        "price": "0.95173738909459665",
+        "timestamp": "1797711892",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "PT-ONyc Market",
+    "isPrimary": false,
+    "description": "PT-ONyc Pool",
+    "lendingMarket": "JEHjKcf2JhU6sZTsGSAZ31XCMRcQqDkZ5rTB2cFYz7XZ",
+    "lookupTable": "pe7hN33yYsEwMSE3goWozCZpP8aoTAQPUP3iPX7s61f",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-10-28",
+    "prices": [
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "HH7FiYbEfDwQoK2ZJpkMz1T6wG6TqPsWcxWCtEVgigrZ",
+        "name": "PT-ONyc-10JAN27",
+        "maxAgeInSeconds": "180",
+        "price": "0.985142758",
+        "timestamp": "1797711880",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "PT-ONyc USDG Market",
+    "isPrimary": false,
+    "description": "PT-ONyc USDG Pool",
+    "lendingMarket": "AYninZeX272BYiEVZNa7wnebFVN49ncEMfNK1M1rAg4X",
+    "lookupTable": "9Z9yNKLfGHwZSQy96BgiCTTwqshA6Xuv4qgfzXSrME4E",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-11-03",
+    "prices": [
+      {
+        "mint": "HH7FiYbEfDwQoK2ZJpkMz1T6wG6TqPsWcxWCtEVgigrZ",
+        "name": "PT-ONyc-10JAN27",
+        "maxAgeInSeconds": "185",
+        "price": "0.97445317805452146",
+        "timestamp": "1797711880",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "180",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "PT-reUSD Market",
+    "isPrimary": false,
+    "description": "PT-reUSD Pool",
+    "lendingMarket": "2XqjBVY1hQNqoihSVawnY1iXF57pp9KY9nwuh3FbFf3o",
+    "lookupTable": "5aHYVhvCw1ek3jcEMbajQRuDNSgSLsSY69s2oP9LBmLb",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-11-03",
+    "prices": [
+      {
+        "mint": "3cMK59U2bjyA15g8TR1zpK7YdWBhy42FAQEZMKPR8Q1i",
+        "name": "PT-reUSD-10DEC26",
+        "maxAgeInSeconds": "185",
+        "price": "1",
+        "timestamp": "1797711911",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "180",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "3BYimjLdXC61d8nPSFPE2Vn45WaTsz8AaLiB6GETA3sN",
+        "name": "PT-reUSD-20MAY27",
+        "maxAgeInSeconds": "185",
+        "price": "0.87096163737415158",
+        "timestamp": "1797711911",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "PT-sUSDai Market",
+    "isPrimary": false,
+    "description": "PT-sUSDai Pool",
+    "lendingMarket": "256n4wx62jJM5p3CU7eZHdCTaNUubwv8wshn1GfYCQEq",
+    "lookupTable": "2ZWxpUdFX4WNtB15Jp6A2cYgVLN8h2UsKdGLcDpM2WpB",
+    "isCurated": true,
+    "isVisibleInUi": false,
+    "listedOn": null,
+    "prices": [
+      {
+        "mint": "E1ovyHMqfSQxEofRP2T1pP5iZ2obug92WBvar1KKQKn8",
+        "name": "PT-sUSDai",
+        "maxAgeInSeconds": "180",
+        "price": "0.953721525",
+        "timestamp": "1797711896",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Backpack Market",
+    "isPrimary": false,
+    "description": "Backpack Pool",
+    "lendingMarket": "4iRHKGsTq3e4uut6e4PfyV9AEbNuXaMu9JaSP378p9qy",
+    "lookupTable": "DQUBKNkMfRjKsYD6fwrAjA34TNMS3P5ytxNcrSJiTqBy",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-10-28",
+    "prices": [
+      {
+        "mint": "SKHYhSjuRWHgikq8eRKbtBbpABgJSkd7ytQV14i9EQ3",
+        "name": "SKHY",
+        "maxAgeInSeconds": "180",
+        "price": "133.261735069928084",
+        "timestamp": "1797641999",
+        "oracleStatus": "stale"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "SNDKbwMUQvZhnLnxLduradgLHG5KrPuKwpnrkkGRhfH",
+        "name": "SNDK",
+        "maxAgeInSeconds": "180",
+        "price": "736.520060415665348",
+        "timestamp": "1797641999",
+        "oracleStatus": "stale"
+      },
+      {
+        "mint": "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
+        "name": "MU",
+        "maxAgeInSeconds": "180",
+        "price": "804.299117860057771",
+        "timestamp": "1797641999",
+        "oracleStatus": "stale"
+      },
+      {
+        "mint": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
+        "name": "SPCX",
+        "maxAgeInSeconds": "180",
+        "price": "154.58",
+        "timestamp": "1797641999",
+        "oracleStatus": "stale"
+      }
+    ]
+  },
+  {
+    "name": "Sentora Huma PST Market",
+    "isPrimary": false,
+    "description": "Sentora Huma PST Pool",
+    "lendingMarket": "CyyFApdfEzHM5dVowALutPiL3fZepMrThtQUed77A1KN",
+    "lookupTable": "856d63eQRHT6qpVY9r39LYV66jgZsKnwPGWbKu7BTbxU",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-10-23",
+    "prices": [
+      {
+        "mint": "59obFNBzyTBGowrkif5uK7ojS58vsuWz3ZCvg6tfZAGw",
+        "name": "PST",
+        "maxAgeInSeconds": "600",
+        "price": "1.1550098989516269672",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+        "name": "PYUSD",
+        "maxAgeInSeconds": "300",
+        "price": "0.99962988",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "OnRe srONyc Market",
+    "isPrimary": false,
+    "description": "srONyc Pool",
+    "lendingMarket": "B8zJcFyc6qH5BeVthzaptq1hZP4BN9XkS16hym4iG7w5",
+    "lookupTable": "52puc4r1kFme1r2L7E7wXJCL4ipCh1rxiFLqPRrDwb9m",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-11-23",
+    "prices": [
+      {
+        "mint": "9J8VvigcjFTkN3jhZH2ieTi2hdGVBVpEXbcA1JDo7QpA",
+        "name": "srONyc",
+        "maxAgeInSeconds": "300",
+        "price": "1.037762459236",
+        "timestamp": "1797711920",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "HSbdobdvfGAfqKWSWZ7s2XfFx1P1FJutTa96MHJtkm5",
+        "name": "PT-srONyc",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "SMB Market",
+    "isPrimary": false,
+    "description": "SMB Pool",
+    "lendingMarket": "BGMWvDxeo3p4VQMSBmAgP1iDE6jNXEWWS7wDEM1fRH6c",
+    "lookupTable": "5u6gPiEQGYn2q23q9EiRvy6z5mQFJJSJyUr2pvv2gBns",
+    "isCurated": false,
+    "isVisibleInUi": true,
+    "listedOn": "2026-12-09",
+    "prices": [
+      {
+        "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+        "name": "PYUSD",
+        "maxAgeInSeconds": "180",
+        "price": "0.99962988",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
+        "name": "wYLDS",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
+        "name": "wYLDS",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USDC",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+        "name": "USDG",
+        "maxAgeInSeconds": "180",
+        "price": "1",
+        "timestamp": "1797711877",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "Gbnmn7yywbbzmGjWwvwRD2KBWbNxA35CRyaVk3Faou3C",
+        "name": "SMB",
+        "maxAgeInSeconds": "180",
+        "price": "1.01990892517896596",
+        "timestamp": "1797711892",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
+        "name": "wYLDS",
+        "maxAgeInSeconds": "180",
+        "price": "0.999857985848475",
+        "timestamp": "1797711902",
+        "oracleStatus": "live"
+      }
+    ]
+  },
+  {
+    "name": "Dawn Market",
+    "isPrimary": false,
+    "description": "Dawn Pool",
+    "lendingMarket": "B75uBWgHd9iEwWt4wbs3LS7bqP43ef2cBeyfKCf8m3SD",
+    "lookupTable": "9LDSc3mdDxFUBt9tz86U3HQmfT2WEidbUvp48fMtSvdv",
+    "isCurated": true,
+    "isVisibleInUi": true,
+    "listedOn": "2026-12-17",
+    "prices": [
+      {
+        "mint": "GvEMgNT6GKiYTvg7TskDio6RKzQdCuhwmH55tVCLaJTe",
+        "name": "sUSD.infra",
+        "maxAgeInSeconds": "180",
+        "price": "1.02252574283471236",
+        "timestamp": "1797711896",
+        "oracleStatus": "live"
+      },
+      {
+        "mint": "dawn7ZUF7h7anFuEsDdAU1Y3HYwikwqNMAENZsQJdNL",
+        "name": "USD.tel",
+        "maxAgeInSeconds": "180",
+        "price": "1",
+        "timestamp": "1797711898",
+        "oracleStatus": "live"
+      }
+    ]
+  }
+]

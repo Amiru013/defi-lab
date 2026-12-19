@@ -1,0 +1,814 @@
+{
+  "started_at": "2026-12-19T20:25:33.334759+00:00",
+  "completed_at": "2026-12-19T20:25:56.843877+00:00",
+  "market_count": 53,
+  "metadata_market_count": 53,
+  "reserve_stats_count": 306,
+  "reserve_accounts_checked": 307,
+  "reserve_owner_matches": 307,
+  "reserve_owner_mismatches": 0,
+  "reserve_owner_missing": 0,
+  "price_oracle_chain_rows": 367,
+  "twap_oracle_chain_rows": 339,
+  "oracle_provider_counts": [
+    {
+      "chain_kind": "price",
+      "provider": "Scope",
+      "oracle_type": "SplStake",
+      "count": 34
+    },
+    {
+      "chain_kind": "price",
+      "provider": "Scope",
+      "oracle_type": "MostRecentOf",
+      "count": 69
+    },
+    {
+      "chain_kind": "twap",
+      "provider": "Scope",
+      "oracle_type": "SplStake",
+      "count": 34
+    },
+    {
+      "chain_kind": "twap",
+      "provider": "Pyth",
+      "oracle_type": "PythLazerEMA",
+      "count": 235
+    },
+    {
+      "chain_kind": "price",
+      "provider": "Scope",
+      "oracle_type": "CappedFloored",
+      "count": 163
+    },
+    {
+      "chain_kind": "twap",
+      "provider": "Scope",
+      "oracle_type": "CappedFloored",
+      "count": 2
+    },
+    {
+      "chain_kind": "price",
+      "provider": "Pyth",
+      "oracle_type": "PythLazer",
+      "count": 35
+    },
+    {
+      "chain_kind": "price",
+      "provider": "Scope",
+      "oracle_type": "FixedPrice",
+      "count": 31
+    },
+    {
+      "chain_kind": "twap",
+      "provider": "Scope",
+      "oracle_type": "MostRecentOf",
+      "count": 1
+    },
+    {
+      "chain_kind": "price",
+      "provider": "Scope",
+      "oracle_type": "MsolStake",
+      "count": 2
+    },
+    {
+      "chain_kind": "twap",
+      "provider": "Scope",
+      "oracle_type": "MsolStake",
+      "count": 2
+    },
+    {
+      "chain_kind": "twap",
+      "provider": "Scope",
+      "oracle_type": "FixedPrice",
+      "count": 5
+    },
+    {
+      "chain_kind": "twap",
+      "provider": "Pyth",
+      "oracle_type": "PythLazer",
+      "count": 2
+    },
+    {
+      "chain_kind": "price",
+      "provider": "Scope",
+      "oracle_type": "JitoRestaking",
+      "count": 3
+    },
+    {
+      "chain_kind": "twap",
+      "provider": "Scope",
+      "oracle_type": "ScopeTwap1h",
+      "count": 45
+    },
+    {
+      "chain_kind": "price",
+      "provider": "Chainlink",
+      "oracle_type": "ChainlinkExchangeRate",
+      "count": 6
+    },
+    {
+      "chain_kind": "twap",
+      "provider": "Scope",
+      "oracle_type": "JitoRestaking",
+      "count": 1
+    },
+    {
+      "chain_kind": "price",
+      "provider": "Scope",
+      "oracle_type": "DiscountToMaturity",
+      "count": 10
+    },
+    {
+      "chain_kind": "twap",
+      "provider": "Scope",
+      "oracle_type": "DiscountToMaturity",
+      "count": 11
+    },
+    {
+      "chain_kind": "price",
+      "provider": "Scope",
+      "oracle_type": "MultiplicationChain",
+      "count": 9
+    },
+    {
+      "chain_kind": "price",
+      "provider": "Chainlink",
+      "oracle_type": "ChainlinkRWA",
+      "count": 2
+    },
+    {
+      "chain_kind": "price",
+      "provider": "Chainlink",
+      "oracle_type": "ChainlinkNAV",
+      "count": 1
+    },
+    {
+      "chain_kind": "price",
+      "provider": "Scope",
+      "oracle_type": "ExponentTranching",
+      "count": 1
+    },
+    {
+      "chain_kind": "price",
+      "provider": "Chainlink",
+      "oracle_type": "Chainlink",
+      "count": 1
+    },
+    {
+      "chain_kind": "twap",
+      "provider": "Chainlink",
+      "oracle_type": "Chainlink",
+      "count": 1
+    }
+  ],
+  "collateral_pair_rows_sample": 94,
+  "multiply_pair_rows_sample": 49,
+  "market_aggregates": [
+    {
+      "market": "7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF",
+      "name": "SOL/BTC Market",
+      "description": "SOL/BTC Pool",
+      "is_curated": false,
+      "reserve_count": 58,
+      "reserve_stats_count": 58,
+      "supply_usd_sum": "566033672.0458907804845625902",
+      "borrow_usd_sum": "247615372.7368886865818320497",
+      "raw_liquidity_usd_sum": "318447193.2484870766189863955",
+      "cap_aware_borrowable_usd_sum": "16611098.113097968035162"
+    },
+    {
+      "market": "DxXdAyU3kCjnyggvHmY5nAwg5cRbbmdyX3npfDMjjMek",
+      "name": "JLP Market",
+      "description": "JLP Pool",
+      "is_curated": false,
+      "reserve_count": 7,
+      "reserve_stats_count": 7,
+      "supply_usd_sum": "46338753.91421735281916983482",
+      "borrow_usd_sum": "16409779.65037912658810481133",
+      "raw_liquidity_usd_sum": "29929998.34750356994454390026",
+      "cap_aware_borrowable_usd_sum": "2655638.17427110582524"
+    },
+    {
+      "market": "ByYiZxp8QrdN9qbdtaAiePN8AAr3qvTPppNJDpf5DVJ5",
+      "name": "Altcoins Market",
+      "description": "Altcoins Pool",
+      "is_curated": false,
+      "reserve_count": 24,
+      "reserve_stats_count": 24,
+      "supply_usd_sum": "1270595.94526902755347160935",
+      "borrow_usd_sum": "87473.76390274109900573129641",
+      "raw_liquidity_usd_sum": "1183153.01680611376075524465",
+      "cap_aware_borrowable_usd_sum": "24.5400089932412296347"
+    },
+    {
+      "market": "BJnbcRHqvppTyGesLzWASGKnmnF1wq9jZu6ExrjT7wvF",
+      "name": "Ethena Market",
+      "description": "Ethena Pool",
+      "is_curated": false,
+      "reserve_count": 6,
+      "reserve_stats_count": 6,
+      "supply_usd_sum": "1707947.242669956346305827",
+      "borrow_usd_sum": "809926.6822070030600595604534",
+      "raw_liquidity_usd_sum": "898069.300123929836524",
+      "cap_aware_borrowable_usd_sum": "0"
+    },
+    {
+      "market": "H6rHXmXoCQvq8Ue81MqNh7ow5ysPa1dSozwW3PU1dDH6",
+      "name": "Jito Market",
+      "description": "Jito Pool",
+      "is_curated": false,
+      "reserve_count": 4,
+      "reserve_stats_count": 4,
+      "supply_usd_sum": "23882231.843017251868733",
+      "borrow_usd_sum": "10516207.25889879692425228144",
+      "raw_liquidity_usd_sum": "13366540.329814148476133",
+      "cap_aware_borrowable_usd_sum": "393746.39628093286117"
+    },
+    {
+      "market": "4UwtBqa8DDtcWV6nWFregeMVkGdfWfiYeFxoHaR2hm9c",
+      "name": "Fartcoin Market",
+      "description": "Fartcoin Pool",
+      "is_curated": false,
+      "reserve_count": 3,
+      "reserve_stats_count": 3,
+      "supply_usd_sum": "49367.779012436959193",
+      "borrow_usd_sum": "4282.949722129754332471696583",
+      "raw_liquidity_usd_sum": "45085.61792999539415",
+      "cap_aware_borrowable_usd_sum": "0"
+    },
+    {
+      "market": "GMqmFygF5iSm5nkckYU6tieggFcR42SyjkkhK5rswFRs",
+      "name": "Bitcoin Market",
+      "description": "Bitcoin Pool",
+      "is_curated": false,
+      "reserve_count": 7,
+      "reserve_stats_count": 7,
+      "supply_usd_sum": "593761.58704368258764643",
+      "borrow_usd_sum": "189113.1858646874494190940401",
+      "raw_liquidity_usd_sum": "404690.687925967962994",
+      "cap_aware_borrowable_usd_sum": "386005.18420599334802"
+    },
+    {
+      "market": "3EZEy7vBTJ8Q9PWxKwdLVULRdsvVLT51rpBG3gH1TSJ5",
+      "name": "Jupiter Market",
+      "description": "Jupiter Pool",
+      "is_curated": false,
+      "reserve_count": 4,
+      "reserve_stats_count": 4,
+      "supply_usd_sum": "4619.048301354535688137",
+      "borrow_usd_sum": "496.1462215567253116802316077",
+      "raw_liquidity_usd_sum": "4123.00334193918245",
+      "cap_aware_borrowable_usd_sum": "0"
+    },
+    {
+      "market": "9wmqLq3n3KdQBbNfwqrF3PwcLgZ9edZ7hW5TsaC3o6uj",
+      "name": "JTO Market",
+      "description": "JTO Pool",
+      "is_curated": false,
+      "reserve_count": 4,
+      "reserve_stats_count": 4,
+      "supply_usd_sum": "162661.406508984927549569",
+      "borrow_usd_sum": "33272.04355167691043625229796",
+      "raw_liquidity_usd_sum": "129397.00339135091626",
+      "cap_aware_borrowable_usd_sum": "129397.003391219127591569"
+    },
+    {
+      "market": "GVDUXFwS8uvBG35RjZv6Y8S1AkV5uASiMJ9qTUKqb5PL",
+      "name": "Marinade Market",
+      "description": "Marinade Pool",
+      "is_curated": false,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "2354439.5699501821415",
+      "borrow_usd_sum": "979356.7054202514477901763605",
+      "raw_liquidity_usd_sum": "1375136.29357429800401",
+      "cap_aware_borrowable_usd_sum": "184624.20994212893091"
+    },
+    {
+      "market": "F4Pn9mAvbUazDmWET5yYATTiyLHLaCRTWgGex4tiMXAs",
+      "name": "Exponent PT-SOL Market",
+      "description": "Exponent PT-SOL Pool",
+      "is_curated": false,
+      "reserve_count": 8,
+      "reserve_stats_count": 8,
+      "supply_usd_sum": "4193.2235022587824964705",
+      "borrow_usd_sum": "1897.714142974234878439801838",
+      "raw_liquidity_usd_sum": "2301.626701703398990591214815",
+      "cap_aware_borrowable_usd_sum": "0"
+    },
+    {
+      "market": "7WQeTuLsFrZsgnHW7ddFdNfhfJAViqH4mvcFZPQ5zuQ9",
+      "name": "Bonk Market",
+      "description": "BONK Pool",
+      "is_curated": false,
+      "reserve_count": 6,
+      "reserve_stats_count": 6,
+      "supply_usd_sum": "89877.900436211483005045",
+      "borrow_usd_sum": "5840.055040298842642032736422",
+      "raw_liquidity_usd_sum": "84039.0940559267116826",
+      "cap_aware_borrowable_usd_sum": "28852.3177560657656176"
+    },
+    {
+      "market": "SZ8MbzSojH84K41jYGUvMJDSCTCWgemh3vanWtCx181",
+      "name": "rstSOL/bbSOL Leverage Market",
+      "description": "rstSOL Leverage Pool",
+      "is_curated": false,
+      "reserve_count": 3,
+      "reserve_stats_count": 3,
+      "supply_usd_sum": "5199.1586225847548484871054",
+      "borrow_usd_sum": "1667.857929490315678973598638",
+      "raw_liquidity_usd_sum": "3531.4698072999678624871054",
+      "cap_aware_borrowable_usd_sum": "0"
+    },
+    {
+      "market": "6WEGfej9B9wjxRs6t4BYpb9iCXd8CpTpJ8fVSNzHCC5y",
+      "name": "Maple Market",
+      "description": "Maple Pool",
+      "is_curated": false,
+      "reserve_count": 7,
+      "reserve_stats_count": 7,
+      "supply_usd_sum": "74079841.49795524011101718045",
+      "borrow_usd_sum": "32342118.27270166766645284153",
+      "raw_liquidity_usd_sum": "41739698.99953061860054",
+      "cap_aware_borrowable_usd_sum": "3405049.30271129556454"
+    },
+    {
+      "market": "52FSGeeokLpgvgAMdqxyt5Hoc2TbUYj5b8yxrEdZ37Vf",
+      "name": "Huma Market",
+      "description": "Huma Pool",
+      "is_curated": false,
+      "reserve_count": 5,
+      "reserve_stats_count": 5,
+      "supply_usd_sum": "16658182.9028629726432375394",
+      "borrow_usd_sum": "6784051.936394452142399527899",
+      "raw_liquidity_usd_sum": "9875570.6229924468550",
+      "cap_aware_borrowable_usd_sum": "0"
+    },
+    {
+      "market": "3koBPZPPV4Ag4DPWCyTdAVGxzxABWw9vEZ9vX8sjbbM2",
+      "name": "Apollo Market",
+      "description": "Apollo Pool",
+      "is_curated": false,
+      "reserve_count": 3,
+      "reserve_stats_count": 3,
+      "supply_usd_sum": "2610.437432321083956277",
+      "borrow_usd_sum": "6.455409429980960547279522643E-11",
+      "raw_liquidity_usd_sum": "2610.4374329026",
+      "cap_aware_borrowable_usd_sum": "0"
+    },
+    {
+      "market": "E6Tq3XV4Dgqx1QwEUT1u4goM7794sPmb1cGvr7V4Xf6J",
+      "name": "Zeus Bitcoin Market",
+      "description": "Zeus Bitcoin Pool",
+      "is_curated": false,
+      "reserve_count": 3,
+      "reserve_stats_count": 3,
+      "supply_usd_sum": "69296.774910250293349",
+      "borrow_usd_sum": "2276.904909324894468273998027",
+      "raw_liquidity_usd_sum": "67019.913004357826429",
+      "cap_aware_borrowable_usd_sum": "0"
+    },
+    {
+      "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
+      "name": "xStocks Market",
+      "description": "xStocks Pool",
+      "is_curated": false,
+      "reserve_count": 13,
+      "reserve_stats_count": 13,
+      "supply_usd_sum": "26427489.831574486307987985",
+      "borrow_usd_sum": "5236387.319121159751474742584",
+      "raw_liquidity_usd_sum": "21191675.815846521302381985",
+      "cap_aware_borrowable_usd_sum": "5835693.728959790396033"
+    },
+    {
+      "market": "47tfyEG9SsdEnUm9cw5kY9BXngQGqu3LBoop9j5uTAv8",
+      "name": "OnRe Market",
+      "description": "OnRe Pool",
+      "is_curated": false,
+      "reserve_count": 16,
+      "reserve_stats_count": 16,
+      "supply_usd_sum": "225499386.3943541783479100504",
+      "borrow_usd_sum": "78864227.48552048714825268801",
+      "raw_liquidity_usd_sum": "146658815.4086505726196019897",
+      "cap_aware_borrowable_usd_sum": "264436.03827772126463622656"
+    },
+    {
+      "market": "J21qWrb66pvEYhk24P98JYNHamxGFDcGZB4pYuSuMCBr",
+      "name": "PUMP Market",
+      "description": "PUMP Pool",
+      "is_curated": false,
+      "reserve_count": 3,
+      "reserve_stats_count": 3,
+      "supply_usd_sum": "16826.94900385119912815",
+      "borrow_usd_sum": "1044.373624295849853841385548",
+      "raw_liquidity_usd_sum": "15783.12172439541804",
+      "cap_aware_borrowable_usd_sum": "172.303548273112"
+    },
+    {
+      "market": "9Y7uwXgQ68mGqRtZfuFaP4hc4fxeJ7cE9zTtqTxVhfGU",
+      "name": "Solstice Market",
+      "description": "Solstice Pool",
+      "is_curated": false,
+      "reserve_count": 12,
+      "reserve_stats_count": 12,
+      "supply_usd_sum": "561531.9593666292884584",
+      "borrow_usd_sum": "206845.4385014828947322293504",
+      "raw_liquidity_usd_sum": "354709.50399127170727",
+      "cap_aware_borrowable_usd_sum": "1369.061012301917"
+    },
+    {
+      "market": "CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw",
+      "name": "Superstate Opening Bell Market",
+      "description": "Superstate Pool",
+      "is_curated": false,
+      "reserve_count": 7,
+      "reserve_stats_count": 7,
+      "supply_usd_sum": "11048552.5447795982394",
+      "borrow_usd_sum": "2518628.463376781923205982207",
+      "raw_liquidity_usd_sum": "8530110.8319227721628",
+      "cap_aware_borrowable_usd_sum": "24640.109333662678393"
+    },
+    {
+      "market": "CqAoLuqWtavaVE8deBjMKe8ZfSt9ghR6Vb8nfsyabyHA",
+      "name": "Figure Market",
+      "description": "Prime Pool",
+      "is_curated": false,
+      "reserve_count": 9,
+      "reserve_stats_count": 9,
+      "supply_usd_sum": "140181132.9728324652789568464",
+      "borrow_usd_sum": "61896174.42604059481924931184",
+      "raw_liquidity_usd_sum": "78289322.8635464227950",
+      "cap_aware_borrowable_usd_sum": "52053.704385414595221"
+    },
+    {
+      "market": "B7a2Dmdnfg8zfZX2814d6Xo6ctxs22jnTuCcjTq5KcPD",
+      "name": "STRCx Market",
+      "description": "STRCx Pool",
+      "is_curated": false,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "415680.105356369042596",
+      "borrow_usd_sum": "78766.29725857037386711920221",
+      "raw_liquidity_usd_sum": "336922.09862940271483",
+      "cap_aware_borrowable_usd_sum": "0"
+    },
+    {
+      "market": "8gRpXAAW9Acjdafzbpq5yp3f1fEsSwwkWhGyMfwFQPL7",
+      "name": "XAUT0 Market",
+      "description": "XAUT0 Pool",
+      "is_curated": false,
+      "reserve_count": 3,
+      "reserve_stats_count": 3,
+      "supply_usd_sum": "36.686776730000003",
+      "borrow_usd_sum": "0",
+      "raw_liquidity_usd_sum": "36.686776730000003",
+      "cap_aware_borrowable_usd_sum": "0.09998448"
+    },
+    {
+      "market": "Btu8835QDYgdTnMJJBSidbfQhrZzryZbMhCpty6h6Xdk",
+      "name": "AUTO Market",
+      "description": "AUTO Pool",
+      "is_curated": false,
+      "reserve_count": 8,
+      "reserve_stats_count": 8,
+      "supply_usd_sum": "105732033.6892709755702",
+      "borrow_usd_sum": "40961539.83885793764469651216",
+      "raw_liquidity_usd_sum": "64802057.13638429531072",
+      "cap_aware_borrowable_usd_sum": "534666.89536849029337"
+    },
+    {
+      "market": "4pEmnimmqXkx9dRbQdLCGuYu9ZhhATjhTkC9wu9ezKUc",
+      "name": "Offchain Collateral Market",
+      "description": "Offchain Collateral Pool",
+      "is_curated": false,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "32624180.879184790491",
+      "borrow_usd_sum": "10031032.11421591934847357754",
+      "raw_liquidity_usd_sum": "22593148.7649688711428",
+      "cap_aware_borrowable_usd_sum": "29871.9857141777568"
+    },
+    {
+      "market": "eNLm5e5KVDX2vEcCkt75PpZ2GMfXcZES3QrFshgpVzp",
+      "name": "GM-Sanctum",
+      "description": "Sanctum Pool",
+      "is_curated": true,
+      "reserve_count": 3,
+      "reserve_stats_count": 3,
+      "supply_usd_sum": "1468997.471416252372014188",
+      "borrow_usd_sum": "591875.9367468699580501254125",
+      "raw_liquidity_usd_sum": "877153.752610812079516282",
+      "cap_aware_borrowable_usd_sum": "90782.416060364748157"
+    },
+    {
+      "market": "C7h9YnjPrDvNhe2cWWDhCu4CZEB1XTTH4RzjmsHuengV",
+      "name": "GM-Solblaze",
+      "description": "Solblaze Pool",
+      "is_curated": true,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "8616177.0973796087303",
+      "borrow_usd_sum": "3719113.523195836065160936677",
+      "raw_liquidity_usd_sum": "4897284.03070533057196",
+      "cap_aware_borrowable_usd_sum": "666827.33724808515236"
+    },
+    {
+      "market": "CTthJu49dgPkCgu9TKQProuaQnkHsRPQV33sSJ96vxpG",
+      "name": "Adrena Market",
+      "description": "Adrena Pool",
+      "is_curated": true,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "29574.780450155640807934",
+      "borrow_usd_sum": "1.741898230651778555757802636E-7",
+      "raw_liquidity_usd_sum": "29574.7804505886624",
+      "cap_aware_borrowable_usd_sum": "0"
+    },
+    {
+      "market": "EyV4jxSMd6vpuRgrxMFem7CKRhcB4Vv6WMRDtxPQNP4",
+      "name": "Flash Trade Market",
+      "description": "FlashTrade Pool",
+      "is_curated": true,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "382.22982428761384246",
+      "borrow_usd_sum": "2.532929593163441376149208617E-8",
+      "raw_liquidity_usd_sum": "382.229824455832",
+      "cap_aware_borrowable_usd_sum": "0"
+    },
+    {
+      "market": "E6UUxGzgDwL44yHySozsJM1dhdnNgVXK1RtwprdwPcjV",
+      "name": "Raiku Market",
+      "description": "Raiku Pool",
+      "is_curated": true,
+      "reserve_count": 4,
+      "reserve_stats_count": 4,
+      "supply_usd_sum": "1095480.2203789661249025",
+      "borrow_usd_sum": "429172.1493816574028783227929",
+      "raw_liquidity_usd_sum": "666372.7820907986029105",
+      "cap_aware_borrowable_usd_sum": "17865.510170964708578"
+    },
+    {
+      "market": "FteaGMVCLDF4eonrTiQkRQ5kby5ohwCfaMD2mNiPkZL7",
+      "name": "HYPE Market",
+      "description": "HYPE Pool",
+      "is_curated": true,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "1179261.69502385848305",
+      "borrow_usd_sum": "256214.5945237816999062790551",
+      "raw_liquidity_usd_sum": "923072.29015062839633",
+      "cap_aware_borrowable_usd_sum": "32970.113004186048"
+    },
+    {
+      "market": "GBJ3bzUiMfwC9ugaF3MM68EXMDyTUb5UryRRAcVjEowd",
+      "name": "ZEC Market",
+      "description": "ZEC Pool",
+      "is_curated": true,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "3950258.0344016631755",
+      "borrow_usd_sum": "1080136.342344476065706728240",
+      "raw_liquidity_usd_sum": "2870261.6059634786131",
+      "cap_aware_borrowable_usd_sum": "83282.3349592780032"
+    },
+    {
+      "market": "7G9hUEyKbxLdRmvNwpe5V1D23gXdcXoSuwoFRCBa2c2j",
+      "name": "PAXG Market",
+      "description": "PAXG Pool",
+      "is_curated": true,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "8416803.5619883220390",
+      "borrow_usd_sum": "3151741.321855788182380919640",
+      "raw_liquidity_usd_sum": "5265309.5099884004047",
+      "cap_aware_borrowable_usd_sum": "156692.53115333735664"
+    },
+    {
+      "market": "3hd61ZpG35tBwrmDvdmYVJoazC2mjJxHb6rEYEWs4QhH",
+      "name": "Obligate Market",
+      "description": "Obligate Pool",
+      "is_curated": true,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "114667.831670292893850",
+      "borrow_usd_sum": "37771.47276565507313913217214",
+      "raw_liquidity_usd_sum": "76899.152180139049583",
+      "cap_aware_borrowable_usd_sum": "0"
+    },
+    {
+      "market": "45MBhfB6SNw2rRSWzUwBqG3e9JJnS6UWvDDdQvBsUnds",
+      "name": "reUSD Market",
+      "description": "reUSD Pool",
+      "is_curated": true,
+      "reserve_count": 3,
+      "reserve_stats_count": 3,
+      "supply_usd_sum": "4493705.558532970061059",
+      "borrow_usd_sum": "1890263.257969278260763290906",
+      "raw_liquidity_usd_sum": "2603921.0741765034105",
+      "cap_aware_borrowable_usd_sum": "0"
+    },
+    {
+      "market": "9tN8sAJfHU4FppipfRdByfxH9xtWSjzDBor1nwemM6FZ",
+      "name": "MF-ONE Market",
+      "description": "MF-ONE Pool",
+      "is_curated": true,
+      "reserve_count": 3,
+      "reserve_stats_count": 3,
+      "supply_usd_sum": "5764843.77727668614908",
+      "borrow_usd_sum": "2366861.040427243259860663116",
+      "raw_liquidity_usd_sum": "3398163.6641400380171",
+      "cap_aware_borrowable_usd_sum": "118417.6034743175016387"
+    },
+    {
+      "market": "HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC",
+      "name": "Plume Vaults Market",
+      "description": "Plume Vaults Pool",
+      "is_curated": true,
+      "reserve_count": 4,
+      "reserve_stats_count": 3,
+      "supply_usd_sum": "27851001.343512815899",
+      "borrow_usd_sum": "10553259.99415870537596690580",
+      "raw_liquidity_usd_sum": "17298616.0147978445442",
+      "cap_aware_borrowable_usd_sum": "944853.336"
+    },
+    {
+      "market": "8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr",
+      "name": "Sentora xStocks Market",
+      "description": "Sentora xStocks Pool",
+      "is_curated": true,
+      "reserve_count": 4,
+      "reserve_stats_count": 4,
+      "supply_usd_sum": "19999929.5332725810667",
+      "borrow_usd_sum": "4864751.286421967670280624425",
+      "raw_liquidity_usd_sum": "15135248.0797694058809",
+      "cap_aware_borrowable_usd_sum": "5694248.6685769572527"
+    },
+    {
+      "market": "2jhQAxCiHhP4kdG5YzgF6m8ZvrXVofTyMaLjzW6MH5WW",
+      "name": "Schuman EUROP Prime Market",
+      "description": "Schuman EUROP Prime Pool",
+      "is_curated": true,
+      "reserve_count": 3,
+      "reserve_stats_count": 3,
+      "supply_usd_sum": "11316949.4774219374007465024",
+      "borrow_usd_sum": "3211408.534676865345081693693",
+      "raw_liquidity_usd_sum": "8105636.2132034104179",
+      "cap_aware_borrowable_usd_sum": "856366.6570306980542465024"
+    },
+    {
+      "market": "GZVi6AnNEwRQ4Xh3whTds5DkThp3tEs61ErAca9KLX3W",
+      "name": "tGBP Market",
+      "description": "tGBP Pool",
+      "is_curated": true,
+      "reserve_count": 4,
+      "reserve_stats_count": 4,
+      "supply_usd_sum": "228997.505557411374109",
+      "borrow_usd_sum": "66904.48674780721472067294013",
+      "raw_liquidity_usd_sum": "162094.743233042390369",
+      "cap_aware_borrowable_usd_sum": "53122.493823819746377"
+    },
+    {
+      "market": "BVJ1FvFfYuLbGX4qDNezqU6z2N3p8M2XNeGzabm86BzE",
+      "name": "sUSDai Market",
+      "description": "sUSDai Pool",
+      "is_curated": true,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "3081909.9687234988245",
+      "borrow_usd_sum": "1224211.377348607913807389921",
+      "raw_liquidity_usd_sum": "1857755.0421440623994",
+      "cap_aware_borrowable_usd_sum": "170660.85002784333178"
+    },
+    {
+      "market": "3aUnPBJLWVy62i9jPt8WpVRm6KWuo2qBaWJmEJVdYywS",
+      "name": "Apyx Market",
+      "description": "Apyx Pool",
+      "is_curated": true,
+      "reserve_count": 3,
+      "reserve_stats_count": 3,
+      "supply_usd_sum": "2598512.23572752981446",
+      "borrow_usd_sum": "821916.9524274358411866256123",
+      "raw_liquidity_usd_sum": "1776662.116872791665581",
+      "cap_aware_borrowable_usd_sum": "238278.38400840350460"
+    },
+    {
+      "market": "JEHjKcf2JhU6sZTsGSAZ31XCMRcQqDkZ5rTB2cFYz7XZ",
+      "name": "PT-ONyc Market",
+      "description": "PT-ONyc Pool",
+      "is_curated": true,
+      "reserve_count": 4,
+      "reserve_stats_count": 4,
+      "supply_usd_sum": "11628.9098700178509130037",
+      "borrow_usd_sum": "2137.453192816215558152562239",
+      "raw_liquidity_usd_sum": "9491.5627026376117627",
+      "cap_aware_borrowable_usd_sum": "2504.8651943503079945"
+    },
+    {
+      "market": "AYninZeX272BYiEVZNa7wnebFVN49ncEMfNK1M1rAg4X",
+      "name": "PT-ONyc USDG Market",
+      "description": "PT-ONyc USDG Pool",
+      "is_curated": true,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "174558.079834888253463",
+      "borrow_usd_sum": "53118.35856944745950645444843",
+      "raw_liquidity_usd_sum": "121460.00392370033945",
+      "cap_aware_borrowable_usd_sum": "0"
+    },
+    {
+      "market": "2XqjBVY1hQNqoihSVawnY1iXF57pp9KY9nwuh3FbFf3o",
+      "name": "PT-reUSD Market",
+      "description": "PT-reUSD Pool",
+      "is_curated": true,
+      "reserve_count": 4,
+      "reserve_stats_count": 4,
+      "supply_usd_sum": "951.1243850512339833069",
+      "borrow_usd_sum": "249.6421403805516691404510862",
+      "raw_liquidity_usd_sum": "704.14527598285754995",
+      "cap_aware_borrowable_usd_sum": "39.4136342966252224502"
+    },
+    {
+      "market": "256n4wx62jJM5p3CU7eZHdCTaNUubwv8wshn1GfYCQEq",
+      "name": "PT-sUSDai Market",
+      "description": "PT-sUSDai Pool",
+      "is_curated": true,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "0.195357576462608980179",
+      "borrow_usd_sum": "2.446551782497863314347341657E-19",
+      "raw_liquidity_usd_sum": "0.1953575816448",
+      "cap_aware_borrowable_usd_sum": "0.089986927196348081916"
+    },
+    {
+      "market": "4iRHKGsTq3e4uut6e4PfyV9AEbNuXaMu9JaSP378p9qy",
+      "name": "Backpack Market",
+      "description": "Backpack Pool",
+      "is_curated": true,
+      "reserve_count": 5,
+      "reserve_stats_count": 5,
+      "supply_usd_sum": "1747574.6013020912159745",
+      "borrow_usd_sum": "278174.9881801332583153126004",
+      "raw_liquidity_usd_sum": "1469407.9228581267537945",
+      "cap_aware_borrowable_usd_sum": "387017.41255069562936"
+    },
+    {
+      "market": "CyyFApdfEzHM5dVowALutPiL3fZepMrThtQUed77A1KN",
+      "name": "Sentora Huma PST Market",
+      "description": "Sentora Huma PST Pool",
+      "is_curated": true,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "50969848.083897605181",
+      "borrow_usd_sum": "19874211.18351724088064471755",
+      "raw_liquidity_usd_sum": "31097088.1460528840746",
+      "cap_aware_borrowable_usd_sum": "3118697.0762307665101"
+    },
+    {
+      "market": "B8zJcFyc6qH5BeVthzaptq1hZP4BN9XkS16hym4iG7w5",
+      "name": "OnRe srONyc Market",
+      "description": "srONyc Pool",
+      "is_curated": true,
+      "reserve_count": 3,
+      "reserve_stats_count": 3,
+      "supply_usd_sum": "13443893.3207075104411670127",
+      "borrow_usd_sum": "5426721.807714277697557849986",
+      "raw_liquidity_usd_sum": "8017530.0015467334389670127",
+      "cap_aware_borrowable_usd_sum": "1100101.2450116597087"
+    },
+    {
+      "market": "BGMWvDxeo3p4VQMSBmAgP1iDE6jNXEWWS7wDEM1fRH6c",
+      "name": "SMB Market",
+      "description": "SMB Pool",
+      "is_curated": false,
+      "reserve_count": 7,
+      "reserve_stats_count": 7,
+      "supply_usd_sum": "41942049.030653740325993819",
+      "borrow_usd_sum": "15101175.90701411412041825985",
+      "raw_liquidity_usd_sum": "26841654.5298622149134",
+      "cap_aware_borrowable_usd_sum": "5719513.093392573841075323"
+    },
+    {
+      "market": "B75uBWgHd9iEwWt4wbs3LS7bqP43ef2cBeyfKCf8m3SD",
+      "name": "Dawn Market",
+      "description": "Dawn Pool",
+      "is_curated": true,
+      "reserve_count": 2,
+      "reserve_stats_count": 2,
+      "supply_usd_sum": "0.20225451373839354112",
+      "borrow_usd_sum": "1.193064744220428963217273122E-19",
+      "raw_liquidity_usd_sum": "0.202254513738393541",
+      "cap_aware_borrowable_usd_sum": "0.090001799999999999989"
+    }
+  ],
+  "failures": [],
+  "liquidity_note": "actual_available_liquidity_usd is Kamino's documented cap-aware max liquidity for borrowing; it does not include obligation-specific collateral or LTV constraints.",
+  "oracle_note": "Scope priceChain and twapChain are documented provider/type compositions, not yet independent verification of every underlying feed account. Raw stats and account-data snapshots are retained.",
+  "verification_note": "All reserve account owners are checked via public Solana RPC. Account layout decoding and direct oracle-account linkage remain a separate step.",
+  "references": [
+    "https://api.kamino.finance/openapi/json?openapi=3.0.0",
+    "https://api.kamino.finance/documentation/",
+    "https://github.com/Kamino-Finance/klend"
+  ]
+}
