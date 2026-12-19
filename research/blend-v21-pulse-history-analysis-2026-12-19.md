@@ -55,7 +55,7 @@ A low observed deviation relative to a high threshold has two different implicat
 1. **Availability:** ordinary observed fluctuations in this sample are unlikely to trip the configured temporal guard.
 2. **Integrity:** the guard is permissive and does not provide independent-feed redundancy. It cannot, by itself, establish that a price is economically correct.
 
-The deployed adapter WASM hash remains `41df04894bf2d8291492326f7a6ab9c90a90cc9828e31990ce8aeeab42680bfd`. A reproducible source build matching this exact adapter hash has not yet been completed. The guard semantics remain source-level findings pending that byte-for-byte build match.
+The deployed adapter WASM hash is `41df04894bf2d8291492326f7a6ab9c90a90cc9828e31990ce8aeeab42680bfd`. A later GitHub Actions check downloaded the official Blend oracle-aggregator v2.0.0 release WASM (16,039 bytes) and confirmed an exact SHA-256 match with the deployed adapter. The release tag resolves to source commit `b97e0a83283e585ca92016c9388320f210268cf1`. This confirms byte identity with the official release artifact, although an independent source rebuild has not been run. See the [updated pricing-path review](reflector-pulse-v7.1.0-pricing-path-2026-12-19.md).
 
 ## 4. Updated pool context
 
@@ -79,7 +79,7 @@ These are a separate indexed pool snapshot and should not be treated as atomic w
 - Five public RPC endpoints agreed on the latest ledger hash in the run diagnostics.
 
 ### Not established
-- Byte-for-byte source equivalence of the deployed Blend adapter WASM.
+- An independently reproduced Rust/stellar-cli build from the pinned source commit (the official release artifact itself has been verified byte-identical to the deployed WASM).
 - The exact production Reflector node `dataSource` and provider configuration for this Pulse feed.
 - Whether the 60% / 20% / 20% limits are economically well-calibrated under severe market stress.
 - Exchange-level dispersion, venue depth, source weighting, or the cost to move the published Pulse value.
@@ -105,3 +105,10 @@ These are a separate indexed pool snapshot and should not be treated as atomic w
 - Blend oracle aggregator source: https://github.com/blend-capital/oracle-aggregator
 
 **Evidence boundary:** all results in this report are from the supplied workflow artifacts and public source references. This is a dated historical snapshot, not a live market claim.
+
+
+## 7. Follow-up verification (2026-12-19)
+
+The next Soroban collection completed at 10:15:38 UTC (GitHub Actions run `50475026188`). It collected a second 100-minute window, 08:30–10:10 UTC, with 21 records per asset and exact 300-second intervals. Maximum absolute 15-minute changes were XLM 0.433517%, USDC 0.028328%, and EURC 0.012036%, still far below configured max_dev values of 60%, 20%, and 20%. The latest five RPC diagnostics showed a one-ledger head skew (three endpoints at ledger 66,076,785 and two at 66,076,786); all three price-history reads succeeded without errors.
+
+Separately, GitHub Actions run [50531427392](https://github.com/Amiru013/defi-lab/actions/runs/50531427392) downloaded the official Blend oracle-aggregator v2.0.0 release binary and matched its SHA-256 exactly to the deployed adapter hash. Full provenance and caveats are recorded in the [updated Reflector pricing-path review](reflector-pulse-v7.1.0-pricing-path-2026-12-19.md).
