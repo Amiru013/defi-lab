@@ -5,7 +5,7 @@ This is a candidate-discovery pass. Program existence or a public API record is
 not an independently verified lending market. No transactions are submitted.
 """
 from __future__ import annotations
-import argparse, csv, json, sqlite3, sys, time
+import argparse, base64, csv, json, sqlite3, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
@@ -45,7 +45,7 @@ def rpc_probe(session, address):
               "slot":(body.get("result") or {}).get("context",{}).get("slot"),
               "owner":value.get("owner") if value else None,"executable":value.get("executable") if value else None,
               "lamports":value.get("lamports") if value else None,
-              "data_length":len(value.get("data",[None])[0]) if value and value.get("data") else None,
+              "data_length":len(base64.b64decode(value.get("data",[None])[0])) if value and value.get("data") else None,
               "retrieved_at":now(),"raw_json":json.dumps(body,separators=(",",":"))},errors
         except Exception as e:
             errors.append({"rpc":endpoint,"address":address,"time":now(),"error":str(e)})
