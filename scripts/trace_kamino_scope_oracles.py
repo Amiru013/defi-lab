@@ -214,7 +214,11 @@ def resolve_tree(idx,mapping_raw,prices_raw,now_ts,seen=None,depth=0):
             node["max_divergence_bps"]=decoded["max_divergence_bps"]
             node["source_divergence_pass"]=spread<=decoded["max_divergence_bps"] if spread is not None else None
             max_age=decoded["sources_max_age_s"]
-            node["source_age_check_pass"]=(max_age>0 and all(x.get("age_seconds") is not None and x["age_seconds"]<=max_age for x in sources)) if max_age>0 else None
+            age_nodes=sources
+            if kind=="CappedMostRecentOf":
+                cap_node=next((x for x in node["children"] if x["entry_id"]==decoded["cap_entry"]),None)
+                if cap_node: age_nodes=age_nodes+[cap_node]
+            node["source_age_check_pass"]=(max_age>0 and all(x.get("age_seconds") is not None and x["age_seconds"]<=max_age for x in age_nodes)) if max_age>0 else None
             node["source_age_check_disabled"]=(max_age==0)
             node["most_recent_source_entry"]=recent["entry_id"]
             expected=Decimal(recent["price_decimal"])
@@ -302,11 +306,19 @@ def main():
                 except Exception as e:
                     failures.append({"source":"oracle_tree_decode","reserve":reserve,"chain_kind":chain_kind,"entry":idx,"error":str(e)})
         api=stats.get(reserve,{})
+        api_oracle=api.get("oracle") or {}
+        api_price_ids=[int(x["priceId"]) for x in (api_oracle.get("priceChain") or []) if x.get("priceId") is not None]
+        api_twap_ids=[int(x["priceId"]) for x in (api_oracle.get("twapChain") or []) if x.get("priceId") is not None]
+        onchain_price_ids=[x for x in cfg["price_chain"] if x!=65535]
+        onchain_twap_ids=[x for x in cfg["twap_chain"] if x!=65535]
         reserve_rows.append({"reserve":reserve,"market":cfg["market"],"price_feed":feed,"oracle_mappings":mapping_key,
           "reserve_owner_match":cfg["reserve_owner_match"],"scope_prices_owner_match":pa["owner_match"],
           "scope_mappings_owner_match":mapping_meta.get(mapping_key,{}).get("owner_match"),
-          "price_chain":";".join(str(x) for x in cfg["price_chain"] if x!=65535),
-          "twap_chain":";".join(str(x) for x in cfg["twap_chain"] if x!=65535),
+          "price_chain":";".join(str(x) for x in onchain_price_ids),
+          "twap_chain":";".join(str(x) for x in onchain_twap_ids),
+          "api_price_chain":";".join(str(x) for x in api_price_ids),"api_twap_chain":";".join(str(x) for x in api_twap_ids),
+          "api_price_chain_matches_onchain":api_price_ids==onchain_price_ids,
+          "api_twap_chain_matches_onchain":api_twap_ids==onchain_twap_ids,
           "max_age_price_seconds":cfg["max_age_price_seconds"],"max_age_twap_seconds":cfg["max_age_twap_seconds"],
           "max_twap_divergence_bps":cfg["max_twap_divergence_bps"],
           "api_oracle_status":api.get("oracleStatus"),"api_token_mint":api.get("token"),
@@ -371,7 +383,7 @@ def main():
       "reserve_trace_rows":len(reserve_rows),"entry_detail_rows":len(entry_rows),"entry_tree_rows":len(tree_rows),
       "unique_price_feed_accounts":len(price_feeds),"unique_oracle_mappings_accounts":len(mappings),
       "unique_mapping_identifiers":len({x["mapping_identifier"] for x in entry_rows if x.get("mapping_identifier")}),"frozen_entry_rows":sum(x["frozen"] for x in entry_rows),
-      "reserve_age_check_failures":sum(not x["reserve_age_check_pass"] for x in entry_rows),
+      "reserve_age_check_failures":sum(x["reserve_age_check_pass"] is False for x in entry_rows),
       "capped_floored_entries":sum(x["oracle_type"]=="CappedFloored" for x in entry_rows),
       "most_recent_of_entries":sum(x["oracle_type"]=="MostRecentOf" for x in entry_rows),
       "capped_most_recent_of_entries":sum(x["oracle_type"]=="CappedMostRecentOf" for x in entry_rows),
