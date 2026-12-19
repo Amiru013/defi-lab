@@ -65,7 +65,15 @@ Sources:
 
 ## 3. Reflector CEX source model and limitations
 
-Reflector's published architecture says cluster nodes independently fetch external source data and construct deterministic update transactions; node signatures are coordinated through a multisig-protected cluster. Its node README documents default exchange providers as Binance, Bybit, Coinbase, Kraken and OKX when no explicit provider list is configured.
+The deployed node version is Reflector Node v0.13.2, pinned to `reflector-exchanges-connector` v2.1.1. With no explicit provider override, its default exchanges are Binance, Bybit, Coinbase, Kraken and OKX. Gate is supported by the connector but is not in the default list. Node configuration can override the providers, and operators can temporarily remove an exchange; the actual live provider list is not on-chain and is not publicly established.
+
+The published Node v0.13.2 source shows a layered calculation:
+1. Each node fetches minute candles from the configured exchange providers.
+2. For each minute and provider, the cluster retains samples only when a majority of nodes report the exact same volume and quote-volume data.
+3. Accepted samples are aggregated per provider across the configured feed timeframe, producing a separate VWAP for each exchange.
+4. The oracle price is the median of those provider VWAPs. `getMedianPrice` filters prices more than 4% from the initial median and recalculates the median only when more than one price remains.
+
+This is stronger than a single-exchange spot feed, but the code does not enforce a minimum provider quorum. One surviving non-zero provider is returned as the price. With two providers more than 4% apart, both can be filtered while the function retains the initial midpoint because zero survivors do not trigger a recalculation. With five default sources, a three-of-five shifted majority moves the median; one outlier is removed. These exact source-derived edge cases are in `data/reflector_cex_median_edge_cases_2026-12-19.csv`.
 
 This is meaningful protection against one isolated data provider or one node unilaterally changing the on-chain feed. However:
 - The actual provider list configured by the live cluster operators is not exposed by the feed's on-chain state.
