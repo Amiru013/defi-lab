@@ -23,6 +23,7 @@ Latest detailed results:
 - [Morpho sUSDS/USDT and Base USDe/USDC MetaOracle review](research/morpho-susds-and-usde-metaoracle-review-2026-12-19.md): high-LLTV vault-exchange-rate pricing, feed freshness checks, Base MetaOracle challenge parameters, and a live-vs-documented deviation-formula discrepancy.
 - [Loopscale incident and oracle triage](research/loopscale-solana-lending-incident-and-oracle-triage-2026-12-20.md): November 2026 Genesis Vault incident, curated collateral pricing, NAV and redemption accounting, BEAM oracle, and current vault-status follow-up.
 - [Aave V3 multi-network oracle trace](research/aave-v3-multi-network-oracle-trace-2026-12-20.md): nine verified markets across six EVM networks, 174 reserve-source paths, zero fallback oracles, and the AaveOracle latestAnswer/freshness behavior.
+- [Compound V3 Comet market and oracle discovery](research/compound-v3-comet-market-oracle-discovery-2026-12-20.md): official deployment roots across five EVM networks, custom composite/rate-based price feeds, and source-level freshness validation review.
 
 ## Safety boundary
 
