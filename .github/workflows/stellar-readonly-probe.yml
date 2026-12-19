@@ -1,5 +1,5 @@
 name: Stellar read-only market and Blend pool probes
-# Local guard-model step reproduces verified max_dev/max_age logic with integer rounding; no mainnet writes.
+# Read-only public probes plus local deterministic oracle/health stress models.
 
 on:
   push:
@@ -11,6 +11,7 @@ on:
       - "scripts/verify_blend_wasm.py"
       - "scripts/calculate_fixed_v21_borrower_health.py"
       - "scripts/model_fixed_v21_oracle_guard.py"
+      - "scripts/model_fixed_v21_cumulative_drift.py"
       - "scripts/model_reflector_cex_median.py"
       - "data/fixed_v21_borrower_accounts_2026-12-19.csv"
       - "data/fixed_v21_all_borrowers_2026-12-19.csv"
@@ -81,6 +82,9 @@ jobs:
       - name: Calculate exact Fixed V2.1 borrower health and reconcile all liabilities
         if: success()
         run: python scripts/calculate_fixed_v21_borrower_health.py --snapshot artifacts/soroban-oracle-config/soroban_oracle_config.json --accounts data/fixed_v21_borrower_accounts_2026-12-19.csv --out-dir artifacts/soroban-oracle-config/derived
+      - name: Model cumulative accepted oracle drift against all borrower positions
+        if: success()
+        run: python scripts/model_fixed_v21_cumulative_drift.py --snapshot artifacts/soroban-oracle-config/soroban_oracle_config.json --accounts data/fixed_v21_borrower_accounts_2026-12-19.csv --out-dir artifacts/soroban-oracle-config/derived
       - name: Compare Fixed V2.1 deployed pool WASM with official V2.0.0 release
         if: always()
         run: python scripts/verify_blend_wasm.py --snapshot artifacts/soroban-oracle-config/soroban_oracle_config.json --out artifacts/soroban-oracle-config/wasm-verification.json
