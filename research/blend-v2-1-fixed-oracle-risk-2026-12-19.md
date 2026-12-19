@@ -8,7 +8,7 @@
 
 ## Executive assessment
 
-The Fixed V2.1 pool is a materially larger and more relevant oracle-risk target than the small YieldBlox pools examined earlier. The direct Soroban snapshot at ledger 66,076,241 reports approximately **$98.48M supplied**, **$11.95M borrowed**, and **12.13% aggregate utilization** across USDC, XLM and EURC. It uses one Reflector CEX feed through a Blend oracle aggregator, not the DEX-derived CALI2 feed.
+The Fixed V2.1 pool is a materially larger and more relevant oracle-risk target than the small YieldBlox pools examined earlier. The direct Soroban snapshot at ledger 66,076,241 reports approximately **$98.26M supplied**, **$11.95M borrowed**, and **12.13% aggregate utilization** across USDC, XLM and EURC. It uses one Reflector CEX feed through a Blend oracle aggregator, not the DEX-derived CALI2 feed.
 
 The most notable configuration is the per-round deviation guard: **60% for XLM** and **20% for USDC/EURC**, with a 300-second feed resolution and 900-second maximum age. The official aggregator implementation compares the newest price to the previous available round; it does not calculate an independent TWAP or median across multiple oracle contracts. The 60% XLM guard is therefore permissive relative to the collateral sensitivity of at least one large borrower position.
 
@@ -96,52 +96,69 @@ Reflector sources:
 
 ## 4. Borrower concentration and static health-factor stress
 
-The top-position endpoint returned 24 USDC borrowers, 7 EURC borrowers and 5 XLM borrowers for this pool. Three relevant accounts were then read directly with Soroban `get_positions` at ledger 66,076,241. Their raw bToken/dToken positions were converted using each reserve's current b_rate/d_rate. Blend's V2 health-factor implementation applies collateral factors to supplied balances and divides liabilities by liability factors; the calculations below use that exact logic.
+The indexer surfaced 24 USDC borrowers, 7 EURC borrowers and 5 XLM borrowers, representing **27 unique accounts**. All 27 were then queried directly with Soroban `get_positions` at ledger **66,076,357**. Their bToken/dToken balances were converted using each reserve's live b_rate/d_rate. Health factors use Blend V2's exact implementation: collateral is multiplied by `c_factor`, while liabilities are divided by `l_factor`.
 
-| Account (short) | Main collateral | Debt | Current modeled HF | XLM shock to HF 1 |
-|---|---|---:|---:|---:|
-| `GCTSFIIC...` | $84.59M XLM | $11.78M USDC | 5.118 | about -80.46% |
-| `GB5F2BYP...` | USDC + EURC | $80.00K XLM | 1.907 | about +90.67% |
-| `GA2T6Z2Y...` | $130.20K XLM + $4.26K EURC | $26.50K USDC + $35.48K EURC | 1.537 | about -36.38% |
+The lowest current HF in the 27-account sample is **1.0196** for `GARTBJ...`, but that account has only USDC collateral and USDC debt; an XLM price move does not change its HF. The most XLM-sensitive positions are:
 
-The largest USDC borrower supplies approximately 99.75% of XLM supplied to the pool and accounts for approximately 99.59% of USDC borrowed in the 08:55 top-account indexer snapshot; its direct Soroban position read at ledger 66,076,121 confirms the same two-asset exposure. Despite this concentration, its modeled health factor is high in the snapshot; a very large XLM decline would be needed to reach HF 1.
+| Account (short) | Main exposure | Current HF | XLM price move to HF 1 |
+|---|---|---:|---:|
+| `GBXXWUPM...` | XLM + USDC collateral; XLM/USDC/EURC debt | 1.135 | about -12.81% |
+| `GCWVWZF...` | XLM collateral; USDC + EURC debt | 1.159 | about -13.71% |
+| `CCCUDVUX...` | USDC collateral; XLM debt | 1.127 | about +12.70% |
+| `GAA7NXZ...` | XLM collateral; XLM + USDC debt | 1.247 | about -32.05% |
+| `GA2T6Z2Y...` | XLM + EURC collateral; USDC + EURC debt | 1.533 | about -36.21% |
+| `GCTSFIIC...` | $84.36M XLM collateral; $11.78M USDC debt | 5.104 | about -80.41% |
 
-The third account is more price-sensitive. A roughly 36.38% XLM decline is sufficient to bring its static health factor to 1; a 40% decline moves it to HF about 0.947. A 60% decline produces modeled HF around 0.652 and an estimated gross collateral shortfall around $6.51K before liquidation incentives and costs. This threshold is below the aggregator's 60% per-round XLM deviation ceiling.
+The largest USDC borrower remains highly overcollateralized in this snapshot. The smaller accounts above are more price-sensitive; several can cross HF 1 on an XLM move that is far below the aggregator's 60% per-round max-deviation ceiling.
 
-This is a deterministic stress calculation over observed positions, not an exploit simulation. It assumes all other asset prices and balances remain unchanged. It does not model liquidation bonuses, auction dynamics, interest accrual, backstop losses, market slippage, or an attacker's cost.
+### Aggregate static XLM price-shock results
 
-The detailed calculations are in `data/fixed_v21_account_stress_2026-12-19.csv`. The direct Soroban position responses are retained in the latest CI artifact.
+| XLM price shock | Accounts with HF below 1 | Accounts with gross collateral deficit | Aggregate gross deficit |
+|---:|---:|---:|---:|
+| -15% | 2 / 27 | 0 | $0 |
+| -40% | 13 / 27 | 2 | $90.15 |
+| -60% | 15 / 27 | 13 | $11,580.12 |
+| +15% | 1 / 27 | 0 | $0 |
+| +40% | 1 / 27 | 0 | $0 |
+| +60% | 2 / 27 | 1 | $0.27 |
+
+At -15%, two accounts become liquidatable in the static model, although gross collateral still exceeds debt. At -40%, 13 accounts fall below HF 1 and two become gross-underwater. At -60%, 15 accounts fall below HF 1 and 13 have a combined gross collateral deficit of approximately **$11.58K**. The -60% scenario is exactly at the aggregator's deviation boundary and passes the source-derived guard; a -60.01% single-round move is rejected.
+
+These are deterministic price-shock calculations with other prices and balances held constant. They are **not** evidence that an attacker can cause the Reflector CEX median to move by these amounts. The 27 accounts are the indexer-surfaced borrower set, not a proof that no additional smaller borrowers exist.
+
+Full per-account calculations are in `data/fixed_v21_all_borrowers_2026-12-19.csv`; aggregate results are in `data/fixed_v21_all_borrower_stress_summary_2026-12-19.csv`. The three-account detail file remains in `data/fixed_v21_account_stress_2026-12-19.csv`.
 
 ### Guard-boundary model results
 
-A deterministic local model of the verified aggregator source was run in CI. A 36.38% XLM decline (the sampled borrower's HF=1 threshold) is accepted by the 60% guard. A 60% decline is also accepted because the source rejects only when `diff > max_dev`; a 60.01% decline is rejected and returns no price. Ten consecutive 10% declines all pass and compound to a 65.13% cumulative fall, confirming there is no cumulative drift limit. At 901 seconds, a price is too old for the 900-second max age. These are source-derived logic tests, not evidence that an attacker can force Reflector CEX to publish those prices. Scenario outputs are in `data/fixed_v21_guard_scenarios_2026-12-19.csv`.
+A deterministic local model of the verified aggregator source was run in CI. The most sensitive XLM-linked account reaches HF 1 after about a **12.81% XLM decline**, which is accepted by the 60% guard. A 60% decline is also accepted because the source rejects only when `diff > max_dev`; a 60.01% decline is rejected and returns no price. Ten consecutive 10% declines all pass and compound to a 65.13% cumulative fall, confirming there is no cumulative drift limit. At 901 seconds, a price is too old for the 900-second max age. These are source-derived logic tests, not evidence that an attacker can force Reflector CEX to publish those prices. Scenario outputs are in `data/fixed_v21_guard_scenarios_2026-12-19.csv`.
 
 ## 5. Backstop coverage and withdrawal pressure
 
-The Fixed V2.1 backstop contract was queried directly with `pool_data(Fixed)`. It reports 16,038.67 backstop LP tokens, a spot price of about $5.8171 per LP token, and a mark-to-market backstop value of approximately **$93.3K** before slippage/fees. Raw storage and the derived coverage ratios are preserved in `data/fixed_v21_backstop_2026-12-19.csv`. This is about **0.78% of the pool's $11.95M borrowed balance** and **0.095% of supplied value**. The reported queued-withdrawal percentage is only **0.02550%**, and Fixed V2.1 appears in the backstop reward zone. The pool remains Admin Active. The V2.1 factory's direct `is_pool(Fixed)` simulation returned `true`, confirming this pool is registered with the V2.1 factory.
+The Fixed V2.1 backstop contract was queried directly with `pool_data(Fixed)` at ledger 66,076,357. It reports 16,038.67 backstop LP tokens, a spot price of about $5.8165 per LP token, and a mark-to-market backstop value of approximately **$93.29K** before slippage/fees. The queued-withdrawal percentage is only **0.02550%**, and Fixed V2.1 appears in the backstop reward zone. The pool remains Admin Active. The V2.1 factory's direct `is_pool(Fixed)` simulation returned `true`, confirming this pool is registered with the V2.1 factory.
 
-The V2 bad-debt auction source prices the backstop-token lot at 120% of the bad-debt value, divided by the current backstop-token spot price, capped by available backstop tokens. At current spot, the $6.51K modeled deficit would require about **1,343 LP tokens**, or **8.37%** of the current backstop balance. The entire current balance could support roughly **$77.75K** of bad-debt auction notional at that 120% factor, assuming unchanged LP spot and successful auction fills. This is materially more informative than comparing LP market value directly with pool borrow. It remains a static estimate: BLND/USDC LP price, slippage, concurrent losses and actual auction execution can change recoverable coverage.
+The V2 bad-debt auction source prices the backstop-token lot at 120% of the bad-debt value, divided by the current backstop-token spot price, capped by available backstop tokens. At current spot, the **$11.58K aggregate deficit** from the 27-account -60% XLM stress would require about **2,389 LP tokens**, or **14.90%** of the current backstop balance. The entire current balance could support roughly **$77.74K** of bad-debt auction notional at that 120% factor, assuming unchanged LP spot and successful auction fills. This is a static estimate: BLND/USDC LP price, slippage, concurrent losses and actual auction execution can change recoverable coverage.
 
 The official V2 liquidation path calls `create_user_liq_auction_data`, which computes `PositionData::calculate_from_positions` for the whole user position. That calculation calls `Pool::load_price` for each nonzero collateral/liability reserve. Since the deployed aggregator returns `None` when the price is stale or rejected by `max_dev`, and the verified pool's `load_price` unwraps the result, a rejected XLM quote can prevent creation of the user liquidation auction. This is a source-verified liveness consequence, not evidence that the current feed is failing. If a liquidation auction is filled while the user still has liabilities but no collateral, `check_and_handle_user_bad_debt` transfers the remaining debt to the backstop. The backstop can then create a bad-debt auction that offers LP tokens at a 20% premium to the debt value, capped by its token balance. Sources: `pool/src/auctions/user_liquidation_auction.rs`, `pool/src/pool/health_factor.rs`, `pool/src/pool/pool.rs`, `pool/src/pool/bad_debt.rs`, and `pool/src/auctions/bad_debt_auction.rs` in the verified V2.0.0 source.
 
 ## 6. Risk interpretation
 
-### Confirmed from public reads
-- The pool is active and has substantial supplied liquidity and outstanding debt.
-- Its oracle aggregator uses one Reflector CEX feed.
-- XLM has a 60% per-round max-deviation setting; USDC and EURC have 20%.
-- Feed rounds are 300 seconds apart and aggregator max age is 900 seconds.
-- Direct Soroban positions confirm one sampled borrower reaches HF 1 under an approximately 36.38% XLM price decline.
-- Borrower and supplier positions are concentrated in a small number of accounts.
+### Confirmed from public reads and source verification
+- Fixed V2.1 is active and has approximately $98.26M supplied and $11.95M borrowed in the latest snapshot.
+- The V2.1 factory's `is_pool(Fixed)` returns true.
+- The deployed pool and oracle-aggregator WASM hashes both match official release binaries byte-for-byte.
+- The aggregator uses one Reflector CEX feed, with 60% XLM and 20% stablecoin per-round deviation settings, 300-second resolution and 900-second max age.
+- The current public Reflector Node implementation uses per-exchange VWAPs, a median, a 4% outlier filter, and node-majority agreement on source trade data; it does not enforce a minimum provider quorum.
+- All 27 indexer-surfaced borrower accounts were queried directly. None is currently below HF 1 in the snapshot; several become liquidatable under moderate XLM price shocks.
+- A 12.81% XLM decline is enough to bring the most sensitive sampled account to HF 1, and this is below the aggregator's 60% max-deviation threshold.
+- The backstop's current estimated bad-debt auction capacity is about $77.74K at current LP-token spot, before slippage and correlated losses.
 
 ### Not confirmed
-- That an attacker can move the Reflector CEX consensus price by 40–60%.
-- Which exact exchanges are currently enabled in the live Reflector node cluster.
-- A profitable flash-loan or collateral extraction route.
+- That an attacker can move the Reflector CEX median by 12.8–60%; the live provider override configuration and live node binaries are not exposed on-chain.
+- A profitable flash-loan or collateral-extraction route.
 - Actual bad debt under a live or forked liquidation sequence.
-- No WASM mismatch was found: both the deployed pool and aggregator match their official release artifacts.
+- Whether additional borrowers beyond the 27 indexer-surfaced accounts materially change the stress totals.
 
-The current pool census is partial: the snapshot marks its inventory `partial_activity_index_plus_seeded_pools`, with 17 activity-indexed Blend pools and 21 total known/discovered entries. Only one V2.1 lending pool is currently identified, but historical factory deploy-event coverage is not complete. Two 404s were asset metadata lookups, not pool-query failures. The latest CI run read 18 contracts, performed 119 view queries (109 simulations) across five reachable Soroban RPC endpoints, and matched both deployed WASM hashes to official release binaries.
+The current pool census is partial: the snapshot marks its inventory `partial_activity_index_plus_seeded_pools`, with 17 activity-indexed Blend pools and 21 total known/discovered entries. Only one V2.1 lending pool is currently identified, but historical factory deploy-event coverage is not complete. Two 404s were asset metadata lookups, not pool-query failures. The latest CI run read 18 contracts, performed 143 view queries (133 simulations) across five reachable Soroban RPC endpoints, and matched both deployed WASM hashes to official release binaries.
 
 ## 7. Next read-only work
 
