@@ -22,6 +22,7 @@ Latest detailed results:
 - [Kamino Scope stablecoin-floor and obligation review](research/kamino-scope-stablecoin-floor-review-2026-12-19.md): on-chain Scope price/TWAP dependency traces, fixed 0.97 stablecoin floors, reserve-level liquidity, cross-market stablecoin exposure, and the obligation-model correction/rerun status.
 - [Morpho sUSDS/USDT and Base USDe/USDC MetaOracle review](research/morpho-susds-and-usde-metaoracle-review-2026-12-19.md): high-LLTV vault-exchange-rate pricing, feed freshness checks, Base MetaOracle challenge parameters, and a live-vs-documented deviation-formula discrepancy.
 - [Loopscale incident and oracle triage](research/loopscale-solana-lending-incident-and-oracle-triage-2026-12-20.md): November 2026 Genesis Vault incident, curated collateral pricing, NAV and redemption accounting, BEAM oracle, and current vault-status follow-up.
+- [Aave V3 multi-network oracle trace](research/aave-v3-multi-network-oracle-trace-2026-12-20.md): nine verified markets across six EVM networks, 174 reserve-source paths, zero fallback oracles, and the AaveOracle latestAnswer/freshness behavior.
 
 ## Safety boundary
 
