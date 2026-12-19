@@ -9,7 +9,8 @@ Read-only research workspace for DeFi oracle security and economic risk.
 The investigation maps lending pools, collateral and debt assets, configured oracle contracts, price-source dependencies, liquidity, active debt, and publicly documented mitigations. The February 2026 YieldBlox incident is treated as a historical case study, not evidence that the same condition remains exploitable.
 
 Latest detailed results:
-- [Blend V2.1 Reflector Pulse history analysis](research/blend-v21-pulse-history-analysis-2026-12-19.md): two 100-minute windows, 21 contiguous records per asset per window, observed 15-minute deviations, and comparison with temporal max_dev limits.\n- [Blend V2.1 cumulative accepted oracle drift assessment](research/blend-v21-cumulative-drift-risk-2026-12-19.md): compounds sub-guard 5-minute price changes against exact borrower HF=1 thresholds; conditional model, not proof of price manipulation. New exact re-run script: `scripts/model_fixed_v21_cumulative_drift.py`.
+- [Blend V2.1 Reflector Pulse history analysis](research/blend-v21-pulse-history-analysis-2026-12-19.md): two 100-minute windows, 21 contiguous records per asset per window, observed 15-minute deviations, and comparison with temporal max_dev limits.
+- [Blend V2.1 cumulative accepted oracle drift assessment](research/blend-v21-cumulative-drift-risk-2026-12-19.md): compounds sub-guard 5-minute price changes against exact borrower HF=1 thresholds; conditional model, not proof of price manipulation. New exact re-run script: `scripts/model_fixed_v21_cumulative_drift.py`.
 - [Blend V2.1 / Reflector pricing-path review](research/reflector-pulse-v7.1.0-pricing-path-2026-12-19.md): Pulse v7.1.0 binary match, Blend adapter exact match to the official v2.0.0 release WASM, temporal guard semantics, and unresolved production node configuration.
 - [Reflector node v0.14.0-rc9 source review](research/reflector-node-v0.14.0-rc9-source-review-2026-12-19.md): latest public volume-weighted pricing implementation, 15% cross-exchange outlier guard, provider defaults, and conditional USDC/USDT-at-par conversion risk. Production version/config remains unverified.
 - Offline exact-integer depeg scenario model: `scripts/model_reflector_usdc_parity.py`.
@@ -21,9 +22,9 @@ Latest detailed results:
 
 - [Kamino Scope stablecoin-floor and obligation review](research/kamino-scope-stablecoin-floor-review-2026-12-19.md): on-chain Scope price/TWAP dependency traces, fixed 0.97 stablecoin floors, reserve-level liquidity, cross-market stablecoin exposure, and the obligation-model correction/rerun status.
 - [Morpho sUSDS/USDT and Base USDe/USDC MetaOracle review](research/morpho-susds-and-usde-metaoracle-review-2026-12-19.md): high-LLTV vault-exchange-rate pricing, feed freshness checks, Base MetaOracle challenge parameters, and a live-vs-documented deviation-formula discrepancy.
-- [Loopscale incident and oracle triage](research/loopscale-solana-lending-incident-and-oracle-triage-2026-12-20.md): November 2026 Genesis Vault incident, curated collateral pricing, NAV and redemption accounting, BEAM oracle, and current vault-status follow-up.
+- [Loopscale incident and oracle triage](research/loopscale-solana-lending-incident-and-oracle-triage-2026-12-20.md): November 2026 Genesis Vault incident, live MarketInformation inventory (101 accounts / 1,574 asset slots), 185 on-chain oracle accounts, 47 Orca pool states, 4,744 Loan accounts, and eight outstanding loans linked to stale Pyth updates (conditional freshness finding).
 - [Aave V3 multi-network oracle trace](research/aave-v3-multi-network-oracle-trace-2026-12-20.md): nine verified markets across six EVM networks, 174 reserve-source paths, zero fallback oracles, and the AaveOracle latestAnswer/freshness behavior.
-- [Compound V3 Comet market and oracle discovery](research/compound-v3-comet-market-oracle-discovery-2026-12-20.md): official deployment roots across five EVM networks, custom composite/rate-based price feeds, and source-level freshness validation review.
+- [Compound V3 Comet market and oracle discovery](research/compound-v3-comet-market-oracle-discovery-2026-12-20.md): official deployment roots across five EVM networks, custom composite/rate-based price feeds, and source-level freshness validation review. Scanner: `scripts/discover_compound_v3.py`.
 
 ## Safety boundary
 
@@ -37,7 +38,9 @@ Latest detailed results:
 
 - `research/`: dated investigation notes and methodology.
 - `data/`: source-backed CSV registries.
-- `scripts/`: read-only data collection utilities.
+- `scripts/`: read-only data collection utilities, including `scripts/probe_loopscale_oracle_registry.py` and `scripts/discover_compound_v3.py`.
+- Loopscale focused workflow: `.github/workflows/loopscale-readonly.yml`.
+- Compound V3 focused workflow: `.github/workflows/compound-v3-readonly.yml`.
 - `.github/workflows/`: scheduled/manual CI for reproducible collection.
 
 ## Running the public Horizon probe
