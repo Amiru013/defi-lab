@@ -71,6 +71,8 @@ SEL = {
 failures = []
 rpc_url = None
 rpc_id = 0
+BLOCK_TAG = "latest"
+BLOCK_TIMESTAMP = int(time.time())
 
 def rpc(method, params):
     global rpc_url, rpc_id
@@ -91,7 +93,7 @@ def rpc(method, params):
     raise RuntimeError(last or f"all RPC endpoints failed for {method}")
 
 def call(addr, data):
-    return rpc("eth_call", [{"to": addr, "data": data}, "latest"])
+    return rpc("eth_call", [{"to": addr, "data": data}, BLOCK_TAG])
 
 def selector(name):
     return "0x" + SEL[name]
@@ -126,7 +128,7 @@ def decode_string(raw):
     return data.decode("utf-8", errors="replace")
 
 def code_info(address):
-    raw = rpc("eth_getCode", [address, "latest"])
+    raw = rpc("eth_getCode", [address, BLOCK_TAG])
     b = bytes.fromhex(raw[2:]) if raw and raw != "0x" else b""
     return {"address": address, "code_bytes": len(b), "sha256": hashlib.sha256(b).hexdigest(), "has_code": bool(b)}
 
@@ -146,7 +148,7 @@ def feed_info(address):
         w = decode_words(call(address, selector("latestRoundData")))
         if len(w) >= 5:
             answer = w[1] if w[1] < 2**255 else w[1] - 2**256
-            now = int(time.time())
+            now = BLOCK_TIMESTAMP
             result.update({
                 "round_id": w[0], "answer_raw": str(answer),
                 "started_at": w[2], "updated_at": w[3],
@@ -210,10 +212,18 @@ def main():
         },
     }
     try:
+        global BLOCK_TAG, BLOCK_TIMESTAMP
         chain_id = int(rpc("eth_chainId", []), 16)
         result["chain_id"] = chain_id
         if chain_id != 1:
             raise RuntimeError(f"RPC returned unexpected chain id {chain_id}")
+        block_hex = rpc("eth_blockNumber", [])
+        block_obj = rpc("eth_getBlockByNumber", [block_hex, False])
+        BLOCK_TAG = block_hex
+        BLOCK_TIMESTAMP = int(block_obj["timestamp"], 16)
+        result["block_number"] = int(block_hex, 16)
+        result["block_timestamp"] = BLOCK_TIMESTAMP
+        result["block_time_utc"] = datetime.fromtimestamp(BLOCK_TIMESTAMP, timezone.utc).isoformat()
         result["rpc_endpoint"] = rpc_url
 
         params_raw = call(MORPHO, selector("idToMarketParams") + MARKET_ID[2:])
@@ -346,12 +356,14 @@ def main():
         except Exception as exc:
             susds["get_implementation_error"] = str(exc)
         try:
-            slot = rpc("eth_getStorageAt", [SUSDS, EIP1967_IMPLEMENTATION_SLOT, "latest"])
+            slot = rpc("eth_getStorageAt", [SUSDS, EIP1967_IMPLEMENTATION_SLOT, BLOCK_TAG])
             susds["eip1967_implementation"] = "0x" + slot[-40:]
         except Exception as exc:
             susds["eip1967_implementation_error"] = str(exc)
         try:
             susds["underlying_usds_balance"] = str(call_word(USDS, "balanceOf", int(SUSDS,16)))
+            if susds.get("totalAssets") is not None:
+                susds["balance_minus_total_assets"] = str(int(susds["underlying_usds_balance"]) - int(susds["totalAssets"]))
         except Exception as exc:
             susds["underlying_usds_balance_error"] = str(exc)
         try:
@@ -361,7 +373,7 @@ def main():
             susds["ssr_per_second"] = str(ssr / Decimal(RAY))
             susds["ssr_annualized_pct"] = str(((ssr / Decimal(RAY)) ** YEAR - 1) * 100)
             susds["convert_to_assets_1e18_rate"] = str(Decimal(susds["convert_to_assets_1e18"]) / Decimal(WAD))
-            susds["rho_age_seconds"] = max(0, int(time.time()) - int(susds["rho"]))
+            susds["rho_age_seconds"] = max(0, BLOCK_TIMESTAMP - int(susds["rho"]))
         except Exception as exc:
             susds["rate_calculation_error"] = str(exc)
         result["susds_vault"] = susds
