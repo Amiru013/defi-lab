@@ -336,8 +336,10 @@ def main():
     CREATE TABLE IF NOT EXISTS kamino_scope_reserve_traces(
       reserve TEXT PRIMARY KEY,market TEXT,price_feed TEXT,oracle_mappings TEXT,
       reserve_owner_match INTEGER,scope_prices_owner_match INTEGER,scope_mappings_owner_match INTEGER,
-      price_chain TEXT,twap_chain TEXT,max_age_price_seconds INTEGER,max_age_twap_seconds INTEGER,
-      max_twap_divergence_bps INTEGER,api_oracle_status TEXT,api_token_mint TEXT,retrieved_at TEXT);
+      price_chain TEXT,twap_chain TEXT,api_price_chain TEXT,api_twap_chain TEXT,
+      api_price_chain_matches_onchain INTEGER,api_twap_chain_matches_onchain INTEGER,
+      max_age_price_seconds INTEGER,max_age_twap_seconds INTEGER,max_twap_divergence_bps INTEGER,
+      api_oracle_status TEXT,api_token_mint TEXT,retrieved_at TEXT);
     CREATE TABLE IF NOT EXISTS kamino_scope_entry_details(
       reserve TEXT,chain_kind TEXT,root_entry INTEGER,entry_id INTEGER,oracle_type TEXT,raw_type INTEGER,
       frozen INTEGER,mapping_identifier TEXT,price TEXT,price_exp INTEGER,unix_timestamp INTEGER,
@@ -345,15 +347,18 @@ def main():
       decoded_json TEXT,composite_check_json TEXT,PRIMARY KEY(reserve,chain_kind,root_entry,entry_id));
     """)
     for x in reserve_rows:
-        con.execute("""INSERT INTO kamino_scope_reserve_traces VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        con.execute("""INSERT INTO kamino_scope_reserve_traces VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
           ON CONFLICT(reserve) DO UPDATE SET market=excluded.market,price_feed=excluded.price_feed,
           oracle_mappings=excluded.oracle_mappings,reserve_owner_match=excluded.reserve_owner_match,
           scope_prices_owner_match=excluded.scope_prices_owner_match,scope_mappings_owner_match=excluded.scope_mappings_owner_match,
-          price_chain=excluded.price_chain,twap_chain=excluded.twap_chain,max_age_price_seconds=excluded.max_age_price_seconds,
+          price_chain=excluded.price_chain,twap_chain=excluded.twap_chain,api_price_chain=excluded.api_price_chain,
+          api_twap_chain=excluded.api_twap_chain,api_price_chain_matches_onchain=excluded.api_price_chain_matches_onchain,
+          api_twap_chain_matches_onchain=excluded.api_twap_chain_matches_onchain,max_age_price_seconds=excluded.max_age_price_seconds,
           max_age_twap_seconds=excluded.max_age_twap_seconds,max_twap_divergence_bps=excluded.max_twap_divergence_bps,
           api_oracle_status=excluded.api_oracle_status,api_token_mint=excluded.api_token_mint,retrieved_at=excluded.retrieved_at""",
           tuple(x[k] for k in ["reserve","market","price_feed","oracle_mappings","reserve_owner_match","scope_prices_owner_match",
-          "scope_mappings_owner_match","price_chain","twap_chain","max_age_price_seconds","max_age_twap_seconds",
+          "scope_mappings_owner_match","price_chain","twap_chain","api_price_chain","api_twap_chain",
+          "api_price_chain_matches_onchain","api_twap_chain_matches_onchain","max_age_price_seconds","max_age_twap_seconds",
           "max_twap_divergence_bps","api_oracle_status","api_token_mint","retrieved_at"]))
     for x in entry_rows:
         con.execute("""INSERT INTO kamino_scope_entry_details VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
