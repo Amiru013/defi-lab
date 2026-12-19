@@ -116,6 +116,9 @@ const CALLS_BY_ROLE = {
     call("max_age", "max_age"), call("base", "base"), call("decimals", "decimals"),
     call("assets", "assets"), call("lastprice[USTRY]", "lastprice", [assetScVal(USTRY)]),
   ],
+  Blend_V2_1_Pool_Factory: [
+    call("is_pool[Fixed_v2_1]", "is_pool", [new Address("CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO").toScVal()]),
+  ],
   Blend_V2_1_Backstop: [
     call("pool_data[Fixed_v2_1]", "pool_data", [new Address("CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO").toScVal()]),
     call("backstop_token", "backstop_token"),
