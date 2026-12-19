@@ -45,6 +45,19 @@ The Ethereum reserve source descriptions include multiple custom adapters, such 
 
 These names are source descriptions, not complete dependency graphs. The source contracts must be traced individually to their underlying feeds, caps, exchange-rate inputs, discount curves and configuration authorities. The updated tracer checks `latestAnswer()`, bytecode hashes, `maxPriceDeviation()`, `getLatestRoundId()` and `isAuthorizedMarket(asset)` where supported.
 
+## Verified capped adapter example: USDC/USD
+One Ethereum reserve source is independently identified as `PriceCapAdapterStable` at `0xb6557f02f0a5da7b9d3c2d979cc19e00e756f6da`. Its published ABI exposes:
+- `ASSET_TO_USD_AGGREGATOR()`: underlying aggregator `0x08fffffd4afb6115b954bd326cbe7b4ba576818f6`
+- `getPriceCap()`: configured cap
+- `isCapped()`: whether the cap is currently binding
+- `ACL_MANAGER()`: parameter-control contract
+- `latestAnswer()`: value consumed by AaveOracle
+- `setPriceCap(int256)`: risk-parameter update, with the contract error surface identifying Risk Admin or Pool Admin authorization
+
+The deployed constructor bytecode encodes a cap of `104000000` at 8 decimals (USD 1.04). This is an upper cap, not a lower price floor: it limits an excessive positive price but does not stop the underlying feed from reflecting a decline below USD 1.00. The adapter exposes `latestAnswer()` but not `latestRoundData()`, explaining why the first tracer saw this adapter as a non-standard round-data source. Its underlying aggregator must be inspected for timestamp, round-completeness and heartbeat behavior.
+
+This example is confirmed for the named Ethereum adapter only; do not assume every `Capped` or `PT Capped` source has the same implementation or cap semantics.
+
 ## Horizon NAV example: ACRED
 The Aave address book identifies `0x60AEd7d20AC6328f7BA771aD58931c996aff30E8` as `ACRED_ORACLE` / `ACRED_NAV_Aave_LlamaGuard` for Aave Horizon. At the trace snapshot its `latestRoundData()` age was 86,604 seconds. A separate public risk-review repository records a 97,200-second documented heartbeat for this feed, so the observed age was still within that referenced heartbeat. This is not a stale-feed finding.
 
@@ -61,6 +74,7 @@ At the snapshot, the ACRED feed was within its referenced heartbeat. No current 
 
 ## References
 - Aave V3 canonical `AaveOracle.sol`: https://github.com/aave/aave-v3-core/blob/master/contracts/misc/AaveOracle.sol
+- Verified `PriceCapAdapterStable` ABI, constructor and dependencies: https://www.codeslaw.app/contracts/ethereum/0xb6557f02f0a5da7b9d3c2d979cc19e00e756f6da?tab=dependencies
 - Aave V3 Address Book: https://github.com/aave-dao/aave-address-book
 - Aave Horizon reserve and oracle addresses: https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3EthereumHorizon.sol
 - Chainlink feed registry in Aave address book: https://github.com/aave-dao/aave-address-book/blob/main/src/ChainlinkEthereum.sol
