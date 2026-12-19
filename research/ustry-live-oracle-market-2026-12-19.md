@@ -160,14 +160,21 @@ The exact implementation semantics of this distinct WASM hash have not yet been 
 
 ### Newer YieldBlox oracle `CBWL56...`
 
-This is a different WASM build, not the `CD74` YieldBlox fork:
+This is a distinct custom oracle build, not the standard Blend aggregator:
 - Base asset: USDC SAC; decimals: 14.
-- Its asset list includes USTRY, but the newer YieldBlox pool currently queried does not use USTRY as a reserve.
+- Its asset list includes USTRY, XLM, EURC, USDC, and AQUA SAC contract IDs, but the newer YieldBlox pool currently does not use USTRY as a reserve.
 - Its WAT contract specification contains `CircuitBreakerStatus`, `CircuitBreakerTimeout`, and `Blocked` storage keys, plus `block`/`unblock` admin methods.
-- Its `initialize` interface accepts an admin, USDC token, a USDC oracle, and a default oracle for non-USDC assets.
-- The exported `resolution` method returns `NotImplemented` (contract error 100) in the current read-only simulation.
+- The contract instance storage was read directly with `getLedgerEntries`. It confirms:
+  - `DEFOrcl = CALI2...` (Reflector DEX feed) for the default/non-USDC price path.
+  - `USDCOrcl = CAFJZQ...` (Reflector external CEX/DEX feed) for the USDC path.
+  - `Base = CCW67...` (USDC SAC), `Decimals = 14`, and `IsInit = true`.
+- One persistent `Blocked(USDC_SAC)` key was found and is `false`. No `AssetConfig`, `CircuitBreakerStatus`, `CircuitBreakerTimeout`, or additional `Blocked` entries were found for the tested XLM, EURC, USTRY, and AQUA keys in either persistent or temporary storage. Absence of a key is not proof of an unblocked state if the contract uses a default or another key encoding.
+- `lastprice(USTRY)` returns the same price as CALI2 at the same timestamp.
+- `lastprice` returns `None` for the tested XLM and EURC keys; USDC is the base asset and also returns `None`. This remains a liveness/configuration candidate until direct CALI2 prices for XLM/EURC and the latest expanded probe are compared.
+- The exported `price`, `prices`, and `resolution` methods return `NotImplemented` (contract error 100) in simulation. Therefore this oracle exposes only `lastprice` as a working price view; its historical price and resolution views cannot be used for a TWAP reconstruction.
+- Its `initialize` interface accepts an admin, USDC token, USDC oracle, and default oracle, consistent with the instance-storage values above.
 
-This indicates a separate circuit-breaker-style oracle architecture, but its exact configured underlying oracle addresses and per-asset breaker state still need to be decoded. Do not infer the breaker policy from the storage-key names alone.
+This is a dual-source circuit-breaker-style architecture, but the exact breaker threshold and transition logic have not been source-matched. The contract instance is live; do not infer that XLM/EURC are blocked solely from `lastprice=None`.
 
 ### Reflector DEX feed `CALI2...`
 
