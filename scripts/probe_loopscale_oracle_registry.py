@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Read-only extraction and Solana RPC verification of Loopscale public asset/oracle registry."""
+from __future__ import annotations
+import argparse,base64,csv,hashlib,json,re,sqlite3,sys
+from datetime import datetime,timezone
+from pathlib import Path
+import requests
+
+DOC_URL="https://raw.githubusercontent.com/LoopscaleLabs/legacy-docs/18e13425320bbf57f00bd76ec341b3ec7f43729f/docs/concepts/loopscale/asset-parameters.md"
+RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"]
+TOKEN_PROGRAMS={"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA":"spl-token",
+ "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb":"token-2022"}
+HEADERS={"User-Agent":"defi-lab-readonly-research/1.0","Content-Type":"application/json"}
+def now():return datetime.now(timezone.utc).isoformat()
+def parse_registry(md):
+ section=None;rows=[]
+ for line in md.splitlines():
+  if line.strip().lower().startswith("## principal"):section="principal";continue
+  if line.strip().lower().startswith("## collateral"):section="collateral";continue
+  if line.startswith("## "):section=None
+  if section not in ("principal","collateral") or "|" not in line:continue
+  m=re.search(r"\[([^\]]+)\]\(https://solscan\.io/token/([^)]+)\)",line)
+  if not m:continue
+  cells=[x.strip() for x in line.strip().strip("|").split("|")]
+  asset,mint=m.group(1).strip(),m.group(2).strip()
+  if section=="principal":
+   oracle=cells[-1].strip()
+   rows.append({"role":"principal","asset":asset,"mint":mint,"oracle":oracle,"ltv_pct":None,"liquidation_ratio_pct":None})
+  elif len(cells)>=4:
+   rows.append({"role":"collateral","asset":asset,"mint":mint,"oracle":cells[-1].strip(),
+    "ltv_pct":cells[1].strip().replace("%",""),"liquidation_ratio_pct":cells[2].strip().replace("%","")})
+ return rows
+class RPC:
+ def __init__(self):self.s=requests.Session();self.url=None;self.failures=[];self.n=0
+ def call(self,method,params):
+  urls=([self.url] if self.url else [])+[x for x in RPCS if x!=self.url];last=None
+  for url in urls:
+   try:
+    self.n+=1;r=self.s.post(url,headers=HEADERS,json={"jsonrpc":"2.0","id":self.n,"method":method,"params":params},timeout=(8,25));r.raise_for_status();d=r.json()
+    if d.get("error"):raise RuntimeError(str(d["error"]))
+    self.url=url;return d.get("result")
+   except Exception as e:
+    last=f"{url}: {type(e).__name__}: {e}";self.failures.append({"url":url,"method":method,"error":last,"time":now()})
+  raise RuntimeError(last or method)
+ def multiple(self,addresses):
+  out={}
+  for start in range(0,len(addresses),100):
+   chunk=addresses[start:start+100]
+   try:
+    result=self.call("getMultipleAccounts",[chunk,{"encoding":"base64","commitment":"finalized"}])
+    for address,value in zip(chunk,result.get("value",[])):out[address]=value
+   except Exception as e:
+    for address in chunk:
+     try:out[address]=self.call("getAccountInfo",[address,{"encoding":"base64","commitment":"finalized"}]).get("value")
+     except Exception as ee:out[address]={"error":str(ee)}
+  return out
+def decode_account(address,value):
+ if value is None:return {"address":address,"exists":False}
+ if "error" in value:return {"address":address,"exists":None,"error":value["error"]}
+ raw=base64.b64decode(value["data"][0]) if value.get("data") else b""
+ owner=value.get("owner");is_token=owner in TOKEN_PROGRAMS
+ return {"address":address,"exists":True,"owner":owner,"owner_type":TOKEN_PROGRAMS.get(owner,"other"),
+  "lamports":value.get("lamports"),"executable":value.get("executable"),"rent_epoch":value.get("rentEpoch"),
+  "data_length":len(raw),"data_sha256":hashlib.sha256(raw).hexdigest() if raw else None,
+  "is_spl_mint_layout_candidate":bool(is_token and len(raw)>=82),
+  "mint_decimals":raw[44] if is_token and len(raw)>=82 else None,
+  "mint_supply_raw":str(int.from_bytes(raw[36:44],"little")) if is_token and len(raw)>=82 else None,
+  "mint_initialized":bool(raw[45]) if is_token and len(raw)>=82 else None}
+def main():
+ ap=argparse.ArgumentParser();ap.add_argument("--db",default="database/defi_intelligence.sqlite");ap.add_argument("--out-dir",default="artifacts/loopscale");a=ap.parse_args()
+ started=now();out=Path(a.out_dir);out.mkdir(parents=True,exist_ok=True)
+ s=requests.Session();s.headers.update({"User-Agent":HEADERS["User-Agent"]})
+ response=s.get(DOC_URL,timeout=(8,30));response.raise_for_status();md=response.text
+ rows=parse_registry(md)
+ addresses=sorted({x["oracle"] for x in rows}|{x["mint"] for x in rows})
+ rpc=RPC();values=rpc.multiple(addresses)
+ decoded={k:decode_account(k,v) for k,v in values.items()}
+ for x in rows:
+  o=decoded.get(x["oracle"],{});m=decoded.get(x["mint"],{})
+  x.update({"oracle_exists":o.get("exists"),"oracle_owner":o.get("owner"),"oracle_owner_type":o.get("owner_type"),
+   "oracle_data_length":o.get("data_length"),"oracle_executable":o.get("executable"),
+   "oracle_equals_mint":x["oracle"]==x["mint"],"oracle_is_token_mint":o.get("is_spl_mint_layout_candidate",False),
+   "mint_exists":m.get("exists"),"mint_owner":m.get("owner"),"mint_owner_type":m.get("owner_type"),
+   "mint_decimals":m.get("mint_decimals"),"mint_supply_raw":m.get("mint_supply_raw"),
+   "mint_initialized":m.get("mint_initialized"),"retrieved_at":now()})
+ def write_csv(name,data):
+  if not data:return
+  keys=list(dict.fromkeys(k for row in data for k in row))
+  with (out/name).open("w",newline="",encoding="utf-8") as f:
+   w=csv.DictWriter(f,fieldnames=keys);w.writeheader();w.writerows(data)
+ write_csv("loopscale_asset_oracle_registry.csv",rows)
+ account_rows=[{"address":k,**v} for k,v in decoded.items()]
+ write_csv("loopscale_account_probes.csv",account_rows)
+ db=Path(a.db);db.parent.mkdir(parents=True,exist_ok=True);con=sqlite3.connect(db)
+ con.executescript("""
+ CREATE TABLE IF NOT EXISTS loopscale_asset_oracle_registry(role TEXT,asset TEXT,mint TEXT,oracle TEXT,retrieved_at TEXT,raw_json TEXT,PRIMARY KEY(role,asset,mint,oracle));
+ CREATE TABLE IF NOT EXISTS loopscale_oracle_account_probes(address TEXT PRIMARY KEY,exists_flag INTEGER,owner TEXT,owner_type TEXT,data_length INTEGER,executable INTEGER,retrieved_at TEXT,raw_json TEXT);
+ """)
+ for x in rows:con.execute("INSERT OR REPLACE INTO loopscale_asset_oracle_registry VALUES(?,?,?,?,?,?)",(x["role"],x["asset"],x["mint"],x["oracle"],x["retrieved_at"],json.dumps(x,separators=(",",":"))))
+ for x in account_rows:con.execute("INSERT OR REPLACE INTO loopscale_oracle_account_probes VALUES(?,?,?,?,?,?,?,?)",(x["address"],None if x.get("exists") is None else int(x["exists"]),x.get("owner"),x.get("owner_type"),x.get("data_length"),int(x["executable"]) if x.get("executable") is not None else None,now(),json.dumps(x,separators=(",",":"))))
+ con.commit();con.close()
+ report={"started_at":started,"completed_at":now(),"source":DOC_URL,"registry_rows":len(rows),
+  "principal_rows":sum(x["role"]=="principal" for x in rows),"collateral_rows":sum(x["role"]=="collateral" for x in rows),
+  "unique_oracle_accounts":len({x["oracle"] for x in rows}),"unique_token_mints":len({x["mint"] for x in rows}),
+  "oracle_equals_mint_rows":sum(x["oracle_equals_mint"] for x in rows),
+  "oracle_accounts_found":sum(decoded[x["oracle"]].get("exists") is True for x in rows),
+  "oracle_accounts_missing":sum(decoded[x["oracle"]].get("exists") is False for x in rows),
+  "oracle_accounts_that_are_spl_mint_layout":sum(bool(decoded[x["oracle"]].get("is_spl_mint_layout_candidate")) for x in rows),
+  "rpc":rpc.url,"rpc_failures":rpc.failures,
+  "limitations":"This is a read-only parse of the public Loopscale asset-parameter documentation and Solana account-owner/layout probe. It does not decode Pyth/Switchboard/BEAM price payloads, establish that every documented asset remains active, or prove that the listed oracle is the live oracle for every loan. Treat documentation as a published configuration list pending current market/account binding."}
+ (out/"loopscale_oracle_registry_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+ print(json.dumps(report,indent=2))
+ return 0 if report["registry_rows"] else 2
+if __name__=="__main__":sys.exit(main())
