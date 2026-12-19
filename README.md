@@ -9,6 +9,7 @@ Read-only research workspace for DeFi oracle security and economic risk.
 The investigation maps lending pools, collateral and debt assets, configured oracle contracts, price-source dependencies, liquidity, active debt, and publicly documented mitigations. The February 2026 YieldBlox incident is treated as a historical case study, not evidence that the same condition remains exploitable.
 
 Latest detailed results:
+- [Blend V2.1 Reflector Pulse 20-round history analysis](research/blend-v21-pulse-history-analysis-2026-12-19.md): 21 contiguous records per asset, 20 five-minute intervals, max observed 15-minute deviations, and comparison with the configured temporal max_dev limits.
 - [Blend V2.1 live oracle and exposure follow-up](research/blend-v21-live-oracle-exposure-2026-12-19.md): active fixed pool snapshot, direct oracle configuration reads, reserve-level position concentration, and remaining verification tasks.
 - [Reflector Pulse v7.1.0 pricing-path review](research/reflector-pulse-v7.1.0-pricing-path-2026-12-19.md): exact Pulse WASM hash match, public Reflector node aggregation path, exchange connector logic, and Blend's temporal `max_dev` semantics.
 - [USTRY live oracle and market forensics](research/ustry-live-oracle-market-2026-12-19.md): residual attacker offer, current order-book concentration, USTRY reserve exposure, deployed oracle adapter configuration, and YieldBlox `max_dev` source logic. Historical exploit confirmed; current active USTRY-collateral exploitability not established.
