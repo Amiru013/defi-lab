@@ -116,6 +116,11 @@ const CALLS_BY_ROLE = {
     call("max_age", "max_age"), call("base", "base"), call("decimals", "decimals"),
     call("assets", "assets"), call("lastprice[USTRY]", "lastprice", [assetScVal(USTRY)]),
   ],
+  Blend_V2_1_Backstop: [
+    call("pool_data[Fixed_v2_1]", "pool_data", [new Address("CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO").toScVal()]),
+    call("backstop_token", "backstop_token"),
+    call("reward_zone", "reward_zone"),
+  ],
   Blend_V2_1_Fixed_pool: [
     call("get_config", "get_config"), call("get_reserve_list", "get_reserve_list"),
     call("get_positions[largest_USDC_borrower]", "get_positions", [new Address("GCTSFIICPYZW2R6HWA25IWDHQYSFBJJUAXVYHGUQ7K64G54ZQ6OOJUF6").toScVal()]),
