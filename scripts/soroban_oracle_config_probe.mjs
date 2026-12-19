@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Read-only Soroban oracle configuration probe.
+ * Read-only Soroban oracle configuration probe (SDK 16.4.1 / Protocol 30 compatible).
  *
  * Builds unsigned contract-call envelopes and sends them only to the Soroban
  * simulateTransaction RPC method. It never signs, restores, prepares, or sends
