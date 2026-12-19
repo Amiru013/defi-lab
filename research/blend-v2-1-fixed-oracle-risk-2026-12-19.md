@@ -103,7 +103,11 @@ The detailed calculations are in `data/fixed_v21_account_stress_2026-12-19.csv`.
 
 ## 5. Backstop coverage and withdrawal pressure
 
-The Fixed V2.1 backstop contract was queried directly with `pool_data(Fixed)`. It reports 15,654.19 backstop LP tokens, a spot price of about $5.4622 per LP token, and a mark-to-market backstop value of approximately **$85.5K** before slippage/fees. This is about **0.72% of the pool's $11.95M borrowed balance** and **0.087% of supplied value**. The reported queued-withdrawal percentage is only **0.02613%**, and Fixed V2.1 appears in the backstop reward zone. The pool remains Admin Active.\n\nThis suggests limited first-loss backstop depth relative to the lending book, although the backstop is not intended to collateralize all outstanding loans and the estimate depends on the BLND:USDC LP spot value. It is not a direct measure of recoverable bad-debt coverage.\n\n## 6. Risk interpretation
+The Fixed V2.1 backstop contract was queried directly with `pool_data(Fixed)`. It reports 15,654.19 backstop LP tokens, a spot price of about $5.4622 per LP token, and a mark-to-market backstop value of approximately **$85.5K** before slippage/fees. This is about **0.72% of the pool's $11.95M borrowed balance** and **0.087% of supplied value**. The reported queued-withdrawal percentage is only **0.02613%**, and Fixed V2.1 appears in the backstop reward zone. The pool remains Admin Active.
+
+This suggests limited first-loss backstop depth relative to the lending book, although the backstop is not intended to collateralize all outstanding loans and the estimate depends on the BLND:USDC LP spot value. It is not a direct measure of recoverable bad-debt coverage.
+
+## 6. Risk interpretation
 
 ### Confirmed from public reads
 - The pool is active and has substantial supplied liquidity and outstanding debt.
@@ -127,6 +131,7 @@ The Fixed V2.1 backstop contract was queried directly with `pool_data(Fixed)`. I
 3. Expand direct Soroban position reads to all large borrowers, not only the three sampled accounts.
 4. Build a local, non-submitting test harness for the exact aggregator `max_dev` behavior: one-round shocks, cumulative sub-threshold drift, missing previous rounds, and stale-feed boundary cases.
 5. Estimate liquidation and bad-debt outcomes under static price shocks without submitting any mainnet transaction.
-6. Expand the pool census beyond the 21 currently indexed pools and keep V2, V2.1 and legacy deployments separate.\n7. Verify the oracle aggregator WASM build and reproduce its deviation-check behavior in a local test harness.
+6. Expand the pool census beyond the 21 currently indexed pools and keep V2, V2.1 and legacy deployments separate.
+7. Verify the oracle aggregator WASM build and reproduce its deviation-check behavior in a local test harness.
 
 All actions in this report were read-only. No wallet signing, transaction submission, borrowing, liquidation or market manipulation was performed.
