@@ -261,6 +261,8 @@ def main():
                     protocol_debt += value*(floor_ratio-1)
                     economic_debt += value*(true_ratio-1)
                     affected_debt+=value
+                if affected_collateral<=0 and affected_debt<=0:
+                    continue
                 protocol_hf=protocol_unhealthy/protocol_debt if protocol_debt>0 else None
                 economic_hf=economic_unhealthy/economic_debt if economic_debt>0 else None
                 missed=bool(model_valid and economic_hf is not None and protocol_hf is not None and economic_hf<1 and protocol_hf>=1) if model_valid else None
@@ -315,6 +317,8 @@ def main():
       economic_unhealthy_deficit_usd TEXT,current_hf TEXT,elevation_group INTEGER,retrieved_at TEXT,
       PRIMARY KEY(obligation,scenario));
     """)
+    con.execute("DELETE FROM kamino_obligations")
+    con.execute("DELETE FROM kamino_depeg_scenarios")
     retrieved=now()
     for x in positions:
         con.execute("""INSERT INTO kamino_obligations VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
@@ -342,13 +346,16 @@ def main():
           elevation_group=excluded.elevation_group,retrieved_at=excluded.retrieved_at""",
           tuple(x[k] for k in ["obligation","scenario","scenario_true_price","protocol_hf_with_floor",
           "economic_hf_at_true_price","missed_liquidation_under_floor","economic_unhealthy_deficit_usd","current_hf","elevation_group"])+(retrieved,))
-    con.commit(); con.close()
+    con.commit()
+    con.execute("VACUUM")
+    con.close()
     summary={
       "started_at":started,"completed_at":now(),"market":a.market,"market_name":market_meta.get("name"),
       "rpc_endpoint":endpoint,"rpc_slot":slot,"obligation_accounts_returned":len(accounts),
       "decoded_obligations":len(obligations),"active_debt_obligations":len(positions),
       "account_owner_mismatch":account_owner_mismatch,"decode_failures":invalid,
       "obligations_with_eligible_floor_collateral":sum(Decimal(x["stable_collateral_value_usd"])>0 for x in positions),
+      "reconciled_fresh_obligations_with_eligible_floor_collateral":sum(x["scenario_model_valid"] and Decimal(x["stable_collateral_value_usd"])>0 for x in positions),
       "fresh_active_debt_obligations":sum(x["last_update_stale"]==0 for x in positions),
       "stale_active_debt_obligations":sum(x["last_update_stale"]!=0 for x in positions),
       "reconciled_fresh_active_debt_obligations":sum(x["scenario_model_valid"] for x in positions),
@@ -365,12 +372,15 @@ def main():
     }
     for scenario in sorted(set(x["scenario"] for x in scenario_rows)):
         rows=[x for x in scenario_rows if x["scenario"]==scenario]
-        summary["scenario_summary"].append({"scenario":scenario,"positions":len(rows),
+        missed_rows=[x for x in rows if x["missed_liquidation_under_floor"] is True]
+        missed_rows.sort(key=lambda x:Decimal(x["economic_unhealthy_deficit_usd"] or "0"),reverse=True)
+        summary["scenario_summary"].append({"scenario":scenario,"affected_positions":len(rows),
           "valid_positions":sum(x["scenario_model_valid"] for x in rows),
           "invalid_positions":sum(not x["scenario_model_valid"] for x in rows),
-          "missed_liquidation_positions":sum(x["missed_liquidation_under_floor"] is True for x in rows),
+          "missed_liquidation_positions":len(missed_rows),
           "gross_unhealthy_deficit_usd":str(sum((Decimal(x["economic_unhealthy_deficit_usd"]) for x in rows if x["economic_unhealthy_deficit_usd"] is not None),Decimal(0))),
-          "max_economic_deficit_usd":str(max((Decimal(x["economic_unhealthy_deficit_usd"]) for x in rows if x["economic_unhealthy_deficit_usd"] is not None),default=Decimal(0)))})
+          "max_economic_deficit_usd":str(max((Decimal(x["economic_unhealthy_deficit_usd"]) for x in rows if x["economic_unhealthy_deficit_usd"] is not None),default=Decimal(0))),
+          "top_missed_positions":[{k:x[k] for k in ["obligation","current_hf","protocol_hf_with_floor","economic_hf_at_true_price","economic_unhealthy_deficit_usd","elevation_group"]} for x in missed_rows[:10]]})
     (out/"kamino_obligations_snapshot.json").write_text(json.dumps(summary,indent=2),encoding="utf-8")
     print(json.dumps(summary,indent=2))
     return 0 if obligations else 1
