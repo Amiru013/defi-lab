@@ -201,6 +201,16 @@ def main():
                       "round_id":None,"answer":None,"started_at":None,"updated_at":None,
                       "answered_in_round":None,"round_complete":None,"age_seconds":None,
                       "latest_round_data_error":chunk[4].get("error")}
+                snap_ratio_value=feed.get("snapshot_ratio");snap_ts_value=feed.get("snapshot_timestamp")
+                growth_scaled_value=feed.get("max_ratio_growth_per_second_scaled")
+                current_ratio_value=feed.get("current_ratio")
+                if snap_ratio_value is not None and snap_ts_value is not None and growth_scaled_value is not None:
+                    elapsed=max(0,block_ts-snap_ts_value)
+                    max_ratio_value=snap_ratio_value+(growth_scaled_value*elapsed)//1_000_000
+                    excess=(current_ratio_value-max_ratio_value) if current_ratio_value is not None else None
+                    feed.update({"cap_elapsed_seconds":elapsed,"max_ratio_allowed":max_ratio_value,
+                      "ratio_excess_raw":excess,"ratio_excess_bps":(excess*10_000//max_ratio_value) if excess is not None and max_ratio_value>0 else None,
+                      "cap_state_matches_formula":(bool(excess>0)==feed.get("is_capped")) if excess is not None and feed.get("is_capped") is not None else None})
                 if rd and len(rd)>=2+5*64:
                     words=[decode_word(rd,k) for k in range(5)]
                     rid,ans,st,up,air=words
@@ -254,6 +264,10 @@ def main():
                   "current_ratio":feed.get("current_ratio"),"snapshot_ratio":feed.get("snapshot_ratio"),
                   "snapshot_timestamp":feed.get("snapshot_timestamp"),"max_yearly_growth_percent":feed.get("max_yearly_growth_percent"),
                   "max_ratio_growth_per_second":feed.get("max_ratio_growth_per_second"),
+                  "max_ratio_growth_per_second_scaled":feed.get("max_ratio_growth_per_second_scaled"),
+                  "cap_elapsed_seconds":feed.get("cap_elapsed_seconds"),"max_ratio_allowed":feed.get("max_ratio_allowed"),
+                  "ratio_excess_raw":feed.get("ratio_excess_raw"),"ratio_excess_bps":feed.get("ratio_excess_bps"),
+                  "cap_state_matches_formula":feed.get("cap_state_matches_formula"),
                   "minimum_snapshot_delay":feed.get("minimum_snapshot_delay"),"ratio_decimals":feed.get("ratio_decimals"),
                   "adapter_decimals":feed.get("adapter_decimals"),"is_authorized_asset_on_source":is_authorized_asset,
                   "round_id":feed.get("round_id"),
