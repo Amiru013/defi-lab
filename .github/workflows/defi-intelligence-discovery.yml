@@ -10,6 +10,7 @@ on:
       - "scripts/verify_aave_v3_markets_onchain.py"
       - "scripts/verify_kamino_markets_onchain.py"
       - "scripts/enrich_kamino_markets.py"
+      - "scripts/trace_kamino_scope_oracles.py"
       - ".github/workflows/defi-intelligence-discovery.yml"
   workflow_dispatch:
   schedule:
@@ -54,6 +55,9 @@ jobs:
       - name: Enrich all Kamino markets with cap-aware liquidity, collateral pairs and Scope oracle chains
         continue-on-error: true
         run: python scripts/enrich_kamino_markets.py --input artifacts/solana/kamino_markets_raw.json --db database/defi_intelligence.sqlite --out-dir artifacts/solana --pair-sample 15
+      - name: Decode live Kamino Reserve to Scope oracle price and mapping accounts
+        continue-on-error: true
+        run: python scripts/trace_kamino_scope_oracles.py --metadata artifacts/solana/kamino_markets_batch_metadata.json --stats artifacts/solana/kamino_reserves_batch_stats.json --db database/defi_intelligence.sqlite --out-dir artifacts/solana
       - name: Persist snapshots and SQLite checkpoint
         if: always()
         run: |
@@ -64,7 +68,8 @@ jobs:
           cp artifacts/aave/aave_onchain_verification_run.json reports/latest_aave_onchain_verification_run.json 2>/dev/null || true
           cp artifacts/solana/solana_discovery_run.json reports/latest_solana_discovery_run.json 2>/dev/null || true
           cp artifacts/solana/kamino_onchain_verification_run.json reports/latest_kamino_onchain_verification_run.json 2>/dev/null || true
-          cp artifacts/solana/kamino_full_enrichment_run.json reports/latest_kamino_full_enrichment_run.json 2>/dev/null || true
+          cp artifacts/solana/kamino_full_enrichment_run.json reports/latest_kamino_full_enrichment_run.json reports/latest_kamino_scope_oracle_trace_run.json 2>/dev/null || true
+          cp artifacts/solana/kamino_scope_oracle_trace_run.json reports/latest_kamino_scope_oracle_trace_run.json 2>/dev/null || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add artifacts/discovery artifacts/morpho artifacts/aave artifacts/solana database/defi_intelligence.sqlite reports/latest_discovery_run.json reports/latest_morpho_discovery_run.json reports/latest_aave_v3_discovery_run.json reports/latest_aave_onchain_verification_run.json reports/latest_solana_discovery_run.json reports/latest_kamino_onchain_verification_run.json reports/latest_kamino_full_enrichment_run.json 2>/dev/null || true
