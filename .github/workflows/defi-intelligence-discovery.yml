@@ -1,0 +1,42 @@
+name: DeFi Intelligence cross-network discovery
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 4 * * *"
+permissions:
+  contents: write
+jobs:
+  protocol-directory-discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install free-source client
+        run: python -m pip install requests
+      - name: Run read-only protocol candidate discovery
+        run: python scripts/discover_protocol_candidates.py --out-dir artifacts/discovery --db database/defi_intelligence.sqlite
+      - name: Persist snapshots and SQLite checkpoint
+        if: always()
+        run: |
+          mkdir -p reports
+          cp artifacts/discovery/discovery_run.json reports/latest_discovery_run.json 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/discovery database/defi_intelligence.sqlite reports/latest_discovery_run.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: persist DeFi discovery snapshot"
+            git push
+          fi
+      - name: Upload discovery evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: defi-intelligence-discovery
+          path: |
+            artifacts/discovery/
+            database/defi_intelligence.sqlite
+          if-no-files-found: warn
+          retention-days: 90
