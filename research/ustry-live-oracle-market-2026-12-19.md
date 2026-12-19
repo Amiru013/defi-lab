@@ -136,7 +136,7 @@ Source code:
 
 ### Blend V2.1 Fixed adapter `CCVTV...`
 
-- Exactly one configured source: `CAFJZQ...`, cached resolution 300 seconds and 14 decimals.
+- Exactly one configured source: `CAFJZQ...` (Reflector external CEX/DEX), cached resolution 300 seconds and 14 decimals.
 - Base asset: USD; output decimals: 7.
 - `max_age = 900` seconds.
 - XLM uses `max_dev = 60`; USDC and EURC use `max_dev = 20`.
@@ -149,14 +149,14 @@ The upstream Blend v2.0.0 aggregator also returns the latest accepted price rath
 
 The Soroban simulation returned the stored configuration, but the latest Stellar Index snapshot (ledger watermark 66,074,685) still marks the contract instance archived since ledger 64,970,335. Treat the returned values as last-known archived storage, not proof that the adapter is callable in a normal transaction. A restore transaction would be required before operational use; this research did not attempt one.
 
-- The last-known archived storage lists two sources: `CBWUSO...` at index 0 and `CAFJZQ...` at index 1; both cached at 300 seconds and 14 decimals.
+- The last-known archived storage lists two sources: `CBWUSO...` (Etherfuse Oracle) at index 0 and `CAFJZQ...` (Reflector external CEX/DEX) at index 1; both cached at 300 seconds and 14 decimals.
 - Base asset: USD; output decimals: 14.
 - Last-known `max_age = 600` seconds.
 - USTRY used source index 0 with `max_dev = 5`.
 - XLM used source index 1 with `max_dev = 10`.
 - USDC used source index 1 with `max_dev = 5`.
 
-The exact implementation semantics of this distinct WASM hash have not yet been source-matched. Do not assume its `max_dev` check is identical to the YieldBlox fork merely because the storage field has the same name.
+The exact implementation semantics of this distinct WASM hash have not yet been source-matched. The contract-verification registry reports that build verification failed because its WASM metadata lacks `source_repo` and `source_rev`; do not assume its `max_dev` check is identical to the YieldBlox fork merely because the storage field has the same name. Registry record: https://github.com/stellar-experimental/contract-verifications/blob/main/verifications-failed/65300c006c7b0151043be891f1f99872a25b20529d929db38fdfed96af966ff2.json
 
 ### Newer YieldBlox oracle `CBWL56...`
 
@@ -179,6 +179,36 @@ This indicates a separate circuit-breaker-style oracle architecture, but its exa
 - Contract version: 7.
 
 The current indexed observation at 07:00 UTC was 1.08170642401638 USDC/USTRY. The expanded probe is now querying the actual `lastprice(USTRY)` and `prices(USTRY, 4)` methods to cross-check the indexer and inspect the latest rounds directly.
+
+### Direct price-view cross-check (Soroban simulation at 07:20:22 UTC)
+
+The read-only `lastprice` calls returned the following values:
+
+| Contract / adapter | Asset | Price | Feed timestamp | Interpretation |
+|---|---|---:|---|---|
+| Reflector DEX `CALI2...` | USTRY / USDC | 1.08170992267708 | 07:15 | Live source feed |
+| YieldBlox incident adapter `CD74...` | USTRY / USDC | 1.0817099 | 07:15 | Matches CALI2, rounded to 7 decimals |
+| Etherfuse source `CBWUSO...` | USTRY / USD | 1.0840612310 | 07:20 | Live source feed; not the archived adapter |
+| Etherfuse adapter `CAVRP...` | USTRY / USD | 1.0840612310 | 07:20 | Read from archived adapter state; not proof of callability |
+| Blend V2.1 Fixed adapter `CCVTV...` | XLM / USD | 0.1212917 | 07:15 | Live adapter |
+| Blend V2.1 Fixed adapter `CCVTV...` | USDC / USD | 1.0006279 | 07:15 | Live adapter |
+| Blend V2.1 Fixed adapter `CCVTV...` | EURC / USD | 1.0675549 | 07:15 | Live adapter |
+| Orbit adapter `CAD2...` | USTRY | 1.08170992267708 | 07:15 | Live adapter, but its USTRY reserve is archived |
+| ReflectorFusion adapter `CCG7...` | USTRY / USDC | 1.08170992267708 | 07:15 | Archived adapter; treat as last-known read only |
+| New YieldBlox oracle `CBWL56...` | USTRY / USDC | 1.08170992267708 | 07:15 | Live custom oracle; this pool has no USTRY reserve |
+
+The five latest on-chain Reflector DEX USTRY records were:
+- 07:15 — 1.08170992267708
+- 07:10 — 1.08170988096054
+- 07:05 — 1.08170990963448
+- 07:00 — 1.08170642401638
+- 06:55 — 1.08170651819367
+
+The newest two differ by approximately **0.00000386%**, far below the incident adapter's 10% threshold. This confirms that the current feed is calm; it does not validate the threshold as a manipulation defense.
+
+The Reflector Indexer's `/v1/oracle/latest` response still showed the 07:00 observation while the contract's own `last_timestamp` was 07:15. In this snapshot the indexer lagged the contract by 15 minutes despite its `stale=false` flag. Use direct contract reads for the freshest observation and treat the indexer's quality flag as relative to its indexed data, not proof it is the newest on-chain round.
+
+The newer custom oracle `CBWL56...` returned `None` for direct `lastprice` calls for XLM, EURC, and USDC; its `prices` and `resolution` exports return `NotImplemented` (contract error 100). USTRY and AQUA calls returned values. This is a **liveness / configuration candidate**, not a confirmed pool failure: the next check is its `price(asset, timestamp)` view and the contract's `Blocked` / circuit-breaker storage. The new YieldBlox pool has only about $668 TVL and $59 debt in this snapshot and does not list USTRY as a reserve.
 
 ### Oracle WASM and TTL inventory
 
