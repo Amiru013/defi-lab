@@ -66,7 +66,7 @@ A read-only `getProgramAccounts` query returned 101,646 obligation accounts for 
 
 The first depeg-model run exposed a validation bug: the script treated `maxLTV=0` as if liquidation LTV were also zero and failed to use reserve-specific elevation-group liquidation terms. This caused material reconciliation failures and invalidated many scenario rows. The model was corrected to use the official reserve-stats `elevationGroups` mapping for the obligation's group and debt reserve, and to retain `liqLTV` even when new borrowing is disabled by `maxLTV=0`. A rerun is in progress. **The previous scenario totals are superseded and must not be used as findings.**
 
-The final model will remain conditional: it revalues stored obligation positions under assumed stablecoin prices and is not a transaction-level liquidation simulation. The current snapshot shows that the overwhelming majority of stored obligation values are old; exact current health requires reserve refresh/repricing, cumulative borrow-rate accrual and the applicable collateral exchange rates. Until those are implemented or the protocol API supplies independently verifiable current obligation health, no modeled deficit should be represented as realizable bad debt.
+The final model will remain conditional: it revalues stored obligation positions under assumed stablecoin prices and is not a transaction-level liquidation simulation. The current snapshot shows that the overwhelming majority of stored obligation values are old; exact current health requires reserve refresh/repricing, cumulative borrow-rate accrual and the applicable collateral exchange rates. The small recent cohort showed no threshold crossing under the modeled 0.70–0.95 depegs, but no modeled deficit should be represented as realizable bad debt and the result must not be generalized to the entire market.
 
 ## Cross-market stablecoin floor exposure in the 53-market sample
 A secondary aggregation of the 306 reserve-stat rows identified stablecoin reserves whose price chain contains `CappedFloored`. This is a bounded sample of the 53 Kamino markets returned by the configuration API, not a full Solana-wide inventory.
@@ -105,7 +105,8 @@ These totals sum reserve rows across the 53-market sample. They are not a measur
 - KLend source, LastUpdate and oracle checks: https://github.com/Kamino-Finance/klend/tree/master/programs/klend/src/state
 - KLend program: `KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD`
 - Solana RPC used for obligation enumeration: https://api.mainnet-beta.solana.com
-- Run artifact: https://github.com/Amiru013/defi-lab/actions/runs/50541437577
+- Earlier run artifact: https://github.com/Amiru013/defi-lab/actions/runs/50541437577
+- Corrected slot-freshness run: https://github.com/Amiru013/defi-lab/actions/runs/50544504746
 - Artifact ID: `17331326887`
 - Key evidence files: `artifacts/solana/kamino_scope_entry_trees.csv`, `kamino_scope_reserve_traces.csv`, `kamino_scope_reserve_status.csv`, `kamino_reserve_full_stats.csv`, `kamino_obligations_snapshot.json`, `kamino_obligation_positions.csv`, `kamino_stablecoin_depeg_scenarios.csv`.
 
