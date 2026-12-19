@@ -1,7 +1,7 @@
 chain_id,chain_name,market_name,pool,status,error,rpc,provider,oracle,oracle_code_present,sentinel,fallback_oracle,base_currency,base_currency_unit,reserve_count,unique_feed_count,block_number,block_timestamp
 1,Ethereum,AaveV3Ethereum,0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2,failed,name 'signed' is not defined,https://ethereum-rpc.publicnode.com,,,,,,,,,,,
 1,Ethereum,AaveV3EthereumEtherFi,0x0aa97c284e98396202b6a04024f5e2c65026f3c0,failed,name 'signed' is not defined,https://ethereum-rpc.publicnode.com,,,,,,,,,,,
-1,Ethereum,AaveV3EthereumHorizon,0xae05cd22df81871bc7cc2a04becfb516bfe332c8,success,,https://ethereum-rpc.publicnode.com,0x5d39e06b825c1f2b80bf2756a73e28efaa128ba0,0x985bcfab7e0f4ef2606cc5b64fc1a16311880442,True,0x0000000000000000000000000000000000000000,0x0000000000000000000000000000000000000000,0x0000000000000000000000000000000000000000,100000000,13,13,26667392,1797719171
+1,Ethereum,AaveV3EthereumHorizon,0xae05cd22df81871bc7cc2a04becfb516bfe332c8,success,,https://ethereum-rpc.publicnode.com,0x5d39e06b825c1f2b80bf2756a73e28efaa128ba0,0x985bcfab7e0f4ef2606cc5b64fc1a16311880442,True,0x0000000000000000000000000000000000000000,0x0000000000000000000000000000000000000000,0x0000000000000000000000000000000000000000,100000000,13,13,26667485,1797720287
 1,Ethereum,AaveV3EthereumLido,0x4e033931ad43597d96d6bcc25c280717730b58b1,failed,name 'signed' is not defined,https://ethereum-rpc.publicnode.com,,,,,,,,,,,
 42161,Arbitrum One,AaveV3Arbitrum,0x794a61358d6845594f94dc1db02a252b5b4814ad,failed,name 'signed' is not defined,https://arb1.arbitrum.io/rpc,,,,,,,,,,,
 8453,Base,AaveV3Base,0xa238dd80c259a72e81d7e4664a9801593f98d1c5,failed,name 'signed' is not defined,https://base-rpc.publicnode.com,,,,,,,,,,,
