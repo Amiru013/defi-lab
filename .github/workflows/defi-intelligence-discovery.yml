@@ -1,5 +1,10 @@
 name: DeFi Intelligence cross-network discovery
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/discover_protocol_candidates.py"
+      - ".github/workflows/defi-intelligence-discovery.yml"
   workflow_dispatch:
   schedule:
     - cron: "37 4 * * *"
