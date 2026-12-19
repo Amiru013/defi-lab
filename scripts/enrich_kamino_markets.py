@@ -121,9 +121,14 @@ def main():
           "cap_aware_borrowable_usd_sum":sm("actual_available_liquidity_usd")})
 
     pair_rows=[]; multiply_rows=[]
-    sample=markets[:max(0,a.pair_sample)]
-    # Favor primary and curated markets when selecting the bounded pair-rule sample.
-    sample=sorted(markets,key=lambda m:(0 if m.get("isPrimary") else 1,0 if m.get("isCurated") else 1,m.get("name","")))[:max(0,a.pair_sample)]
+    def market_debt_usd(m):
+        keys=(metadata or {}).get(m.get("lendingMarket"),{}).get("reserves") or []
+        return sum((Decimal(str((stats or {}).get(k,{}).get("totalBorrowUsd") or "0")) for k in keys),Decimal("0"))
+    def market_cap_liquidity_usd(m):
+        keys=(metadata or {}).get(m.get("lendingMarket"),{}).get("reserves") or []
+        return sum((Decimal(str((stats or {}).get(k,{}).get("actualAvailableLiquidityUsd") or "0")) for k in keys),Decimal("0"))
+    # Pair-rule enrichment prioritizes economically material markets, not alphabetical names.
+    sample=sorted(markets,key=lambda m:(-market_debt_usd(m),-market_cap_liquidity_usd(m),0 if m.get("isPrimary") else 1,m.get("name","")))[:max(0,a.pair_sample)]
     for m in sample:
         market=m["lendingMarket"]
         body,errs=get_json(s,"/markets/collateral-reserves",{"market":market})
