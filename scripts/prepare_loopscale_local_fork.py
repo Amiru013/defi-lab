@@ -11,6 +11,7 @@ TOKENKEG="TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
 TOKEN2022="TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
 ATA_PROGRAM="ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
 SYSTEM_PROGRAM="11111111111111111111111111111111"
+B58="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 BORROWER="8VoaHhpL1UwaTVo5NzdS1R6MvrFmxFSpDTtvJjMaSd7a"
 LOAN="6CFE7Pxb2gJuETY65GYdaADPpaSak3Axow5kWQy6J4WT"
 STRATEGY="2ZyJ7uT1dsyxGkYjUTn1gbERuA692CM7ATkcFNGeUA9G"
@@ -32,6 +33,12 @@ def rpc(session,urls,method,params):
             return body.get("result"),url,errors
         except Exception as e:errors.append({"url":url,"method":method,"error":str(e)})
     raise RuntimeError(json.dumps(errors))
+
+def b58encode(raw):
+    n=int.from_bytes(raw,"big");out=""
+    while n:n,rem=divmod(n,58);out=B58[rem]+out
+    zeros=len(raw)-len(raw.lstrip(b"\\x00"))
+    return "1"*zeros+(out or ("" if zeros else "1"))
 
 def ata(owner,mint,token_program):
     pda,_=Pubkey.find_program_address(
@@ -81,7 +88,7 @@ def main():
                   "current_deployed_amount_raw":str(int.from_bytes(raw[196:204],"little")),
                   "outstanding_interest_amount_raw":str(int.from_bytes(raw[204:212],"little")),
                   "active_loan_count":int.from_bytes(raw[260:268],"little"),
-                  "market_information":str(Pubkey.from_bytes(raw[268:300])),
+                  "market_information":b58encode(raw[268:300]),
                   "collateral_map_row_for_asset_index_7":list(map(str,rows[7])),
                   "supported_duration_indices_for_asset_7":[j for j,v in enumerate(rows[7]) if v>0],
                   "supported_asset_indices_by_duration":{str(j):[i for i in range(200) if rows[i][j]>0] for j in range(5)}}
