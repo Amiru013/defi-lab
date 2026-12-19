@@ -84,6 +84,27 @@ def decode_account(address,value):
   "token_account_authority":b58encode(raw[32:64]) if is_token and len(raw)==165 else None,
   "token_account_amount_raw":str(int.from_bytes(raw[64:72],"little")) if is_token and len(raw)==165 else None,
   "token_account_state":raw[108] if is_token and len(raw)==165 else None}
+ if owner=="rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ" and len(raw)==134 and raw[:8]==bytes.fromhex("22f123639d7ef4cd"):
+  variant=raw[40];off=42 if variant==0 else 41 if variant==1 else 42
+  feed=raw[off:off+32].hex()
+  price=int.from_bytes(raw[off+32:off+40],"little",signed=True)
+  conf=int.from_bytes(raw[off+40:off+48],"little")
+  exponent=int.from_bytes(raw[off+48:off+52],"little",signed=True)
+  publish=int.from_bytes(raw[off+52:off+60],"little",signed=True)
+  prev=int.from_bytes(raw[off+60:off+68],"little",signed=True)
+  ema=int.from_bytes(raw[off+68:off+76],"little",signed=True)
+  ema_conf=int.from_bytes(raw[off+76:off+84],"little")
+  posted=int.from_bytes(raw[off+84:off+92],"little")
+  now_unix=int(datetime.now(timezone.utc).timestamp())
+  out.update({"pyth_price_update_discriminator_valid":True,"pyth_verification_variant":variant,
+   "pyth_verification_level":"partial" if variant==0 else "full" if variant==1 else "unknown",
+   "pyth_partial_num_signatures":raw[41] if variant==0 else None,"pyth_feed_id":feed,
+   "pyth_price_raw":str(price),"pyth_conf_raw":str(conf),"pyth_exponent":exponent,
+   "pyth_price":price*(10**exponent),"pyth_confidence":conf*(10**exponent),
+   "pyth_confidence_ratio_bps":(conf/abs(price)*10000) if price else None,
+   "pyth_publish_time":publish,"pyth_prev_publish_time":prev,"pyth_ema_price_raw":str(ema),
+   "pyth_ema_conf_raw":str(ema_conf),"pyth_posted_slot":posted,
+   "pyth_publish_age_seconds":max(0,now_unix-publish) if publish else None})
  if owner=="whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc" and len(raw)==653:
   out.update({"whirlpool_tick_spacing":int.from_bytes(raw[41:43],"little"),"whirlpool_fee_rate":int.from_bytes(raw[45:47],"little"),"whirlpool_protocol_fee_rate":int.from_bytes(raw[47:49],"little"),"whirlpool_liquidity_raw":str(int.from_bytes(raw[49:65],"little")),"whirlpool_sqrt_price_x64":str(int.from_bytes(raw[65:81],"little")),"whirlpool_tick_current_index":int.from_bytes(raw[81:85],"little",signed=True),"whirlpool_token_mint_a":b58encode(raw[101:133]),"whirlpool_token_vault_a":b58encode(raw[133:165]),"whirlpool_token_mint_b":b58encode(raw[181:213]),"whirlpool_token_vault_b":b58encode(raw[213:245])})
  return out
@@ -187,6 +208,8 @@ def main():
  write_csv("loopscale_whirlpool_details.csv",whirlpool_details)
  write_csv("loopscale_market_information_accounts.csv",market_info_rows)
  write_csv("loopscale_market_information_assets.csv",market_info_asset_rows)
+ pyth_updates=[{"address":k,**v} for k,v in decoded.items() if v.get("pyth_feed_id")]
+ write_csv("loopscale_pyth_price_updates.csv",pyth_updates)
  db=Path(a.db);db.parent.mkdir(parents=True,exist_ok=True);con=sqlite3.connect(db)
  con.executescript("""
  CREATE TABLE IF NOT EXISTS loopscale_asset_oracle_registry(role TEXT,asset TEXT,mint TEXT,oracle TEXT,retrieved_at TEXT,raw_json TEXT,PRIMARY KEY(role,asset,mint,oracle));
@@ -210,6 +233,9 @@ def main():
   "oracle_owner_program_counts":{owner:sum(1 for addr in {r["oracle"] for r in rows} if decoded[addr].get("owner")==owner) for owner in sorted({decoded[addr].get("owner") for addr in {r["oracle"] for r in rows} if decoded[addr].get("owner")})},
   "orca_whirlpool_accounts_decoded":sum(bool(decoded[addr].get("whirlpool_token_mint_a")) for addr in {r["oracle"] for r in rows}),
   "whirlpool_pool_details_rows":len(whirlpool_details),
+  "pyth_receiver_price_update_accounts_decoded":len(pyth_updates),
+  "pyth_verification_levels":{level:sum(1 for x in pyth_updates if x.get("pyth_verification_level")==level) for level in sorted({x.get("pyth_verification_level") for x in pyth_updates})},
+  "pyth_publish_age_seconds_max":max((x.get("pyth_publish_age_seconds") or 0 for x in pyth_updates),default=None),
   "market_information_accounts_decoded":len(market_info_rows),"market_information_asset_rows":len(market_info_asset_rows),
   "unique_market_asset_addresses":len({x["asset_identifier"] for x in market_info_asset_rows}),
   "unique_market_oracle_accounts":len({x["oracle_account"] for x in market_info_asset_rows if x.get("oracle_account")}),
