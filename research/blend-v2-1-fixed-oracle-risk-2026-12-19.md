@@ -54,7 +54,7 @@ The deployed oracle aggregator's published source `src/price_data.rs` shows that
 Consequences:
 - It is a **consecutive-round deviation check**, not a TWAP.
 - It is not a multi-feed median: the Fixed aggregator has only one configured source contract.
-- With XLM's 60% threshold, the largest accepted change is marginally below 60% because the comparison uses integer price units and floors `old_price * max_dev / 100`; an exactly rounded 60.00% move can be one raw unit over the limit.
+- With XLM's 60% threshold, the largest accepted change is marginally below 60% because the comparison uses integer price units and floors `old_price * max_dev / 100`; a nominal 60.00% move can round onto the limit or one raw unit beyond it, depending on the current raw price.
 - A series of smaller changes can pass round by round even when the cumulative move is much larger.
 - If the guard rejects a price, or no usable round exists within 900 seconds, the aggregator returns no price. Blend's V2 pool source calls `lastprice(...).unwrap_optimized()` in `Pool::load_price`, so a missing result can revert health/auction paths that need that asset's price. Both deployed executables were read directly from Soroban and matched byte-for-byte to official release assets in CI: the pool matches `pool_v2.0.0.wasm`, and the oracle aggregator matches `oracle-aggregator_v2.0.0.wasm`. See `data/fixed_v21_wasm_verification_2026-12-19.csv`.
 
@@ -137,7 +137,7 @@ The largest USDC borrower remains highly overcollateralized. The smaller account
 
 At -15%, two accounts become liquidatable in the static model, although gross collateral still exceeds debt. At -40%, 13 accounts fall below HF 1 and two become gross-underwater. At the maximum accepted near-60% downward boundary, 15 accounts fall below HF 1 and 13 have a combined gross collateral deficit of approximately **$11.46K**.
 
-The exact accepted integer boundary at this snapshot is **-59.999999999998344%** downward and **+59.999999999998344%** upward. A mathematically exact -60.00% or +60.00% move rounds one raw price unit beyond the floored threshold and is rejected; one raw unit inside the boundary is accepted. A -60.01% move is also rejected.
+The exact accepted integer boundary at this snapshot is **-59.999999999998344%** downward and **+59.999999999998344%** upward. For this snapshot, the nominal -60.00% and +60.00% changes round exactly onto the allowed integer boundary and pass. One raw unit beyond either boundary (about ±60.0000000000066%) is rejected. The effective maximum accepted percentage remains marginally below 60% because the threshold is floored. A -60.01% move is also rejected.
 
 These are deterministic price-shock calculations with other prices and balances held constant. They are **not** evidence that an attacker can cause the Reflector CEX median to move by these amounts. The 27-account liability reconciliation is complete for the three reserves at this ledger; it does not prove that the pool census or other V2.1 factory pools are complete.
 
@@ -145,7 +145,7 @@ Full per-account calculations are in `data/fixed_v21_all_borrowers_2026-12-19.cs
 
 ### Guard-boundary model results
 
-The deterministic local model uses the latest exact fixed-point borrower thresholds. The most sensitive XLM-linked account reaches HF 1 after about a **6.45% XLM decline**, which is accepted by the 60% guard. The maximum accepted integer boundary is just under 60% in either direction; a theoretical 60.00% move rounds one raw unit above the floored limit and is rejected. Ten consecutive 10% declines all pass and compound to a 65.13% cumulative fall, confirming there is no cumulative drift limit. At 901 seconds, a price is too old for the 900-second max age. These are source-derived logic tests, not evidence that an attacker can force Reflector CEX to publish those prices. Scenario outputs are in `data/fixed_v21_guard_scenarios_2026-12-19.csv`.
+The deterministic local model uses the latest exact fixed-point borrower thresholds. The most sensitive XLM-linked account reaches HF 1 after about a **6.45% XLM decline**, which is accepted by the 60% guard. The maximum accepted integer boundary is just under 60% in either direction. In this snapshot, nominal 60.00% changes round onto that boundary and pass; one raw price unit beyond it is rejected. The result depends on the raw price's remainder when divided by 100. Ten consecutive 10% declines all pass and compound to a 65.13% cumulative fall, confirming there is no cumulative drift limit. At 901 seconds, a price is too old for the 900-second max age. These are source-derived logic tests, not evidence that an attacker can force Reflector CEX to publish those prices. Scenario outputs are in `data/fixed_v21_guard_scenarios_2026-12-19.csv`.
 
 ## 5. Backstop coverage and withdrawal pressure
 
