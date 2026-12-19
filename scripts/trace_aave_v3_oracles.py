@@ -148,15 +148,26 @@ def main():
                   ("eth_call",[{"to":source,"data":call_data("ACL_MANAGER()")},rpc.block_tag]),
                   ("eth_call",[{"to":source,"data":call_data("RATIO_PROVIDER()")},rpc.block_tag]),
                   ("eth_call",[{"to":source,"data":call_data("BASE_TO_USD_AGGREGATOR()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("getRatio()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("getSnapshotRatio()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("getSnapshotTimestamp()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("getMaxYearlyGrowthRatePercent()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("getMaxRatioGrowthPerSecond()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("MINIMUM_SNAPSHOT_DELAY()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("RATIO_DECIMALS()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("DECIMALS()")},rpc.block_tag]),
                 ]
             fvals=rpc.batch(feed_calls) if feed_calls else []
             for j,source in enumerate(unique):
-                chunk=fvals[j*14:j*14+14]
+                chunk=fvals[j*22:j*22+22]
                 code=chunk[0].get("result"); dec=chunk[1].get("result"); desc=chunk[2].get("result")
                 la=chunk[3].get("result"); rd=chunk[4].get("result")
                 maxdev=chunk[5].get("result"); latest_id=chunk[6].get("result"); version=chunk[7].get("result")
                 asset_agg=chunk[8].get("result"); price_cap=chunk[9].get("result"); is_capped=chunk[10].get("result")
                 acl_manager=chunk[11].get("result"); ratio_provider=chunk[12].get("result"); base_agg=chunk[13].get("result")
+                ratio=chunk[14].get("result"); snapshot_ratio=chunk[15].get("result"); snapshot_ts=chunk[16].get("result")
+                max_growth=chunk[17].get("result"); max_growth_per_sec=chunk[18].get("result")
+                min_snapshot_delay=chunk[19].get("result"); ratio_decimals=chunk[20].get("result"); adapter_decimals=chunk[21].get("result")
                 latest_answer=None
                 if la and len(la)>=66:
                     latest_answer=decode_word(la)
@@ -176,6 +187,14 @@ def main():
                       "acl_manager":decode_addr(acl_manager) if acl_manager and len(acl_manager)>=66 else None,
                       "ratio_provider":decode_addr(ratio_provider) if ratio_provider and len(ratio_provider)>=66 else None,
                       "base_to_usd_aggregator":decode_addr(base_agg) if base_agg and len(base_agg)>=66 else None,
+                      "current_ratio":signed(decode_word(ratio)) if ratio and len(ratio)>=66 else None,
+                      "snapshot_ratio":decode_word(snapshot_ratio) if snapshot_ratio and len(snapshot_ratio)>=66 else None,
+                      "snapshot_timestamp":decode_word(snapshot_ts) if snapshot_ts and len(snapshot_ts)>=66 else None,
+                      "max_yearly_growth_percent":decode_word(max_growth) if max_growth and len(max_growth)>=66 else None,
+                      "max_ratio_growth_per_second":decode_word(max_growth_per_sec) if max_growth_per_sec and len(max_growth_per_sec)>=66 else None,
+                      "minimum_snapshot_delay":decode_word(min_snapshot_delay) if min_snapshot_delay and len(min_snapshot_delay)>=66 else None,
+                      "ratio_decimals":decode_word(ratio_decimals) if ratio_decimals and len(ratio_decimals)>=66 else None,
+                      "adapter_decimals":decode_word(adapter_decimals) if adapter_decimals and len(adapter_decimals)>=66 else None,
                       "round_id":None,"answer":None,"started_at":None,"updated_at":None,
                       "answered_in_round":None,"round_complete":None,"age_seconds":None,
                       "latest_round_data_error":chunk[4].get("error")}
@@ -229,7 +248,11 @@ def main():
                   "price_cap_raw":feed.get("price_cap_raw"),"is_capped":feed.get("is_capped"),
                   "acl_manager":feed.get("acl_manager"),"ratio_provider":feed.get("ratio_provider"),
                   "base_to_usd_aggregator":feed.get("base_to_usd_aggregator"),
-                  "is_authorized_asset_on_source":is_authorized_asset,
+                  "current_ratio":feed.get("current_ratio"),"snapshot_ratio":feed.get("snapshot_ratio"),
+                  "snapshot_timestamp":feed.get("snapshot_timestamp"),"max_yearly_growth_percent":feed.get("max_yearly_growth_percent"),
+                  "max_ratio_growth_per_second":feed.get("max_ratio_growth_per_second"),
+                  "minimum_snapshot_delay":feed.get("minimum_snapshot_delay"),"ratio_decimals":feed.get("ratio_decimals"),
+                  "adapter_decimals":feed.get("adapter_decimals"),"is_authorized_asset_on_source":is_authorized_asset,
                   "round_id":feed.get("round_id"),
                   "answer":feed.get("answer"),"started_at":feed.get("started_at"),"updated_at":feed.get("updated_at"),
                   "answered_in_round":feed.get("answered_in_round"),"round_complete":feed.get("round_complete"),
@@ -269,14 +292,21 @@ def main():
               ("eth_call",[{"to":addr,"data":call_data("latestAnswer()")},rpc.block_tag]),
               ("eth_call",[{"to":addr,"data":call_data("latestRoundData()")},rpc.block_tag]),
               ("eth_call",[{"to":addr,"data":call_data("aggregator()")},rpc.block_tag]),
+              ("eth_call",[{"to":addr,"data":call_data("rsETHPrice()")},rpc.block_tag]),
+              ("eth_call",[{"to":addr,"data":call_data("getRate()")},rpc.block_tag]),
+              ("eth_call",[{"to":addr,"data":call_data("convertToAssets(uint256)",f"{10**18:064x}")},rpc.block_tag]),
+              ("eth_call",[{"to":addr,"data":call_data("totalAssets()")},rpc.block_tag]),
+              ("eth_call",[{"to":addr,"data":call_data("totalSupply()")},rpc.block_tag]),
             ]
         try:
             values=rpc.batch(calls) if calls else []
             block=rpc.request("eth_getBlockByNumber",[rpc.block_tag,False])
             block_ts=int(block["timestamp"],16)
             for i,addr in enumerate(addresses):
-                chunk=values[i*6:i*6+6]
-                code,dec,desc,la,rd,agg=[v.get("result") for v in chunk]
+                chunk=values[i*11:i*11+11]
+                code,dec,desc,la,rd,agg=[v.get("result") for v in chunk[:6]]
+                rseth=chunk[6].get("result"); get_rate=chunk[7].get("result")
+                convert_assets=chunk[8].get("result"); total_assets=chunk[9].get("result"); total_supply=chunk[10].get("result")
                 latest_answer=None
                 if la and len(la)>=66:
                     latest_answer=decode_word(la)
@@ -296,7 +326,13 @@ def main():
                   "decimals":int(dec,16) if dec and len(dec)>=66 else None,
                   "description":decode_string(desc) if desc else None,"latest_answer":latest_answer,
                   "latest_answer_error":chunk[3].get("error"),"round_data_error":chunk[4].get("error"),
-                  "aggregator_address":aggregator,**round_data,"block_number":block_num,"block_timestamp":block_ts,
+                  "aggregator_address":aggregator,
+                  "rseth_price":signed(decode_word(rseth)) if rseth and len(rseth)>=66 else None,
+                  "get_rate":signed(decode_word(get_rate)) if get_rate and len(get_rate)>=66 else None,
+                  "convert_to_assets_1e18":decode_word(convert_assets) if convert_assets and len(convert_assets)>=66 else None,
+                  "total_assets_raw":decode_word(total_assets) if total_assets and len(total_assets)>=66 else None,
+                  "total_supply_raw":decode_word(total_supply) if total_supply and len(total_supply)>=66 else None,
+                  **round_data,"block_number":block_num,"block_timestamp":block_ts,
                   "parents":json.dumps(parents[(cid,block_num,addr)],separators=(",",":")),"rpc":rpc.url,"retrieved_at":now()})
         except Exception as e:
             failures.append({"source":"aave_underlying_feed_trace","chain_id":cid,"error":str(e),"rpc_failures":rpc.failures})
