@@ -19,7 +19,22 @@ CHAINS = {
 }
 HEADERS = {"User-Agent": "defi-lab-readonly-research/1.0", "Accept": "application/json"}
 SAMPLE_PER_CHAIN = 15
-PRIORITY_MARKETS = {\n  1: [\n    "0x26b178d49895f80ca3c39b2745efc4cd9adcddfcc73dae93e531e86977ec4d96",\n    "0x90ef0c5a0dc7c4de4ad4585002d44e9d411d212d2f6258e94948beecf8b4c0d5",\n    "0xc9629945524f3fde56c7e8854a6c3d48e76b9d97236abbe73c750fcc7aeb8501",\n    "0x2a0b893471c785a1f0fda00df7fca578b703eef7ae7186d2429c2824b5212467",\n    "0xaf2e077047775d7cac1f270bba9cb4c6286114b5000d4d647a1b577c7e28d41b",\n    "0xe3df58f9d3011b7481ff36b939fa5f8da642f34ea5792d25d3958dbf1efa26d7",\n    "0x002278ea242ec722813b4fe3c8eeaa07dbc331c731cc0b4248a1bf0771f933ea"\n  ],\n  8453: [\n    "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",\n    "0x2e26ecfe44dd56f2e6b0257e421e69474e838397b7194e2c934195c6d975af62",\n    "0x6b18063dad27c7493f47350f7c066f430e004feb78d00e9b1d46d6b5098fee92"\n  ]\n}  # Buff Phase 39 top-risk Morpho market IDs
+PRIORITY_MARKETS = {
+    1: [
+        "0x26b178d49895f80ca3c39b2745efc4cd9adcddfcc73dae93e531e86977ec4d96",
+        "0x90ef0c5a0dc7c4de4ad4585002d44e9d411d212d2f6258e94948beecf8b4c0d5",
+        "0xc9629945524f3fde56c7e8854a6c3d48e76b9d97236abbe73c750fcc7aeb8501",
+        "0x2a0b893471c785a1f0fda00df7fca578b703eef7ae7186d2429c2824b5212467",
+        "0xaf2e077047775d7cac1f270bba9cb4c6286114b5000d4d647a1b577c7e28d41b",
+        "0xe3df58f9d3011b7481ff36b939fa5f8da642f34ea5792d25d3958dbf1efa26d7",
+        "0x002278ea242ec722813b4fe3c8eeaa07dbc331c731cc0b4248a1bf0771f933ea"
+    ],
+    8453: [
+        "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+        "0x2e26ecfe44dd56f2e6b0257e421e69474e838397b7194e2c934195c6d975af62",
+        "0x6b18063dad27c7493f47350f7c066f430e004feb78d00e9b1d46d6b5098fee92"
+    ]
+}  # Buff Phase 39 top-risk Morpho market IDs
 
 def now():
     return datetime.now(timezone.utc).isoformat()
