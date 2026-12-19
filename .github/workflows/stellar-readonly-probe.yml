@@ -1,4 +1,4 @@
-name: Stellar read-only market probe
+name: Stellar read-only market and Blend pool probes
 
 on:
   workflow_dispatch:
@@ -39,5 +39,25 @@ jobs:
         with:
           name: stellar-horizon-probe
           path: stellar-probe.json
+          if-no-files-found: error
+          retention-days: 30
+
+  blend-pool-snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependency
+        run: python -m pip install requests
+      - name: Collect public Blend pool snapshots (read-only)
+        run: python scripts/blend_pool_snapshot.py --out-dir artifacts/blend-pool-snapshot
+      - name: Upload Blend snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: blend-pool-snapshot
+          path: artifacts/blend-pool-snapshot/
           if-no-files-found: error
           retention-days: 30
