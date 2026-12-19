@@ -1,7 +1,7 @@
-as_of_ledger,price_timestamp_utc,shock_asset,shock_pct,borrower_count,direct_positions_read,health_factor_below_1,gross_collateral_deficit_accounts,total_gross_collateral_deficit_usd,notes
-66076357,2026-12-19T09:35:00Z,XLM,-15,27,27,2,0,0,Two borrowers become liquidatable in static model; no gross collateral deficit
-66076357,2026-12-19T09:35:00Z,XLM,-40,27,27,13,2,90.15,Thirteen borrowers below HF 1; two gross deficits
-66076357,2026-12-19T09:35:00Z,XLM,-59.999999999995,27,27,15,13,11580.12,Fifteen borrowers below HF 1; thirteen gross deficits; price move is within the 60 percent per-round max_dev boundary
-66076357,2026-12-19T09:35:00Z,XLM,15,27,27,1,0,0,One XLM-liability borrower becomes liquidatable
-66076357,2026-12-19T09:35:00Z,XLM,40,27,27,1,0,0,One XLM-liability borrower becomes liquidatable
-66076357,2026-12-19T09:35:00Z,XLM,59.999999999995,27,27,2,1,0.27,Two borrowers below HF 1; one small gross deficit
+as_of_ledger,price_timestamp_utc,scenario,xlm_price_raw,xlm_shock_pct,borrower_count,health_factor_below_1,gross_collateral_deficit_accounts,total_gross_collateral_deficit_usd,max_dev_pct,max_age_seconds
+66076562,2026-12-19T09:55:00+00:00,minus_15_pct,10285038647676,-14.999999999999,27,2,0,0.0,60,900
+66076562,2026-12-19T09:55:00+00:00,minus_40_pct,7260027210124,-39.999999999992,27,13,2,161.925232,60,900
+66076562,2026-12-19T09:55:00+00:00,max_accepted_down_boundary,4840018140083,-59.999999999998,27,15,13,11455.874532,60,900
+66076562,2026-12-19T09:55:00+00:00,plus_15_pct,13915005252738,14.999999999993,27,1,0,0.0,60,900
+66076562,2026-12-19T09:55:00+00:00,plus_40_pct,16940063522317,39.999999999991,27,1,0,0.0,60,900
+66076562,2026-12-19T09:55:00+00:00,max_accepted_up_boundary,19360072560331,59.999999999998,27,2,1,0.320707,60,900
