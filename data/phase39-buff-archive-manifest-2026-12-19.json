@@ -1,0 +1,86 @@
+{
+  "research_snapshot": "Phase 39 — 2026-12-19",
+  "source_archives": [
+    {
+      "filename": "DeFi_Intelligence_Oracle_Risk_Research_2026_12_19_part1_reports.zip",
+      "sha256": "1a8079b48fa7cb807ea86449f2de01230b9f3f5e545a4be648fad8e6aca7ca2c",
+      "file_count": 59,
+      "uncompressed_bytes": 72166402,
+      "contains": [
+        "reports",
+        "database",
+        "analysis",
+        "discovery",
+        "monitoring",
+        "logs",
+        "README.md",
+        "FILE_MANIFEST.txt",
+        "SHA256SUMS.txt"
+      ]
+    },
+    {
+      "filename": "DeFi_Intelligence_Oracle_Risk_Research_2026_12_19_part2_source_code.zip",
+      "sha256": "2d02ceb4b85e0a96584785b52defe93c8534f02b1b572cdabf4d51208b4933a6",
+      "file_count": 2426,
+      "uncompressed_bytes": 40560032,
+      "contains": [
+        "Python analysis scripts",
+        "Solidity source and Sourcify files",
+        "Foundry fork tests"
+      ]
+    }
+  ],
+  "database": {
+    "file": "database/defi_intelligence.sqlite",
+    "bytes": 25657344,
+    "tables": {
+      "protocols": 503,
+      "discovery_candidates": 1850,
+      "markets": 8905,
+      "market_collaterals": 145,
+      "oracle_dependencies": 8905,
+      "oracle_nodes": 446,
+      "liquidity_snapshots": 8905,
+      "historical_changes": 559,
+      "source_health": 0
+    }
+  },
+  "market_coverage": {
+    "networks": [
+      "Ethereum",
+      "Arbitrum",
+      "Base",
+      "Optimism",
+      "BNB Chain",
+      "Polygon",
+      "Solana"
+    ],
+    "unique_protocols": 503,
+    "network_listings": 836,
+    "market_records": 8905,
+    "verified_records": 8892,
+    "onchain_verified": 417,
+    "official_api_verified": 8475,
+    "unverified_records": 13,
+    "active_markets": 3708,
+    "economic_outliers_retained_but_excluded_from_totals": 16,
+    "economic_supply_usd_ex_outliers": 38531425604.9,
+    "economic_borrow_usd_ex_outliers": 20669280283.09,
+    "available_liquidity_usd_ex_outliers": 17553813480.96
+  },
+  "oracle_dependency_reconciliation": {
+    "pre_round2_reported_count": 443,
+    "final_sqlite_and_coverage_csv_count": 607,
+    "incomplete_count": 8285,
+    "verified_market_denominator": 8892,
+    "complete_share_pct": 6.83,
+    "source_of_truth": "SQLite oracle_dependency_complete and reports/coverage_report.csv ALL row",
+    "note": "The opening prose in final_report.md and executive_summary.md is stale; Round-2 update and structured data agree on 607."
+  },
+  "fork_validation": {
+    "local_fork_tests_passed": "11/11",
+    "mainnet_writes": 0,
+    "interpretation": "Local fork mechanics only; not proof of production feed manipulability or exploitability."
+  },
+  "repository_note": "Original ZIP binaries are not included in this commit; archive hashes and structured research intake are recorded."
+}
