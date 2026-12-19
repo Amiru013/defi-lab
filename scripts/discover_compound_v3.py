@@ -123,9 +123,9 @@ def main():
     def feed_read(feed,role,asset=None,idx=None):
      sigs=["decimals()","description()","latestAnswer()","latestRoundData()","aggregator()",
        "priceFeedA()","priceFeedB()","underlyingPriceFeed()","constantPrice()","priceFeedScale()","combinedScale()"]
-     calls=[("eth_getCode",[feed,"latest"])]
-     calls += [("eth_call",[{"to":feed,"data":data(sig)},"latest"]) for sig in sigs]
-     calls += [("eth_call",[{"to":comet,"data":data("getPrice(address)",addrword(feed))},"latest"])]
+     calls=[("eth_getCode",[feed,rpc.block_tag])]
+     calls += [("eth_call",[{"to":feed,"data":data(sig)},rpc.block_tag]) for sig in sigs]
+     calls += [("eth_call",[{"to":comet,"data":data("getPrice(address)",addrword(feed))},rpc.block_tag])]
      res=rpc.batch(calls);fcode=res[0].get("result")
      dec=desc=la=rd=agg=feed_a=feed_b=underlying=None
      cap=scale=combined=const_price=None;err=[]
