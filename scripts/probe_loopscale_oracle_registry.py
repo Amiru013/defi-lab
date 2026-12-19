@@ -8,6 +8,9 @@ import requests
 
 DOC_URL="https://raw.githubusercontent.com/LoopscaleLabs/legacy-docs/18e13425320bbf57f00bd76ec341b3ec7f43729f/docs/concepts/loopscale/asset-parameters.md"
 RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"]
+LOOPSCALE_PROGRAM="1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78"
+MARKET_INFO_CANDIDATES=["Go6kfCbT9f1R1MFSfbh9uYviWE4TAG9MFrTWot8s7rCB","6TBbDMm1uoVbxVrcs8bWnmoyuks4wzHNyQqX3GaEFcgB"]
+BEAM_PRICE_CANDIDATES=["E22Z2nKBdA3RpJhM8G2mB35zFA95Qdbs3WGbMNxFhmuH"]
 TOKEN_PROGRAMS={"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA":"spl-token",
  "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb":"token-2022"}
 ORACLE_PROGRAMS={"rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ":"pyth-receiver","FsJ3A3u2vn5cTVofAjvy6y5kwABJAqYWpe4975bi2epH":"pyth-legacy","SW1TCH7qEPTdLsDHRgPuMQjbQxKdH2aBStViMFnt64f":"switchboard-v2","SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY":"sanctum-single-validator","SPMBzsVUuoHA4Jm6KunbsotaahvVikZs1JyTW6iJvbn":"sanctum","SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy":"spl-stake-pool","24Uqj9JCLxUeoC3hGfh5W3s9FM9uCHDS2SG3LYwBpyTi":"meteora-vault","whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc":"orca-whirlpool"}
@@ -84,6 +87,40 @@ def main():
  addresses=sorted({x["oracle"] for x in rows}|{x["mint"] for x in rows})
  rpc=RPC();values=rpc.multiple(addresses)
  decoded={k:decode_account(k,v) for k,v in values.items()}
+ market_info_accounts={};market_info_failures=[]
+ try:
+  discovered=rpc.call("getProgramAccounts",[LOOPSCALE_PROGRAM,{"encoding":"base64","commitment":"finalized","filters":[{"dataSize":25777},{"memcmp":{"offset":0,"bytes":"ZYucWUDnGKv"}}]}])
+  for item in discovered:market_info_accounts[item["pubkey"]]=item["account"]
+ except Exception as e:market_info_failures.append({"source":"getProgramAccounts_market_information","error":str(e)})
+ for address in MARKET_INFO_CANDIDATES:
+  if address not in market_info_accounts:
+   try:market_info_accounts[address]=rpc.call("getAccountInfo",[address,{"encoding":"base64","commitment":"finalized"}]).get("value")
+   except Exception as e:market_info_failures.append({"source":"getAccountInfo_market_information","address":address,"error":str(e)})
+ for address in BEAM_PRICE_CANDIDATES:
+  if address not in decoded:
+   try:decoded[address]=decode_account(address,rpc.call("getAccountInfo",[address,{"encoding":"base64","commitment":"finalized"}]).get("value"))
+   except Exception as e:market_info_failures.append({"source":"getAccountInfo_beam_price","address":address,"error":str(e)})
+ market_info_rows=[];market_info_asset_rows=[]
+ for address,value in market_info_accounts.items():
+  if value is None:market_info_failures.append({"source":"market_info_decode","address":address,"error":"account_not_found"});continue
+  raw=base64.b64decode(value["data"][0]) if value.get("data") else b""
+  if len(raw)!=25777 or raw[:8]!=bytes([194,154,190,99,64,111,37,205]):
+   market_info_failures.append({"source":"market_info_decode","address":address,"error":"size_or_discriminator_mismatch","data_length":len(raw)});continue
+  authority=b58encode(raw[8:40]);delegate=b58encode(raw[40:72]);principal=b58encode(raw[72:104])
+  market_info_rows.append({"market_information":address,"owner":value.get("owner"),"authority":authority,"delegate":delegate,
+   "principal_mint":principal,"account_data_length":len(raw),"version":raw[25776],"retrieved_at":now()})
+  for idx in range(200):
+   off=104+idx*128;asset=b58encode(raw[off:off+32])
+   if asset=="11111111111111111111111111111111":continue
+   quote=b58encode(raw[off+32:off+64]);oracle=b58encode(raw[off+64:off+96])
+   market_info_asset_rows.append({"market_information":address,"asset_index":idx,"asset_identifier":asset,
+    "quote_mint":None if quote=="11111111111111111111111111111111" else quote,
+    "oracle_account":None if oracle=="11111111111111111111111111111111" else oracle,
+    "oracle_type":raw[off+96],"max_uncertainty_raw":int.from_bytes(raw[off+97:off+101],"little"),
+    "max_age_raw":int.from_bytes(raw[off+101:off+103],"little"),"decimals":raw[off+103],
+    "ltv_raw":int.from_bytes(raw[off+104:off+108],"little"),
+    "liquidation_threshold_raw":int.from_bytes(raw[off+108:off+112],"little"),
+    "collateral_caps_hex":raw[off+112:off+128].hex(),"retrieved_at":now()})
  whirlpools=[v for v in decoded.values() if v.get("owner_type")=="orca-whirlpool" and v.get("whirlpool_token_mint_a")]
  extra_mints=sorted({v[k] for v in whirlpools for k in ("whirlpool_token_mint_a","whirlpool_token_mint_b")})
  extra_values=rpc.multiple(extra_mints) if extra_mints else {}
@@ -128,6 +165,8 @@ def main():
  account_rows=[{"address":k,**v} for k,v in decoded.items()]
  write_csv("loopscale_account_probes.csv",account_rows)
  write_csv("loopscale_whirlpool_details.csv",whirlpool_details)
+ write_csv("loopscale_market_information_accounts.csv",market_info_rows)
+ write_csv("loopscale_market_information_assets.csv",market_info_asset_rows)
  db=Path(a.db);db.parent.mkdir(parents=True,exist_ok=True);con=sqlite3.connect(db)
  con.executescript("""
  CREATE TABLE IF NOT EXISTS loopscale_asset_oracle_registry(role TEXT,asset TEXT,mint TEXT,oracle TEXT,retrieved_at TEXT,raw_json TEXT,PRIMARY KEY(role,asset,mint,oracle));
@@ -147,6 +186,8 @@ def main():
   "oracle_owner_program_counts":{owner:sum(1 for addr in {r["oracle"] for r in rows} if decoded[addr].get("owner")==owner) for owner in sorted({decoded[addr].get("owner") for addr in {r["oracle"] for r in rows} if decoded[addr].get("owner")})},
   "orca_whirlpool_accounts_decoded":sum(bool(decoded[addr].get("whirlpool_token_mint_a")) for addr in {r["oracle"] for r in rows}),
   "whirlpool_pool_details_rows":len(whirlpool_details),
+  "market_information_accounts_decoded":len(market_info_rows),"market_information_asset_rows":len(market_info_asset_rows),
+  "market_information_discovery_failures":market_info_failures,
   "rpc":rpc.url,"rpc_failures":rpc.failures,
   "limitations":"This is a read-only parse of the public Loopscale asset-parameter documentation and Solana account-owner/layout probe. It does not decode Pyth/Switchboard/BEAM price payloads, establish that every documented asset remains active, or prove that the listed oracle is the live oracle for every loan. Treat documentation as a published configuration list pending current market/account binding."}
  (out/"loopscale_oracle_registry_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
