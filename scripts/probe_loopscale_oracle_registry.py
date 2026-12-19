@@ -176,6 +176,8 @@ def main():
  loan_accounts={};loan_scan_failures=[]
  try:
   found_loans=rpc.call("getProgramAccounts",[LOOPSCALE_PROGRAM,{"encoding":"base64","commitment":"finalized","filters":[{"memcmp":{"offset":0,"bytes":"4URf4twWraU"}}]}])
+  if not found_loans:
+   found_loans=rpc.call("getProgramAccounts",[LOOPSCALE_PROGRAM,{"encoding":"base64","commitment":"finalized","filters":[{"dataSize":1658}]}])
   for item in found_loans:loan_accounts[item["pubkey"]]=item["account"]
  except Exception as e:loan_scan_failures.append({"source":"getProgramAccounts_loans","error":str(e)})
  for address in LOAN_CANDIDATES:
