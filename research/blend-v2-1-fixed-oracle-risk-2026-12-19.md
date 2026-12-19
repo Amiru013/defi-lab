@@ -87,6 +87,19 @@ At the earlier 08:55 UTC cross-check, independent public price observations were
 
 These cross-checks reduce concern about a current pricing anomaly. They do not prove the feed cannot be manipulated during a future market event. Full observations are in `data/fixed_v21_price_crosscheck_2026-12-19.csv`.
 
+### Ordinary-attacker feasibility interpretation
+
+The CEX design materially changes the attack model:
+- A single outlier among five default exchanges is normally removed by the median/outlier logic.
+- Three of five provider VWAPs agreeing on a shifted price can move the median. Each provider VWAP receives one vote; the final median is not weighted by that provider's total market volume.
+- The node cluster's majority agreement protects against one node reporting fabricated trade data, but it does not protect against a real price move or bad market data that all nodes independently retrieve from an exchange.
+- If the provider set degrades, there is no minimum source-count requirement. One surviving provider is accepted; two divergent providers can produce the midpoint edge case described above.
+- The actual provider override list and live node binaries are not public on-chain, so the five-provider default is not proof of the live set.
+
+A current market-size cross-check places XLM at roughly a $4.3B market capitalization and about $146.6M in reported 24-hour volume on Binance's public price page (19 Dec 2026). This is only broad market context, not a five-minute depth measurement. A 12.81% shift in the Reflector CEX median would require a substantial synchronized move across the effective provider set, unless the source set had degraded. That is not equivalent to a cheap Stellar DEX flash-loan manipulation. The more relevant unresolved risk is **provider-quorum degradation or correlated CEX price dislocation**, not direct manipulation of a Stellar AMM.
+
+Market context source: https://www.binance.com/en/price/stellar
+
 Reflector sources:
 - https://github.com/reflector-network/reflector-contract
 - https://github.com/reflector-network/reflector-node/tree/v0.13.2
