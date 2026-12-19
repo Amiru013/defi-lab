@@ -49,7 +49,7 @@ def main():
             "shock_pct": shock_pct,
             "accepted": ok,
             "reason": reason,
-            "health_factor_context": f"The {hf1_down:.4f}% shock is the sampled third borrower's static HF=1 threshold; this is not a manipulation feasibility claim.",
+            "health_factor_context": f"The {hf1_down:.4f}% shock is the most sensitive sampled borrower's static HF=1 threshold; this is not a manipulation feasibility claim.",
         })
 
     max_deviation_raw = current_raw * int(max_dev) // 100
