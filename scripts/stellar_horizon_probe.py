@@ -209,8 +209,7 @@ def liquidity_pool_details(trades_payload: dict) -> dict:
     details = {}
     for pool_id in sorted(pool_ids):
         try:
-            payload, source, errors = get_json("/liquidity_pools/" + pool_id, {})
-            details[pool_id] = {"data": payload, "source": source, "errors": errors}
+            details[pool_id] = get_json("/liquidity_pools/" + pool_id, {})
         except requests.RequestException as exc:
             details[pool_id] = {"error": request_error(exc)}
     return details
