@@ -10,6 +10,7 @@ on:
       - "scripts/discover_aave_v3_markets.py"
       - "scripts/discover_solana_lending_candidates.py"
       - "scripts/verify_aave_v3_markets_onchain.py"
+      - "scripts/trace_aave_v3_oracles.py"
       - "scripts/verify_kamino_markets_onchain.py"
       - "scripts/enrich_kamino_markets.py"
       - "scripts/trace_kamino_scope_oracles.py"
@@ -40,7 +41,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install free-source client
-        run: python -m pip install requests
+        run: python -m pip install requests pycryptodome
       - name: Restore prior SQLite checkpoint from Actions artifact
         continue-on-error: true
         env:
@@ -71,6 +72,9 @@ jobs:
       - name: Verify Aave Pool deployments and reserve lists through public RPC
         continue-on-error: true
         run: python scripts/verify_aave_v3_markets_onchain.py --db database/defi_intelligence.sqlite --market-csv artifacts/aave/aave_v3_markets.csv --reserve-csv artifacts/aave/aave_v3_reserves.csv --out-dir artifacts/aave
+      - name: Trace Aave V3 Pool to price oracle, asset sources, fallbacks and feed rounds
+        continue-on-error: true
+        run: python scripts/trace_aave_v3_oracles.py --db database/defi_intelligence.sqlite --market-csv artifacts/aave/aave_v3_markets.csv --reserve-csv artifacts/aave/aave_v3_reserves.csv --out-dir artifacts/aave
       - name: Run read-only Solana lending candidate discovery (Kamino, Save, Project 0)
         continue-on-error: true
         run: python scripts/discover_solana_lending_candidates.py --db database/defi_intelligence.sqlite --out-dir artifacts/solana
@@ -94,6 +98,7 @@ jobs:
           cp artifacts/morpho/morpho_discovery_run.json reports/latest_morpho_discovery_run.json 2>/dev/null || true
           cp artifacts/aave/aave_v3_discovery_run.json reports/latest_aave_v3_discovery_run.json 2>/dev/null || true
           cp artifacts/aave/aave_onchain_verification_run.json reports/latest_aave_onchain_verification_run.json 2>/dev/null || true
+          cp artifacts/aave/aave_oracle_trace_run.json reports/latest_aave_oracle_trace_run.json 2>/dev/null || true
           cp artifacts/solana/solana_discovery_run.json reports/latest_solana_discovery_run.json 2>/dev/null || true
           cp artifacts/solana/kamino_onchain_verification_run.json reports/latest_kamino_onchain_verification_run.json 2>/dev/null || true
           cp artifacts/solana/kamino_full_enrichment_run.json reports/latest_kamino_full_enrichment_run.json 2>/dev/null || true
