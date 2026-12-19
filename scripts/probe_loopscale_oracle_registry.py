@@ -55,6 +55,11 @@ class RPC:
      try:out[address]=self.call("getAccountInfo",[address,{"encoding":"base64","commitment":"finalized"}]).get("value")
      except Exception as ee:out[address]={"error":str(ee)}
   return out
+def b58encode(raw):
+ alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+ n=int.from_bytes(raw,"big");zeros=len(raw)-len(raw.lstrip(bytes([0])));out=""
+ while n:n,rem=divmod(n,58);out=alphabet[rem]+out
+ return "1"*zeros+(out or ("" if zeros else "1"))
 def decode_account(address,value):
  if value is None:return {"address":address,"exists":False}
  if "error" in value:return {"address":address,"exists":None,"error":value["error"]}
@@ -67,6 +72,9 @@ def decode_account(address,value):
   "mint_decimals":raw[44] if is_token and len(raw)>=82 else None,
   "mint_supply_raw":str(int.from_bytes(raw[36:44],"little")) if is_token and len(raw)>=82 else None,
   "mint_initialized":bool(raw[45]) if is_token and len(raw)>=82 else None}
+ if owner=="whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc" and len(raw)==653:
+  out.update({"whirlpool_tick_spacing":int.from_bytes(raw[41:43],"little"),"whirlpool_fee_rate":int.from_bytes(raw[45:47],"little"),"whirlpool_protocol_fee_rate":int.from_bytes(raw[47:49],"little"),"whirlpool_liquidity_raw":str(int.from_bytes(raw[49:65],"little")),"whirlpool_sqrt_price_x64":str(int.from_bytes(raw[65:81],"little")),"whirlpool_tick_current_index":int.from_bytes(raw[81:85],"little",signed=True),"whirlpool_token_mint_a":b58encode(raw[101:133]),"whirlpool_token_vault_a":b58encode(raw[133:165]),"whirlpool_token_mint_b":b58encode(raw[181:213]),"whirlpool_token_vault_b":b58encode(raw[213:245])})
+ return out
 def main():
  ap=argparse.ArgumentParser();ap.add_argument("--db",default="database/defi_intelligence.sqlite");ap.add_argument("--out-dir",default="artifacts/loopscale");a=ap.parse_args()
  started=now();out=Path(a.out_dir);out.mkdir(parents=True,exist_ok=True)
