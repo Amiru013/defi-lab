@@ -181,13 +181,27 @@ def main():
     positions=[]; scenario_rows=[]; deposit_rows=[]; borrow_rows=[]
     aggregate=defaultdict(lambda:{"current_debt_usd":Decimal(0),"deposit_value_usd":Decimal(0),"positions":0})
     def ltv_for(deposit,ob):
-        candidates=[]
-        for borrow in ob["borrows"]:
-            k=(deposit["reserve"],borrow["reserve"],ob["elevation_group"])
-            if k in pair_ltv and pair_ltv[k]>0: candidates.append(pair_ltv[k])
-        if candidates: return min(candidates)
         st=stats.get(deposit["reserve"],{})
-        if Decimal(str(st.get("maxLTV") or "0"))<=0: return Decimal(0)
+        group=int(ob["elevation_group"])
+        if group>0:
+            # Kamino elevation-group terms are reserve-specific and debt-reserve-specific.
+            # Prefer the official reserve-stats mapping; the pair CSV is only a sampled fallback.
+            terms=[]
+            for term in st.get("elevationGroups") or []:
+                if int(term.get("elevationGroup") or 0)!=group:
+                    continue
+                for borrow in ob["borrows"]:
+                    if term.get("debtReserve")==borrow["reserve"]:
+                        value=Decimal(str(term.get("liquidationLtv") or "0"))
+                        if value>0: terms.append(value)
+            if terms: return min(terms)
+            candidates=[]
+            for borrow in ob["borrows"]:
+                k=(deposit["reserve"],borrow["reserve"],group)
+                if k in pair_ltv and pair_ltv[k]>0: candidates.append(pair_ltv[k])
+            if candidates: return min(candidates)
+        # maxLTV=0 disables new borrowing; it does not erase the liquidation
+        # threshold for existing positions. Use liqLTV independently.
         return Decimal(str(st.get("liqLTV") or "0"))
     for ob in obligations:
         dep_total=Decimal(ob["deposited_value_usd"]); debt_total=Decimal(ob["borrow_factor_adjusted_debt_usd"])
