@@ -16,6 +16,12 @@ Latest detailed results:
 - [Blend V2.1 live oracle and exposure follow-up](research/blend-v21-live-oracle-exposure-2026-12-19.md): active fixed pool snapshot, direct oracle configuration reads, reserve-level position concentration, and remaining verification tasks.
 - [USTRY live oracle and market forensics](research/ustry-live-oracle-market-2026-12-19.md): residual attacker offer, current order-book concentration, USTRY reserve exposure, deployed oracle adapter configuration, and YieldBlox `max_dev` source logic. Historical exploit confirmed; current active USTRY-collateral exploitability not established.
 
+
+### Latest oracle-risk deep dives (2026-12-19)
+
+- [Kamino Scope stablecoin-floor and obligation review](research/kamino-scope-stablecoin-floor-review-2026-12-19.md): on-chain Scope price/TWAP dependency traces, fixed 0.97 stablecoin floors, reserve-level liquidity, cross-market stablecoin exposure, and the obligation-model correction/rerun status.
+- [Morpho sUSDS/USDT and Base USDe/USDC MetaOracle review](research/morpho-susds-and-usde-metaoracle-review-2026-12-19.md): high-LLTV vault-exchange-rate pricing, feed freshness checks, Base MetaOracle challenge parameters, and a live-vs-documented deviation-formula discrepancy.
+
 ## Safety boundary
 
 - Read-only public data collection only.
