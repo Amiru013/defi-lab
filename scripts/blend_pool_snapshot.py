@@ -115,6 +115,8 @@ def main() -> int:
     for row in discovered:
         if not isinstance(row, dict):
             continue
+        if row.get("protocol") != "blend":
+            continue
         address = row.get("pool")
         if address:
             seeded.setdefault(address, {
@@ -165,6 +167,9 @@ def main() -> int:
             "tvl_usd": body.get("tvl_usd") or pool_summary.get("tvl_usd", ""),
             "borrowed_usd": pool_summary.get("borrowed_usd", ""),
             "utilization_pct": pool_summary.get("utilization_pct", ""),
+            "tvl_lower_bound": pool_summary.get("lower_bound", ""),
+            "borrowed_lower_bound": pool_summary.get("borrowed_lower_bound", ""),
+            "priced_reserve_count": pool_summary.get("priced_reserve_count", ""),
             "reserve_count": len(reserves) + len(omitted),
             "omitted_reserves": ";".join(omitted),
             "as_of_ledger": body.get("as_of_ledger", ""),
@@ -182,6 +187,13 @@ def main() -> int:
                 "blend_version": meta.get("blend_version", "unknown"),
                 "oracle_address": pool_config.get("oracle", ""),
                 "asset": reserve.get("asset", ""),
+                "asset_code": "",
+                "asset_name": "",
+                "asset_type": "",
+                "asset_issuer": "",
+                "asset_contract_id": "",
+                "asset_price_usd": "",
+                "asset_price_stale": "",
                 "decimals": reserve.get("decimals", ""),
                 "supplied_base_units": reserve.get("supplied", ""),
                 "borrowed_base_units": reserve.get("borrowed", ""),
@@ -199,15 +211,48 @@ def main() -> int:
                 "archived": reserve.get("archived", False),
             })
 
+    # Resolve each reserve token's identity through the same public asset catalogue.
+    asset_details = {}
+    asset_rows = []
+    unique_assets = sorted({row["asset"] for row in reserve_rows if row.get("asset")})
+    for asset_id in unique_assets:
+        asset_path = "/v1/assets/" + quote(asset_id, safe="")
+        asset_payload, asset_source, asset_errors = get_json(session, bases, asset_path, args.timeout)
+        errors.extend(asset_errors)
+        asset_body = unwrap(asset_payload) if asset_payload is not None else {}
+        if not isinstance(asset_body, dict):
+            asset_body = {}
+        asset_details[asset_id] = {"source": asset_source, "errors": asset_errors, "data": asset_payload}
+        asset_rows.append({
+            "asset": asset_id,
+            "asset_code": asset_body.get("code", ""),
+            "asset_name": asset_body.get("name", ""),
+            "asset_type": asset_body.get("type", ""),
+            "asset_issuer": asset_body.get("issuer", ""),
+            "asset_contract_id": asset_body.get("contract_id", ""),
+            "asset_decimals": asset_body.get("decimals", ""),
+            "asset_price_usd": asset_body.get("price_usd", ""),
+            "asset_price_stale": asset_body.get("price_stale", ""),
+            "asset_read_status": "ok" if asset_source else "unavailable",
+            "source_url": asset_source.get("url", "") if asset_source else "",
+        })
+    asset_lookup = {row["asset"]: row for row in asset_rows}
+    for row in reserve_rows:
+        info = asset_lookup.get(row["asset"], {})
+        for key in ("asset_code", "asset_name", "asset_type", "asset_issuer", "asset_contract_id", "asset_price_usd", "asset_price_stale"):
+            row[key] = info.get(key, "")
+
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     csv_path = out_dir / "blend_pool_snapshot.csv"
     reserves_csv_path = out_dir / "blend_reserves_snapshot.csv"
+    assets_csv_path = out_dir / "blend_assets_snapshot.csv"
     json_path = out_dir / "blend_pool_snapshot.json"
     fields = list(output_rows[0].keys()) if output_rows else [
         "pool_address", "blend_version", "discovery_source", "seed_status", "pool_name",
         "oracle_address", "pool_status", "pool_admin", "tvl_usd", "borrowed_usd",
-        "utilization_pct", "reserve_count", "omitted_reserves", "as_of_ledger",
+        "utilization_pct", "tvl_lower_bound", "borrowed_lower_bound", "priced_reserve_count",
+        "reserve_count", "omitted_reserves", "as_of_ledger",
         "stale_flag", "degraded_flag", "reserve_read_status", "source_url"
     ]
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
@@ -215,7 +260,8 @@ def main() -> int:
         writer.writeheader()
         writer.writerows(output_rows)
     reserve_fields = list(reserve_rows[0].keys()) if reserve_rows else [
-        "pool_address", "blend_version", "oracle_address", "asset", "decimals",
+        "pool_address", "blend_version", "oracle_address", "asset", "asset_code", "asset_name",
+        "asset_type", "asset_issuer", "asset_contract_id", "asset_price_usd", "asset_price_stale", "decimals",
         "supplied_base_units", "borrowed_base_units", "supplied_usd", "borrowed_usd",
         "price_usd", "price_stale", "price_basis", "collateral_factor", "config_decimals",
         "liability_factor", "reserve_enabled", "supply_cap_base_units", "last_update", "archived"
@@ -224,6 +270,15 @@ def main() -> int:
         writer = csv.DictWriter(handle, fieldnames=reserve_fields)
         writer.writeheader()
         writer.writerows(reserve_rows)
+
+    asset_fields = list(asset_rows[0].keys()) if asset_rows else [
+        "asset", "asset_code", "asset_name", "asset_type", "asset_issuer", "asset_contract_id",
+        "asset_decimals", "asset_price_usd", "asset_price_stale", "asset_read_status", "source_url"
+    ]
+    with assets_csv_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=asset_fields)
+        writer.writeheader()
+        writer.writerows(asset_rows)
 
     report = {
         "generated_at": stamp,
@@ -253,6 +308,7 @@ def main() -> int:
         "errors": len(errors),
         "csv": str(csv_path),
         "reserves_csv": str(reserves_csv_path),
+        "assets_csv": str(assets_csv_path),
         "json": str(json_path),
     }, indent=2))
     return 0 if directory_source or protocol_source else 2
