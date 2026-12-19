@@ -1,5 +1,5 @@
 name: Stellar read-only market and Blend pool probes
-# Local guard-model step reproduces verified max_dev/max_age logic without mainnet writes.
+# Local guard-model step reproduces verified max_dev/max_age logic with integer rounding; no mainnet writes.
 
 on:
   push:
