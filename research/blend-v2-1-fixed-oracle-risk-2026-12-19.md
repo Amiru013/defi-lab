@@ -20,10 +20,10 @@ A static account stress calculation using direct Soroban `get_positions` values,
 
 | Asset | Supplied | Borrowed | Collateral factor | Liability factor |
 |---|---:|---:|---:|---:|
-| USDC | $13,614,748.62 | $11,807,078.08 | 95% | 95% |
-| XLM | $84,823,417.72 | $80,565.16 | 75% | 75% |
-| EURC | $52,134.14 | $41,742.63 | 95% | 95% |
-| **Total** | **$98,490,300.48** | **$11,929,385.87** | — | — |
+| USDC | $13,635,267.70 | $11,824,845.35 | 95% | 95% |
+| XLM | $84,925,910.44 | $80,662.53 | 75% | 75% |
+| EURC | $52,295.13 | $41,871.69 | 95% | 95% |
+| **Total** | **$98,613,473.27** | **$11,947,379.57** | — | — |
 
 The XLM reserve is overwhelmingly collateral-oriented: large supply, very small borrowing. USDC carries most of the pool debt. Actual utilization is about 0.095% for XLM, 86.72% for USDC and 80.07% for EURC; the corresponding target utilizations are 40%, 80% and 80%, with maximum utilization caps of 70%, 90% and 90%. Direct reserve values and timestamps are preserved in `data/fixed_v21_direct_reserves_2026-12-19.csv`.
 
@@ -89,9 +89,9 @@ The top-position endpoint returned 24 USDC borrowers, 7 EURC borrowers and 5 XLM
 
 | Account (short) | Main collateral | Debt | Current modeled HF | XLM shock to HF 1 |
 |---|---|---:|---:|---:|
-| `GCTSFIIC...` | $84.73M XLM | $11.77M USDC | 5.398 | about -81.48% |
-| `GB5F2BYP...` | USDC + EURC | $80.34K XLM | 2.527 | about +152.68% |
-| `GA2T6Z2Y...` | $130.21K XLM + $4.26K EURC | $27.06K USDC + $35.62K EURC | 1.623 | about -39.96% |
+| `GCTSFIIC...` | $84.72M XLM | $11.78M USDC | 5.126 | about -80.49% |
+| `GB5F2BYP...` | USDC + EURC | $80.12K XLM | 1.904 | about +90.37% |
+| `GA2T6Z2Y...` | $130.20K XLM + $4.26K EURC | $26.50K USDC + $35.48K EURC | 1.539 | about -36.48% |
 
 The largest USDC borrower supplies approximately 99.75% of XLM supplied to the pool and accounts for approximately 99.59% of USDC borrowed in the 08:55 top-account indexer snapshot; its direct Soroban position read at ledger 66,076,121 confirms the same two-asset exposure. Despite this concentration, its modeled health factor is high in the snapshot; a very large XLM decline would be needed to reach HF 1.
 
@@ -101,7 +101,9 @@ This is a deterministic stress calculation over observed positions, not an explo
 
 The detailed calculations are in `data/fixed_v21_account_stress_2026-12-19.csv`. The direct Soroban position responses are retained in the latest CI artifact.
 
-## 5. Backstop coverage and withdrawal pressure\n\nThe Fixed V2.1 backstop contract was queried directly with `pool_data(Fixed)`. It reports 15,654.19 backstop LP tokens, a spot price of about $5.4622 per LP token, and a mark-to-market backstop value of approximately **$85.5K** before slippage/fees. This is about **0.72% of the pool's $11.95M borrowed balance** and **0.087% of supplied value**. The reported queued-withdrawal percentage is only **0.02613%**, and Fixed V2.1 appears in the backstop reward zone. The pool remains Admin Active.\n\nThis suggests limited first-loss backstop depth relative to the lending book, although the backstop is not intended to collateralize all outstanding loans and the estimate depends on the BLND:USDC LP spot value. It is not a direct measure of recoverable bad-debt coverage.\n\n## 6. Risk interpretation
+## 5. Backstop coverage and withdrawal pressure
+
+The Fixed V2.1 backstop contract was queried directly with `pool_data(Fixed)`. It reports 15,654.19 backstop LP tokens, a spot price of about $5.4622 per LP token, and a mark-to-market backstop value of approximately **$85.5K** before slippage/fees. This is about **0.72% of the pool's $11.95M borrowed balance** and **0.087% of supplied value**. The reported queued-withdrawal percentage is only **0.02613%**, and Fixed V2.1 appears in the backstop reward zone. The pool remains Admin Active.\n\nThis suggests limited first-loss backstop depth relative to the lending book, although the backstop is not intended to collateralize all outstanding loans and the estimate depends on the BLND:USDC LP spot value. It is not a direct measure of recoverable bad-debt coverage.\n\n## 6. Risk interpretation
 
 ### Confirmed from public reads
 - The pool is active and has substantial supplied liquidity and outstanding debt.
