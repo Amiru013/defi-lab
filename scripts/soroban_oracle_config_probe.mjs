@@ -123,10 +123,6 @@ const CALLS_BY_ROLE = {
     call("resolution", "resolution"), call("last_timestamp", "last_timestamp"),
     call("version", "version"), call("history_retention_period", "history_retention_period"),
     call("cache_size", "cache_size"),
-    call("lastprice[USTRY]", "lastprice", [assetScVal(USTRY)]),
-    call("lastprice[XLM]", "lastprice", [assetScVal(XLM)]),
-    call("lastprice[USDC]", "lastprice", [assetScVal(USDC)]),
-    call("lastprice[EURC]", "lastprice", [assetScVal(EURC)]),
   ],
   etherfuse_ustry_source: [
     call("base", "base"), call("decimals", "decimals"), call("assets", "assets"),
