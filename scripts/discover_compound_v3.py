@@ -231,13 +231,44 @@ def main():
       "block_number":block_number,"block_timestamp":bt,"parents":json.dumps(deps[(cid,block_number,addr)],separators=(",",":")),
       "rpc":rpc.url,"retrieved_at":now()})
   except Exception as e:failures.append({"stage":"underlying_feed_trace","chain_id":cid,"error":str(e),"rpc_failures":rpc.failures})
+ # Follow custom Comet price-feed wrappers to their underlying feeds and rate providers.
+ dependencies=[]; queue=[]
+ for row in oracles:
+  if row.get("price_feed"):
+   queue.append((row["chain_id"],row["network"],row["market_name"],row["comet"],row["asset"],row["price_feed"],0,"configured_asset_feed"))
+ seen=set()
+ getters=["priceFeedA()","priceFeedB()","underlyingPriceFeed()","rateProvider()",
+          "stETHtoETHPriceFeed()","wstETH()","WBTCToBTCPriceFeed()","BTCToUSDPriceFeed()",
+          "asset()","underlying()"]
+ while queue:
+  cid,net,mname,comet,asset,feed,depth,parent=queue.pop(0)
+  key=(cid,feed.lower())
+  if key in seen or depth>3:continue
+  seen.add(key);rpc=RPC(RPCS[cid])
+  for getter in getters:
+   try:
+    dep=address(rpc.ethcall(feed,getter))
+    if dep!=ZERO:
+     dependencies.append({"chain_id":cid,"network":net,"market_name":mname,"comet":comet,
+       "asset":asset,"parent_feed":feed,"getter":getter,"dependency_address":dep,
+       "dependency_kind":"address","depth":depth+1,"rpc":rpc.url,"retrieved_at":now()})
+     queue.append((cid,net,mname,comet,asset,dep,depth+1,getter))
+   except Exception:pass
+  for getter,arg in [("getRate()",""),("convertToAssets(uint256)",f"{10**18:064x}"),
+                     ("totalAssets()",""),("totalSupply()","")]:
+   try:
+    raw=rpc.ethcall(feed,getter,arg);val=word(raw)
+    dependencies.append({"chain_id":cid,"network":net,"market_name":mname,"comet":comet,
+      "asset":asset,"parent_feed":feed,"getter":getter,"dependency_address":None,
+      "dependency_kind":"numeric","numeric_value":str(val),"depth":depth,"rpc":rpc.url,"retrieved_at":now()})
+   except Exception:pass
  def write_csv(name,rows):
   if not rows:return
   fields=list(dict.fromkeys(k for row in rows for k in row.keys()))
   with (out/name).open("w",newline="",encoding="utf-8") as f:
    w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
    for row in rows:w.writerow({k:(json.dumps(v,separators=(",",":")) if isinstance(v,(dict,list)) else v) for k,v in row.items()})
- write_csv("compound_v3_markets.csv",markets);write_csv("compound_v3_assets.csv",assets);write_csv("compound_v3_oracles.csv",oracles)
+ write_csv("compound_v3_markets.csv",markets);write_csv("compound_v3_assets.csv",assets);write_csv("compound_v3_oracles.csv",oracles);write_csv("compound_v3_oracle_dependencies.csv",dependencies)
  write_csv("compound_v3_underlying_feeds.csv",underlying_rows)
  db=Path(a.db);db.parent.mkdir(parents=True,exist_ok=True);con=sqlite3.connect(db)
  con.executescript("""
@@ -257,6 +288,7 @@ def main():
   "markets_onchain_verified":sum(m.get("status")=="success" for m in markets),
   "markets_failed":sum(m.get("status")!="success" for m in markets),"collateral_asset_rows":len(assets),
   "oracle_source_rows":len(oracles),"unique_price_feeds":len({x["price_feed"] for x in oracles}),
+  "oracle_dependency_rows":len(dependencies),"unique_underlying_dependencies":len({x["dependency_address"] for x in dependencies if x.get("dependency_address")}),
   "underlying_feed_rows":len(underlying_rows),"unique_underlying_feeds":len({x["address"] for x in underlying_rows}),
   "failures":failures,"method_note":"Reads official Comet roots/configuration, verifies deployed Comet code, reads base/collateral assets and factors, total supply/borrow/reserves/utilization, and traces configured priceFeed addresses. Compound Comet getPrice reads latestRoundData and checks positive answer; it does not check updatedAt or answeredInRound in the reviewed source.",
   "references":["https://github.com/compound-finance/comet/blob/main/contracts/CometCore.sol","https://github.com/compound-finance/comet/blob/main/contracts/CometWithExtendedAssetList.sol","https://github.com/compound-finance/comet/blob/main/contracts/CometMainInterface.sol"]}
