@@ -296,8 +296,9 @@ def main() -> int:
         "activity_directory": calls["pool_directory"],
         "known_and_discovered_pool_count": len(output_rows),
         "pools": per_pool,
+        "assets": asset_details,
         "errors": errors,
-        "artifacts": {"pools_csv": str(csv_path), "reserves_csv": str(reserves_csv_path), "json": str(json_path)},
+        "artifacts": {"pools_csv": str(csv_path), "reserves_csv": str(reserves_csv_path), "assets_csv": str(assets_csv_path), "json": str(json_path)},
     }
     json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps({
