@@ -5,6 +5,7 @@ on:
     paths:
       - "scripts/discover_protocol_candidates.py"
       - "scripts/discover_morpho_blue_markets.py"
+      - "scripts/discover_aave_v3_markets.py"
       - ".github/workflows/defi-intelligence-discovery.yml"
   workflow_dispatch:
   schedule:
@@ -26,15 +27,18 @@ jobs:
         run: python scripts/discover_protocol_candidates.py --out-dir artifacts/discovery --db database/defi_intelligence.sqlite
       - name: Run paginated read-only Morpho Blue discovery and bounded state enrichment
         run: python scripts/discover_morpho_blue_markets.py --db database/defi_intelligence.sqlite --out-dir artifacts/morpho --sample-per-chain 15
+      - name: Run read-only official Aave V3 market and reserve discovery
+        run: python scripts/discover_aave_v3_markets.py --db database/defi_intelligence.sqlite --out-dir artifacts/aave
       - name: Persist snapshots and SQLite checkpoint
         if: always()
         run: |
           mkdir -p reports
           cp artifacts/discovery/discovery_run.json reports/latest_discovery_run.json 2>/dev/null || true
           cp artifacts/morpho/morpho_discovery_run.json reports/latest_morpho_discovery_run.json 2>/dev/null || true
+          cp artifacts/aave/aave_v3_discovery_run.json reports/latest_aave_v3_discovery_run.json 2>/dev/null || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add artifacts/discovery artifacts/morpho database/defi_intelligence.sqlite reports/latest_discovery_run.json reports/latest_morpho_discovery_run.json 2>/dev/null || true
+          git add artifacts/discovery artifacts/morpho artifacts/aave database/defi_intelligence.sqlite reports/latest_discovery_run.json reports/latest_morpho_discovery_run.json reports/latest_aave_v3_discovery_run.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "chore: persist DeFi discovery snapshot"
             git pull --rebase origin main
@@ -48,6 +52,7 @@ jobs:
           path: |
             artifacts/discovery/
             artifacts/morpho/
+            artifacts/aave/
             database/defi_intelligence.sqlite
           if-no-files-found: warn
           retention-days: 90
