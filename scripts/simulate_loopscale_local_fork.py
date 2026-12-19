@@ -54,7 +54,7 @@ def main():
       AccountMeta(principal_oracle,False,False),
       AccountMeta(collateral_oracle,False,False)
     ]
-    guidance=bytes([m["principal_asset_index"],m["collateral_asset_index"],0])
+    guidance=bytes([m["principal_asset_index"],m["collateral_slot_index"],m["collateral_asset_index"]])
     durations=[a.duration_index] if a.duration_index>=0 else list(range(5))
     simulations=[]
     session=requests.Session()
@@ -81,7 +81,7 @@ def main():
       "program_id":str(program),"loan":str(loan),"borrower":str(borrower),"strategy":str(strategy),
       "market_information":str(market),"principal_mint":str(principal_mint),
       "principal_oracle":str(principal_oracle),"collateral_oracle":str(collateral_oracle),
-      "principal_asset_index":m["principal_asset_index"],"collateral_asset_index":m["collateral_asset_index"],
+      "principal_asset_index":m["principal_asset_index"],"collateral_slot_index":m["collateral_slot_index"],"collateral_asset_index":m["collateral_asset_index"],
       "max_age_raw":m["max_age_raw"],"amount_raw":a.amount,"expected_apy_raw":a.expected_apy,
       "guidance_bytes":list(guidance),"strategy_details":m.get("strategy_details"),
       "instruction_accounts":[{"pubkey":str(x.pubkey),"is_signer":x.is_signer,"is_writable":x.is_writable} for x in metas],
