@@ -105,7 +105,15 @@ jobs:
           git add reports/latest_*.json research/*.md 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "chore: persist DeFi discovery snapshot"
-            git push
+            for attempt in 1 2 3; do
+              git pull --rebase origin main && git push && break
+              git rebase --abort || true
+              if [ "$attempt" -eq 3 ]; then
+                echo "Could not fast-forward snapshot commit after three attempts; Actions artifact remains available."
+                exit 1
+              fi
+              sleep 2
+            done
           fi
       - name: Upload discovery evidence
         if: always()
