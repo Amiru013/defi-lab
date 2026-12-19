@@ -211,6 +211,7 @@ def main():
   weights=[[int.from_bytes(raw[1334+(i*5+j)*4:1338+(i*5+j)*4],"little") for j in range(5)] for i in range(5)]
   ltvs=[[int.from_bytes(raw[1434+(i*5+j)*4:1438+(i*5+j)*4],"little") for j in range(5)] for i in range(5)]
   liqs=[[int.from_bytes(raw[1534+(i*5+j)*4:1538+(i*5+j)*4],"little") for j in range(5)] for i in range(5)]
+  loan_collateral_rows.extend(collateral)
   loan_rows.append({"loan":loan_address,"version":version,"loan_status_raw":loan_status,"borrower":borrower,
    "nonce":nonce,"loan_start_time":loan_start,"ledger_slots":len(ledgers),"collateral_slots":len(collateral),
    "has_any_outstanding_debt":any(x["has_outstanding_debt"] for x in ledgers),"retrieved_at":now()})
@@ -235,6 +236,7 @@ def main():
      "asset_ltv_raw":match["ltv_raw"],"asset_liquidation_threshold_raw":match["liquidation_threshold_raw"]})
  loan_mint_values=rpc.multiple(sorted(loan_mints)) if loan_mints else {}
  loan_mint_decoded={k:decode_account(k,v) for k,v in loan_mint_values.items()}
+ decoded.update(loan_mint_decoded)
  for x in loan_ledger_rows:
   mint=loan_mint_decoded.get(x["principal_mint"],{});dec=mint.get("mint_decimals")
   x["principal_mint_decimals"]=dec
@@ -302,11 +304,19 @@ def main():
  CREATE TABLE IF NOT EXISTS loopscale_oracle_account_probes(address TEXT PRIMARY KEY,exists_flag INTEGER,owner TEXT,owner_type TEXT,data_length INTEGER,executable INTEGER,retrieved_at TEXT,raw_json TEXT);
  CREATE TABLE IF NOT EXISTS loopscale_market_information_accounts(address TEXT PRIMARY KEY,retrieved_at TEXT,raw_json TEXT);
  CREATE TABLE IF NOT EXISTS loopscale_market_information_assets(market_information TEXT,asset_index INTEGER,asset_identifier TEXT,oracle_account TEXT,oracle_type INTEGER,retrieved_at TEXT,raw_json TEXT,PRIMARY KEY(market_information,asset_index));
+ CREATE TABLE IF NOT EXISTS loopscale_loans(loan TEXT PRIMARY KEY,retrieved_at TEXT,raw_json TEXT);
+ CREATE TABLE IF NOT EXISTS loopscale_loan_ledgers(loan TEXT,ledger_index INTEGER,retrieved_at TEXT,raw_json TEXT,PRIMARY KEY(loan,ledger_index));
+ CREATE TABLE IF NOT EXISTS loopscale_loan_collateral(loan TEXT,collateral_index INTEGER,retrieved_at TEXT,raw_json TEXT,PRIMARY KEY(loan,collateral_index));
+ CREATE TABLE IF NOT EXISTS loopscale_loan_collateral_oracle_exposure(loan TEXT,ledger_index INTEGER,collateral_index INTEGER,retrieved_at TEXT,raw_json TEXT,PRIMARY KEY(loan,ledger_index,collateral_index));
  """)
  for x in rows:con.execute("INSERT OR REPLACE INTO loopscale_asset_oracle_registry VALUES(?,?,?,?,?,?)",(x["role"],x["asset"],x["mint"],x["oracle"],x["retrieved_at"],json.dumps(x,separators=(",",":"))))
  for x in account_rows:con.execute("INSERT OR REPLACE INTO loopscale_oracle_account_probes VALUES(?,?,?,?,?,?,?,?)",(x["address"],None if x.get("exists") is None else int(x["exists"]),x.get("owner"),x.get("owner_type"),x.get("data_length"),int(x["executable"]) if x.get("executable") is not None else None,now(),json.dumps(x,separators=(",",":"))))
  for x in market_info_rows:con.execute("INSERT OR REPLACE INTO loopscale_market_information_accounts VALUES(?,?,?)",(x["market_information"],now(),json.dumps(x,separators=(",",":"))))
  for x in market_info_asset_rows:con.execute("INSERT OR REPLACE INTO loopscale_market_information_assets VALUES(?,?,?,?,?,?,?)",(x["market_information"],x["asset_index"],x["asset_identifier"],x.get("oracle_account"),x["oracle_type"],now(),json.dumps(x,separators=(",",":"))))
+ for x in loan_rows:con.execute("INSERT OR REPLACE INTO loopscale_loans VALUES(?,?,?)",(x["loan"],now(),json.dumps(x,separators=(",",":"))))
+ for x in loan_ledger_rows:con.execute("INSERT OR REPLACE INTO loopscale_loan_ledgers VALUES(?,?,?,?)",(x["loan"],x["ledger_index"],now(),json.dumps(x,separators=(",",":"))))
+ for x in loan_collateral_rows:con.execute("INSERT OR REPLACE INTO loopscale_loan_collateral VALUES(?,?,?,?)",(x["loan"],x["collateral_index"],now(),json.dumps(x,separators=(",",":"))))
+ for x in loan_exposure_rows:con.execute("INSERT OR REPLACE INTO loopscale_loan_collateral_oracle_exposure VALUES(?,?,?,?,?)",(x["loan"],x["ledger_index"],x["collateral_index"],now(),json.dumps(x,separators=(",",":"))))
  con.commit();con.close()
  report={"started_at":started,"completed_at":now(),"source":DOC_URL,"registry_rows":len(rows),
   "principal_rows":sum(x["role"]=="principal" for x in rows),"collateral_rows":sum(x["role"]=="collateral" for x in rows),
