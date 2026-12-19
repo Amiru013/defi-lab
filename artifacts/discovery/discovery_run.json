@@ -1,0 +1,25 @@
+{
+  "run_id": "20261219T201522Z",
+  "started_at": "2026-12-19T20:15:22.353171+00:00",
+  "completed_at": "2026-12-19T20:15:22.971589+00:00",
+  "source": "https://api.llama.fi/protocols",
+  "source_status": "success",
+  "raw_protocol_records": 9307,
+  "candidate_protocols": 400,
+  "networks_in_scope": [
+    "Arbitrum",
+    "BSC",
+    "Base",
+    "Ethereum",
+    "Optimism",
+    "Polygon",
+    "Solana"
+  ],
+  "categories_included": [
+    "Borrowing",
+    "CDP",
+    "Lending"
+  ],
+  "source_failures": [],
+  "important_limit": "These are directory protocol candidates, not verified market deployments, not on-chain confirmations, and TVL is not available borrow liquidity."
+}
