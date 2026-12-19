@@ -99,3 +99,6 @@ The 09:29 UTC snapshot is ledger `66076241`. It read 18 contracts, executed 119 
 
 - Reflector CEX median/outlier edge cases: `data/reflector_cex_median_edge_cases_2026-12-19.csv` (reproduced from public Node v0.13.2 source).
 - Local reproducer: `scripts/model_reflector_cex_median.py`.
+
+- Full direct Soroban borrower scan (27 indexer-surfaced accounts): `data/fixed_v21_all_borrowers_2026-12-19.csv`.
+- Aggregate XLM shock results for those borrowers: `data/fixed_v21_all_borrower_stress_summary_2026-12-19.csv`.
