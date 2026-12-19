@@ -37,7 +37,7 @@ def rpc(session,urls,method,params):
 def b58encode(raw):
     n=int.from_bytes(raw,"big");out=""
     while n:n,rem=divmod(n,58);out=B58[rem]+out
-    zeros=len(raw)-len(raw.lstrip(b"\\x00"))
+    zeros=len(raw)-len(raw.lstrip(b"\x00"))
     return "1"*zeros+(out or ("" if zeros else "1"))
 
 def ata(owner,mint,token_program):
