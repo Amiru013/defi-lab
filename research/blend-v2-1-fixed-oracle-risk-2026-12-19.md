@@ -65,7 +65,7 @@ Sources:
 
 ## 3. Reflector CEX source model and limitations
 
-The deployed node version is Reflector Node v0.13.2, pinned to `reflector-exchanges-connector` v2.1.1. With no explicit provider override, its default exchanges are Binance, Bybit, Coinbase, Kraken and OKX. Gate is supported by the connector but is not in the default list. Node configuration can override the providers, and operators can temporarily remove an exchange; the actual live provider list is not on-chain and is not publicly established.
+The current public Reflector Node source is v0.13.2, pinned to `reflector-exchanges-connector` v2.1.1. This is the best available documented implementation; the exact software version and provider override configuration of every live cluster operator are not exposed on-chain. With no explicit provider override, its default exchanges are Binance, Bybit, Coinbase, Kraken and OKX. Gate is supported by the connector but is not in the default list. Node configuration can override the providers, and operators can temporarily remove an exchange; the actual live provider list is not on-chain and is not publicly established.
 
 The published Node v0.13.2 source shows a layered calculation:
 1. Each node fetches minute candles from the configured exchange providers.
@@ -89,11 +89,14 @@ These cross-checks reduce concern about a current pricing anomaly. They do not p
 
 Reflector sources:
 - https://github.com/reflector-network/reflector-contract
-- https://github.com/reflector-network/reflector-node
+- https://github.com/reflector-network/reflector-node/tree/v0.13.2
+- https://github.com/reflector-network/reflector-node/blob/v0.13.2/src/domain/prices/price-manager.js
+- https://github.com/reflector-network/reflector-node/blob/v0.13.2/src/utils/price-utils.js
+- https://github.com/reflector-network/reflector-exchanges-connector/tree/v2.1.1
 
 ## 4. Borrower concentration and static health-factor stress
 
-The top-position endpoint returned 24 USDC borrowers, 7 EURC borrowers and 5 XLM borrowers for this pool. Three relevant accounts were then read directly with Soroban `get_positions` at ledger 66,076,121. Their raw bToken/dToken positions were converted using each reserve's current b_rate/d_rate. Blend's V2 health-factor implementation applies collateral factors to supplied balances and divides liabilities by liability factors; the calculations below use that exact logic.
+The top-position endpoint returned 24 USDC borrowers, 7 EURC borrowers and 5 XLM borrowers for this pool. Three relevant accounts were then read directly with Soroban `get_positions` at ledger 66,076,241. Their raw bToken/dToken positions were converted using each reserve's current b_rate/d_rate. Blend's V2 health-factor implementation applies collateral factors to supplied balances and divides liabilities by liability factors; the calculations below use that exact logic.
 
 | Account (short) | Main collateral | Debt | Current modeled HF | XLM shock to HF 1 |
 |---|---|---:|---:|---:|
