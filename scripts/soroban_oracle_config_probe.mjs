@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
-  Contract, Horizon, Networks, TransactionBuilder, BASE_FEE, xdr, scValToNative,
+  Address, Contract, Horizon, Networks, TransactionBuilder, BASE_FEE, xdr, scValToNative,
 } from "@stellar/stellar-sdk";
 
 const ROOT = process.cwd();
@@ -31,15 +31,11 @@ const SOURCE_ACCOUNTS = [
   "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
   "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
 ].filter(Boolean);
-const METHODS_BY_ROLE = {
-  reflector_dex_feed: ["assets", "base", "decimals", "resolution", "last_timestamp", "version", "history_retention_period", "cache_size", "expires", "admin", "fee_config"],
-  YieldBlox_pool_oracle: ["oracles", "asset_configs", "max_age", "base", "decimals", "assets"],
-  Blend_V2_1_Fixed_oracle: ["oracles", "asset_configs", "max_age", "base", "decimals", "assets"],
-  Etherfuse_pool_oracle: ["oracles", "asset_configs", "max_age", "base", "decimals", "assets"],
-  Orbit_pool_oracle: ["decimals"],
-  YieldBlox_new_pool_oracle: ["resolution", "base", "decimals", "assets"],
-  ReflectorFusion_oracle: ["oracles", "asset_configs", "max_age", "base", "decimals", "assets"],
-};
+const USTRY = { kind: "Stellar", value: "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR" };
+const XLM = { kind: "Other", value: "XLM" };
+const USDC = { kind: "Other", value: "USDC" };
+const EURC = { kind: "Other", value: "EURC" };
+const AQUA = { kind: "Stellar", value: "CBHIQPUXLFLC5O44ZJVUTCL5LMZFLVGU5DEIGSYKBSAPFMOGTKOQEPFM" };
 let requestId = 1;
 
 function parseCsv(text) {
@@ -62,6 +58,86 @@ function flatten(value) {
   if (value === null || value === undefined) return "";
   return typeof value === "string" ? value : jsonSafe(value);
 }
+function assetScVal(asset) {
+  const payload = asset.kind === "Stellar"
+    ? new Address(asset.value).toScVal()
+    : xdr.ScVal.scvString(asset.value);
+  return xdr.ScVal.scvVec([
+    xdr.ScVal.scvSymbol(asset.kind),
+    payload,
+  ]);
+}
+const u32 = value => xdr.ScVal.scvU32(value);
+const call = (label, method, args = []) => ({ label, method, args });
+
+const CALLS_BY_ROLE = {
+  reflector_dex_feed: [
+    call("base", "base"), call("decimals", "decimals"), call("assets", "assets"),
+    call("resolution", "resolution"), call("last_timestamp", "last_timestamp"),
+    call("version", "version"), call("history_retention_period", "history_retention_period"),
+    call("cache_size", "cache_size"),
+    call("lastprice[USTRY]", "lastprice", [assetScVal(USTRY)]),
+    call("prices[USTRY,4]", "prices", [assetScVal(USTRY), u32(4)]),
+  ],
+  YieldBlox_pool_oracle: [
+    call("oracles", "oracles"), call("asset_configs", "asset_configs"),
+    call("max_age", "max_age"), call("base", "base"), call("decimals", "decimals"),
+    call("assets", "assets"), call("lastprice[USTRY]", "lastprice", [assetScVal(USTRY)]),
+  ],
+  Blend_V2_1_Fixed_oracle: [
+    call("oracles", "oracles"), call("asset_configs", "asset_configs"),
+    call("max_age", "max_age"), call("base", "base"), call("decimals", "decimals"),
+    call("assets", "assets"),
+    call("lastprice[XLM]", "lastprice", [assetScVal(XLM)]),
+    call("lastprice[USDC]", "lastprice", [assetScVal(USDC)]),
+    call("lastprice[EURC]", "lastprice", [assetScVal(EURC)]),
+  ],
+  Etherfuse_pool_oracle: [
+    call("oracles", "oracles"), call("asset_configs", "asset_configs"),
+    call("max_age", "max_age"), call("base", "base"), call("decimals", "decimals"),
+    call("assets", "assets"),
+    call("lastprice[USTRY]", "lastprice", [assetScVal(USTRY)]),
+    call("lastprice[XLM]", "lastprice", [assetScVal(XLM)]),
+    call("lastprice[USDC]", "lastprice", [assetScVal(USDC)]),
+  ],
+  Orbit_pool_oracle: [
+    call("decimals", "decimals"),
+    call("lastprice[USTRY]", "lastprice", [assetScVal(USTRY)]),
+  ],
+  YieldBlox_new_pool_oracle: [
+    call("base", "base"), call("decimals", "decimals"), call("assets", "assets"),
+    call("lastprice[USTRY]", "lastprice", [assetScVal(USTRY)]),
+    call("lastprice[USDC]", "lastprice", [assetScVal(USDC)]),
+    call("lastprice[EURC]", "lastprice", [assetScVal(EURC)]),
+    call("lastprice[XLM]", "lastprice", [assetScVal(XLM)]),
+    call("lastprice[AQUA]", "lastprice", [assetScVal(AQUA)]),
+    call("prices[USTRY,4]", "prices", [assetScVal(USTRY), u32(4)]),
+  ],
+  ReflectorFusion_oracle: [
+    call("oracles", "oracles"), call("asset_configs", "asset_configs"),
+    call("max_age", "max_age"), call("base", "base"), call("decimals", "decimals"),
+    call("assets", "assets"), call("lastprice[USTRY]", "lastprice", [assetScVal(USTRY)]),
+  ],
+  reflector_cex_feed: [
+    call("base", "base"), call("decimals", "decimals"), call("assets", "assets"),
+    call("resolution", "resolution"), call("last_timestamp", "last_timestamp"),
+    call("version", "version"), call("history_retention_period", "history_retention_period"),
+    call("cache_size", "cache_size"),
+    call("lastprice[USTRY]", "lastprice", [assetScVal(USTRY)]),
+    call("lastprice[XLM]", "lastprice", [assetScVal(XLM)]),
+    call("lastprice[USDC]", "lastprice", [assetScVal(USDC)]),
+    call("lastprice[EURC]", "lastprice", [assetScVal(EURC)]),
+  ],
+  etherfuse_ustry_source: [
+    call("base", "base"), call("decimals", "decimals"), call("assets", "assets"),
+    call("resolution", "resolution"), call("last_timestamp", "last_timestamp"),
+    call("version", "version"), call("history_retention_period", "history_retention_period"),
+    call("cache_size", "cache_size"),
+    call("lastprice[USTRY]", "lastprice", [assetScVal(USTRY)]),
+    call("prices[USTRY,4]", "prices", [assetScVal(USTRY), u32(4)]),
+  ],
+};
+
 async function rpcCall(url, method, params = {}) {
   const response = await fetch(url, {
     method: "POST",
@@ -103,14 +179,14 @@ function decodeReturnValue(encoded) {
   const value = xdr.ScVal.fromXDR(encoded, "base64");
   return scValToNative(value);
 }
-async function simulateView(contractId, method, account, reachableUrls) {
+async function simulateView(contractId, callSpec, account, reachableUrls) {
   const errors = [];
   if (!account) return { status: "no_simulation_account", errors: [] };
   const transaction = new TransactionBuilder(account, {
     fee: BASE_FEE,
     networkPassphrase: Networks.PUBLIC,
   })
-    .addOperation(new Contract(contractId).call(method))
+    .addOperation(new Contract(contractId).call(callSpec.method, ...callSpec.args))
     .setTimeout(30)
     .build();
   const txXdr = transaction.toXDR();
@@ -147,15 +223,15 @@ async function simulateView(contractId, method, account, reachableUrls) {
       errors.push({ url, error: String(error) });
     }
   }
-  return { status: "all_rpc_endpoints_failed", errors };
+  return { status: reachableUrls.length ? "all_rpc_endpoints_failed" : "no_reachable_rpc", errors };
 }
 
 async function main() {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const targets = parseCsv(fs.readFileSync(TARGETS, "utf8"));
   const rpcDiagnostics = await diagnoseRpc();
-  const source = await loadSimulationAccount();
   const reachableUrls = rpcDiagnostics.filter(x => x.reachable).map(x => x.url);
+  const source = await loadSimulationAccount();
   const contracts = [];
   const methodRows = [];
 
@@ -167,14 +243,18 @@ async function main() {
       associated_pool_or_asset: target.associated_pool_or_asset,
       view_results: {},
     };
-    const methods = METHODS_BY_ROLE[target.role] || ["oracles", "asset_configs", "max_age", "base", "decimals", "assets"];
-    for (const method of methods) {
-      const result = await simulateView(contractId, method, source.account, reachableUrls);
-      contractResult.view_results[method] = result;
+    const calls = CALLS_BY_ROLE[target.role] || [
+      call("oracles", "oracles"), call("asset_configs", "asset_configs"),
+      call("max_age", "max_age"), call("base", "base"), call("decimals", "decimals"),
+      call("assets", "assets"),
+    ];
+    for (const callSpec of calls) {
+      const result = await simulateView(contractId, callSpec, source.account, reachableUrls);
+      contractResult.view_results[callSpec.label] = result;
       methodRows.push({
         contract_address: contractId,
         role: target.role,
-        method,
+        method: callSpec.label,
         result: result.status === "simulated_without_submission" ? flatten(result.result) : "",
         status: result.status,
         rpc_url: result.rpc_url || "",
