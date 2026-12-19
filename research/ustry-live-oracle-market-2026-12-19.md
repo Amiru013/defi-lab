@@ -1,6 +1,6 @@
 # USTRY live oracle and market forensics
 
-**Snapshot window:** 2026-12-19 07:00–07:05 UTC  
+**Snapshot window:** Horizon 07:20:16 UTC; Blend 07:19:58 UTC; Soroban 07:20:22 UTC  
 **Network:** Stellar Mainnet  
 **Mode:** read-only Horizon, public index API, and contract-WASM metadata. No transaction was signed or submitted.
 
@@ -59,12 +59,12 @@ Snapshot at 2026-12-19 07:04:48 UTC:
 The displayed book is therefore not broadly distributed liquidity. It is overwhelmingly dependent on one market maker on both sides. A narrow spread and large quoted depth should not be mistaken for resilient, diversified liquidity.
 
 Recent execution sample:
-- 50 latest USTRY/USDC trades covered roughly 29 minutes and totaled about 0.2198 USTRY / 0.2382 USDC.
-- 37 of the 50 records were associated with one base account.
-- In the latest five-minute slice, 8 trades totaled 0.0560301 USTRY / 0.0607243 USDC across 3 base accounts.
-- No trade in the 50-record sample was above 2 USDC/USTRY. The 106.7372828 order is a resting offer, not a recent fill.
+- 50 latest USTRY/USDC trades covered about 29 minutes, from 06:49:13 to 07:18:38 UTC, totaling 0.5176999 USTRY / 0.5611655 USDC.
+- Those 50 trades involved 9 base accounts; the most frequent accounts contributed 17, 11, and 10 trades respectively. The previous snapshot's single-account concentration is not present in this newer trade sample.
+- In the latest five-minute slice, 11 trades totaled 0.1035858 USTRY / 0.1122960 USDC across 3 base accounts.
+- Executed prices ranged from 1.08378398625 to 1.0843259 USDC/USTRY, with a median of 1.0837841. No trade in the 50-record sample was above 2 USDC/USTRY. The 106.7372828 order is still a resting offer, not a recent fill.
 
-**Interpretation:** recent trade turnover is extremely small relative to displayed offers, and the visible depth is concentrated. This recreates a market-structure dependency relevant to the historical incident, but does not prove that the current book can be moved profitably. The large displayed quotes could be withdrawn; they are not committed liquidity.
+**Interpretation:** executed turnover is higher than in the earlier sample and more distributed, but the quoted book remains highly concentrated. Large displayed quotes can be withdrawn; they are not committed liquidity.
 
 ## 3. USTRY/XLM is a separate, thinner market
 
@@ -74,7 +74,7 @@ This is a secondary market observation. BlockSec identifies USTRY/USDC on SDEX a
 
 ## 4. Current USTRY oracle observation
 
-The public Stellar Index `/v1/oracle/latest` endpoint returned:
+The public Stellar Index `/v1/oracle/latest` endpoint returned an indexed observation at 07:00 UTC:
 - source: `reflector-dex`;
 - oracle contract: `CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M`;
 - asset: USTRY SAC `CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR`;
@@ -83,7 +83,7 @@ The public Stellar Index `/v1/oracle/latest` endpoint returned:
 - update time: 2026-12-19 07:00:00 UTC;
 - API flags: `stale=false`, `reduced_redundancy=false`, `triangulated=false`, `divergence_warning=false`.
 
-A separate `fiat:USD` USTRY quote in the response is dated 2026-09-29 and is stale; it must not be used as the current USD quote. The current pool-side adapter address and the underlying Reflector feed are separate contracts: the affected pool points to adapter `CD74...`, while the latest indexed USTRY Reflector DEX observation is published by `CALI2...`. The adapter's on-chain `oracles` and `asset_configs` storage has not yet been decoded, so the exact configured dependency list remains unverified.
+A separate `fiat:USD` USTRY quote in the response is dated 2026-09-29 and is stale; it must not be used as the current USD quote. The current pool-side adapter address and the underlying Reflector feed are separate contracts: the affected pool points to adapter `CD74...`, while the feed is published by `CALI2...`. Direct Soroban storage reads confirm that `CD74...` has exactly one source, `CALI2...`, with `max_age=900` seconds and USTRY `max_dev=10`.
 
 ## 5. Current lending exposure to USTRY
 
@@ -93,15 +93,15 @@ Only three observed pools contained a USTRY reserve:
 
 | Pool | Status | TVL | Borrowed | USTRY collateral factor | Oracle TTL |
 |---|---|---:|---:|---:|---|
-| YieldBlox incident pool `CCCC...` | `on_ice` | $115,655.80 | $35,138.38 | 0 | live |
-| Etherfuse `CDMAV...` | `admin_frozen` | $6,457.46 | $1,226.59 | 0.9 | archived |
-| Orbit `CAE7...` | `admin_frozen` | $28.03 | $0 | 0.9 | live; reserve archived |
+| YieldBlox incident pool `CCCC...` | `on_ice` | $117,678.67 | $35,170.00 | 0 | live |
+| Etherfuse `CDMAV...` | `admin_frozen` | $13,023.15 | $1,228.83 | 0.9 | archived |
+| Orbit `CAE7...` | `admin_frozen` | $65.55 | $0 | 0.9 | live; reserve archived |
 
 The incident pool's current USTRY reserve has collateral factor 0 and liability factor 0.9 (7 config decimals). That means USTRY is not currently eligible as collateral in that pool, although the pool remains on_ice and still has outstanding debt.
 
 Etherfuse's frozen pool still has an enabled USTRY reserve with collateral and liability factors of 0.9, but its configured oracle contract `CAVRP...` is archived. This is a potential liveness/liquidation problem for existing positions, not proof of a manipulable active market. Orbit's USTRY reserve is itself archived and the pool is admin_frozen with negligible value.
 
-The newer YieldBlox pool `CBP7...` does not contain USTRY; its observed reserves are USDC, EURC, XLM, and AQUA. No `admin_active` USTRY-collateral pool was found in the 21 observed records. Because the pool inventory is incomplete, this is not a global absence claim.
+The newer YieldBlox pool `CBP7...` does not contain USTRY; its observed reserves are USDC, EURC, XLM, and AQUA. Its latest snapshot shows about $668.38 TVL and $58.76 borrowed. No `admin_active` USTRY-collateral pool was found in the 21 observed records. Because the pool inventory is incomplete, this is not a global absence claim.
 
 ## 6. On-chain oracle adapter configuration and code semantics
 
@@ -225,16 +225,16 @@ Key WASM hashes:
 
 ## 7. Blend-wide aggregate snapshot
 
-At 2026-12-19 07:04:53 UTC, Stellar Index reported for Blend:
+At 2026-12-19 07:19:58 UTC, Stellar Index reported for Blend:
 - 17 activity-indexed pools;
 - 56 reserves;
-- supplied value: $110,684,659.83;
-- borrowed value: $12,039,734.58;
-- available value: $98,644,925.25;
+- supplied value: $110,867,592.79;
+- borrowed value: $12,044,724.07;
+- available value: $98,822,868.72;
 - `lower_bound=true`;
 - backstop USD value unavailable.
 
-The API excluded 30 rows from its aggregate: 15 withheld, 9 unsupported Blend V1, 3 stale prices, 2 without USD values, and 1 unavailable backstop balance. These figures are therefore lower bounds, not a complete accounting of exposure.
+The API excluded 27 rows from its aggregate: 15 withheld, 9 unsupported Blend V1, 2 without USD values, and 1 unavailable backstop balance. These figures are therefore lower bounds, not a complete accounting of exposure.
 
 ## 8. Verdict and next checks
 
@@ -243,7 +243,7 @@ The API excluded 30 rows from its aggregate: 15 withheld, 9 unsupported Blend V1
 3. **Confirmed:** the affected YieldBlox pool is on_ice and its current USTRY collateral factor is zero.
 4. **Confirmed:** two other USTRY collateral-enabled reserves are in admin_frozen pools; one uses an archived oracle instance.
 5. **Not confirmed:** a currently active USTRY-collateral lending pool or a profitable present-day oracle manipulation.
-6. **Confirmed:** the affected YieldBlox adapter is a single-source Reflector DEX wrapper with a 10% two-latest-record deviation check, not a TWAP. The next verification is the direct `lastprice` / `prices` read and the separate Etherfuse / circuit-breaker oracle source behavior.
+6. **Confirmed:** the affected YieldBlox adapter is a single-source Reflector DEX wrapper with a 10% two-latest-record deviation check, not a TWAP. Direct `lastprice` reads now cross-check the adapter and feed. The separate newer YieldBlox circuit-breaker oracle still needs a `price(asset,timestamp)` and storage-key check.
 
 ## Sources and reproducibility
 
