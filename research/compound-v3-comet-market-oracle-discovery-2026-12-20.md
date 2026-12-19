@@ -26,6 +26,8 @@ The repository also contains deployments on other networks, but they are outside
 
 Comet stores a configured price-feed address for the base asset and each collateral asset. The reviewed implementation calls latestRoundData() through the configured feed and checks that the returned answer is positive. The implementation path reviewed does not independently enforce freshness or round completeness.
 
+The reviewed wrappers also expose several subtle timestamp semantics. MultiplicativePriceFeed, ReverseMultiplicativePriceFeed and WBTCPriceFeed return the round metadata from one selected leg while calculating the answer from two feeds. PriceFeedWith4626Support combines an ERC-4626 convertToAssets rate with an underlying Chainlink feed and passes through that feed's round metadata. WstETHPriceFeed combines a stETH/ETH feed with tokensPerStEth(). By contrast, RateBasedScalingPriceFeed, EzETHExchangeRatePriceFeed and RsETHScalingPriceFeed synthesize round metadata using block.timestamp and a fixed round ID while sourcing the numeric answer from a rate provider or protocol oracle. Therefore a recent timestamp on the wrapper does not necessarily mean that every underlying economic input has an independent timestamp or freshness guarantee. The Comet getPrice path reviewed still accepts the positive answer without validating these fields.
+
 The official Comet source tree includes custom price-feed wrappers with materially different dependency shapes:
 
 - MultiplicativePriceFeed: combines two upstream feeds.
@@ -35,8 +37,8 @@ The official Comet source tree includes custom price-feed wrappers with material
 - PriceFeedWith4626Support: combines an ERC-4626 rate provider with an underlying asset/USD feed.
 - WstETHPriceFeed: combines a stETH/ETH feed with the wstETH conversion relationship.
 - WBTCPriceFeed: combines WBTC/BTC and BTC/USD feeds.
-- EzETHExchangeRatePriceFeed: derives a price component from a Renzo/Balancer rate provider.
-- RsETHScalingPriceFeed: uses a Kelp rsETH price/rate source.
+- EzETHExchangeRatePriceFeed: derives a price component from a Renzo/Balancer rate provider and synthesizes current-block round metadata.
+- RsETHScalingPriceFeed: uses a Kelp rsETH price/rate source and synthesizes current-block round metadata.
 
 The new scanner probes the common immutable dependency getters, records ERC-4626 convertToAssets, totalAssets, totalSupply, and generic getRate values when available, and writes the dependency graph to CSV. A successful getter probe is evidence of a dependency pointer; it is not, by itself, an economic exploitability finding.
 
