@@ -144,7 +144,7 @@ A local, non-network simulation was run against the exact integer logic in `getV
 | 20% | remove correctly converted minority as outliers | 8 | 1.0000 | 0.80 | 25.00% |
 | 30% | remove correctly converted minority as outliers | 8 | 1.0000 | 0.70 | 42.86% |
 
-This is a synthetic illustration of the documented algorithm, not a reconstruction of current market prices. It demonstrates a non-obvious failure mode: when most volume uses a parity assumption, the median can represent that assumption. Once correctly converted sources differ by more than 15%, the guard can classify the correctly priced minority as outliers and remove them, leaving only the at-par group.
+This is a synthetic illustration of the documented algorithm, not a reconstruction of current market prices. The exact-integer offline reproducer is `scripts/model_reflector_usdc_parity.py`. It demonstrates a non-obvious failure mode: when most volume uses a parity assumption, the median can represent that assumption. Once correctly converted sources differ by more than 15%, the guard can classify the correctly priced minority as outliers and remove them, leaving only the at-par group.
 
 ### Interaction with Blend V2.1
 
