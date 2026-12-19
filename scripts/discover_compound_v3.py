@@ -129,6 +129,7 @@ def main():
          w=[word(raw,i) for i in range(5)];rid,ans,st,up,air=w
          rd={"round_id":rid,"answer":signed(ans),"started_at":st,"updated_at":up,
              "answered_in_round":air,"round_complete":air>=rid,"age_seconds":max(0,bt-up) if up else None}
+       elif sig=="aggregator()":agg=address(raw)
       except Exception as e:err.append({"method":sig,"error":str(e)})
      price=None;price_err=None
      try:price=word(rpc.ethcall(comet,"getPrice(address)",addrword(feed)))
