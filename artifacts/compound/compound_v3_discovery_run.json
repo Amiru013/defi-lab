@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-19T22:45:19.429132+00:00",
-  "completed_at": "2026-12-19T22:47:46.821798+00:00",
+  "started_at": "2026-12-19T22:53:07.372070+00:00",
+  "completed_at": "2026-12-19T22:54:39.538658+00:00",
   "official_source": "https://github.com/compound-finance/comet/tree/main/deployments",
   "networks_scanned": [
     "arbitrum",
@@ -10,31 +10,857 @@
     "polygon"
   ],
   "deployment_roots_discovered": 20,
-  "markets_onchain_verified": 20,
-  "markets_failed": 0,
+  "markets_onchain_verified": 15,
+  "markets_failed": 5,
   "latest_block_by_network": {
-    "arbitrum": 534897999,
-    "base": 72650032,
-    "mainnet": 26667491,
-    "optimism": 161060799,
-    "polygon": 99343235
+    "arbitrum": 534899358,
+    "base": 72652156,
+    "mainnet": 26667526,
+    "optimism": 161061011,
+    "polygon": 99343518
   },
   "unique_comet_code_hashes": 1,
-  "markets_with_nonzero_supply": 20,
-  "markets_with_nonzero_borrow": 20,
-  "markets_with_positive_reserves": 20,
-  "collateral_asset_rows": 145,
-  "oracle_source_rows": 165,
-  "unique_price_feeds": 109,
-  "oracle_rows_with_round_data": 165,
+  "markets_with_nonzero_supply": 15,
+  "markets_with_nonzero_borrow": 15,
+  "markets_with_positive_reserves": 15,
+  "collateral_asset_rows": 91,
+  "oracle_source_rows": 106,
+  "unique_price_feeds": 71,
+  "oracle_rows_with_round_data": 106,
   "oracle_rows_with_nonpositive_answer": 0,
   "oracle_rows_with_incomplete_round": 0,
-  "oracle_rows_older_than_1h": 36,
-  "oracle_dependency_rows": 102,
-  "unique_underlying_dependencies": 60,
-  "underlying_feed_rows": 68,
-  "unique_underlying_feeds": 46,
-  "failures": [],
+  "oracle_rows_older_than_1h": 18,
+  "oracle_dependency_rows": 47,
+  "unique_underlying_dependencies": 31,
+  "underlying_feed_rows": 44,
+  "unique_underlying_feeds": 27,
+  "failures": [
+    {
+      "stage": "onchain",
+      "network": "mainnet",
+      "market": "usds",
+      "comet": "0x5d409e56d886231adaf00c8775665ad0f9897b56",
+      "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+      "rpc_failures": [
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "batch",
+          "error": "https://ethereum-rpc.publicnode.com: HTTPError: 429 Client Error: Too Many Requests for url: https://ethereum-rpc.publicnode.com/",
+          "time": "2026-12-19T22:53:13.791881+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "batch",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.010858+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.093162+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.298148+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.342535+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.541768+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.561297+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.762427+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.779771+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.980991+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.002738+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.206877+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.243997+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.449075+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.467687+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.668835+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.117037+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:16.316325+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.405539+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:16.611541+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.997756+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:17.204211+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:17.355529+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:17.561564+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:17.986898+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:18.187001+00:00"
+        }
+      ]
+    },
+    {
+      "stage": "onchain",
+      "network": "mainnet",
+      "market": "usdt",
+      "comet": "0x3afdc9bca9213a35503b077a6072f3d0d5ab0840",
+      "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+      "rpc_failures": [
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "batch",
+          "error": "https://ethereum-rpc.publicnode.com: HTTPError: 429 Client Error: Too Many Requests for url: https://ethereum-rpc.publicnode.com/",
+          "time": "2026-12-19T22:53:13.791881+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "batch",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.010858+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.093162+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.298148+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.342535+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.541768+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.561297+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.762427+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.779771+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.980991+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.002738+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.206877+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.243997+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.449075+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.467687+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.668835+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.117037+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:16.316325+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.405539+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:16.611541+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.997756+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:17.204211+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:17.355529+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:17.561564+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:17.986898+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:18.187001+00:00"
+        }
+      ]
+    },
+    {
+      "stage": "onchain",
+      "network": "mainnet",
+      "market": "wbtc",
+      "comet": "0xe85dc543813b8c2cfeaac371517b925a166a9293",
+      "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+      "rpc_failures": [
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "batch",
+          "error": "https://ethereum-rpc.publicnode.com: HTTPError: 429 Client Error: Too Many Requests for url: https://ethereum-rpc.publicnode.com/",
+          "time": "2026-12-19T22:53:13.791881+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "batch",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.010858+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.093162+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.298148+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.342535+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.541768+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.561297+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.762427+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.779771+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.980991+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.002738+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.206877+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.243997+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.449075+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.467687+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.668835+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.117037+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:16.316325+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.405539+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:16.611541+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.997756+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:17.204211+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:17.355529+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:17.561564+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:17.986898+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:18.187001+00:00"
+        }
+      ]
+    },
+    {
+      "stage": "onchain",
+      "network": "mainnet",
+      "market": "weth",
+      "comet": "0xa17581a9e3356d9a858b789d68b4d866e593ae94",
+      "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+      "rpc_failures": [
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "batch",
+          "error": "https://ethereum-rpc.publicnode.com: HTTPError: 429 Client Error: Too Many Requests for url: https://ethereum-rpc.publicnode.com/",
+          "time": "2026-12-19T22:53:13.791881+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "batch",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.010858+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.093162+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.298148+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.342535+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.541768+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.561297+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.762427+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.779771+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.980991+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.002738+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.206877+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.243997+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.449075+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.467687+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.668835+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.117037+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:16.316325+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.405539+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:16.611541+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.997756+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:17.204211+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:17.355529+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:17.561564+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:17.986898+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:18.187001+00:00"
+        }
+      ]
+    },
+    {
+      "stage": "onchain",
+      "network": "mainnet",
+      "market": "wsteth",
+      "comet": "0x3d0bb1ccab520a66e607822fc55bc921738fafe3",
+      "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+      "rpc_failures": [
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "batch",
+          "error": "https://ethereum-rpc.publicnode.com: HTTPError: 429 Client Error: Too Many Requests for url: https://ethereum-rpc.publicnode.com/",
+          "time": "2026-12-19T22:53:13.791881+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "batch",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.010858+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.093162+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.298148+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.342535+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.541768+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.561297+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.762427+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:14.779771+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:14.980991+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.002738+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.206877+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.243997+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.449075+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x'}",
+          "time": "2026-12-19T22:53:15.467687+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:15.668835+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.117037+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:16.316325+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.405539+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:16.611541+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:16.997756+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:17.204211+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:17.355529+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:17.561564+00:00"
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "method": "eth_call",
+          "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': -32001, 'message': 'block not found: 0x196ea07'}",
+          "time": "2026-12-19T22:53:17.986898+00:00"
+        },
+        {
+          "url": "https://eth.llamarpc.com",
+          "method": "eth_call",
+          "error": "https://eth.llamarpc.com: HTTPError: 525 Server Error: <none> for url: https://eth.llamarpc.com/",
+          "time": "2026-12-19T22:53:18.187001+00:00"
+        }
+      ]
+    }
+  ],
   "method_note": "Reads official Comet roots/configuration, verifies deployed Comet code, reads base/collateral assets and factors, total supply/borrow/reserves/utilization, and traces configured priceFeed addresses. Compound Comet getPrice reads latestRoundData and checks positive answer; it does not check updatedAt or answeredInRound in the reviewed source.",
   "references": [
     "https://github.com/compound-finance/comet/blob/main/contracts/CometCore.sol",
