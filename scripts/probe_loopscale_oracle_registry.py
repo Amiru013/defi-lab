@@ -183,9 +183,13 @@ def main():
  con.executescript("""
  CREATE TABLE IF NOT EXISTS loopscale_asset_oracle_registry(role TEXT,asset TEXT,mint TEXT,oracle TEXT,retrieved_at TEXT,raw_json TEXT,PRIMARY KEY(role,asset,mint,oracle));
  CREATE TABLE IF NOT EXISTS loopscale_oracle_account_probes(address TEXT PRIMARY KEY,exists_flag INTEGER,owner TEXT,owner_type TEXT,data_length INTEGER,executable INTEGER,retrieved_at TEXT,raw_json TEXT);
+ CREATE TABLE IF NOT EXISTS loopscale_market_information_accounts(address TEXT PRIMARY KEY,retrieved_at TEXT,raw_json TEXT);
+ CREATE TABLE IF NOT EXISTS loopscale_market_information_assets(market_information TEXT,asset_index INTEGER,asset_identifier TEXT,oracle_account TEXT,oracle_type INTEGER,retrieved_at TEXT,raw_json TEXT,PRIMARY KEY(market_information,asset_index));
  """)
  for x in rows:con.execute("INSERT OR REPLACE INTO loopscale_asset_oracle_registry VALUES(?,?,?,?,?,?)",(x["role"],x["asset"],x["mint"],x["oracle"],x["retrieved_at"],json.dumps(x,separators=(",",":"))))
  for x in account_rows:con.execute("INSERT OR REPLACE INTO loopscale_oracle_account_probes VALUES(?,?,?,?,?,?,?,?)",(x["address"],None if x.get("exists") is None else int(x["exists"]),x.get("owner"),x.get("owner_type"),x.get("data_length"),int(x["executable"]) if x.get("executable") is not None else None,now(),json.dumps(x,separators=(",",":"))))
+ for x in market_info_rows:con.execute("INSERT OR REPLACE INTO loopscale_market_information_accounts VALUES(?,?,?)",(x["market_information"],now(),json.dumps(x,separators=(",",":"))))
+ for x in market_info_asset_rows:con.execute("INSERT OR REPLACE INTO loopscale_market_information_assets VALUES(?,?,?,?,?,?,?)",(x["market_information"],x["asset_index"],x["asset_identifier"],x.get("oracle_account"),x["oracle_type"],now(),json.dumps(x,separators=(",",":"))))
  con.commit();con.close()
  report={"started_at":started,"completed_at":now(),"source":DOC_URL,"registry_rows":len(rows),
   "principal_rows":sum(x["role"]=="principal" for x in rows),"collateral_rows":sum(x["role"]=="collateral" for x in rows),
