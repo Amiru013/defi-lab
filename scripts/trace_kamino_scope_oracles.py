@@ -1,0 +1,389 @@
+#!/usr/bin/env python3
+"""Decode live Kamino Reserve -> Scope OraclePrices -> OracleMappings dependency chains.
+
+Read-only Solana RPC. No transactions are created or submitted. Layout offsets are
+pinned to the public Kamino klend-interface and Scope source references in output.
+"""
+from __future__ import annotations
+import argparse, base64, csv, hashlib, json, sqlite3, struct, time
+from collections import defaultdict, Counter
+from datetime import datetime, timezone
+from decimal import Decimal
+from pathlib import Path
+import requests
+
+KLEND_PROGRAM="KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"
+SCOPE_PROGRAM="HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ"
+RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"]
+HEADERS={"User-Agent":"defi-lab-readonly-research/1.0","Content-Type":"application/json"}
+MAX_ENTRIES=512
+RESERVE_SIZE=8616
+RESERVE_SCOPE_CONFIG_OFFSET=5112  # includes the 8-byte Anchor discriminator
+ORACLE_PRICES_DATA_OFFSET=40      # discriminator(8) + oracle_mappings Pubkey(32)
+ORACLE_PRICES_ENTRY_SIZE=56       # Price(16) + slot(8) + timestamp(8) + generic(24)
+ORACLE_MAPPINGS_ACCOUNT_SIZE=29704
+MAPPING_PRICE_INFO_OFFSET=8
+MAPPING_PRICE_TYPES_OFFSET=16392
+MAPPING_TWAP_SOURCE_OFFSET=16904
+MAPPING_TWAP_ENABLED_OFFSET=17928
+MAPPING_REF_PRICE_OFFSET=18440
+MAPPING_GENERIC_OFFSET=19464
+
+TYPE_NAMES={
+  0:"Unused",5:"SplStake",8:"MsolStake",11:"JupiterLpFetch",12:"ScopeTwap1h",
+  13:"OrcaWhirlpoolAtoB",14:"OrcaWhirlpoolBtoA",15:"RaydiumAmmV3AtoB",16:"RaydiumAmmV3BtoA",
+  18:"MeteoraDlmmAtoB",19:"MeteoraDlmmBtoA",23:"FixedPrice",25:"JitoRestaking",
+  26:"Chainlink",27:"DiscountToMaturity",28:"MostRecentOf",29:"PythLazer",30:"RedStone",
+  31:"AdrenaLp",32:"Securitize",33:"CappedFloored",34:"ChainlinkRWA",35:"ChainlinkNAV",
+  36:"FlashtradeLp",37:"ChainlinkX",38:"ChainlinkExchangeRate",39:"CappedMostRecentOf",
+  40:"ScopeTwap8h",41:"ScopeTwap24h",42:"ScopeTwap7d",43:"MultiplicationChain",
+  44:"SplBalance",45:"StakedSolBalance",46:"TotalMintSupply",47:"Conditional",
+  48:"PythLazerEMA",49:"KlendCTokenExchangeRate",50:"Token2022Multiplier",
+  51:"Canary",52:"ExponentTranching",53:"CanaryBreakers"
+}
+ZERO_KEY=b"\0"*32
+
+def now(): return datetime.now(timezone.utc).isoformat()
+def b58(data:bytes)->str:
+    alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+    n=int.from_bytes(data,"big"); out=""
+    while n:
+        n,rem=divmod(n,58); out=alphabet[rem]+out
+    pad=len(data)-len(data.lstrip(b"\0"))
+    return "1"*pad+(out or ("" if pad else "1"))
+def u16(b,o): return struct.unpack_from("<H",b,o)[0]
+def u32(b,o): return struct.unpack_from("<I",b,o)[0]
+def u64(b,o): return struct.unpack_from("<Q",b,o)[0]
+def price_value(b,o):
+    value=u64(b,o); exp=u64(b,o+8)
+    return value,exp,(Decimal(value)/(Decimal(10)**exp) if exp<80 else None)
+def disc(name): return hashlib.sha256(("account:"+name).encode()).digest()[:8]
+
+def get_multiple(s,addresses):
+    errors=[]
+    for endpoint in RPCS:
+        try:
+            p={"jsonrpc":"2.0","id":1,"method":"getMultipleAccounts","params":[addresses,{"encoding":"base64","commitment":"finalized"}]}
+            r=s.post(endpoint,headers=HEADERS,json=p,timeout=(10,60)); r.raise_for_status()
+            b=r.json()
+            if b.get("error"): raise ValueError(json.dumps(b["error"]))
+            return endpoint,(b.get("result") or {}).get("context",{}).get("slot"),(b.get("result") or {}).get("value") or [],errors
+        except Exception as e:
+            errors.append({"rpc":endpoint,"error":str(e),"time":now()})
+    return None,None,[],errors
+
+def fetch_accounts(s,addresses,failures,batch=80):
+    out={}; slot_max=None
+    unique=sorted(set(a for a in addresses if a and a!="11111111111111111111111111111111"))
+    for i in range(0,len(unique),batch):
+        chunk=unique[i:i+batch]
+        endpoint,slot,values,errs=get_multiple(s,chunk)
+        for e in errs: failures.append({"source":"solana_rpc","error":json.dumps(e)})
+        if slot is not None: slot_max=max(slot_max or 0,slot)
+        for j,key in enumerate(chunk):
+            v=values[j] if j<len(values) else None
+            if v and v.get("data"):
+                try: raw=base64.b64decode(v["data"][0])
+                except Exception: raw=b""
+            else: raw=None
+            out[key]={"rpc":endpoint,"slot":slot,"owner":v.get("owner") if v else None,
+              "executable":v.get("executable") if v else None,"space":v.get("space") if v else None,
+              "data":raw,"found":v is not None}
+        time.sleep(0.08)
+    return out,slot_max
+
+def decode_reserve(raw):
+    if not raw or len(raw)<RESERVE_SCOPE_CONFIG_OFFSET+48: raise ValueError("reserve account data too short")
+    if raw[:8]!=disc("Reserve"): raise ValueError("Reserve discriminator mismatch")
+    o=RESERVE_SCOPE_CONFIG_OFFSET
+    feed=raw[o:o+32]
+    pc=list(struct.unpack_from("<4H",raw,o+32))
+    tc=list(struct.unpack_from("<4H",raw,o+40))
+    token_info_start=o-80
+    return {
+      "price_feed":b58(feed),"price_chain":pc,"twap_chain":tc,
+      "max_twap_divergence_bps":u64(raw,token_info_start+56),
+      "max_age_price_seconds":u64(raw,token_info_start+64),
+      "max_age_twap_seconds":u64(raw,token_info_start+72),
+      "reserve_last_update_slot":u64(raw,16),
+      "reserve_last_update_timestamp":u32(raw,28),
+      "reserve_version":u64(raw,8)
+    }
+
+def decode_mapping_account(raw):
+    if not raw or len(raw)<ORACLE_MAPPINGS_ACCOUNT_SIZE: raise ValueError("OracleMappings account data too short")
+    if raw[:8]!=disc("OracleMappings"): raise ValueError("OracleMappings discriminator mismatch")
+    return raw
+
+def mapping_entry(raw,idx):
+    if idx<0 or idx>=MAX_ENTRIES: raise ValueError("entry index out of range")
+    pk=raw[MAPPING_PRICE_INFO_OFFSET+32*idx:MAPPING_PRICE_INFO_OFFSET+32*(idx+1)]
+    raw_type=raw[MAPPING_PRICE_TYPES_OFFSET+idx]
+    generic=raw[MAPPING_GENERIC_OFFSET+20*idx:MAPPING_GENERIC_OFFSET+20*(idx+1)]
+    return {"entry_id":idx,"raw_type":raw_type,"oracle_type":raw_type&0x7f,
+      "oracle_type_name":TYPE_NAMES.get(raw_type&0x7f,"Unknown"),
+      "frozen":bool(raw_type&0x80),"mapping_identifier":b58(pk),
+      "generic_hex":generic.hex(),"twap_source":u16(raw,MAPPING_TWAP_SOURCE_OFFSET+2*idx),
+      "twap_enabled":raw[MAPPING_TWAP_ENABLED_OFFSET+idx],
+      "ref_price":u16(raw,MAPPING_REF_PRICE_OFFSET+2*idx)}
+
+def price_entry(raw,idx):
+    o=ORACLE_PRICES_DATA_OFFSET+ORACLE_PRICES_ENTRY_SIZE*idx
+    if len(raw)<o+ORACLE_PRICES_ENTRY_SIZE: raise ValueError("OraclePrices entry out of bounds")
+    value,exp,p=price_value(raw,o)
+    return {"entry_id":idx,"price_value":value,"price_exp":exp,"price_decimal":str(p) if p is not None else None,
+      "last_updated_slot":u64(raw,o+16),"unix_timestamp":u64(raw,o+24),
+      "generic_data_hex":raw[o+32:o+56].hex()}
+
+def decode_generic(kind,g):
+    if kind=="CappedFloored":
+        source=u16(g,0); cap_tag=g[2]; cap=u16(g,3) if cap_tag==1 else None
+        floor_tag=g[5]; floor=u16(g,6) if floor_tag==1 else None
+        return {"source_entry":source,"cap_entry":cap,"floor_entry":floor,
+          "sources_max_age_s":u64(g,8),"cap_option_tag":cap_tag,"floor_option_tag":floor_tag}
+    if kind=="MostRecentOf":
+        src=list(struct.unpack_from("<4H",g,0))
+        return {"source_entries":[x for x in src if x!=65535],
+          "max_divergence_bps":u16(g,8),"sources_max_age_s":u64(g,10)}
+    if kind=="CappedMostRecentOf":
+        src=list(struct.unpack_from("<4H",g,0))
+        return {"source_entries":[x for x in src if x!=65535],
+          "max_divergence_bps":u16(g,8),"sources_max_age_s":u64(g,10),"cap_entry":u16(g,18)}
+    if kind=="FixedPrice":
+        v,e,p=price_value(g,0); return {"fixed_price_value":v,"fixed_price_exp":e,"fixed_price":str(p)}
+    if kind=="PythLazer":
+        return {"feed_id":u16(g,0),"exponent":g[2],"bid_ask_spread_factor":u32(g,3),
+          "ema_enabled":bool(g[7]),"ema_confidence_factor":u32(g,8),"price_confidence_factor":u32(g,12)}
+    if kind=="PythLazerEMA":
+        return {"source_entry":u16(g,0)}
+    return {"generic_raw_hex":g.hex()}
+
+def resolve_tree(idx,mapping_raw,prices_raw,now_ts,seen=None,depth=0):
+    if seen is None: seen=set()
+    if idx in seen or depth>8: return {"entry_id":idx,"error":"cycle_or_depth_limit"}
+    seen=set(seen); seen.add(idx)
+    m=mapping_entry(mapping_raw,idx); p=price_entry(prices_raw,idx)
+    generic=bytes.fromhex(m["generic_hex"])
+    decoded=decode_generic(m["oracle_type_name"],generic)
+    kind=m["oracle_type_name"]
+    age=max(0,now_ts-p["unix_timestamp"]) if p["unix_timestamp"] else None
+    node={**m,**p,"age_seconds":age,"decoded":decoded,"children":[]}
+    child_ids=[]
+    if kind=="CappedFloored":
+        child_ids=[decoded["source_entry"]]+[x for x in (decoded["cap_entry"],decoded["floor_entry"]) if x is not None]
+    elif kind in ("MostRecentOf","CappedMostRecentOf"):
+        child_ids=list(decoded["source_entries"])
+        if kind=="CappedMostRecentOf": child_ids.append(decoded["cap_entry"])
+    elif kind=="PythLazerEMA":
+        child_ids=[decoded["source_entry"]]
+    elif kind in ("ScopeTwap1h","ScopeTwap8h","ScopeTwap24h","ScopeTwap7d"):
+        child_ids=[m["twap_source"]] if m["twap_source"]!=65535 else []
+    for child in child_ids:
+        node["children"].append(resolve_tree(child,mapping_raw,prices_raw,now_ts,seen,depth+1))
+    # Recompute composite output from stored current inputs as an offline consistency check.
+    if kind=="CappedFloored" and node["children"]:
+        by={x["entry_id"]:x for x in node["children"]}
+        src=by.get(decoded["source_entry"])
+        expected=Decimal(src["price_decimal"]) if src and src.get("price_decimal") else None
+        if expected is not None and decoded["cap_entry"] is not None:
+            cap=by.get(decoded["cap_entry"])
+            if cap and cap.get("price_decimal"): expected=min(expected,Decimal(cap["price_decimal"]))
+        if expected is not None and decoded["floor_entry"] is not None:
+            floor=by.get(decoded["floor_entry"])
+            if floor and floor.get("price_decimal"): expected=max(expected,Decimal(floor["price_decimal"]))
+        node["recomputed_price"]=str(expected) if expected is not None else None
+        node["recomputed_matches_stored"]=abs(expected-Decimal(p["price_decimal"]))<Decimal("0.000000000001") if expected is not None and p.get("price_decimal") else None
+    if kind in ("MostRecentOf","CappedMostRecentOf") and node["children"]:
+        sources=[x for x in node["children"] if x["entry_id"] in decoded["source_entries"] and x.get("price_decimal")]
+        if sources:
+            minp=min(Decimal(x["price_decimal"]) for x in sources)
+            maxp=max(Decimal(x["price_decimal"]) for x in sources)
+            spread=(maxp-minp)/minp*Decimal(10000) if minp else None
+            recent=max(sources,key=lambda x:x["unix_timestamp"])
+            node["source_spread_bps"]=str(spread) if spread is not None else None
+            node["max_divergence_bps"]=decoded["max_divergence_bps"]
+            node["source_divergence_pass"]=spread<=decoded["max_divergence_bps"] if spread is not None else None
+            node["most_recent_source_entry"]=recent["entry_id"]
+            expected=Decimal(recent["price_decimal"])
+            if kind=="CappedMostRecentOf":
+                cap=next((x for x in node["children"] if x["entry_id"]==decoded["cap_entry"]),None)
+                if cap and cap.get("price_decimal"): expected=min(expected,Decimal(cap["price_decimal"]))
+            node["recomputed_price"]=str(expected)
+            node["recomputed_matches_stored"]=abs(expected-Decimal(p["price_decimal"]))<Decimal("0.000000000001") if p.get("price_decimal") else None
+    return node
+
+def walk_nodes(node):
+    yield node
+    for x in node.get("children",[]): yield from walk_nodes(x)
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--metadata",default="artifacts/solana/kamino_markets_batch_metadata.json")
+    ap.add_argument("--stats",default="artifacts/solana/kamino_reserves_batch_stats.json")
+    ap.add_argument("--db",default="database/defi_intelligence.sqlite")
+    ap.add_argument("--out-dir",default="artifacts/solana")
+    a=ap.parse_args(); started=now(); now_ts=int(datetime.now(timezone.utc).timestamp())
+    out=Path(a.out_dir); out.mkdir(parents=True,exist_ok=True)
+    metadata=json.loads(Path(a.metadata).read_text(encoding="utf-8"))
+    stats=json.loads(Path(a.stats).read_text(encoding="utf-8"))
+    reserve_to_market={r:m for m,v in metadata.items() for r in (v.get("reserves") or [])}
+    s=requests.Session(); failures=[]
+    reserve_accounts,slot1=fetch_accounts(s,list(reserve_to_market),failures)
+    reserve_cfg={}; price_feeds=set(); source_mints={}
+    for reserve,info in reserve_accounts.items():
+        try:
+            cfg=decode_reserve(info["data"])
+            cfg.update({"reserve":reserve,"market":reserve_to_market.get(reserve),"reserve_owner":info["owner"],
+              "reserve_slot":info["slot"],"reserve_owner_match":info["owner"]==KLEND_PROGRAM})
+            reserve_cfg[reserve]=cfg
+            if cfg["price_feed"] not in ("11111111111111111111111111111111",): price_feeds.add(cfg["price_feed"])
+        except Exception as e:
+            failures.append({"source":"reserve_decode","reserve":reserve,"error":str(e)})
+    price_accounts,slot2=fetch_accounts(s,list(price_feeds),failures)
+    mappings=set(); price_account_info={}
+    for feed,info in price_accounts.items():
+        try:
+            raw=info["data"]
+            if not raw or raw[:8]!=disc("OraclePrices"): raise ValueError("OraclePrices discriminator/owner mismatch")
+            mapping=b58(raw[8:40])
+            price_account_info[feed]={"oracle_mappings":mapping,"owner":info["owner"],"slot":info["slot"],
+              "owner_match":info["owner"]==SCOPE_PROGRAM,"raw":raw}
+            if mapping!="11111111111111111111111111111111": mappings.add(mapping)
+        except Exception as e: failures.append({"source":"oracle_prices_decode","feed":feed,"error":str(e)})
+    mapping_accounts,slot3=fetch_accounts(s,list(mappings),failures)
+    mapping_raws={}; mapping_meta={}
+    for key,info in mapping_accounts.items():
+        try:
+            raw=decode_mapping_account(info["data"])
+            mapping_raws[key]=raw
+            mapping_meta[key]={"owner":info["owner"],"owner_match":info["owner"]==SCOPE_PROGRAM,"slot":info["slot"],"space":info["space"]}
+        except Exception as e: failures.append({"source":"oracle_mappings_decode","mapping":key,"error":str(e)})
+    # Resolve each reserve's price and TWAP chains against the exact on-chain mappings and prices.
+    reserve_rows=[]; entry_rows=[]; tree_rows=[]; used_external_ids=set()
+    for reserve,cfg in reserve_cfg.items():
+        feed=cfg["price_feed"]; pa=price_account_info.get(feed)
+        if not pa: continue
+        mapping_key=pa["oracle_mappings"]; mapping_raw=mapping_raws.get(mapping_key); prices_raw=pa.get("raw")
+        if not mapping_raw or not prices_raw: continue
+        for chain_kind,ids,max_age in [
+            ("price",cfg["price_chain"],cfg["max_age_price_seconds"]),
+            ("twap",cfg["twap_chain"],cfg["max_age_twap_seconds"])
+        ]:
+            valid_ids=[i for i in ids if i!=65535]
+            for idx in valid_ids:
+                try:
+                    tree=resolve_tree(idx,mapping_raw,prices_raw,now_ts)
+                    nodes=list(walk_nodes(tree))
+                    for n in nodes:
+                        if n.get("mapping_identifier") not in (None,"11111111111111111111111111111111",SCOPE_PROGRAM):
+                            used_external_ids.add(n["mapping_identifier"])
+                        entry_rows.append({"reserve":reserve,"market":cfg["market"],"chain_kind":chain_kind,
+                          "root_entry":idx,"entry_id":n["entry_id"],"oracle_type":n["oracle_type_name"],
+                          "raw_type":n["raw_type"],"frozen":n["frozen"],"mapping_identifier":n["mapping_identifier"],
+                          "price":n.get("price_decimal"),"price_exp":n.get("price_exp"),
+                          "unix_timestamp":n.get("unix_timestamp"),"age_seconds":n.get("age_seconds"),
+                          "reserve_max_age_seconds":max_age,"reserve_age_check_pass":
+                            (n.get("age_seconds") is not None and (max_age==0 or n["age_seconds"]<=max_age)),
+                          "decoded_json":json.dumps(n.get("decoded"),separators=(",",":")),
+                          "composite_check_json":json.dumps({k:v for k,v in n.items() if k.startswith("recomputed") or k in ("source_spread_bps","source_divergence_pass","max_divergence_bps","most_recent_source_entry")},separators=(",",":"))})
+                    tree_rows.append({"reserve":reserve,"market":cfg["market"],"chain_kind":chain_kind,
+                      "root_entry":idx,"tree_json":json.dumps(tree,separators=(",",":"))})
+                except Exception as e:
+                    failures.append({"source":"oracle_tree_decode","reserve":reserve,"chain_kind":chain_kind,"entry":idx,"error":str(e)})
+        api=stats.get(reserve,{})
+        reserve_rows.append({"reserve":reserve,"market":cfg["market"],"price_feed":feed,"oracle_mappings":mapping_key,
+          "reserve_owner_match":cfg["reserve_owner_match"],"scope_prices_owner_match":pa["owner_match"],
+          "scope_mappings_owner_match":mapping_meta.get(mapping_key,{}).get("owner_match"),
+          "price_chain":";".join(str(x) for x in cfg["price_chain"] if x!=65535),
+          "twap_chain":";".join(str(x) for x in cfg["twap_chain"] if x!=65535),
+          "max_age_price_seconds":cfg["max_age_price_seconds"],"max_age_twap_seconds":cfg["max_age_twap_seconds"],
+          "max_twap_divergence_bps":cfg["max_twap_divergence_bps"],
+          "api_oracle_status":api.get("oracleStatus"),"api_token_mint":api.get("token"),
+          "retrieved_at":now()})
+    # For feed identifiers that are actual account keys (not Chainlink feed IDs), fetch owner/space evidence.
+    external_infos,slot4=fetch_accounts(s,list(used_external_ids),failures)
+    external_rows=[]
+    for addr,info in external_infos.items():
+        external_rows.append({"identifier":addr,"owner":info["owner"],"account_found":info["found"],
+          "data_space":info["space"],"executable":info["executable"],"rpc":info["rpc"],
+          "slot":info["slot"]})
+    def write_csv(name,rows):
+        if not rows:return
+        with (out/name).open("w",newline="",encoding="utf-8") as f:
+            w=csv.DictWriter(f,fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+    write_csv("kamino_scope_reserve_traces.csv",reserve_rows)
+    write_csv("kamino_scope_entry_details.csv",entry_rows)
+    write_csv("kamino_scope_entry_trees.csv",tree_rows)
+    write_csv("kamino_scope_mapping_identifiers.csv",external_rows)
+    db=Path(a.db); db.parent.mkdir(parents=True,exist_ok=True)
+    con=sqlite3.connect(db)
+    con.executescript("""
+    CREATE TABLE IF NOT EXISTS kamino_scope_reserve_traces(
+      reserve TEXT PRIMARY KEY,market TEXT,price_feed TEXT,oracle_mappings TEXT,
+      reserve_owner_match INTEGER,scope_prices_owner_match INTEGER,scope_mappings_owner_match INTEGER,
+      price_chain TEXT,twap_chain TEXT,max_age_price_seconds INTEGER,max_age_twap_seconds INTEGER,
+      max_twap_divergence_bps INTEGER,api_oracle_status TEXT,api_token_mint TEXT,retrieved_at TEXT);
+    CREATE TABLE IF NOT EXISTS kamino_scope_entry_details(
+      reserve TEXT,chain_kind TEXT,root_entry INTEGER,entry_id INTEGER,oracle_type TEXT,raw_type INTEGER,
+      frozen INTEGER,mapping_identifier TEXT,price TEXT,price_exp INTEGER,unix_timestamp INTEGER,
+      age_seconds INTEGER,reserve_max_age_seconds INTEGER,reserve_age_check_pass INTEGER,
+      decoded_json TEXT,composite_check_json TEXT,PRIMARY KEY(reserve,chain_kind,root_entry,entry_id));
+    """)
+    for x in reserve_rows:
+        con.execute("""INSERT INTO kamino_scope_reserve_traces VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+          ON CONFLICT(reserve) DO UPDATE SET market=excluded.market,price_feed=excluded.price_feed,
+          oracle_mappings=excluded.oracle_mappings,reserve_owner_match=excluded.reserve_owner_match,
+          scope_prices_owner_match=excluded.scope_prices_owner_match,scope_mappings_owner_match=excluded.scope_mappings_owner_match,
+          price_chain=excluded.price_chain,twap_chain=excluded.twap_chain,max_age_price_seconds=excluded.max_age_price_seconds,
+          max_age_twap_seconds=excluded.max_age_twap_seconds,max_twap_divergence_bps=excluded.max_twap_divergence_bps,
+          api_oracle_status=excluded.api_oracle_status,api_token_mint=excluded.api_token_mint,retrieved_at=excluded.retrieved_at""",
+          tuple(x[k] for k in ["reserve","market","price_feed","oracle_mappings","reserve_owner_match","scope_prices_owner_match",
+          "scope_mappings_owner_match","price_chain","twap_chain","max_age_price_seconds","max_age_twap_seconds",
+          "max_twap_divergence_bps","api_oracle_status","api_token_mint","retrieved_at"]))
+    for x in entry_rows:
+        con.execute("""INSERT INTO kamino_scope_entry_details VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+          ON CONFLICT(reserve,chain_kind,root_entry,entry_id) DO UPDATE SET oracle_type=excluded.oracle_type,
+          raw_type=excluded.raw_type,frozen=excluded.frozen,mapping_identifier=excluded.mapping_identifier,
+          price=excluded.price,price_exp=excluded.price_exp,unix_timestamp=excluded.unix_timestamp,
+          age_seconds=excluded.age_seconds,reserve_max_age_seconds=excluded.reserve_max_age_seconds,
+          reserve_age_check_pass=excluded.reserve_age_check_pass,decoded_json=excluded.decoded_json,
+          composite_check_json=excluded.composite_check_json""",
+          tuple(x[k] for k in ["reserve","chain_kind","root_entry","entry_id","oracle_type","raw_type","frozen",
+          "mapping_identifier","price","price_exp","unix_timestamp","age_seconds","reserve_max_age_seconds",
+          "reserve_age_check_pass","decoded_json","composite_check_json"]))
+    con.commit(); con.close()
+    # Compact market-specific evidence for the stablecoin collateral case in SOL/BTC.
+    solbtc="7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF"
+    stable_mints={"USDC":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","USDT":"Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"}
+    stable_rows=[]
+    for x in reserve_rows:
+        if x["market"]==solbtc and x["api_token_mint"] in stable_mints.values():
+            trees=[t for t in tree_rows if t["reserve"]==x["reserve"]]
+            stable_rows.append({"token":"USDC" if x["api_token_mint"]==stable_mints["USDC"] else "USDT",
+              "reserve":x["reserve"],"config":x,"trees":[json.loads(t["tree_json"]) for t in trees]})
+    completed=now()
+    report={"started_at":started,"completed_at":completed,"reserves_with_scope_config":len(reserve_cfg),
+      "reserves_with_verified_scope_prices":sum(x["scope_prices_owner_match"] for x in reserve_rows),
+      "reserves_with_verified_scope_mappings":sum(x["scope_mappings_owner_match"] for x in reserve_rows),
+      "reserve_trace_rows":len(reserve_rows),"entry_detail_rows":len(entry_rows),"entry_tree_rows":len(tree_rows),
+      "unique_price_feed_accounts":len(price_feeds),"unique_oracle_mappings_accounts":len(mappings),
+      "unique_mapping_identifiers":len(used_external_ids),"frozen_entry_rows":sum(x["frozen"] for x in entry_rows),
+      "reserve_age_check_failures":sum(not x["reserve_age_check_pass"] for x in entry_rows),
+      "capped_floored_entries":sum(x["oracle_type"]=="CappedFloored" for x in entry_rows),
+      "most_recent_of_entries":sum(x["oracle_type"]=="MostRecentOf" for x in entry_rows),
+      "capped_most_recent_of_entries":sum(x["oracle_type"]=="CappedMostRecentOf" for x in entry_rows),
+      "solbtc_stablecoin_reserve_evidence":stable_rows,"failures":failures,
+      "layout_references":{"klend_reserve_size":RESERVE_SIZE,"reserve_scope_config_offset":RESERVE_SCOPE_CONFIG_OFFSET,
+        "scope_program_id":SCOPE_PROGRAM,"klend_program_id":KLEND_PROGRAM,
+        "oracle_mappings_size":ORACLE_MAPPINGS_ACCOUNT_SIZE,
+        "oracle_mappings_offsets":{"price_info_accounts":MAPPING_PRICE_INFO_OFFSET,"price_types":MAPPING_PRICE_TYPES_OFFSET,
+          "twap_source":MAPPING_TWAP_SOURCE_OFFSET,"twap_enabled":MAPPING_TWAP_ENABLED_OFFSET,
+          "ref_price":MAPPING_REF_PRICE_OFFSET,"generic":MAPPING_GENERIC_OFFSET}},
+      "verification_note":"This decodes live Reserve, Scope OraclePrices and OracleMappings accounts and checks their program ownership. Chainlink mappings store feed IDs (not Solana accounts); Pyth Lazer mappings store feed ID and validation parameters in generic data. A feed identifier is not itself proof of the off-chain source's operation.",
+      "time_note":"Price ages are calculated against the local UTC clock at collection time. The account slots and on-chain unix timestamps are retained for independent reproduction.",
+      "references":["https://github.com/Kamino-Finance/klend/blob/master/libs/klend-interface/src/state/reserve.rs","https://github.com/Kamino-Finance/klend/blob/master/programs/klend/src/utils/prices/scope.rs","https://github.com/Kamino-Finance/scope/blob/master/programs/scope/src/states/oracle_mappings.rs","https://github.com/Kamino-Finance/scope/blob/master/programs/scope/src/oracles/capped_floored.rs","https://github.com/Kamino-Finance/scope/blob/master/programs/scope/src/oracles/most_recent_of.rs"]}
+    (out/"kamino_scope_oracle_trace_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+    print(json.dumps(report,indent=2))
+    return 0 if reserve_rows else 1
+
+if __name__=="__main__": main()
