@@ -29,6 +29,35 @@ Loopscale's public legacy documentation publishes separate principal and collate
 
 The risk-management documentation states that each loan may have principal and collateral pricing oracles selected in the initial order, while the connected oracle set is determined by the Loopscale team. The docs also explicitly warn that manipulated or incorrect oracle inputs can cause premature liquidations or bad debt. This makes the per-loan binding between asset mint, order terms, oracle account and actual deployed oracle program a critical verification target.
 
+A finalized Solana RPC pass parsed 74 published registry rows (6 principal, 68 collateral), covering 71 unique oracle accounts. It found 70/71 unique oracle accounts; the one missing oracle is the documented WEN? No: it is the wMatic collateral oracle 5JQ3vHYR38aPUu1L1qHRhYXZWYFCCzox2HavyGypwVWP. The RPC returned no account for that address at the finalized commitment used. The probe had no RPC errors. The two asset references with no account at that same snapshot were sTSoN7tYft63PJjHw2NcgJ43saq3NiE3XCdfvXXcTrD and he1iusmfkpAdwvxLNGV8Y1iSbj4rUy6yMhEA3foJYDW (hSol). These may be stale or invalid documentation references; do not treat them as zero-balance assets.
+
+The 70 found unique oracle accounts were owned by:
+- Pyth Receiver program: 29
+- Pyth legacy program: 6
+- Switchboard v2 program: 2
+- Sanctum Single Validator program: 14
+- Sanctum program: 4
+- SPL Stake Pool program: 5
+- Meteora Vault program: 4
+- Orca Whirlpool program: 6
+
+The six Orca entries (orcaBONKSOL, orcaUSDTUSDC, orcaJLPSOL, orcaJLPUSDC, orcaWIFSOL, orcaSolUSDC) each use an address that is simultaneously the documentation's asset reference and oracle account. The account owner is the Orca Whirlpool program and the account data length is 653 bytes, matching the official Whirlpool account layout. These are Whirlpool pool-state accounts, not ordinary SPL mint accounts. The public docs therefore use a token URL for a pool-state address in these six rows; the field must be treated as an asset reference until the live market's assetIdentifier is reconciled.
+
+The six pool states were decoded read-only at Solana slot 483566890. Token mints, vaults, tick, fee rate, sqrtPriceX64 and vault token balances were extracted. The spot ratios below are derived from sqrtPriceX64 and token decimals; they are current pool-state ratios, not proof that Loopscale/BEAM consumes them as spot prices.
+
+| Published collateral | Pool pair (A/B) | Current B per A | Vault A | Vault B | Fee rate raw |
+|---|---|---:|---:|---:|---:|
+| orcaBONKSOL | SOL / BONK | 29,399,121.8871 | 342.972955471 SOL | 13,487,506,445.395 BONK | 3000 |
+| orcaUSDTUSDC | USDC / USDT | 1.000604780 | 133,419.151592 USDC | 246,900.643215 USDT | 100 |
+| orcaJLPSOL | SOL / JLP | 18.137383292 | 176.059052393 SOL | 917.553241 JLP | 1600 |
+| orcaJLPUSDC | JLP / USDC | 3.319842632 | 100,927.593556 JLP | 100,207.306873 USDC | 200 |
+| orcaWIFSOL | SOL / WIF | 504.173056554 | 320.816006610 SOL | 559,627.975414 WIF | 400 |
+| orcaSolUSDC | SOL / USDC | 60.152513820 | 935.834930763 SOL | 47,623.514786 USDC | 200 |
+
+This is a material DEX-state dependency. Whether the BEAM oracle reads the Whirlpool sqrtPrice, derives a TWAP, applies confidence/deviation checks, or uses another valuation method remains unverified until the BEAM account mapping and deployed code path are decoded.
+
+A third-party client repository contains a measured mainnet-state simulation showing Loopscale's health-check remaining-account grouping for oracleType 19 (BEAM price account), including a live market-information account and the BEAM price account E22Z2nKBdA3RpJhM8G2mB35zFA95Qdbs3WGbMNxFhmuH. The test states that simulations used mainnet state with signature verification disabled and nothing was signed or sent. It also documents AssetData fields: assetIdentifier, quoteMint, oracleAccount, oracleType, maxUncertainty, maxAge, decimals, LTV and liquidation threshold. This enables direct read-only decoding of live MarketInformation accounts; that decode is now included in the next probe run.
+
 A new read-only script, scripts/probe_loopscale_oracle_registry.py, parses these published tables, probes each oracle and mint account at Solana finalized commitment, records account owner/data length/executable status, and flags cases where the documented oracle address is identical to the SPL token mint. It does not yet decode Pyth/Switchboard/BEAM payloads or prove that a documented mapping is still active.
 
 ### December 11, 2026 Hylo collateral event
@@ -66,8 +95,8 @@ The addresses were initially drawn from public protocol/security research and pr
 ## Current classification
 - **Confirmed from public protocol statements:** November 2026 incident, two described classes of accounting/configuration failure, temporary pause, stated restoration on November 7, and December 11 Hylo USDC/hyUSD vault pause.
 - **Confirmed from official documentation:** order-book model, curator-set collateral/loan terms, vault allocation, liquidity-buffer behavior, and optional external idle-capital deployment.
-- **Confirmed on-chain:** core and BEAM executable program accounts exist and are owned by the upgradeable BPF loader.
-- **Pending on-chain verification:** ProgramData upgrade authority, current vault accounts, active market state, current oracle configuration and actual price-source mappings; the newly parsed legacy asset/oracle registry account probes are also pending.
+- **Confirmed on-chain:** core and BEAM executable program accounts exist and are owned by the upgradeable BPF loader; 70 of 71 unique documented oracle accounts exist at finalized commitment; six documented Orca oracle addresses are Whirlpool state accounts with decoded pool reserves and spot ratios.
+- **Pending on-chain verification:** ProgramData upgrade authority, current vault accounts, active market state, current oracle configuration and actual price-source mappings; live MarketInformation decoding and BEAM source semantics remain pending.
 - **Not established:** current exploitable weakness, unremediated incident path, current user loss, or a profitable attack path.
 
 ## References
@@ -76,6 +105,9 @@ The addresses were initially drawn from public protocol/security research and pr
 - Legacy asset/oracle registry: https://github.com/LoopscaleLabs/legacy-docs/blob/18e13425320bbf57f00bd76ec341b3ec7f43729f/docs/concepts/loopscale/asset-parameters.md
 - Legacy risk management/oracle policy: https://github.com/LoopscaleLabs/legacy-docs/blob/18e13425320bbf57f00bd76ec341b3ec7f43729f/docs/concepts/loopscale/risk-management.md
 - Loopscale public IDL repository: https://github.com/LoopscaleLabs/jpeg-idls
+- Loopscale client/oracle group analysis and measured mainnet simulation (third-party, not official): https://github.com/sava-software/idl-clients/blob/1d6e5aec1d8c5d11d48e8a26ba5c4e24ef07274c/idl-clients-bundle/src/main/java/software/sava/idl/clients/loopscale/LoopscaleClient.java
+- Measured remaining-account simulation test: https://github.com/sava-software/idl-clients/blob/1d6e5aec1d8c5d11d48e8a26ba5c4e24ef07274c/idl-clients-bundle/src/test/java/software/sava/idl/clients/loopscale/LoopscaleRemainingAccountsTests.java
+- Orca Whirlpool account layout: https://github.com/orca-so/whirlpools/blob/044d08286c12eff1948b78f8cb692bb9e05ebdcd/programs/whirlpool/src/state/whirlpool.rs
 - Loopscale Dec 11 Hylo pause statement: https://www.teapawt.org/loopscale
 - Dec 11 Hylo Earn Pool event coverage and collateral context: https://www.cropty.io/wallets/news/loopscale-pauses-two-hylo-vaults-after-earn-pool-attack
 - Loopscale public program repository: https://github.com/LoopscaleLabs/loopscale-program-library
