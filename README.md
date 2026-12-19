@@ -85,3 +85,14 @@ Latest CI run `50470397974` succeeded. The Soroban job read 17 contracts, comple
 
 - Direct backstop snapshot and coverage estimate: `data/fixed_v21_backstop_2026-12-19.csv`
 - Source-derived max_dev/max_age guard scenarios: `data/fixed_v21_guard_scenarios_2026-12-19.csv`
+
+
+### Latest Fixed V2.1 update (2026-12-19 09:29 UTC)
+
+- Direct V2.1 factory membership: `data/fixed_v21_factory_membership_2026-12-19.csv` (factory `is_pool(Fixed)` returned true).
+- Direct backstop state and bad-debt auction coverage: `data/fixed_v21_backstop_2026-12-19.csv`.
+- Direct reserve balances: `data/fixed_v21_direct_reserves_2026-12-19.csv`.
+- Latest direct borrower health-factor stress: `data/fixed_v21_account_stress_2026-12-19.csv`.
+- Updated source-derived guard scenarios: `data/fixed_v21_guard_scenarios_2026-12-19.csv`.
+
+The 09:29 UTC snapshot is ledger `66076241`. It read 18 contracts, executed 119 view queries (109 simulations) over five reachable Soroban RPC endpoints, and verified both pool and oracle-aggregator WASM hashes against official release binaries. The pool inventory remains partial: 17 activity-indexed Blend pools plus seeded candidates, 21 known/discovered entries total.
