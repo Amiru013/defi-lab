@@ -1,12 +1,12 @@
 {
-  "started_at": "2026-12-19T22:22:51.187768+00:00",
-  "completed_at": "2026-12-19T22:23:12.245390+00:00",
+  "started_at": "2026-12-19T22:42:06.984441+00:00",
+  "completed_at": "2026-12-19T22:42:27.069704+00:00",
   "market": "7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF",
   "market_name": "SOL/BTC Market",
   "rpc_endpoint": "https://api.mainnet-beta.solana.com",
-  "rpc_slot": 483566878,
-  "obligation_accounts_returned": 101647,
-  "decoded_obligations": 101647,
+  "rpc_slot": 483572214,
+  "obligation_accounts_returned": 101648,
+  "decoded_obligations": 101648,
   "active_debt_obligations": 48613,
   "account_owner_mismatch": 0,
   "decode_failures": 0,
@@ -17,31 +17,16 @@
   "active_debt_obligations_within_5000_slots": 8,
   "active_debt_obligations_outside_5000_slots_or_flag_stale": 48605,
   "reconciled_recent_active_debt_obligations": 8,
-  "current_liquidatable_obligations_total_stored": 5434,
+  "current_liquidatable_obligations_total_stored": 5433,
   "current_liquidatable_obligations_within_5000_slots": 0,
   "current_liquidatable_obligations_reconciled_recent": 0,
   "debt_reconciliation_max_error_pct": "99.99999789355128665614407269",
   "unhealthy_reconciliation_max_error_pct": "99.99999996018903293410383310",
   "api_floor_collateral_exposure": [
     {
-      "collateral_reserve": "ESCkPWKHmgNE7Msf77n9yzqJd5kQVWWGy3o5Mgxhvavp",
-      "token_mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
-      "oracle_name": "Capped USDG/USD",
-      "estimated_active_debt_usd": "190452.2614814085595100000000",
-      "debt_rows": [
-        {
-          "debt_reserve": "2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN",
-          "debt_mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
-          "current_total": "190522.581461",
-          "estimated_debt_usd": "190452.2614814085595100000000",
-          "elevation_group": 8
-        }
-      ]
-    },
-    {
-      "collateral_reserve": "6pazpY4icuXZ5sb2jMWAqdG4TtbUoY1SJ45237Fjht9h",
-      "token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-      "oracle_name": "Capped USDC/USD",
+      "collateral_reserve": "BHUi32TrEsfN2U821G4FprKrR4hTeK4LCWtA3BFetuqA",
+      "token_mint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+      "oracle_name": "Capped USDS/USD",
       "estimated_active_debt_usd": "0",
       "debt_rows": []
     },
@@ -56,43 +41,28 @@
       "collateral_reserve": "D6q6wuQSrifJKZYpR1M8R4YawnLDtDsMmWM1NbBmgJ59",
       "token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
       "oracle_name": "Capped USDC/USD",
-      "estimated_active_debt_usd": "52233.07665201919993000000000",
+      "estimated_active_debt_usd": "52234.95503070494730000000000",
       "debt_rows": [
         {
           "debt_reserve": "2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN",
           "debt_mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
           "current_total": "27499.460923",
-          "estimated_debt_usd": "27489.31114696792993000000000",
+          "estimated_debt_usd": "27491.18853516514314000000000",
           "elevation_group": 8
         },
         {
           "debt_reserve": "H3t6qZ1JkguCNTi9uzVKqQ7dvt2cum4XiXWom6Gn5e5S",
           "debt_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
           "current_total": "24762.213354",
-          "estimated_debt_usd": "24743.76550505127000000000000",
+          "estimated_debt_usd": "24743.76649553980416000000000",
           "elevation_group": 3
         }
       ]
     },
     {
-      "collateral_reserve": "H3t6qZ1JkguCNTi9uzVKqQ7dvt2cum4XiXWom6Gn5e5S",
-      "token_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
-      "oracle_name": "Capped USDT/USD",
-      "estimated_active_debt_usd": "93698.24800881643808000000000",
-      "debt_rows": [
-        {
-          "debt_reserve": "D6q6wuQSrifJKZYpR1M8R4YawnLDtDsMmWM1NbBmgJ59",
-          "debt_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "current_total": "93713.283368",
-          "estimated_debt_usd": "93698.24800881643808000000000",
-          "elevation_group": 1
-        }
-      ]
-    },
-    {
-      "collateral_reserve": "BHUi32TrEsfN2U821G4FprKrR4hTeK4LCWtA3BFetuqA",
-      "token_mint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
-      "oracle_name": "Capped USDS/USD",
+      "collateral_reserve": "AWnKJ9dsiHcoDCThxE5E93ikDTAXkApoNwrKM2tp9KFJ",
+      "token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "oracle_name": "Capped USDC/USD",
       "estimated_active_debt_usd": "0",
       "debt_rows": []
     },
@@ -104,7 +74,37 @@
       "debt_rows": []
     },
     {
-      "collateral_reserve": "AWnKJ9dsiHcoDCThxE5E93ikDTAXkApoNwrKM2tp9KFJ",
+      "collateral_reserve": "ESCkPWKHmgNE7Msf77n9yzqJd5kQVWWGy3o5Mgxhvavp",
+      "token_mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+      "oracle_name": "Capped USDG/USD",
+      "estimated_active_debt_usd": "190465.2684580449019800000000",
+      "debt_rows": [
+        {
+          "debt_reserve": "2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN",
+          "debt_mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+          "current_total": "190522.581461",
+          "estimated_debt_usd": "190465.2684580449019800000000",
+          "elevation_group": 8
+        }
+      ]
+    },
+    {
+      "collateral_reserve": "H3t6qZ1JkguCNTi9uzVKqQ7dvt2cum4XiXWom6Gn5e5S",
+      "token_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "oracle_name": "Capped USDT/USD",
+      "estimated_active_debt_usd": "93701.10064116216000000000000",
+      "debt_rows": [
+        {
+          "debt_reserve": "D6q6wuQSrifJKZYpR1M8R4YawnLDtDsMmWM1NbBmgJ59",
+          "debt_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "current_total": "93713.283368",
+          "estimated_debt_usd": "93701.10064116216000000000000",
+          "elevation_group": 1
+        }
+      ]
+    },
+    {
+      "collateral_reserve": "6pazpY4icuXZ5sb2jMWAqdG4TtbUoY1SJ45237Fjht9h",
       "token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
       "oracle_name": "Capped USDC/USD",
       "estimated_active_debt_usd": "0",

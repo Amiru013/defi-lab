@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-19T22:13:26.380603+00:00",
-  "completed_at": "2026-12-19T22:21:59.177498+00:00",
+  "started_at": "2026-12-19T22:26:44.717704+00:00",
+  "completed_at": "2026-12-19T22:41:12.901065+00:00",
   "official_source": "https://github.com/compound-finance/comet/tree/main/deployments",
   "networks_scanned": [
     "polygon"
@@ -11,6 +11,8 @@
   "collateral_asset_rows": 145,
   "oracle_source_rows": 165,
   "unique_price_feeds": 109,
+  "oracle_dependency_rows": 112,
+  "unique_underlying_dependencies": 61,
   "underlying_feed_rows": 68,
   "unique_underlying_feeds": 46,
   "failures": [],
