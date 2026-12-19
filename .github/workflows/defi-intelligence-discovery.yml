@@ -7,6 +7,7 @@ on:
       - "scripts/discover_morpho_blue_markets.py"
       - "scripts/discover_aave_v3_markets.py"
       - "scripts/discover_solana_lending_candidates.py"
+      - "scripts/verify_aave_v3_markets_onchain.py"
       - ".github/workflows/defi-intelligence-discovery.yml"
   workflow_dispatch:
   schedule:
@@ -32,6 +33,9 @@ jobs:
       - name: Run read-only official Aave V3 market and reserve discovery
         continue-on-error: true
         run: python scripts/discover_aave_v3_markets.py --db database/defi_intelligence.sqlite --out-dir artifacts/aave
+      - name: Verify Aave Pool deployments and reserve lists through public RPC
+        continue-on-error: true
+        run: python scripts/verify_aave_v3_markets_onchain.py --db database/defi_intelligence.sqlite --market-csv artifacts/aave/aave_v3_markets.csv --reserve-csv artifacts/aave/aave_v3_reserves.csv --out-dir artifacts/aave
       - name: Run read-only Solana lending candidate discovery (Kamino, Save, Project 0)
         continue-on-error: true
         run: python scripts/discover_solana_lending_candidates.py --db database/defi_intelligence.sqlite --out-dir artifacts/solana
@@ -42,10 +46,11 @@ jobs:
           cp artifacts/discovery/discovery_run.json reports/latest_discovery_run.json 2>/dev/null || true
           cp artifacts/morpho/morpho_discovery_run.json reports/latest_morpho_discovery_run.json 2>/dev/null || true
           cp artifacts/aave/aave_v3_discovery_run.json reports/latest_aave_v3_discovery_run.json 2>/dev/null || true
+          cp artifacts/aave/aave_onchain_verification_run.json reports/latest_aave_onchain_verification_run.json 2>/dev/null || true
           cp artifacts/solana/solana_discovery_run.json reports/latest_solana_discovery_run.json 2>/dev/null || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add artifacts/discovery artifacts/morpho artifacts/aave artifacts/solana database/defi_intelligence.sqlite reports/latest_discovery_run.json reports/latest_morpho_discovery_run.json reports/latest_aave_v3_discovery_run.json reports/latest_solana_discovery_run.json 2>/dev/null || true
+          git add artifacts/discovery artifacts/morpho artifacts/aave artifacts/solana database/defi_intelligence.sqlite reports/latest_discovery_run.json reports/latest_morpho_discovery_run.json reports/latest_aave_v3_discovery_run.json reports/latest_aave_onchain_verification_run.json reports/latest_solana_discovery_run.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "chore: persist DeFi discovery snapshot"
             git pull --rebase origin main
