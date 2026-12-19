@@ -70,6 +70,9 @@ jobs:
       - name: Compare Fixed V2.1 deployed pool WASM with official V2.0.0 release
         if: always()
         run: python scripts/verify_blend_wasm.py --snapshot artifacts/soroban-oracle-config/soroban_oracle_config.json --out artifacts/soroban-oracle-config/wasm-verification.json
+      - name: Model Fixed V2.1 oracle guard scenarios locally (no RPC writes)
+        if: always()
+        run: python scripts/model_fixed_v21_oracle_guard.py --out artifacts/soroban-oracle-config/fixed-v21-guard-scenarios.json
       - name: Upload Soroban oracle config snapshot
         if: always()
         uses: actions/upload-artifact@v4
