@@ -101,11 +101,15 @@ This is a deterministic stress calculation over observed positions, not an explo
 
 The detailed calculations are in `data/fixed_v21_account_stress_2026-12-19.csv`. The direct Soroban position responses are retained in the latest CI artifact.
 
+### Guard-boundary model results
+
+A deterministic local model of the verified aggregator source was run in CI. A 36.48% XLM decline (the sampled borrower's HF=1 threshold) is accepted by the 60% guard. A 60% decline is also accepted because the source rejects only when `diff > max_dev`; a 60.01% decline is rejected and returns no price. Ten consecutive 10% declines all pass and compound to a 65.13% cumulative fall, confirming there is no cumulative drift limit. At 901 seconds, a price is too old for the 900-second max age. These are source-derived logic tests, not evidence that an attacker can force Reflector CEX to publish those prices. Scenario outputs are in `data/fixed_v21_guard_scenarios_2026-12-19.csv`.
+
 ## 5. Backstop coverage and withdrawal pressure
 
 The Fixed V2.1 backstop contract was queried directly with `pool_data(Fixed)`. It reports 15,654.19 backstop LP tokens, a spot price of about $5.4622 per LP token, and a mark-to-market backstop value of approximately **$85.5K** before slippage/fees. Raw storage and the derived coverage ratios are preserved in `data/fixed_v21_backstop_2026-12-19.csv`. This is about **0.72% of the pool's $11.95M borrowed balance** and **0.087% of supplied value**. The reported queued-withdrawal percentage is only **0.02613%**, and Fixed V2.1 appears in the backstop reward zone. The pool remains Admin Active.
 
-This suggests limited first-loss backstop depth relative to the lending book, although the backstop is not intended to collateralize all outstanding loans and the estimate depends on the BLND:USDC LP spot value. It is not a direct measure of recoverable bad-debt coverage.
+This suggests limited first-loss backstop depth relative to the lending book, although the backstop is not intended to collateralize all outstanding loans and the estimate depends on the BLND:USDC LP spot value. The modeled $6.43K deficit for the single sampled account under a 60% XLM decline is smaller than the $85.5K spot backstop estimate; however, simultaneous losses, LP slippage, a BLND price decline and backstop auction mechanics are not modeled. It is not a direct measure of recoverable bad-debt coverage.
 
 The official V2 liquidation path calls `create_user_liq_auction_data`, which computes `PositionData::calculate_from_positions` for the whole user position. That calculation calls `Pool::load_price` for each nonzero collateral/liability reserve. Since the deployed aggregator returns `None` when the price is stale or rejected by `max_dev`, and the verified pool's `load_price` unwraps the result, a rejected XLM quote can prevent creation of the user liquidation auction. This is a source-verified liveness consequence, not evidence that the current feed is failing. Sources: `pool/src/auctions/user_liquidation_auction.rs`, `pool/src/pool/health_factor.rs`, and `pool/src/pool/pool.rs` in the verified V2.0.0 source.
 
