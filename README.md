@@ -105,3 +105,13 @@ The 10:05 UTC CEX snapshot / 10:06 UTC Soroban snapshot is ledger `66076690`. Fi
 
 - Borrower account manifest and exact debt reconciliation: `data/fixed_v21_borrower_accounts_2026-12-19.csv`, `data/fixed_v21_borrower_reconciliation_2026-12-19.csv`.
 - Exact integer fixed-point health-factor calculator: `scripts/calculate_fixed_v21_borrower_health.py` (outputs exact borrower/stress CSVs into the Soroban CI artifact).
+
+
+### Phase 39 — Buff research integrated (2026-12-19)
+
+- Review and corrected next-step plan: [research/phase39-buff-review-and-next-steps-2026-12-19.md](research/phase39-buff-review-and-next-steps-2026-12-19.md)
+- Reconciled Round-2 network coverage: [data/phase39_round2_network_coverage.csv](data/phase39_round2_network_coverage.csv)
+- Reconciled Round-2 protocol coverage: [data/phase39_round2_protocol_coverage.csv](data/phase39_round2_protocol_coverage.csv)
+- sUSDS/USDT vault mechanics assessment: [data/phase39_susds_usdt_mechanics_2026-12-19.csv](data/phase39_susds_usdt_mechanics_2026-12-19.csv)
+
+Key correction: the SQLite snapshot confirms 607 oracle-dependency-complete market rows (not the stale pre-Round-2 443). The sUSDS/USDT oracle has an active ERC4626 conversion path, but the reviewed sUSDS implementation computes conversions from chi/ssr/time rather than raw token balance; a direct donation attack is therefore not established. Continue with implementation-slot pinning, privileged-rate/upgrade review, feed freshness/depeg stress and executable liquidation-liquidity modelling.
