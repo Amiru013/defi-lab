@@ -103,8 +103,8 @@ def main():
         try:
             pool_code=rpc.request("eth_getCode",[pool,"latest"])
             if not pool_code or pool_code=="0x": raise ValueError("Pool has no code")
-            block=rpc.request("eth_getBlockByNumber",[rpc.block_tag,False])
-            block_ts=int(block["timestamp"],16)
+            block=rpc.request("eth_getBlockByNumber",["latest",False])
+            block_num=int(block["number"],16); block_ts=int(block["timestamp"],16)
             rpc.block_tag=hex(block_num)
             provider=decode_addr(rpc.eth_call(pool,call_data("ADDRESSES_PROVIDER()")))
             oracle=decode_addr(rpc.eth_call(provider,call_data("getPriceOracle()")))
@@ -272,8 +272,8 @@ def main():
             ]
         try:
             values=rpc.batch(calls) if calls else []
-            block=rpc.request("eth_getBlockByNumber",["latest",False])
-            block_num=int(block["number"],16); block_ts=int(block["timestamp"],16)
+            block=rpc.request("eth_getBlockByNumber",[rpc.block_tag,False])
+            block_ts=int(block["timestamp"],16)
             for i,addr in enumerate(addresses):
                 chunk=values[i*6:i*6+6]
                 code,dec,desc,la,rd,agg=[v.get("result") for v in chunk]
