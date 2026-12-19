@@ -158,6 +158,13 @@ def main():
                         result.update(pd_info)
                         pd_probe.update({"label":label,"probe_type":"programdata"})
                         probes.append(pd_probe)
+                        con.execute("""INSERT INTO solana_program_probes VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+                          ON CONFLICT(label,address,probe_type) DO UPDATE SET rpc=excluded.rpc,status=excluded.status,
+                          slot=excluded.slot,owner=excluded.owner,executable=excluded.executable,lamports=excluded.lamports,
+                          data_length=excluded.data_length,retrieved_at=excluded.retrieved_at,raw_json=excluded.raw_json""",
+                          (label,pd_address,"programdata",pd_probe.get("rpc"),pd_probe.get("status"),pd_probe.get("slot"),
+                           pd_probe.get("owner"),pd_probe.get("executable"),pd_probe.get("lamports"),pd_probe.get("data_length"),
+                           pd_probe.get("retrieved_at"),pd_probe.get("raw_json")))
                         con.execute("INSERT OR REPLACE INTO solana_program_upgrade_controls VALUES(?,?,?,?,?,?,?,?,?,?)",
                           (label,address,pd_address,pd_info["deployment_slot"],pd_info["upgrade_authority"],
                            int(pd_info["immutable"]) if pd_info["immutable"] is not None else None,
