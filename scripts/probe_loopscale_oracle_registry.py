@@ -49,7 +49,7 @@ class RPC:
   urls=([self.url] if self.url else [])+[x for x in RPCS if x!=self.url];last=None
   for url in urls:
    try:
-    self.n+=1;r=self.s.post(url,headers=HEADERS,json={"jsonrpc":"2.0","id":self.n,"method":method,"params":params},timeout=(8,25));r.raise_for_status();d=r.json()
+    self.n+=1;r=self.s.post(url,headers=HEADERS,json={"jsonrpc":"2.0","id":self.n,"method":method,"params":params},timeout=(8,90 if method=="getProgramAccounts" else 25));r.raise_for_status();d=r.json()
     if d.get("error"):raise RuntimeError(str(d["error"]))
     self.url=url;return d.get("result")
    except Exception as e:
@@ -172,6 +172,79 @@ def main():
    "oracle_account_owner":oo.get("owner"),"oracle_account_owner_type":oo.get("owner_type"),
    "oracle_account_data_length":oo.get("data_length"),"quote_account_owner":qq.get("owner"),
    "quote_account_owner_type":qq.get("owner_type")})
+ loan_accounts={};loan_scan_failures=[]
+ try:
+  found_loans=rpc.call("getProgramAccounts",[LOOPSCALE_PROGRAM,{"encoding":"base64","commitment":"finalized","filters":[{"dataSize":1634},{"memcmp":{"offset":0,"bytes":"4URf4twWraU"}}]}])
+  for item in found_loans:loan_accounts[item["pubkey"]]=item["account"]
+ except Exception as e:loan_scan_failures.append({"source":"getProgramAccounts_loans","error":str(e)})
+ loan_rows=[];loan_ledger_rows=[];loan_collateral_rows=[];loan_exposure_rows=[]
+ loan_mints=set()
+ for loan_address,value in loan_accounts.items():
+  raw=base64.b64decode(value["data"][0]) if value.get("data") else b""
+  if len(raw)<1634 or raw[:8]!=bytes([20,195,70,117,165,227,182,1]):
+   loan_scan_failures.append({"source":"loan_decode","address":loan_address,"data_length":len(raw)});continue
+  version=raw[8];loan_status=raw[10];borrower=b58encode(raw[11:43])
+  nonce=int.from_bytes(raw[43:51],"little");loan_start=int.from_bytes(raw[51:59],"little")
+  ledgers=[];collateral=[]
+  for li in range(5):
+   off=59+li*182
+   status=raw[off];strategy=b58encode(raw[off+1:off+33]);principal=b58encode(raw[off+33:off+65])
+   market=b58encode(raw[off+65:off+97]);due=int.from_bytes(raw[off+97:off+105],"little")
+   repaid=int.from_bytes(raw[off+105:off+113],"little");interest=int.from_bytes(raw[off+113:off+121],"little")
+   last_update=int.from_bytes(raw[off+121:off+129],"little");start_time=int.from_bytes(raw[off+158:off+166],"little")
+   end_time=int.from_bytes(raw[off+166:off+174],"little");apy=int.from_bytes(raw[off+174:off+182],"little")
+   if market!="11111111111111111111111111111111" or due or repaid or interest:
+    loan_mints.add(principal)
+    ledgers.append({"loan":loan_address,"ledger_index":li,"ledger_status":status,"strategy":strategy,
+     "principal_mint":principal,"market_information":market,"principal_due_raw":str(due),
+     "principal_repaid_raw":str(repaid),"interest_outstanding_raw":str(interest),
+     "outstanding_principal_raw":str(max(0,due-repaid)),"outstanding_total_raw":str(max(0,due-repaid)+interest),
+     "last_interest_updated_time":last_update,"start_time":start_time,"end_time":end_time,"apy_raw":str(apy),
+     "has_outstanding_debt":(due>repaid or interest>0)})
+  for ci in range(5):
+   off=969+ci*73;mint=b58encode(raw[off:off+32]);amount=int.from_bytes(raw[off+32:off+40],"little")
+   asset_type=raw[off+40];asset_identifier=b58encode(raw[off+41:off+73])
+   if mint!="11111111111111111111111111111111" or amount:
+    loan_mints.add(mint)
+    collateral.append({"loan":loan_address,"collateral_index":ci,"asset_mint":mint,
+     "amount_raw":str(amount),"asset_type":asset_type,"asset_identifier":asset_identifier})
+  weights=[[int.from_bytes(raw[1334+(i*5+j)*4:1338+(i*5+j)*4],"little") for j in range(5)] for i in range(5)]
+  ltvs=[[int.from_bytes(raw[1434+(i*5+j)*4:1438+(i*5+j)*4],"little") for j in range(5)] for i in range(5)]
+  liqs=[[int.from_bytes(raw[1534+(i*5+j)*4:1538+(i*5+j)*4],"little") for j in range(5)] for i in range(5)]
+  loan_rows.append({"loan":loan_address,"version":version,"loan_status_raw":loan_status,"borrower":borrower,
+   "nonce":nonce,"loan_start_time":loan_start,"ledger_slots":len(ledgers),"collateral_slots":len(collateral),
+   "has_any_outstanding_debt":any(x["has_outstanding_debt"] for x in ledgers),"retrieved_at":now()})
+  for ledger in ledgers:
+   loan_ledger_rows.append(ledger)
+   for col in collateral:
+    li=ledger["ledger_index"];ci=col["collateral_index"];weight=weights[li][ci]
+    if weight<=0:continue
+    match=next((x for x in market_info_asset_rows if x["market_information"]==ledger["market_information"] and x["asset_identifier"]==col["asset_identifier"]),None)
+    if not match:continue
+    oracle=decoded.get(match.get("oracle_account"),{})
+    pyth_age=oracle.get("pyth_publish_age_seconds")
+    max_age=int(match.get("max_age_raw") or 0)
+    loan_exposure_rows.append({"loan":loan_address,"borrower":borrower,"ledger_index":li,"collateral_index":ci,
+     "market_information":ledger["market_information"],"principal_mint":ledger["principal_mint"],
+     "outstanding_total_raw":ledger["outstanding_total_raw"],"collateral_mint":col["asset_mint"],
+     "collateral_amount_raw":col["amount_raw"],"asset_identifier":col["asset_identifier"],
+     "weight_raw":weight,"ltv_matrix_raw":ltvs[li][ci],"liquidation_matrix_raw":liqs[li][ci],
+     "oracle_type":match["oracle_type"],"oracle_account":match.get("oracle_account"),
+     "oracle_owner":match.get("oracle_account_owner"),"max_age_raw":max_age,
+     "pyth_publish_age_seconds":pyth_age,"pyth_age_exceeds_max_age_if_seconds":(pyth_age>max_age if pyth_age is not None and max_age>0 else None),
+     "asset_ltv_raw":match["ltv_raw"],"asset_liquidation_threshold_raw":match["liquidation_threshold_raw"]})
+ loan_mint_values=rpc.multiple(sorted(loan_mints)) if loan_mints else {}
+ loan_mint_decoded={k:decode_account(k,v) for k,v in loan_mint_values.items()}
+ for x in loan_ledger_rows:
+  mint=loan_mint_decoded.get(x["principal_mint"],{});dec=mint.get("mint_decimals")
+  x["principal_mint_decimals"]=dec
+  x["outstanding_total_ui"]=(int(x["outstanding_total_raw"])/(10**dec)) if dec is not None else None
+ for x in loan_collateral_rows:
+  mint=loan_mint_decoded.get(x["asset_mint"],{});dec=mint.get("mint_decimals")
+  x["asset_mint_decimals"]=dec;x["amount_ui"]=(int(x["amount_raw"])/(10**dec)) if dec is not None else None
+ for x in loan_exposure_rows:
+  mint=loan_mint_decoded.get(x["principal_mint"],{});dec=mint.get("mint_decimals")
+  x["outstanding_total_ui"]=(int(x["outstanding_total_raw"])/(10**dec)) if dec is not None else None
  whirlpools=[v for v in decoded.values() if v.get("owner_type")=="orca-whirlpool" and v.get("whirlpool_token_mint_a")]
  extra_mints=sorted({v[k] for v in whirlpools for k in ("whirlpool_token_mint_a","whirlpool_token_mint_b","whirlpool_token_vault_a","whirlpool_token_vault_b")})
  extra_values=rpc.multiple(extra_mints) if extra_mints else {}
@@ -219,6 +292,10 @@ def main():
  write_csv("loopscale_market_information_assets.csv",market_info_asset_rows)
  pyth_updates=[{"address":k,**v} for k,v in decoded.items() if v.get("pyth_feed_id")]
  write_csv("loopscale_pyth_price_updates.csv",pyth_updates)
+ write_csv("loopscale_loans.csv",loan_rows)
+ write_csv("loopscale_loan_ledgers.csv",loan_ledger_rows)
+ write_csv("loopscale_loan_collateral.csv",loan_collateral_rows)
+ write_csv("loopscale_loan_collateral_oracle_exposure.csv",loan_exposure_rows)
  db=Path(a.db);db.parent.mkdir(parents=True,exist_ok=True);con=sqlite3.connect(db)
  con.executescript("""
  CREATE TABLE IF NOT EXISTS loopscale_asset_oracle_registry(role TEXT,asset TEXT,mint TEXT,oracle TEXT,retrieved_at TEXT,raw_json TEXT,PRIMARY KEY(role,asset,mint,oracle));
@@ -245,6 +322,11 @@ def main():
   "pyth_receiver_price_update_accounts_decoded":len(pyth_updates),
   "pyth_verification_levels":{level:sum(1 for x in pyth_updates if x.get("pyth_verification_level")==level) for level in sorted({x.get("pyth_verification_level") for x in pyth_updates})},
   "pyth_publish_age_seconds_max":max((x.get("pyth_publish_age_seconds") or 0 for x in pyth_updates),default=None),
+  "loan_accounts_discovered":len(loan_accounts),"loan_accounts_decoded":len(loan_rows),
+  "loan_ledgers_with_debt":sum(x["has_outstanding_debt"] for x in loan_ledger_rows),
+  "loan_collateral_oracle_exposure_rows":len(loan_exposure_rows),
+  "loan_exposure_rows_with_stale_pyth_if_max_age_seconds":sum(x.get("pyth_age_exceeds_max_age_if_seconds") is True for x in loan_exposure_rows),
+  "loan_scan_failures":loan_scan_failures,
   "market_information_accounts_decoded":len(market_info_rows),"market_information_asset_rows":len(market_info_asset_rows),
   "unique_market_asset_addresses":len({x["asset_identifier"] for x in market_info_asset_rows}),
   "unique_market_oracle_accounts":len({x["oracle_account"] for x in market_info_asset_rows if x.get("oracle_account")}),
