@@ -101,8 +101,8 @@ const CALLS_BY_ROLE = {
     call("max_age", "max_age"), call("base", "base"), call("decimals", "decimals"),
     call("assets", "assets"),
     call("lastprice[USTRY]", "lastprice", [assetScVal(USTRY)]),
-    call("lastprice[XLM]", "lastprice", [assetScVal(XLM)]),
-    call("lastprice[USDC]", "lastprice", [assetScVal(USDC)]),
+    call("lastprice[XLM_SAC]", "lastprice", [assetScVal(XLM_SAC)]),
+    call("lastprice[USDC_SAC]", "lastprice", [assetScVal(USDC_SAC)]),
   ],
   Orbit_pool_oracle: [
     call("decimals", "decimals"),
@@ -114,6 +114,7 @@ const CALLS_BY_ROLE = {
     call("lastprice[USDC]", "lastprice", [assetScVal(USDC)]),
     call("lastprice[EURC]", "lastprice", [assetScVal(EURC)]),
     call("lastprice[XLM]", "lastprice", [assetScVal(XLM)]),
+    call("lastprice[AQUA]", "lastprice", [assetScVal(AQUA)]),
     call("lastprice[AQUA_SAC]", "lastprice", [assetScVal(AQUA_SAC)]),
     call("prices[USTRY,4]", "prices", [assetScVal(USTRY), u32(4)]),
   ],
