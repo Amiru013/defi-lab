@@ -43,3 +43,24 @@ Sources:
 - Blend pool list semantics: https://github.com/Stellar-Index/StellarIndex/blob/main/internal/api/v1/lending.go
 - Blend UI coverage note: https://stellarindex.io/lending/blend/
 - Blend API implementation notes: https://github.com/Stellar-Index/StellarIndex/blob/main/docs/protocols/blend.md
+
+
+## Additional Stellar oracle endpoints verified — 2026-12-19
+
+The Blend collector now uses these additional public Stellar Index endpoints:
+
+- `GET /v1/oracle/latest?asset=<SAC-or-asset-id>`: latest indexed on-chain oracle observation per source/quote. The response includes source, publishing contract, quote asset, price, timestamp, and quality flags. For USTRY, the latest observed source was `reflector-dex` at contract `CALI2...`, quoted in USDC SAC.
+- `GET /v1/contracts/<contract-id>/wasm`: current deployed WASM hash, export names, source note, and TTL metadata.
+- `GET /v1/contracts/<contract-id>/code-history`: version history and ledger ranges used to compare current WASM against the latest recorded version.
+
+Horizon's public GET endpoints are also used for both sides of each market:
+
+- `GET /order_book`: aggregated bids and asks.
+- `GET /offers`: individual resting offers, including seller accounts, amount, price, and last-modified time. This is necessary to detect concentration hidden by aggregated depth.
+- `GET /offers/<offer-id>/trades`: historical fills for a specific offer.
+- `GET /operations/<operation-id>` and `GET /transactions/<hash>`: resolve an unusual offer fill to its operation and transaction.
+- `GET /trades`: recent executed trades. The collector records `trade_type` so liquidity-pool trades are not confused with order-book trades.
+
+For Soroban storage, the repository's `scripts/soroban_oracle_config_probe.mjs` uses public RPC fallbacks and unsigned `simulateTransaction` calls only. It never signs, restores, or submits. This is the preferred route for reading adapter `oracles`, `asset_configs`, and `max_age` storage, and selected `lastprice` / `prices` methods. If a method fails on one RPC, the script tries the next configured endpoint and records the errors. A failed query is not interpreted as an absent oracle or a zero price.
+
+Important source distinction: `/v1/oracle/latest` reports the latest indexed source observation; it does not, by itself, prove that a given lending adapter has configured that source. The adapter's own on-chain storage must be read separately and matched by `oracle_index`.
