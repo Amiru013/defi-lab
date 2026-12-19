@@ -268,3 +268,18 @@ The API excluded 27 rows from its aggregate: 15 withheld, 9 unsupported Blend V1
 - Current GitHub Actions snapshot: https://github.com/Amiru013/defi-lab/actions
 
 All current artifacts are stored in the repository's GitHub Actions artifacts (30-day retention) and the reproducible collectors are in `scripts/`.
+
+
+## Deployed YieldBlox pool code path and liveness implication
+
+The new YieldBlox pool `CBP7...` contract instance was read directly at ledger 66074937. Its deployed pool WASM hash is `baf978f10efdbcd85747868bef8832845ea6809f7643b67a4ac0cd669327fc2c`, an **exact match** to the pool checksum published in the official Blend Contract SDK v1.0.0 README. This identifies the deployed pool code as the Blend V1.0.0 pool, not the V2/V2.1 pool implementation. The contract instance config points to oracle `CBWL56...`, max_positions=4, bstop_rate=2,000,000 raw units, backstop `CAO3...`, and BLND token `CD25...`; status is recorded as raw value 5 and not interpreted here.
+
+The matching Blend V1 source code has a direct price dependency:
+- `Pool::load_price` calls `PriceFeedClient.lastprice(Asset::Stellar(asset)).unwrap_optimized()` and rejects data older than 24 hours.
+- `PositionData::calculate_from_positions` calls `load_price` for every reserve where the user has nonzero collateral or liability.
+- `execute_submit` invokes that health-factor calculation when its request path sets `check_health=true` and the user has liabilities.
+- `create_user_liq_auction_data` also calculates position data before constructing a user liquidation auction.
+
+Because the deployed pool hash matches the official V1.0.0 pool checksum, these source paths are applicable to this pool. A `None` from CBWL for XLM or EURC will reach the `unwrap_optimized` call in those price-dependent paths and can abort health-factor/auction calculations. The pool snapshot has nonzero XLM and EURC debt, but the top-account position query is still being collected to determine whether live user positions currently depend on those reserves. This is a **high-confidence liveness/liquidation-risk candidate**, not evidence of an attacker-controlled price or a profitable exploit. Do not send a transaction to test it; the next verification is a read-only account-position check and, if needed, a non-submitted simulation in a fork.
+
+Pool hash and instance details: `data/yieldblox_new_pool_wasm_2026-12-19.csv`. The source files are `blend-capital/blend-contracts/pool/src/pool/pool.rs`, `pool/src/pool/health_factor.rs`, `pool/src/pool/submit.rs`, and `pool/src/auctions/user_liquidation_auction.rs`.
