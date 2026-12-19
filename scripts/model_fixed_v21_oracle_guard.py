@@ -19,18 +19,24 @@ def accepts(new_price_raw, old_price_raw, max_dev):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="data/fixed_v21_oracle_config_2026-12-19.csv")
+    parser.add_argument("--snapshot", default="artifacts/soroban-oracle-config/soroban_oracle_config.json")
     parser.add_argument("--stress", default="data/fixed_v21_all_borrowers_2026-12-19.csv")
     parser.add_argument("--out", default="artifacts/oracle-guard-scenarios/fixed-v21-guard-scenarios.json")
     args = parser.parse_args()
 
-    with open(args.config, newline="") as f:
-        rows = list(csv.DictReader(f))
-    xlm = next(r for r in rows if r["asset"] == "XLM")
-    max_dev = float(xlm["max_dev_pct"])
-    max_age = int(xlm["max_age_seconds"])
-    resolution = int(xlm["feed_resolution_seconds"])
-    current_raw = int((Decimal(xlm["latest_price"]) * Decimal(10**14)).to_integral_value(rounding=ROUND_HALF_UP))
+    snapshot = json.loads(Path(args.snapshot).read_text())
+    contracts = {x["contract_address"]: x for x in snapshot["contracts"]}
+    oracle = contracts["CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS"]
+    feed = contracts["CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN"]
+    storage = {x["key"]: x["value"] for x in oracle["contract_instance"].get("instance_storage", [])}
+    xlm_asset = "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA"
+    max_dev = int(storage["Assets"][f"Stellar,{xlm_asset}"]["max_dev"])
+    max_age = int(storage["MaxAge"])
+    resolution = int(feed["view_results"]["resolution"]["result"])
+    latest = feed["view_results"]["lastprice[Other:XLM]"]["result"]
+    current_raw = int(latest["price"])
+    price_timestamp = int(latest["timestamp"])
+    snapshot_ledger = int(oracle["contract_instance"]["latest_ledger"])
     with open(args.stress, newline="") as f:
         stress_rows = list(csv.DictReader(f))
     shocks = [float(r["xlm_shock_to_hf1_pct"]) for r in stress_rows if r.get("xlm_shock_to_hf1_pct")]
@@ -99,6 +105,8 @@ def main():
         "pool": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
         "oracle": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
         "asset": "XLM",
+        "snapshot_ledger": snapshot_ledger,
+        "price_timestamp": price_timestamp,
         "max_dev_pct": max_dev,
         "max_deviation_raw_at_latest_price": max_deviation_raw,
         "max_age_seconds": max_age,
