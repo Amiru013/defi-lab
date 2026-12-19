@@ -222,7 +222,7 @@ async function readContractInstance(contractId, reachableUrls) {
         status: "read",
         rpc_url: url,
         latest_ledger: response.latestLedger || null,
-        wasm_hash: executable.wasmHash().toString("hex"),
+        wasm_hash: Buffer.from(executable.wasmHash()).toString("hex"),
         last_modified_ledger: entry.lastModifiedLedgerSeq || null,
         live_until_ledger: entry.liveUntilLedgerSeq || null,
         instance_storage: storageItems.map(item => ({
