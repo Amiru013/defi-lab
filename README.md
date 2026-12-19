@@ -102,3 +102,6 @@ The 09:29 UTC snapshot is ledger `66076241`. It read 18 contracts, executed 119 
 
 - Full direct Soroban borrower scan (27 indexer-surfaced accounts): `data/fixed_v21_all_borrowers_2026-12-19.csv`.
 - Aggregate XLM shock results for those borrowers: `data/fixed_v21_all_borrower_stress_summary_2026-12-19.csv`.
+
+- Borrower account manifest and exact debt reconciliation: `data/fixed_v21_borrower_accounts_2026-12-19.csv`, `data/fixed_v21_borrower_reconciliation_2026-12-19.csv`.
+- Exact integer fixed-point health-factor calculator: `scripts/calculate_fixed_v21_borrower_health.py` (outputs exact borrower/stress CSVs into the Soroban CI artifact).
