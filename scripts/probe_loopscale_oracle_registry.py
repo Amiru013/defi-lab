@@ -173,10 +173,11 @@ def main():
    "oracle_account_owner":oo.get("owner"),"oracle_account_owner_type":oo.get("owner_type"),
    "oracle_account_data_length":oo.get("data_length"),"quote_account_owner":qq.get("owner"),
    "quote_account_owner_type":qq.get("owner_type")})
- loan_accounts={};loan_scan_failures=[]
+ loan_accounts={};loan_scan_failures=[];loan_discovery_method="memcmp_discriminator"
  try:
   found_loans=rpc.call("getProgramAccounts",[LOOPSCALE_PROGRAM,{"encoding":"base64","commitment":"finalized","filters":[{"memcmp":{"offset":0,"bytes":"4URf4twWraU"}}]}])
   if not found_loans:
+   loan_discovery_method="data_size_1658_fallback"
    found_loans=rpc.call("getProgramAccounts",[LOOPSCALE_PROGRAM,{"encoding":"base64","commitment":"finalized","filters":[{"dataSize":1658}]}])
   for item in found_loans:loan_accounts[item["pubkey"]]=item["account"]
  except Exception as e:loan_scan_failures.append({"source":"getProgramAccounts_loans","error":str(e)})
@@ -221,7 +222,9 @@ def main():
   loan_collateral_rows.extend(collateral)
   loan_rows.append({"loan":loan_address,"version":version,"loan_status_raw":loan_status,"borrower":borrower,
    "nonce":nonce,"loan_start_time":loan_start,"ledger_slots":len(ledgers),"collateral_slots":len(collateral),
-   "has_any_outstanding_debt":any(x["has_outstanding_debt"] for x in ledgers),"retrieved_at":now()})
+   "has_any_outstanding_debt":any(x["has_outstanding_debt"] for x in ledgers),
+   "account_data_length":len(raw),"trailing_bytes_hex":raw[1634:].hex(),"trailing_bytes_sha256":hashlib.sha256(raw[1634:]).hexdigest(),
+   "trailing_bytes_all_zero":not any(raw[1634:]),"retrieved_at":now()})
   for ledger in ledgers:
    loan_ledger_rows.append(ledger)
    for col in collateral:
@@ -327,7 +330,9 @@ def main():
  for x in loan_collateral_rows:con.execute("INSERT OR REPLACE INTO loopscale_loan_collateral VALUES(?,?,?,?)",(x["loan"],x["collateral_index"],now(),json.dumps(x,separators=(",",":"))))
  for x in loan_exposure_rows:con.execute("INSERT OR REPLACE INTO loopscale_loan_collateral_oracle_exposure VALUES(?,?,?,?,?)",(x["loan"],x["ledger_index"],x["collateral_index"],now(),json.dumps(x,separators=(",",":"))))
  con.commit();con.close()
- report={"started_at":started,"completed_at":now(),"source":DOC_URL,"registry_rows":len(rows),
+ finalized_slot=rpc.call("getSlot",[{"commitment":"finalized"}])
+ finalized_block_time=rpc.call("getBlockTime",[finalized_slot])
+ report={"started_at":started,"completed_at":now(),"finalized_slot":finalized_slot,"finalized_block_time":finalized_block_time,"source":DOC_URL,"registry_rows":len(rows),
   "principal_rows":sum(x["role"]=="principal" for x in rows),"collateral_rows":sum(x["role"]=="collateral" for x in rows),
   "unique_oracle_accounts":len({x["oracle"] for x in rows}),"unique_token_mints":len({x["mint"] for x in rows}),
   "oracle_equals_asset_address_rows":sum(x["oracle_equals_asset_address"] for x in rows),
@@ -341,7 +346,7 @@ def main():
   "pyth_receiver_price_update_accounts_decoded":len(pyth_updates),
   "pyth_verification_levels":{level:sum(1 for x in pyth_updates if x.get("pyth_verification_level")==level) for level in sorted({x.get("pyth_verification_level") for x in pyth_updates})},
   "pyth_publish_age_seconds_max":max((x.get("pyth_publish_age_seconds") or 0 for x in pyth_updates),default=None),
-  "loan_accounts_discovered":len(loan_accounts),"loan_accounts_decoded":len(loan_rows),
+  "loan_accounts_discovered":len(loan_accounts),"loan_accounts_decoded":len(loan_rows),"loan_discovery_method":loan_discovery_method,
   "loan_account_data_lengths":sorted({len(base64.b64decode(v["data"][0])) for v in loan_accounts.values() if v and v.get("data")}),
   "loan_ledgers_with_debt":sum(x["has_outstanding_debt"] for x in loan_ledger_rows),
   "loan_collateral_oracle_exposure_rows":len(loan_exposure_rows),
