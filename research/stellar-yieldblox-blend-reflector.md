@@ -171,3 +171,12 @@ The newer YieldBlox pool CBP7... uses custom oracle CBWL56.... The contract inst
 - The custom oracle price, prices, and resolution exports return NotImplemented (contract error 100), so historical price views are unavailable. The exact breaker/asset-routing logic remains source-unverified because WASM verification failed for missing source_repo and source_rev metadata.
 
 This is a **confirmed oracle price-availability mismatch** and a **potential pool liveness issue**. It is not proof of an exploitable price manipulation or of a failed liquidation. Next step is a read-only pool-context simulation for the XLM/EURC reserve paths, plus a source-level or bytecode-level explanation of the custom oracle's None behavior. Detailed per-asset evidence is in data/cbwl_price_availability_2026-12-19.csv and data/ustry_oracle_prices_2026-12-19.csv.
+
+
+## Deployed pool WASM and price-dependent health checks
+
+The newer YieldBlox pool CBP7... has deployed WASM hash baf978f10efdbcd85747868bef8832845ea6809f7643b67a4ac0cd669327fc2c. This exactly matches the official Blend Contract SDK v1.0.0 pool checksum, so this is a Blend V1.0.0 pool implementation, not a V2/V2.1 pool. Its contract instance config points to CBWL56... as oracle and records max_positions=4, backstop CAO3..., and BLND token CD25....
+
+The matching Blend V1 source path is material: Pool::load_price calls PriceFeedClient.lastprice(Asset::Stellar(asset)).unwrap_optimized(); PositionData::calculate_from_positions calls load_price for each reserve with nonzero collateral or liability; execute_submit performs this calculation on health-checking request paths when liabilities exist; and create_user_liq_auction_data uses the same calculation before creating a user liquidation auction. Therefore CBWL returning None for XLM/EURC can abort those price-dependent paths. Since the pool has nonzero XLM/EURC debt, this is a high-confidence liveness/liquidation-risk candidate. It is not proof of price manipulation or profit. The exact account positions are being retrieved before determining whether current borrowers are affected.
+
+The pool checksum and decoded instance configuration are recorded in data/yieldblox_new_pool_wasm_2026-12-19.csv. The custom oracle code itself remains unverified at source level; the deployed pool checksum, however, matches the official SDK v1.0.0 checksum.
