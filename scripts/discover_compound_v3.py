@@ -83,7 +83,11 @@ def main():
   try:
    rr=s.get(RAW_ROOT+path,timeout=(8,25));rr.raise_for_status();root=rr.json()
    cfg_path=path.rsplit("/",1)[0]+"/configuration.json"
-   cr=s.get(RAW_ROOT+cfg_path,timeout=(8,25));cr.raise_for_status();cfg=cr.json()
+   try:
+    cr=s.get(RAW_ROOT+cfg_path,timeout=(8,25));cr.raise_for_status();cfg=cr.json()
+   except Exception as config_error:
+    cfg={"_config_fetch_error":str(config_error)}
+    failures.append({"stage":"deployment_config","path":cfg_path,"error":str(config_error),"time":now()})
    markets.append({"network":net,"chain_id":cid,"chain_name":cname,"market_name":market_name,
      "comet":root["comet"].lower(),"configurator":root.get("configurator"),"rewards":root.get("rewards"),
      "roots_path":path,"config_path":cfg_path,"configuration":cfg,"retrieved_at":now()})
