@@ -54,7 +54,7 @@ def main():
         "min_provider_quorum_enforced": False,
         "results": results,
     }
-    path = Path("artifacts/reflector-cex-median-edge-cases.json")
+    path = Path("artifacts/soroban-oracle-config/reflector-cex-median-edge-cases.json")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(output, indent=2) + "\n")
     print(json.dumps(output, indent=2))
