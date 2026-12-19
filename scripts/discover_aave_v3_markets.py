@@ -83,11 +83,16 @@ def init_db(c):
       max_ltv TEXT, liquidation_threshold TEXT, liquidation_bonus TEXT,
       supply_cap TEXT, borrow_cap TEXT, can_be_collateral INTEGER,
       is_frozen INTEGER, is_paused INTEGER, flash_loan_enabled INTEGER,
-      retrieved_at TEXT, raw_json TEXT,
+      retrieved_at TEXT, raw_json TEXT, borrowing_state TEXT,
+      borrow_cap_reached INTEGER, supply_cap_reached INTEGER,
       PRIMARY KEY(chain_id,market_address,token_address));
     CREATE TABLE IF NOT EXISTS aave_v3_failures(
       run_id TEXT, chain_id INTEGER, occurred_at TEXT, status_code INTEGER, error TEXT);
     """)
+    existing={row[1] for row in c.execute("PRAGMA table_info(aave_v3_reserves)")}
+    for name,kind in [("borrowing_state","TEXT"),("borrow_cap_reached","INTEGER"),("supply_cap_reached","INTEGER")]:
+        if name not in existing:
+            c.execute(f"ALTER TABLE aave_v3_reserves ADD COLUMN {name} {kind}")
 
 def post(session, chain_id):
     errors=[]
@@ -175,7 +180,10 @@ def main():
                   "can_be_collateral":si.get("canBeCollateral"),"is_frozen":sr.get("isFrozen") if sr else br.get("isFrozen"),
                   "is_paused":sr.get("isPaused") if sr else br.get("isPaused"),
                   "flash_loan_enabled":sr.get("flashLoanEnabled"),"retrieved_at":stamp,
-                  "raw_json":json.dumps(x["raw"],separators=(",",":"))}
+                  "raw_json":json.dumps(x["raw"],separators=(",",":")),
+                  "borrowing_state":bi.get("borrowingState"),
+                  "borrow_cap_reached":bi.get("borrowCapReached"),
+                  "supply_cap_reached":si.get("supplyCapReached") }
                 all_reserves.append(rec); reserve_count+=1
                 cols=list(rec.keys())
                 con.execute(f"""INSERT INTO aave_v3_reserves VALUES({','.join('?' for _ in cols)})
