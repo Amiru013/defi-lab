@@ -37,12 +37,14 @@ jobs:
       - name: Install dependency
         run: python -m pip install requests
       - name: Run read-only Horizon probe
+        continue-on-error: true
         env:
           ASSET_CODE: ${{ github.event.inputs.asset_code || 'USTRY' }}
           ASSET_ISSUER: ${{ github.event.inputs.issuer || 'CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR' }}
         run: |
           python scripts/stellar_horizon_probe.py --asset-code "$ASSET_CODE" --issuer "$ASSET_ISSUER" --limit 50 | tee stellar-probe.json
       - name: Upload report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: stellar-horizon-probe
@@ -61,8 +63,10 @@ jobs:
       - name: Install dependency
         run: python -m pip install requests
       - name: Collect public Blend pool snapshots (read-only)
+        continue-on-error: true
         run: python scripts/blend_pool_snapshot.py --out-dir artifacts/blend-pool-snapshot
       - name: Upload Blend snapshot
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: blend-pool-snapshot
