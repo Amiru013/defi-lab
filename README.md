@@ -70,18 +70,18 @@ Target contracts are listed in `data/stellar_oracle_contracts.csv`. The current 
 - Top borrower static health-factor stress: `data/fixed_v21_account_stress_2026-12-19.csv`
 - Independent price cross-checks: `data/fixed_v21_price_crosscheck_2026-12-19.csv`
 
-Latest verified CI run: `50467871348` (all three jobs succeeded). The run produced Horizon, Soroban oracle configuration, and Blend pool snapshot artifacts. The Blend snapshot covered 21 pools and reported 2 data errors; see the report for scope limitations.
+Latest verified CI run: `50474338562` (all three jobs succeeded). It produced Horizon, Soroban, and Blend snapshot artifacts. The Blend inventory remains partial: 17 activity-indexed pools and 21 total known/discovered entries; two missing asset-metadata lookups were not pool-query failures.
 
 
 ### Fixed V2.1 deeper verification (2026-12-19)
 
 - Direct Soroban reserve snapshot: `data/fixed_v21_direct_reserves_2026-12-19.csv`
 - Direct-position health-factor stress (Blend collateral and liability-factor math): `data/fixed_v21_account_stress_2026-12-19.csv`
-- Oracle configuration and latest 09:15 UTC rounds: `data/fixed_v21_oracle_config_2026-12-19.csv`
-- Both deployed WASM hashes match official release artifacts: `data/fixed_v21_wasm_verification_2026-12-19.csv`
+- Oracle configuration and latest 10:05 UTC rounds: `data/fixed_v21_oracle_config_2026-12-19.csv`
+- All four deployed WASM hashes (pool, V2.1 factory, backstop and oracle aggregator) match official release artifacts: `data/fixed_v21_wasm_verification_2026-12-19.csv`
 - Research report: `research/blend-v2-1-fixed-oracle-risk-2026-12-19.md`
 
-Latest CI run `50470397974` succeeded. The Soroban job read 17 contracts, completed 118 view simulations across 5 reachable RPC endpoints, read the Fixed V2.1 backstop and three large borrower positions, and verified both pool and oracle WASM hashes against official release binaries. The pool census still covers 21 indexed pools and reports 2 missing asset metadata lookups (404); those are not pool-snapshot failures.
+Latest successful CI run `50474338562` read 18 contracts, performed 143 view queries (133 simulations) across five reachable Soroban RPC endpoints, queried all 27 borrower positions, reconciled each reserve's liabilities exactly to `d_supply`, and matched all four deployed WASM hashes to official release binaries. The pool inventory remains partial: 17 activity-indexed pools and 21 total known/discovered entries.
 
 - Direct backstop snapshot and coverage estimate: `data/fixed_v21_backstop_2026-12-19.csv`
 - Source-derived max_dev/max_age guard scenarios: `data/fixed_v21_guard_scenarios_2026-12-19.csv`
@@ -95,12 +95,12 @@ Latest CI run `50470397974` succeeded. The Soroban job read 17 contracts, comple
 - Latest direct borrower health-factor stress: `data/fixed_v21_account_stress_2026-12-19.csv`.
 - Updated source-derived guard scenarios: `data/fixed_v21_guard_scenarios_2026-12-19.csv`.
 
-The 09:29 UTC snapshot is ledger `66076241`. It read 18 contracts, executed 119 view queries (109 simulations) over five reachable Soroban RPC endpoints, and verified both pool and oracle-aggregator WASM hashes against official release binaries. The pool inventory remains partial: 17 activity-indexed Blend pools plus seeded candidates, 21 known/discovered entries total.
+The 10:05 UTC CEX snapshot / 10:06 UTC Soroban snapshot is ledger `66076690`. Fixed V2.1 is Admin Active with about **$98.07M supplied** and **$11.94M borrowed**. The most XLM-sensitive borrower reaches HF 1 after about a **6.07% XLM decline**; the maximum accepted near-60% shock places 15 of 27 borrowers below HF 1 and creates about **$11.75K** modeled gross collateral deficit across 13 accounts. The backstop's estimated bad-debt auction capacity is about **$77.70K** at current LP-token spot.
 
 - Reflector CEX median/outlier edge cases: `data/reflector_cex_median_edge_cases_2026-12-19.csv` (reproduced from public Node v0.13.2 source).
 - Local reproducer: `scripts/model_reflector_cex_median.py`.
 
-- Full direct Soroban borrower scan (27 indexer-surfaced accounts): `data/fixed_v21_all_borrowers_2026-12-19.csv`.
+- Full direct Soroban borrower scan (27 reconciled accounts): `data/fixed_v21_all_borrowers_2026-12-19.csv`.
 - Aggregate XLM shock results for those borrowers: `data/fixed_v21_all_borrower_stress_summary_2026-12-19.csv`.
 
 - Borrower account manifest and exact debt reconciliation: `data/fixed_v21_borrower_accounts_2026-12-19.csv`, `data/fixed_v21_borrower_reconciliation_2026-12-19.csv`.
