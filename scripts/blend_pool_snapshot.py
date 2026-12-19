@@ -244,6 +244,39 @@ def main() -> int:
         for key in ("asset_code", "asset_name", "asset_type", "asset_issuer", "asset_contract_id", "asset_price_usd", "asset_price_stale"):
             row[key] = info.get(key, "")
 
+    # Capture the latest indexed oracle observations for every reserve asset (including the publishing contract).
+    oracle_readings = {}
+    oracle_reading_rows = []
+    for asset_id in unique_assets:
+        readings_path = "/v1/oracle/latest?asset=" + quote(asset_id, safe="")
+        readings_payload, readings_source, readings_errors = get_json(session, bases, readings_path, args.timeout)
+        errors.extend(readings_errors)
+        readings_body = unwrap(readings_payload) if readings_payload is not None else []
+        if isinstance(readings_body, dict):
+            readings_body = readings_body.get("readings", readings_body.get("items", []))
+        if not isinstance(readings_body, list):
+            readings_body = []
+        oracle_readings[asset_id] = {
+            "source": readings_source, "errors": readings_errors, "data": readings_payload
+        }
+        for reading in readings_body:
+            if not isinstance(reading, dict):
+                continue
+            oracle_reading_rows.append({
+                "asset_contract_or_id": asset_id,
+                "source": reading.get("source", ""),
+                "oracle_contract_id": reading.get("contract_id", ""),
+                "asset": reading.get("asset", ""),
+                "quote": reading.get("quote", ""),
+                "price": reading.get("price", ""),
+                "price_raw": reading.get("price_raw", ""),
+                "decimals": reading.get("decimals", ""),
+                "timestamp": reading.get("ts", ""),
+                "observer": reading.get("observer", ""),
+                "mapped": reading.get("mapped", ""),
+                "confidence": reading.get("confidence", ""),
+            })
+
     # Resolve each pool oracle's deployed WASM hash and export surface from the public explorer.
     oracle_details = {}
     oracle_rows = []
@@ -284,6 +317,7 @@ def main() -> int:
     reserves_csv_path = out_dir / "blend_reserves_snapshot.csv"
     assets_csv_path = out_dir / "blend_assets_snapshot.csv"
     oracles_csv_path = out_dir / "blend_oracles_snapshot.csv"
+    oracle_readings_csv_path = out_dir / "blend_oracle_readings_snapshot.csv"
     json_path = out_dir / "blend_pool_snapshot.json"
     fields = list(output_rows[0].keys()) if output_rows else [
         "pool_address", "blend_version", "discovery_source", "seed_status", "activity_indexed", "pool_name",
@@ -327,6 +361,15 @@ def main() -> int:
         writer.writeheader()
         writer.writerows(oracle_rows)
 
+    reading_fields = list(oracle_reading_rows[0].keys()) if oracle_reading_rows else [
+        "asset_contract_or_id", "source", "oracle_contract_id", "asset", "quote",
+        "price", "price_raw", "decimals", "timestamp", "observer", "mapped", "confidence"
+    ]
+    with oracle_readings_csv_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=reading_fields)
+        writer.writeheader()
+        writer.writerows(oracle_reading_rows)
+
     report = {
         "generated_at": stamp,
         "mode": "read-only HTTP GET",
@@ -346,8 +389,9 @@ def main() -> int:
         "pools": per_pool,
         "assets": asset_details,
         "oracles": oracle_details,
+        "oracle_readings": oracle_readings,
         "errors": errors,
-        "artifacts": {"pools_csv": str(csv_path), "reserves_csv": str(reserves_csv_path), "assets_csv": str(assets_csv_path), "oracles_csv": str(oracles_csv_path), "json": str(json_path)},
+        "artifacts": {"pools_csv": str(csv_path), "reserves_csv": str(reserves_csv_path), "assets_csv": str(assets_csv_path), "oracles_csv": str(oracles_csv_path), "oracle_readings_csv": str(oracle_readings_csv_path), "json": str(json_path)},
     }
     json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps({
@@ -360,6 +404,7 @@ def main() -> int:
         "reserves_csv": str(reserves_csv_path),
         "assets_csv": str(assets_csv_path),
         "oracles_csv": str(oracles_csv_path),
+        "oracle_readings_csv": str(oracle_readings_csv_path),
         "json": str(json_path),
     }, indent=2))
     return 0 if directory_source or protocol_source else 2
