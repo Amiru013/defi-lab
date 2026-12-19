@@ -160,7 +160,7 @@ The official V2 liquidation path calls `create_user_liq_auction_data`, which com
 ### Confirmed from public reads and source verification
 - Fixed V2.1 is active and has approximately $98.07M supplied and $11.94M borrowed in the latest snapshot.
 - The V2.1 factory's `is_pool(Fixed)` returns true.
-- The deployed pool and oracle-aggregator WASM hashes both match official release binaries byte-for-byte.
+- All four deployed WASM hashes (pool, V2.1 factory, backstop and oracle aggregator) match their official GitHub release binaries byte-for-byte. The comparisons use the on-chain contract instance WASM hash and SHA256 of each official release asset.
 - The aggregator uses one Reflector CEX feed, with 60% XLM and 20% stablecoin per-round deviation settings, 300-second resolution and 900-second max age.
 - The current public Reflector Node implementation uses per-exchange VWAPs, a median, a 4% outlier filter, and node-majority agreement on source trade data; it does not enforce a minimum provider quorum.
 - All 27 borrower accounts were queried directly and their liabilities reconcile exactly to the reserve d_supply totals. None is currently below HF 1 in the snapshot; several become liquidatable under moderate XLM price shocks.
@@ -173,7 +173,7 @@ The official V2 liquidation path calls `create_user_liq_auction_data`, which com
 - Actual bad debt under a live or forked liquidation sequence.
 - Whether additional V2.1 pools outside the partial activity-indexed inventory materially change protocol-wide exposure.
 
-The current pool census is partial: the snapshot marks its inventory `partial_activity_index_plus_seeded_pools`, with 17 activity-indexed Blend pools and 21 total known/discovered entries. Only one V2.1 lending pool is currently identified, but historical factory deploy-event coverage is not complete. Two 404s were asset metadata lookups, not pool-query failures. The latest CI run read 18 contracts, performed 143 view queries (133 simulations) across five reachable Soroban RPC endpoints, and matched both deployed WASM hashes to official release binaries.
+The current pool census is partial: the snapshot marks its inventory `partial_activity_index_plus_seeded_pools`, with 17 activity-indexed Blend pools and 21 total known/discovered entries. Only one V2.1 lending pool is currently identified, but historical factory deploy-event coverage is not complete. Two 404s were asset metadata lookups, not pool-query failures. The latest successful CI run (50474338562) read 18 contracts, performed 143 view queries (133 simulations) across five reachable Soroban RPC endpoints, directly read all 27 borrower positions, reconciled liabilities exactly to reserve d_supply, and matched all four deployed WASM hashes to official release binaries.
 
 ## 7. Next read-only work
 
