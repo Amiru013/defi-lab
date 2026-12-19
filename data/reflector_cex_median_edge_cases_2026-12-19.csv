@@ -1,0 +1,7 @@
+scenario,provider_count,provider_prices_usd,median_before_filter,median_after_filter,interpretation
+five_sources_one_outlier,5,1|1|1|1|1.5,1,1,One outlier is filtered; four agreeing providers retain the price
+five_sources_three_agree_on_shift,5,1|1|1.5|1.5|1.5,1.5,1.5,Three of five providers agreeing on the shifted value moves the median
+three_sources_two_agree_on_shift,3,1|1.5|1.5,1.5,1.5,Two of three providers agreeing on the shifted value moves the median
+two_sources_diverge_over_4pct,2,1|1.2,1.1,1.1,Both points are filtered but the implementation retains the initial midpoint because zero survivors are not re-medianed
+one_source_only,1,1.5,1.5,1.5,No independent outlier check remains; the lone source price is returned
+five_sources_all_agree,5,1|1|1|1|1,1,1,All providers agree
