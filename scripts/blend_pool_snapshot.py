@@ -242,18 +242,54 @@ def main() -> int:
         for key in ("asset_code", "asset_name", "asset_type", "asset_issuer", "asset_contract_id", "asset_price_usd", "asset_price_stale"):
             row[key] = info.get(key, "")
 
+    # Resolve each pool oracle's deployed WASM hash and export surface from the public explorer.
+    oracle_details = {}
+    oracle_rows = []
+    unique_oracles = sorted({row["oracle_address"] for row in output_rows if row.get("oracle_address")})
+    for oracle_id in unique_oracles:
+        oracle_path = "/v1/contracts/" + quote(oracle_id, safe="") + "/wasm"
+        oracle_payload, oracle_source, oracle_errors = get_json(session, bases, oracle_path, args.timeout)
+        errors.extend(oracle_errors)
+        oracle_body = unwrap(oracle_payload) if oracle_payload is not None else {}
+        if not isinstance(oracle_body, dict):
+            oracle_body = {}
+        oracle_details[oracle_id] = {"source": oracle_source, "errors": oracle_errors, "data": oracle_payload}
+        exports = oracle_body.get("exports", [])
+        if not isinstance(exports, list):
+            exports = []
+        ttl = oracle_body.get("ttl") if isinstance(oracle_body.get("ttl"), dict) else {}
+        oracle_rows.append({
+            "oracle_address": oracle_id,
+            "wasm_hash": oracle_body.get("wasm_hash", ""),
+            "size_bytes": oracle_body.get("size_bytes", ""),
+            "exports": ";".join(item.get("name", "") for item in exports if isinstance(item, dict)),
+            "source_note": oracle_body.get("source_note", ""),
+            "ttl_state": ttl.get("state", ""),
+            "wasm_read_status": "ok" if oracle_source else "unavailable",
+            "source_url": oracle_source.get("url", "") if oracle_source else "",
+        })
+    oracle_lookup = {row["oracle_address"]: row for row in oracle_rows}
+    for row in output_rows:
+        info = oracle_lookup.get(row["oracle_address"], {})
+        row["oracle_wasm_hash"] = info.get("wasm_hash", "")
+        row["oracle_wasm_size_bytes"] = info.get("size_bytes", "")
+        row["oracle_exports"] = info.get("exports", "")
+        row["oracle_ttl_state"] = info.get("ttl_state", "")
+
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     csv_path = out_dir / "blend_pool_snapshot.csv"
     reserves_csv_path = out_dir / "blend_reserves_snapshot.csv"
     assets_csv_path = out_dir / "blend_assets_snapshot.csv"
+    oracles_csv_path = out_dir / "blend_oracles_snapshot.csv"
     json_path = out_dir / "blend_pool_snapshot.json"
     fields = list(output_rows[0].keys()) if output_rows else [
         "pool_address", "blend_version", "discovery_source", "seed_status", "pool_name",
         "oracle_address", "pool_status", "pool_admin", "tvl_usd", "borrowed_usd",
         "utilization_pct", "tvl_lower_bound", "borrowed_lower_bound", "priced_reserve_count",
         "reserve_count", "omitted_reserves", "as_of_ledger",
-        "stale_flag", "degraded_flag", "reserve_read_status", "source_url"
+        "stale_flag", "degraded_flag", "oracle_wasm_hash", "oracle_wasm_size_bytes",
+        "oracle_exports", "oracle_ttl_state", "reserve_read_status", "source_url"
     ]
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -280,6 +316,15 @@ def main() -> int:
         writer.writeheader()
         writer.writerows(asset_rows)
 
+    oracle_fields = list(oracle_rows[0].keys()) if oracle_rows else [
+        "oracle_address", "wasm_hash", "size_bytes", "exports", "source_note",
+        "ttl_state", "wasm_read_status", "source_url"
+    ]
+    with oracles_csv_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=oracle_fields)
+        writer.writeheader()
+        writer.writerows(oracle_rows)
+
     report = {
         "generated_at": stamp,
         "mode": "read-only HTTP GET",
@@ -297,8 +342,9 @@ def main() -> int:
         "known_and_discovered_pool_count": len(output_rows),
         "pools": per_pool,
         "assets": asset_details,
+        "oracles": oracle_details,
         "errors": errors,
-        "artifacts": {"pools_csv": str(csv_path), "reserves_csv": str(reserves_csv_path), "assets_csv": str(assets_csv_path), "json": str(json_path)},
+        "artifacts": {"pools_csv": str(csv_path), "reserves_csv": str(reserves_csv_path), "assets_csv": str(assets_csv_path), "oracles_csv": str(oracles_csv_path), "json": str(json_path)},
     }
     json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps({
@@ -310,6 +356,7 @@ def main() -> int:
         "csv": str(csv_path),
         "reserves_csv": str(reserves_csv_path),
         "assets_csv": str(assets_csv_path),
+        "oracles_csv": str(oracles_csv_path),
         "json": str(json_path),
     }, indent=2))
     return 0 if directory_source or protocol_source else 2
