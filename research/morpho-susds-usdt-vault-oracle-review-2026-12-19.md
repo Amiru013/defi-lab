@@ -83,6 +83,31 @@ The feed contracts may have their own operational heartbeat and update rules, bu
 
 This is a confirmed source-level limitation, not proof that either feed is currently stale.
 
+### Quote-feed wrapper: CappedOracleFeed
+
+The quote feed is not a direct Chainlink proxy. It is the immutable `CappedOracleFeed` wrapper at `0x533244d8b685a9ca031f06130b38d718c489e4c6`, whose immutable source is Chainlink USDT/USD `0x3E7d1eAB13ad0104d2750B8863b489D65364e32D` and whose `maxPrice` is `100000000` (8-decimal $1.00).
+
+The wrapper:
+- passes `roundId`, `startedAt`, `updatedAt`, and `answeredInRound` through from the underlying feed;
+- clamps only the answer to `min(sourceAnswer, 1.00)`;
+- intentionally omits `description()`, `version()`, and `getRoundData()`;
+- has no admin or upgrade path, and no independent staleness/validity checks.
+
+The previously observed `description()` call failure is therefore expected wrapper behavior, not evidence that the underlying feed is unavailable. The live inspection now verifies the wrapper's `source()`, `maxPrice()`, answer cap, and round-metadata passthrough.
+
+### Feed freshness at the pinned live snapshot
+
+At Ethereum block **26,667,054** (2026-12-19 21:18:35 UTC):
+
+| Feed | Answer | Updated-at age | Published heartbeat | Status |
+|---|---:|---:|---:|---|
+| USDS/USD | 0.99995777 | 21,984 s | 86,400 s | Within published heartbeat |
+| USDT/USD underlying | 0.99929757 | 22,296 s | 86,400 s | Within published heartbeat |
+
+The wrapper cap was **not binding** at this snapshot because USDT/USD was below $1.00. The wrapper's round metadata matched the underlying USDT/USD feed. The cited heartbeat parameters are published feed references, not an on-chain guarantee; the Morpho oracle itself still has no explicit `updatedAt` check.
+
+The ChainSecurity CappedOracleFeed review reported no findings in its reviewed scope, while explicitly treating freshness/validity checks as a responsibility of downstream consumers. The reviewed audit commit was `7a07072f00a5712ca33dc4fad269c816ed752aae` (solc 0.8.28). The Soter Labs deployment source is pinned at `84ea89464c2ca35dd8b52a6c913734f881a6a720`; its deployment report identifies a solc 0.8.34 build and runtime code hash `0xe50e638f7072ed6cc7ccd5684ebe3a70c1871fde40914565e6d377a97e25bf12`. The deployed wrapper's source and cap are immutable. This distinction matters: an audit of the wrapper does not supply the missing consumer-side freshness check in Morpho's oracle.
+
 ## 5. sUSDS vault accounting and donation hypothesis
 
 The reviewed sUSDS implementation source is:
@@ -101,7 +126,25 @@ Relevant accounting behavior:
 
 **Assessment:** Directly transferring/donating USDS to the sUSDS contract is not a supported way to change `convertToAssets` under the reviewed implementation. This rejects the simple donation-driven exchange-rate manipulation hypothesis. It does not rule out privileged governance actions, implementation upgrades, feed staleness, or unrelated accounting defects.
 
-## 6. Economic risk interpretation
+## 6. Live on-chain snapshot
+
+The read-only inspection at Ethereum block **26,667,054** returned:
+- total supply assets: **29,270,793.408972 USDT**;
+- total borrow assets: **22,934,054.070089 USDT**;
+- available cash: **6,336,739.338883 USDT**;
+- utilization: **78.3513%**;
+- oracle price: `1121093045811404644858383`;
+- reconstructed oracle price: exactly the same raw value (zero integer difference);
+- sUSDS conversion sample: `1.120352868924890038` USDS per share;
+- `ssr` annualized from the live per-second factor: approximately **3.8%**;
+- sUSDS EIP-1967 implementation: `0x4e7991e5c547ce825bdeb665ee14a3274f9f61e0`;
+- `wards(PauseProxy)`: true.
+
+The vault's raw USDS balance was approximately **666.15 USDS below** the view-computed `totalAssets()`. The snapshot's `rho` age was 180 seconds. This is consistent with interest accrued by the time-based `convertToAssets` view but not yet materialized by permissionless `drip()`; it is not evidence of a donation-driven price change or a confirmed insolvency.
+
+The inspection is reproducible with `scripts/inspect_morpho_susds_oracle.py`; machine-readable output is stored in `artifacts/morpho/susds_usdt_oracle_inspection.json` and `.csv`.
+
+## 7. Economic risk interpretation
 
 The 96.5% LLTV leaves a narrow collateralization margin. The oracle price is a composite of:
 1. sUSDS accounting conversion into USDS,
@@ -143,6 +186,8 @@ A privileged change to `ssr` affects future accrual rather than directly allowin
 - Vault conversion helper: `.../sources/src/morpho-chainlink/libraries/VaultLib.sol`
 - Chainlink helper: `.../sources/src/morpho-chainlink/libraries/ChainlinkDataFeedLib.sol`
 - sUSDS implementation source: https://github.com/sky-ecosystem/sdai/blob/dfc7f41cb7599afcb0f0eb1ddaadbf9dd4015dce/src/SUsds.sol
+- CappedOracleFeed source: https://github.com/soterlabs/capped-oracle-feed/blob/84ea89464c2ca35dd8b52a6c913734f881a6a720/src/CappedOracleFeed.sol
+- CappedOracleFeed audit source: https://github.com/Steakhouse-Financial/steakhouse-oracles/blob/main/audits/2025-06-23-metaoracledeviationtimelock-cantina-managed-review.pdf
 - Sky sUSDS documentation: https://docs.sky.money/
 - Ethereum explorer proxy record: https://etherscan.io/address/0xa3931d71877c0e7a3148cb7eb4463524fec27fbd
 - Morpho Blue singleton: https://etherscan.io/address/0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb
