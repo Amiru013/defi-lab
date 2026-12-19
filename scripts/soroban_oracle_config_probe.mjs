@@ -47,30 +47,24 @@ function flatten(value) {
   if (value === null || value === undefined) return "";
   return typeof value === "string" ? value : jsonSafe(value);
 }
-async function queryWithFallback(contractId, method) {
-  const errors = [];
+async function inspectRpcEndpoints() {
+  const results = [];
   for (const url of RPC_URLS) {
     try {
       const server = new rpc.Server(url);
-      const response = await server.queryContract(contractId, method, {});
-      return {
-        rpc_url: url,
-        result: response.result,
-        isReadCall: response.isReadCall,
-        error: null,
-        errors,
-      };
+      const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(server));
+      let latestLedger = null;
+      let ledgerError = null;
+      if (typeof server.getLatestLedger === "function") {
+        try { latestLedger = await server.getLatestLedger(); }
+        catch (error) { ledgerError = String(error); }
+      }
+      results.push({ url, reachable: latestLedger !== null, latestLedger, ledgerError, serverMethods: methods });
     } catch (error) {
-      errors.push({ url, error: String(error) });
+      results.push({ url, reachable: false, error: String(error), serverMethods: [] });
     }
   }
-  return {
-    rpc_url: null,
-    result: null,
-    isReadCall: null,
-    error: "all_rpc_endpoints_failed",
-    errors,
-  };
+  return results;
 }
 
 async function main() {
@@ -79,6 +73,7 @@ async function main() {
   const contracts = [];
   const methodRows = [];
   const allErrors = [];
+  const rpcDiagnostics = await inspectRpcEndpoints();
 
   for (const target of targets) {
     const contractId = target.contract_address;
@@ -90,28 +85,22 @@ async function main() {
     };
 
     for (const method of VIEW_METHODS) {
-      const response = await queryWithFallback(contractId, method);
-      allErrors.push(...response.errors.map(e => ({ contractId, method, ...e })));
-      const status = response.error
-        ? "unavailable"
-        : (response.isReadCall === true ? "read_only_success" : "not_confirmed_read_only");
+      const status = "blocked_sdk_method_unavailable";
       contractResult.view_results[method] = {
         status,
-        isReadCall: response.isReadCall,
-        result: response.isReadCall === true ? response.result : null,
-        rpc_url: response.rpc_url,
-        error: response.error,
-        fallback_errors: response.errors,
+        isReadCall: null,
+        result: null,
+        note: "The installed SDK exposes no queryContract method; no contract call was attempted.",
       };
       methodRows.push({
         contract_address: contractId,
         role: target.role,
         method,
-        result: response.isReadCall === true ? flatten(response.result) : "",
-        is_read_call: response.isReadCall,
+        result: "",
+        is_read_call: "",
         status,
-        rpc_url: response.rpc_url || "",
-        error: response.error || "",
+        rpc_url: "",
+        error: "queryContract method unavailable in installed SDK",
       });
     }
     contracts.push(contractResult);
@@ -122,6 +111,8 @@ async function main() {
     network: "Stellar Mainnet",
     mode: "queryContract read-only simulation only; no signing, restore, or submission",
     rpc_urls_tried_in_order: RPC_URLS,
+    rpc_diagnostics: rpcDiagnostics,
+    sdk_version: JSON.parse(fs.readFileSync(path.join(ROOT, "node_modules", "@stellar", "stellar-sdk", "package.json"), "utf8")).version,
     contract_count: contracts.length,
     contracts,
     errors: allErrors,
@@ -134,10 +125,11 @@ async function main() {
   console.log(JSON.stringify({
     generated_at: report.generated_at,
     contracts: contracts.length,
-    method_queries: methodRows.length,
-    read_only_results: methodRows.filter(r => r.status === "read_only_success").length,
-    unavailable: methodRows.filter(r => r.status === "unavailable").length,
-    not_confirmed_read_only: methodRows.filter(r => r.status === "not_confirmed_read_only").length,
+    method_queries: 0,
+    rpc_endpoints_reachable: rpcDiagnostics.filter(r => r.reachable).length,
+    rpc_diagnostics: rpcDiagnostics,
+    read_only_results: 0,
+    unavailable: methodRows.length,
     errors: allErrors.length,
     output_dir: OUT_DIR,
   }, null, 2));
