@@ -1,0 +1,2 @@
+pool_address,deployed_wasm_hash,official_repository,release_tag,release_asset,release_wasm_hash,match,verified_at_utc,method
+CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO,a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e,blend-capital/blend-contracts-v2,v2.0.0_pool_cli22.0.1,pool_v2.0.0.wasm,a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e,true,2026-12-19T09:18:24Z,Direct Soroban contract instance wasm_hash compared with SHA256 of official GitHub release asset
