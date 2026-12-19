@@ -81,7 +81,34 @@ The next read-only probe successfully decoded **101 MarketInformation accounts**
 
 The 573 type-19 entries use four oracle accounts: E22Z2nKBdA3RpJhM8G2mB35zFA95Qdbs3WGbMNxFhmuH (450 slots), H84M3es89eLfGRDhUFxo7xgTQmhzAx4h2oBexU7WNiGN (119), 8YbqPry4EkNqGj2tV5RNrUE6Wi7owpCmcZqMxaaYT4Jk (2), and 69oaFtf9MWJjmLWxJg5dhN5fGHLmLzYpvx3CwHSp8agq (2). The raw maxAge field among type-19 entries is 300 for 293 slots, 65535 for 151, 3600 for 40, 900 for 39, 1200 for 31, 14400 for 13, 43200 for 3 and 4320 for 2. Raw maxUncertainty is 50000 for 418, zero for 132, 30000 for 10, 100 for 6 and 20000 for 4. These are stored integer values; their units and exact enforcement semantics have not yet been confirmed from deployed BEAM/core code.
 
-This is a major expansion beyond the legacy documentation list: the live MarketInformation state exposes hundreds of BEAM-typed asset entries and a broad range of other oracle types. The next step is to join every market asset/oracle account to its on-chain owner, decode the BEAM price accounts and determine how maxAge/maxUncertainty are actually enforced by the deployed program.
+The live account join then resolved **all 185 unique oracle accounts** referenced by the 1,574 populated asset slots and verified **346 unique asset addresses**. The account-owner distribution is:
+- Orca Whirlpool: 47 accounts
+- Exponent Core: 32
+- Pyth Receiver: 28
+- Sanctum Single Validator: 29
+- Sanctum: 9
+- SPL Stake Pool: 11
+- Loopscale BEAM: 4
+- Meteora Vault: 4
+- Raydium CLMM: 6
+- Meteora Pools: 2
+- Switchboard On-Demand: 2
+- Etherfuse Stablebond: 1
+- Perena Numeraire: 1
+- Stabble Stable Swap: 1
+- Two additional owner programs: 2 accounts each, still unclassified.
+
+Joining oracleType to account owner reveals concrete source families:
+- type 1 (441 slots): 270 Sanctum Single Validator, 93 SPL Stake Pool, 78 Sanctum. The third-party client describes this as quote-asset pricing; these are stake-pool/LST state accounts.
+- type 3 (55 slots): all 55 are Meteora Vault-owned accounts.
+- type 5 (258 slots): all 258 are Orca Whirlpool-owned accounts (47 unique pool accounts).
+- type 6 (116 slots): all 116 are Pyth Receiver-owned accounts (28 unique PriceUpdateV2 candidates).
+- type 19 (573 slots): all 573 are owned by the Loopscale BEAM program (four BEAM price accounts).
+- Remaining types 2, 4, 8, 9, 10, 11, 12, 14, 16, 17 and 18 remain unmapped pending further account/IDL analysis.
+
+The market join discovered **47 distinct Orca Whirlpool state accounts** used by type-5 entries, not just the six in the public legacy registry. All 47 were decoded from the official 653-byte Whirlpool layout, including token mints, vaults, sqrtPriceX64, current tick, liquidity and fee-rate fields. The vault token balances were read from SPL token-account bytes in batched getMultipleAccounts calls, avoiding the public RPC's getTokenAccountBalance 429/403 responses. Thus the pool-state and vault-balance evidence is available for all 47 accounts; no assumption is made that BEAM/Loopscale consumes the sqrtPrice as a spot price until its deployed program logic is decoded.
+
+This is a major expansion beyond the legacy documentation list: the live MarketInformation state exposes hundreds of BEAM-typed asset entries and a broad range of other oracle types. The next step is to decode the 28 Pyth Receiver PriceUpdateV2 accounts, inspect the four BEAM price accounts and determine how maxAge/maxUncertainty are actually enforced by the deployed program.
 
 A new read-only script, scripts/probe_loopscale_oracle_registry.py, parses these published tables, probes each oracle and mint account at Solana finalized commitment, records account owner/data length/executable status, and flags cases where the documented oracle address is identical to the SPL token mint. It does not yet decode Pyth/Switchboard/BEAM payloads or prove that a documented mapping is still active.
 
@@ -120,7 +147,7 @@ The addresses were initially drawn from public protocol/security research and pr
 ## Current classification
 - **Confirmed from public protocol statements:** November 2026 incident, two described classes of accounting/configuration failure, temporary pause, stated restoration on November 7, and December 11 Hylo USDC/hyUSD vault pause.
 - **Confirmed from official documentation:** order-book model, curator-set collateral/loan terms, vault allocation, liquidity-buffer behavior, and optional external idle-capital deployment.
-- **Confirmed on-chain:** core and BEAM executable program accounts exist and are owned by the upgradeable BPF loader; 70 of 71 unique documented oracle accounts exist at finalized commitment; six documented Orca oracle addresses are Whirlpool state accounts with decoded pool reserves and spot ratios; 101 MarketInformation accounts and 1,574 populated asset slots were decoded.
+- **Confirmed on-chain:** core and BEAM executable program accounts exist and are owned by the upgradeable BPF loader; 70 of 71 unique documented oracle accounts exist at finalized commitment; 101 MarketInformation accounts, 1,574 populated asset slots, 346 asset addresses and 185 unique oracle accounts were decoded; 47 live Orca Whirlpool pool states and vault balances were decoded.
 - **Pending on-chain verification:** ProgramData upgrade authority, current vault accounts, active market state, all live market/oracle account joins, BEAM price payload decoding and deployed enforcement of maxAge/maxUncertainty.
 - **Not established:** current exploitable weakness, unremediated incident path, current user loss, or a profitable attack path.
 
