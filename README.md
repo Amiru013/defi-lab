@@ -11,6 +11,7 @@ The investigation maps lending pools, collateral and debt assets, configured ora
 Latest detailed results:
 - [Blend V2.1 Reflector Pulse history analysis](research/blend-v21-pulse-history-analysis-2026-12-19.md): two 100-minute windows, 21 contiguous records per asset per window, observed 15-minute deviations, and comparison with temporal max_dev limits.
 - [Blend V2.1 / Reflector pricing-path review](research/reflector-pulse-v7.1.0-pricing-path-2026-12-19.md): Pulse v7.1.0 binary match, Blend adapter exact match to the official v2.0.0 release WASM, temporal guard semantics, and unresolved production node configuration.
+- [Reflector node v0.14.0-rc9 source review](research/reflector-node-v0.14.0-rc9-source-review-2026-12-19.md): latest public volume-weighted pricing implementation, 15% cross-exchange outlier guard, provider defaults, and conditional USDC/USDT-at-par conversion risk. Production version/config remains unverified.
 - [Blend V2.1 live oracle and exposure follow-up](research/blend-v21-live-oracle-exposure-2026-12-19.md): active fixed pool snapshot, direct oracle configuration reads, reserve-level position concentration, and remaining verification tasks.
 - [USTRY live oracle and market forensics](research/ustry-live-oracle-market-2026-12-19.md): residual attacker offer, current order-book concentration, USTRY reserve exposure, deployed oracle adapter configuration, and YieldBlox `max_dev` source logic. Historical exploit confirmed; current active USTRY-collateral exploitability not established.
 
