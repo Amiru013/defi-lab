@@ -223,6 +223,23 @@ async function readContractInstance(contractId, reachableUrls) {
       const executable = instance.executable();
       const storage = instance.storage();
       const storageItems = Array.isArray(storage) ? storage : [];
+      let reserveList = null;
+      let reserveListMeta = null;
+      try {
+        const resListKey = contractDataLedgerKey(contractId, xdr.ScVal.scvSymbol("ResList")).toXDR("base64");
+        const resListResponse = await rpcCall(url, "getLedgerEntries", { keys: [resListKey] });
+        const resListEntry = resListResponse.entries?.[0];
+        if (resListEntry) {
+          const resListData = xdr.LedgerEntryData.fromXDR(resListEntry.xdr, "base64");
+          reserveList = scValToNative(resListData.contractData().val());
+          reserveListMeta = {
+            last_modified_ledger: resListEntry.lastModifiedLedgerSeq || null,
+            live_until_ledger: resListEntry.liveUntilLedgerSeq || null,
+          };
+        }
+      } catch (error) {
+        errors.push({ url, key: "ResList", error: String(error) });
+      }
       return {
         status: "read",
         rpc_url: url,
@@ -230,6 +247,8 @@ async function readContractInstance(contractId, reachableUrls) {
         wasm_hash: Buffer.from(executable.wasmHash()).toString("hex"),
         last_modified_ledger: entry.lastModifiedLedgerSeq || null,
         live_until_ledger: entry.liveUntilLedgerSeq || null,
+        reserve_list: reserveList,
+        reserve_list_meta: reserveListMeta,
         instance_storage: storageItems.map(item => ({
           key: scValToNative(item.key()),
           value: scValToNative(item.val()),
