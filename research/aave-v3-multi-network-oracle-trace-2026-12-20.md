@@ -58,6 +58,22 @@ The deployed constructor bytecode encodes a cap of `104000000` at 8 decimals (US
 
 This example is confirmed for the named Ethereum adapter only; do not assume every `Capped` or `PT Capped` source has the same implementation or cap semantics.
 
+## Aave PriceCapAdapter family: verified source-code behavior
+The official `aave-dao/aave-price-feeds` repository contains two distinct adapter families that should not be conflated:
+
+### Stable-asset cap adapter
+`PriceCapAdapterStable` reads `ASSET_TO_USD_AGGREGATOR.latestAnswer()` and returns the lower of that answer and its configured upper cap. `isCapped()` reports whether the underlying answer currently exceeds the cap. `setPriceCap` is restricted to Aave Risk Admin or Pool Admin through the configured ACL manager. It does not expose a Chainlink `latestRoundData()` interface and its own consumer path uses `latestAnswer()`; the underlying aggregator's timestamp/heartbeat therefore remains important.
+
+### LST/LRT ratio-cap adapter
+`PriceCapAdapterBase` combines `BASE_TO_USD_AGGREGATOR.latestAnswer()` with a current ratio from `RATIO_PROVIDER`. It limits upward ratio growth using a stored snapshot ratio, snapshot timestamp and maximum yearly growth percentage. The cap parameters are updateable only by Risk Admin or Pool Admin. The adapter exposes `getRatio()`, `getSnapshotRatio()`, `getSnapshotTimestamp()`, `getMaxYearlyGrowthRatePercent()`, `getMaxRatioGrowthPerSecond()`, `RATIO_PROVIDER()`, `BASE_TO_USD_AGGREGATOR()` and `isCapped()`. It does not itself enforce the timestamp freshness of either underlying price input.
+
+Specialized ratio providers include:
+- `CLRatePriceCapAdapter`: ratio is read from `RATIO_PROVIDER.latestAnswer()`.
+- `EUSDePriceCapAdapter`: ratio is `IERC4626(RATIO_PROVIDER).convertToAssets(10 ** RATIO_DECIMALS)`. The official source comments identify eUSDe's balance-based accounting/inflation risk and describe a zero maximum yearly ratio growth setting as the upward-price cap.
+- `RsETHPriceCapAdapter`: ratio is read from `RATIO_PROVIDER.rsETHPrice()`. The official source comments discuss donation sensitivity of the underlying exchange-rate calculation and note the then-current Aave borrow restriction. The current reserve configuration must be checked before applying that historical restriction to the live market.
+
+The updated tracer now reads the cap snapshot parameters and probes `RATIO_PROVIDER` for `latestAnswer`, `rsETHPrice`, `getRate`, ERC-4626 `convertToAssets(1e18)`, `totalAssets` and `totalSupply` where available. This is intended to identify the actual ratio source, not infer it from the adapter description.
+
 ## Horizon NAV example: ACRED
 The Aave address book identifies `0x60AEd7d20AC6328f7BA771aD58931c996aff30E8` as `ACRED_ORACLE` / `ACRED_NAV_Aave_LlamaGuard` for Aave Horizon. At the trace snapshot its `latestRoundData()` age was 86,604 seconds. A separate public risk-review repository records a 97,200-second documented heartbeat for this feed, so the observed age was still within that referenced heartbeat. This is not a stale-feed finding.
 
@@ -80,6 +96,11 @@ At the snapshot, the ACRED feed was within its referenced heartbeat. No current 
 - Chainlink feed registry in Aave address book: https://github.com/aave-dao/aave-address-book/blob/main/src/ChainlinkEthereum.sol
 - LlamaGuard NAV documentation: https://www.llamarisk.com/research/llamaguard-release
 - LlamaGuard contracts: https://github.com/llama-risk/llamaguard-contracts
+- Aave PriceCapAdapterBase: https://github.com/aave-dao/aave-price-feeds/blob/main/src/contracts/PriceCapAdapterBase.sol
+- Aave PriceCapAdapterStable: https://github.com/aave-dao/aave-price-feeds/blob/main/src/contracts/PriceCapAdapterStable.sol
+- Aave CLRatePriceCapAdapter: https://github.com/aave-dao/aave-price-feeds/blob/main/src/contracts/CLRatePriceCapAdapter.sol
+- Aave EUSDePriceCapAdapter: https://github.com/aave-dao/aave-price-feeds/blob/main/src/contracts/lst-adapters/EUSDePriceCapAdapter.sol
+- Aave RsETHPriceCapAdapter: https://github.com/aave-dao/aave-price-feeds/blob/main/src/contracts/lst-adapters/RsETHPriceCapAdapter.sol
 - LlamaRisk Epoch 4 update (Dec 2, 2026): https://governance.aave.com/t/llamarisk-mid-term-update-epoch-4/26630
 - ACRED 97,200-second heartbeat reference (secondary research dataset): https://github.com/TokenBrice/pharos-watch
 - Workflow evidence: https://github.com/Amiru013/defi-lab/actions/runs/50544339323
