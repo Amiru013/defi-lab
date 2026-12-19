@@ -107,3 +107,14 @@ The official deployment documentation is the source of the deployment addresses:
 ## Next on-chain discovery lead
 
 Blend's own technical documentation says the emitter points to the backstop, the backstop stores the pool-factory address, and the factory tracks deployed pools. This gives a defensible read-only discovery path: resolve the correct emitter/backstop/factory for each version, then enumerate factory deployment events and verify each resulting pool contract. Source: https://docs.blend.capital/tech-docs/core-contracts .
+
+
+## Free-data and historical-coverage constraints
+
+- The public Horizon mainnet endpoint (`https://horizon.stellar.org`) is suitable for classic Stellar asset, offer, trade, account, and payment reads.
+- StellarExpert API documentation marks contract-event history as a **paid** endpoint. Do not build the primary workflow around anonymous calls to `/contract/{address}/events`; unauthenticated calls can return HTTP 402. Some StellarExpert endpoints remain free, but access is endpoint-specific.
+- Public Stellar RPC nodes commonly retain only a bounded recent window for `getEvents`; this is not sufficient by itself to reconstruct the complete historical deployment-event list for an older pool factory.
+- There is no SDF-operated public Soroban RPC endpoint for Stellar mainnet in the ecosystem infrastructure listing. Mainnet contract-state reads therefore need a user-supplied/free-tier third-party RPC, a self-hosted node, or a separately documented indexed data source.
+- The collector must record provider, endpoint, query time, ledger range, HTTP/RPC status, and whether a result is complete or retention-limited. If one provider fails, continue with another configured provider and preserve the error in the output.
+
+Sources: https://stellar.expert/api-docs (API access and endpoint pricing); https://stellar.expert/api-docs/contract-api/queryContractEvents (contract events endpoint marked Paid); https://github.com/stellar/ecosystem-resources/blob/main/infrastructure/README.md (public RPC/Horizon endpoint guidance); https://www.alchemy.com/docs/chains/stellar/stellar-api-endpoints/get-events (bounded recent event history behavior).
