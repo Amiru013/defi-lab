@@ -16,6 +16,20 @@ CHECKS = [
         "asset": "pool_v2.0.0.wasm",
     },
     {
+        "label": "Blend V2.1 pool factory",
+        "address": "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL",
+        "repository": "blend-capital/blend-contracts-v2",
+        "tag": "v2.0.0_pool-factory_cli22.0.1",
+        "asset": "pool-factory_v2.0.0.wasm",
+    },
+    {
+        "label": "Blend V2.1 backstop",
+        "address": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ",
+        "repository": "blend-capital/blend-contracts-v2",
+        "tag": "v2.0.0_backstop_cli22.0.1",
+        "asset": "backstop_v2.0.0.wasm",
+    },
+    {
         "label": "Blend Fixed V2.1 oracle aggregator",
         "address": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
         "repository": "blend-capital/oracle-aggregator",
