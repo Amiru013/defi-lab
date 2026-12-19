@@ -18,7 +18,7 @@ on:
       issuer:
         description: Exact asset issuer
         required: true
-        default: CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR
+        default: GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC
   schedule:
     - cron: "17 5 * * 1"
 
@@ -40,7 +40,7 @@ jobs:
         continue-on-error: true
         env:
           ASSET_CODE: ${{ github.event.inputs.asset_code || 'USTRY' }}
-          ASSET_ISSUER: ${{ github.event.inputs.issuer || 'CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR' }}
+          ASSET_ISSUER: ${{ github.event.inputs.issuer || 'GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC' }}
         run: |
           python scripts/stellar_horizon_probe.py --asset-code "$ASSET_CODE" --issuer "$ASSET_ISSUER" --limit 50 | tee stellar-probe.json
       - name: Upload report
