@@ -77,7 +77,7 @@ def main():
  tr=s.get(TREE_URL,timeout=(10,45));tr.raise_for_status();tree=tr.json().get("tree",[])
  roots=[x["path"] for x in tree if x["path"].startswith("deployments/") and x["path"].endswith("/roots.json")
         and x["path"].split("/")[1] in NETWORKS]
- markets=[];assets=[];oracles=[];failures=[]
+ markets=[];assets=[];oracles=[];underlying_rows=[];failures=[]
  for path in roots:
   net=path.split("/")[1];cid,cname=NETWORKS[net];market_name=path.split("/")[2]
   try:
@@ -183,6 +183,51 @@ def main():
    except Exception as e:
     m.update({"status":"failed","error":str(e),"rpc":rpc.url})
     failures.append({"stage":"onchain","network":net,"market":market_name,"comet":comet,"error":str(e),"rpc_failures":rpc.failures})
+ # Follow one level deeper through Comet scaling/multiplicative feed wrappers.
+ deps={}
+ for x in oracles:
+  for field in ("price_feed_a","price_feed_b","underlying_price_feed"):
+   addr=x.get(field)
+   if addr and addr.lower()!=ZERO:
+    key=(x["chain_id"],addr.lower())
+    deps.setdefault(key,[]).append({"comet":x["comet"],"market_name":x["market_name"],
+      "parent_feed":x["price_feed"],"asset":x["asset"],"role":x["role"],"relation":field})
+ for cid in sorted({k[0] for k in deps}):
+  rpc=RPC(RPCS[cid]);addresses=sorted({a for chain,a in deps if chain==cid})
+  block_number=min(int(x["block_number"]) for x in oracles if x["chain_id"]==cid)
+  rpc.block_tag=hex(block_number)
+  calls=[]
+  for addr in addresses:
+   calls += [("eth_call",[{"to":addr,"data":data("decimals()")},rpc.block_tag]),
+             ("eth_call",[{"to":addr,"data":data("description()")},rpc.block_tag]),
+             ("eth_call",[{"to":addr,"data":data("latestAnswer()")},rpc.block_tag]),
+             ("eth_call",[{"to":addr,"data":data("latestRoundData()")},rpc.block_tag]),
+             ("eth_call",[{"to":addr,"data":data("aggregator()")},rpc.block_tag])]
+  try:
+   vals=rpc.batch(calls) if calls else []
+   block=rpc.call("eth_getBlockByNumber",[rpc.block_tag,False]);bt=int(block["timestamp"],16)
+   for i,addr in enumerate(addresses):
+    chunk=vals[i*5:i*5+5]
+    parsed=[]
+    for j in range(5):parsed.append(chunk[j].get("result"))
+    dec,desc,la,rd,agg=parsed
+    latest_answer=signed(word(la)) if la and len(la)>=66 else None
+    rd_data={"round_id":None,"answer":None,"updated_at":None,"answered_in_round":None,
+      "round_complete":None,"age_seconds":None}
+    if rd and len(rd)>=322:
+     w=[word(rd,k) for k in range(5)];rid,ans,st,up,air=w
+     rd_data={"round_id":rid,"answer":signed(ans),"updated_at":up,"answered_in_round":air,
+       "round_complete":air>=rid,"age_seconds":max(0,bt-up) if up else None}
+    code=rpc.call("eth_getCode",[addr,rpc.block_tag])
+    code_bytes=bytes.fromhex(code[2:]) if code and code!="0x" else b""
+    underlying_rows.append({"chain_id":cid,"address":addr,"code_present":bool(code_bytes),
+      "code_size_bytes":len(code_bytes),"code_sha256":hashlib.sha256(code_bytes).hexdigest() if code_bytes else None,
+      "decimals":int(dec,16) if dec and len(dec)>=66 else None,"description":string(desc) if desc else None,
+      "latest_answer":latest_answer,"latest_round_data_error":chunk[3].get("error"),
+      "aggregator_address":address(agg) if agg and len(agg)>=66 else None,**rd_data,
+      "block_number":block_number,"block_timestamp":bt,"parents":json.dumps(deps[(cid,addr)],separators=(",",":")),
+      "rpc":rpc.url,"retrieved_at":now()})
+  except Exception as e:failures.append({"stage":"underlying_feed_trace","chain_id":cid,"error":str(e),"rpc_failures":rpc.failures})
  def write_csv(name,rows):
   if not rows:return
   fields=list(dict.fromkeys(k for row in rows for k in row.keys()))
@@ -190,6 +235,7 @@ def main():
    w=csv.DictWriter(f,fieldnames=fields);w.writeheader()
    for row in rows:w.writerow({k:(json.dumps(v,separators=(",",":")) if isinstance(v,(dict,list)) else v) for k,v in row.items()})
  write_csv("compound_v3_markets.csv",markets);write_csv("compound_v3_assets.csv",assets);write_csv("compound_v3_oracles.csv",oracles)
+ write_csv("compound_v3_underlying_feeds.csv",underlying_rows)
  db=Path(a.db);db.parent.mkdir(parents=True,exist_ok=True);con=sqlite3.connect(db)
  con.executescript("""
  CREATE TABLE IF NOT EXISTS compound_v3_markets(chain_id INTEGER,comet TEXT,market_name TEXT,block_number INTEGER,retrieved_at TEXT,raw_json TEXT,PRIMARY KEY(chain_id,comet));
@@ -208,6 +254,7 @@ def main():
   "markets_onchain_verified":sum(m.get("status")=="success" for m in markets),
   "markets_failed":sum(m.get("status")!="success" for m in markets),"collateral_asset_rows":len(assets),
   "oracle_source_rows":len(oracles),"unique_price_feeds":len({x["price_feed"] for x in oracles}),
+  "underlying_feed_rows":len(underlying_rows),"unique_underlying_feeds":len({x["address"] for x in underlying_rows}),
   "failures":failures,"method_note":"Reads official Comet roots/configuration, verifies deployed Comet code, reads base/collateral assets and factors, total supply/borrow/reserves/utilization, and traces configured priceFeed addresses. Compound Comet getPrice reads latestRoundData and checks positive answer; it does not check updatedAt or answeredInRound in the reviewed source.",
   "references":["https://github.com/compound-finance/comet/blob/main/contracts/CometCore.sol","https://github.com/compound-finance/comet/blob/main/contracts/CometWithExtendedAssetList.sol","https://github.com/compound-finance/comet/blob/main/contracts/CometMainInterface.sol"]}
  (out/"compound_v3_discovery_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
