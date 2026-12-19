@@ -1,0 +1,3 @@
+market_role,market_id,oracle_address,oracle_description,verification_status,supply_usd,borrow_usd,available_liquidity_usd,utilization_pct,lltv_pct,oracle_dependency_complete,as_of_utc
+old,0x3274643db77a064abd3bc851de77556a4ad2e2f502f4f0c80845fa8f909ecf0b,0x0C426d174FC88B7A25d59945Ab2F7274Bf7B4C79,"DAI/USD, uncapped USDT (migration source description); unresolved in Phase 39 DB",official API verified (Morpho Blue API),3852977.45,3106240.30,746737.15,80.6192,96.5,false,2026-12-19T06:09:41Z
+new,0x26b178d49895f80ca3c39b2745efc4cd9adcddfcc73dae93e531e86977ec4d96,0x1C7DBd66dF93594bA08af8e72c75Ba2004d92F9C,"sUSDS convertToAssets x USDS/USD / min(USDT/USD, $1)",on-chain verified (params + oracle price),29032671.99,22509205.02,6523466.96,77.5306,96.5,true,2026-12-19T06:09:41Z
