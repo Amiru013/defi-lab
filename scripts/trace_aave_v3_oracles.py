@@ -97,9 +97,12 @@ def main():
             oracle=decode_addr(rpc.eth_call(provider,call_data("getPriceOracle()")))
             sentinel=decode_addr(rpc.eth_call(provider,call_data("getPriceOracleSentinel()")))
             oracle_code=rpc.request("eth_getCode",[oracle,"latest"])
-            fallback=decode_addr(rpc.eth_call(oracle,call_data("getFallbackOracle()")))
-            base_currency=decode_addr(rpc.eth_call(oracle,call_data("BASE_CURRENCY()")))
-            base_unit=decode_word(rpc.eth_call(oracle,call_data("BASE_CURRENCY_UNIT()")))
+            try: fallback=decode_addr(rpc.eth_call(oracle,call_data("getFallbackOracle()")))
+            except Exception: fallback=ZERO
+            try: base_currency=decode_addr(rpc.eth_call(oracle,call_data("BASE_CURRENCY()")))
+            except Exception: base_currency=None
+            try: base_unit=decode_word(rpc.eth_call(oracle,call_data("BASE_CURRENCY_UNIT()")))
+            except Exception: base_unit=None
             block=rpc.request("eth_getBlockByNumber",["latest",False])
             block_num=int(block["number"],16); block_ts=int(block["timestamp"],16)
             assets=sorted(reserves_by_market.get((cid,pool),{}))
