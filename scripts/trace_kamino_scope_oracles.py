@@ -464,7 +464,7 @@ def main():
            int(bool(x.get("live_price_age_pass"))),int(bool(x.get("live_twap_age_pass"))),
            int(bool(x.get("live_twap_check_pass"))),int(bool(x.get("live_heuristic_pass"))),
            int(bool(x.get("live_price_usage_allowed"))),int(bool(x.get("live_refresh_would_pass_borrow"))),
-           int(bool(x.get("live_refresh_would_pass_liquidation")),int(bool(x.get("cached_vs_live_status_mismatch"))),now()))
+           int(bool(x.get("live_refresh_would_pass_liquidation"))),int(bool(x.get("cached_vs_live_status_mismatch"))),now()))
     for x in status_rows:
         con.execute("""INSERT INTO kamino_scope_reserve_status VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
           ON CONFLICT(reserve) DO UPDATE SET market=excluded.market,reserve_last_update_stale=excluded.reserve_last_update_stale,
