@@ -1,0 +1,43 @@
+name: Blend oracle aggregator WASM verification
+
+on:
+  push:
+    paths:
+      - ".github/workflows/blend-oracle-wasm-verification.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-release-binary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download official Blend oracle-aggregator v2.0.0 WASM
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            "https://github.com/blend-capital/oracle-aggregator/releases/download/v2.0.0_oracle-aggregator_cli22.0.1/oracle-aggregator_v2.0.0.wasm" \
+            --output oracle-aggregator_v2.0.0.wasm
+          actual="$(sha256sum oracle-aggregator_v2.0.0.wasm | awk '{print $1}')"
+          size="$(wc -c < oracle-aggregator_v2.0.0.wasm | tr -d ' ')"
+          expected="41df04894bf2d8291492326f7a6ab9c90a90cc9828e31990ce8aeeab42680bfd"
+          {
+            echo "## Blend oracle-aggregator WASM comparison"
+            echo
+            echo "- Official release: `v2.0.0_oracle-aggregator_cli22.0.1`"
+            echo "- Source commit: `b97e0a83283e585ca92016c9388320f210268cf1`"
+            echo "- Downloaded bytes: `$size`"
+            echo "- Downloaded SHA-256: `$actual`"
+            echo "- Deployed V2.1 adapter SHA-256: `$expected`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "actual_sha256=$actual" >> "$GITHUB_OUTPUT"
+          echo "downloaded_bytes=$size" >> "$GITHUB_OUTPUT"
+          if [[ "$actual" == "$expected" ]]; then
+            echo "result=MATCH" >> "$GITHUB_OUTPUT"
+            echo "- Result: **MATCH**. The official release binary is byte-identical to the deployed adapter." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "result=NO_MATCH" >> "$GITHUB_OUTPUT"
+            echo "- Result: **NO MATCH**. A source build and historical deployment revision investigation are still required." >> "$GITHUB_STEP_SUMMARY"
+          fi
