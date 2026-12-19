@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Simulate one Loopscale borrow health path on a local Solana test-validator fork only."""
+import argparse,base64,json,struct,sys
+from pathlib import Path
+import requests
+from solders.pubkey import Pubkey
+from solders.instruction import AccountMeta,Instruction
+from solders.message import Message
+from solders.transaction import Transaction
+from solders.hash import Hash
+
+def rpc(session,url,method,params):
+    r=session.post(url,json={"jsonrpc":"2.0","id":1,"method":method,"params":params},timeout=(5,45))
+    r.raise_for_status();body=r.json()
+    if body.get("error"):raise RuntimeError(str(body["error"]))
+    return body.get("result")
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--manifest",default="artifacts/loopscale/local_fork/fork_manifest.json")
+    ap.add_argument("--local-rpc",default="http://127.0.0.1:8899")
+    ap.add_argument("--amount",type=int,default=1000,help="raw USDC units; simulation only")
+    ap.add_argument("--expected-apy",type=int,default=20000)
+    ap.add_argument("--out",default="artifacts/loopscale/local_fork/borrow_simulation.json")
+    a=ap.parse_args()
+    if not a.local_rpc.startswith(("http://127.0.0.1","http://localhost")):
+        raise SystemExit("Refusing to simulate anywhere except the local test-validator.")
+    m=json.loads(Path(a.manifest).read_text())
+    p=lambda key:Pubkey.from_string(m["accounts"][key]["address"])
+    program=Pubkey.from_string(m["program_id"])
+    borrower=p("borrower");protocol_admin=p("protocol_admin")
+    loan=p("loan");strategy=p("strategy");market=p("market_information")
+    principal_mint=p("principal_mint");borrower_ta=p("borrower_principal_ata")
+    strategy_ta=p("strategy_principal_ata");protocol_admin_state=p("protocol_admin_state")
+    ata_program=p("associated_token_program");token_program=p("tokenkeg_program")
+    system_program=Pubkey.from_string("11111111111111111111111111111111")
+    principal_oracle=p("principal_pyth_oracle");collateral_oracle=p("collateral_pyth_oracle")
+    metas=[
+      AccountMeta(protocol_admin,True,False),
+      AccountMeta(borrower,True,True), # fee payer
+      AccountMeta(borrower,True,True), # borrower signer
+      AccountMeta(loan,False,True),
+      AccountMeta(strategy,False,True),
+      AccountMeta(market,False,True),
+      AccountMeta(principal_mint,False,False),
+      AccountMeta(borrower_ta,False,True),
+      AccountMeta(strategy_ta,False,True),
+      AccountMeta(ata_program,False,False),
+      AccountMeta(token_program,False,False),
+      AccountMeta(system_program,False,False),
+      AccountMeta(protocol_admin_state,False,False),
+      AccountMeta(market,False,False), # remaining-account market information
+      AccountMeta(principal_oracle,False,False),
+      AccountMeta(collateral_oracle,False,False)
+    ]
+    guidance=bytes([m["principal_asset_index"],m["collateral_asset_index"],0])
+    data=(bytes.fromhex("6a0a26cc8bbc7c32")+struct.pack("<Q",a.amount)+
+      struct.pack("<I",len(guidance))+guidance+bytes([2])+
+      struct.pack("<Q",a.expected_apy)+struct.pack("<5I",0,0,0,0,0)+bytes([0]))
+    session=requests.Session()
+    slot=rpc(session,a.local_rpc,"getSlot",[{"commitment":"processed"}])
+    bh=rpc(session,a.local_rpc,"getLatestBlockhash",[{"commitment":"processed"}])["value"]["blockhash"]
+    message=Message.new_with_blockhash([Instruction(program,data,metas)],borrower,Hash.from_string(bh))
+    tx=Transaction.new_unsigned(message)
+    encoded=base64.b64encode(bytes(tx)).decode()
+    sim=rpc(session,a.local_rpc,"simulateTransaction",[encoded,{
+      "encoding":"base64","sigVerify":False,"replaceRecentBlockhash":True,
+      "commitment":"processed","accounts":{"encoding":"base64","addresses":[str(loan),str(market),str(strategy)]}
+    }])
+    value=sim.get("value",{})
+    report={"scope":"local Solana test-validator fork only; simulateTransaction; never submitted",
+      "local_rpc":a.local_rpc,"local_slot_before_simulation":slot,"blockhash":bh,
+      "program_id":str(program),"loan":str(loan),"borrower":str(borrower),"strategy":str(strategy),
+      "market_information":str(market),"principal_mint":str(principal_mint),
+      "principal_oracle":str(principal_oracle),"collateral_oracle":str(collateral_oracle),
+      "principal_asset_index":m["principal_asset_index"],"collateral_asset_index":m["collateral_asset_index"],
+      "max_age_raw":m["max_age_raw"],"amount_raw":a.amount,"expected_apy_raw":a.expected_apy,
+      "guidance_bytes":list(guidance),"instruction_data_hex":data.hex(),
+      "instruction_accounts":[{"pubkey":str(x.pubkey),"is_signer":x.is_signer,"is_writable":x.is_writable} for x in metas],
+      "simulation_error":value.get("err"),"logs":value.get("logs",[]),
+      "units_consumed":value.get("unitsConsumed"),"return_data":value.get("returnData"),
+      "post_simulation_accounts":value.get("accounts"),"simulation_context_slot":sim.get("context",{}).get("slot")}
+    Path(a.out).parent.mkdir(parents=True,exist_ok=True)
+    Path(a.out).write_text(json.dumps(report,indent=2),encoding="utf-8")
+    print(json.dumps({"out":a.out,"simulation_error":report["simulation_error"],
+      "units_consumed":report["units_consumed"],"log_tail":report["logs"][-12:]},indent=2))
+    return 0
+if __name__=="__main__":sys.exit(main())
