@@ -96,3 +96,6 @@ Latest CI run `50470397974` succeeded. The Soroban job read 17 contracts, comple
 - Updated source-derived guard scenarios: `data/fixed_v21_guard_scenarios_2026-12-19.csv`.
 
 The 09:29 UTC snapshot is ledger `66076241`. It read 18 contracts, executed 119 view queries (109 simulations) over five reachable Soroban RPC endpoints, and verified both pool and oracle-aggregator WASM hashes against official release binaries. The pool inventory remains partial: 17 activity-indexed Blend pools plus seeded candidates, 21 known/discovered entries total.
+
+- Reflector CEX median/outlier edge cases: `data/reflector_cex_median_edge_cases_2026-12-19.csv` (reproduced from public Node v0.13.2 source).
+- Local reproducer: `scripts/model_reflector_cex_median.py`.
