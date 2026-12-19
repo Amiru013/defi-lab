@@ -86,7 +86,7 @@ jobs:
         run: python scripts/verify_blend_wasm.py --snapshot artifacts/soroban-oracle-config/soroban_oracle_config.json --out artifacts/soroban-oracle-config/wasm-verification.json
       - name: Model Fixed V2.1 oracle guard scenarios locally (no RPC writes)
         if: success()
-        run: python scripts/model_fixed_v21_oracle_guard.py --stress artifacts/soroban-oracle-config/derived/fixed_v21_all_borrowers.csv --out artifacts/soroban-oracle-config/fixed-v21-guard-scenarios.json
+        run: python scripts/model_fixed_v21_oracle_guard.py --snapshot artifacts/soroban-oracle-config/soroban_oracle_config.json --stress artifacts/soroban-oracle-config/derived/fixed_v21_all_borrowers.csv --out artifacts/soroban-oracle-config/fixed-v21-guard-scenarios.json
       - name: Reproduce Reflector CEX median edge cases locally
         if: always()
         run: python scripts/model_reflector_cex_median.py
