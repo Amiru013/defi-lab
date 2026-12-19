@@ -1,6 +1,6 @@
 # Blend V2.1 Fixed: Oracle and borrower-concentration assessment
 
-**Snapshot:** 2026-12-19 08:55 UTC  
+**Snapshot:** 2026-12-19 09:19 UTC  
 **Pool:** `CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO`  
 **Oracle aggregator:** `CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS`  
 **Feed:** `CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN` (Reflector CEX)  
@@ -8,11 +8,11 @@
 
 ## Executive assessment
 
-The Fixed V2.1 pool is a materially larger and more relevant oracle-risk target than the small YieldBlox pools examined earlier. The read-only snapshot reports approximately **$98.49M supplied**, **$11.93M borrowed**, and **12.11% aggregate utilization** across USDC, XLM and EURC. It uses one Reflector CEX feed through a Blend oracle aggregator, not the DEX-derived CALI2 feed.
+The Fixed V2.1 pool is a materially larger and more relevant oracle-risk target than the small YieldBlox pools examined earlier. The direct Soroban snapshot at ledger 66,076,121 reports approximately **$98.57M supplied**, **$11.94M borrowed**, and **12.11% aggregate utilization** across USDC, XLM and EURC. It uses one Reflector CEX feed through a Blend oracle aggregator, not the DEX-derived CALI2 feed.
 
 The most notable configuration is the per-round deviation guard: **60% for XLM** and **20% for USDC/EURC**, with a 300-second feed resolution and 900-second maximum age. The official aggregator implementation compares the newest price to the previous available round; it does not calculate an independent TWAP or median across multiple oracle contracts. The 60% XLM guard is therefore permissive relative to the collateral sensitivity of at least one large borrower position.
 
-A static account stress calculation finds one sampled account whose health factor reaches approximately 1 after an XLM price decline of about **39.96%**. A 60% XLM decline would reduce its modeled health factor to about **0.688**, with gross collateral value about **$6.3K below debt** before liquidation incentives, execution costs, accrued interest and other pool mechanics. This demonstrates that the configured deviation limit does not rule out a price move large enough to create a bad-debt candidate. It does **not** demonstrate that such a move can be induced in the Reflector CEX feed, nor that an attacker can profitably manipulate external exchange prices.
+A static account stress calculation using direct Soroban `get_positions` values, reserve exchange rates and Blend's actual collateral/liability-factor math finds one sampled account whose health factor reaches approximately 1 after an XLM price decline of about **36.48%**. A 60% XLM decline would reduce its modeled health factor to about **0.652**, with gross collateral value about **$6.43K below debt** before liquidation incentives, execution costs, accrued interest and other pool mechanics. This demonstrates that the configured deviation limit does not rule out a price move large enough to create a bad-debt candidate. It does **not** demonstrate that such a move can be induced in the Reflector CEX feed, nor that an attacker can profitably manipulate external exchange prices.
 
 **Current classification: HIGH-PRIORITY ECONOMIC ORACLE RISK / NO CONFIRMED EXPLOIT.**
 
@@ -25,7 +25,7 @@ A static account stress calculation finds one sampled account whose health facto
 | EURC | $52,134.14 | $41,742.63 | 95% | 95% |
 | **Total** | **$98,490,300.48** | **$11,929,385.87** | — | — |
 
-The XLM reserve is overwhelmingly collateral-oriented: large supply, very small borrowing. USDC carries most of the pool debt. EURC has a smaller but comparatively high utilization. Reserve values and timestamps are preserved in `data/fixed_v21_reserves_2026-12-19.csv`.
+The XLM reserve is overwhelmingly collateral-oriented: large supply, very small borrowing. USDC carries most of the pool debt. Actual utilization is about 0.095% for XLM, 86.72% for USDC and 80.07% for EURC; the corresponding target utilizations are 40%, 80% and 80%, with maximum utilization caps of 70%, 90% and 90%. Direct reserve values and timestamps are preserved in `data/fixed_v21_direct_reserves_2026-12-19.csv`.
 
 ## 2. Oracle configuration verified from Soroban reads
 
@@ -41,7 +41,7 @@ The Fixed V2.1 aggregator instance reports:
 - USDC maps to `Other:USDC`, `max_dev = 20`.
 - EURC maps to `Other:EURC`, `max_dev = 20`.
 
-The latest on-chain prices were timestamped 08:55 UTC. The CEX feed also returned 21 historical points for each asset. Over those points, XLM's observed range was about 0.699%, and its largest adjacent five-minute move was about 0.257%. USDC and EURC had smaller observed movements. This was a calm market sample, not a stress test.
+The latest on-chain prices were timestamped 09:15 UTC. The CEX feed also returned 21 historical points for each asset. Over those points, XLM's observed range was about 0.634%, and its largest adjacent five-minute move was about 0.257%. USDC and EURC had smaller observed movements. This was a calm market sample, not a stress test.
 
 ### What max_dev actually protects against
 
@@ -85,7 +85,7 @@ Reflector sources:
 
 ## 4. Borrower concentration and static health-factor stress
 
-The top-position endpoint returned 24 USDC borrowers, 7 EURC borrowers and 5 XLM borrowers for this pool. For the three largest relevant positions, the sampled account positions across the pool's three reserves were joined and valued using the current reserve prices and collateral factors.
+The top-position endpoint returned 24 USDC borrowers, 7 EURC borrowers and 5 XLM borrowers for this pool. Three relevant accounts were then read directly with Soroban `get_positions` at ledger 66,076,121. Their raw bToken/dToken positions were converted using each reserve's current b_rate/d_rate. Blend's V2 health-factor implementation applies collateral factors to supplied balances and divides liabilities by liability factors; the calculations below use that exact logic.
 
 | Account (short) | Main collateral | Debt | Current modeled HF | XLM shock to HF 1 |
 |---|---|---:|---:|---:|
@@ -95,20 +95,20 @@ The top-position endpoint returned 24 USDC borrowers, 7 EURC borrowers and 5 XLM
 
 The largest USDC borrower supplies approximately 99.75% of XLM supplied to the pool and accounts for approximately 99.59% of USDC borrowed. Despite this concentration, its modeled health factor is high in the snapshot; a very large XLM decline would be needed to reach HF 1.
 
-The third account is more price-sensitive. A roughly 40% XLM decline is sufficient to bring its static health factor to 1. A 60% decline would produce a modeled HF around 0.688 and an estimated gross collateral shortfall around $6.3K before liquidation incentives and costs.
+The third account is more price-sensitive. A roughly 36.48% XLM decline is sufficient to bring its static health factor to 1; a 40% decline moves it to HF about 0.948. A 60% decline produces modeled HF around 0.652 and an estimated gross collateral shortfall around $6.43K before liquidation incentives and costs. This threshold is below the aggregator's 60% per-round XLM deviation ceiling.
 
 This is a deterministic stress calculation over observed positions, not an exploit simulation. It assumes all other asset prices and balances remain unchanged. It does not model liquidation bonuses, auction dynamics, interest accrual, backstop losses, market slippage, or an attacker's cost.
 
-The detailed calculations are in `data/fixed_v21_account_stress_2026-12-19.csv`.
+The detailed calculations are in `data/fixed_v21_account_stress_2026-12-19.csv`. The direct Soroban position responses are retained in the latest CI artifact.
 
-## 5. Risk interpretation
+## 5. Backstop coverage and withdrawal pressure\n\nThe Fixed V2.1 backstop contract was queried directly with `pool_data(Fixed)`. It reports 15,654.19 backstop LP tokens, a spot price of about $5.4622 per LP token, and a mark-to-market backstop value of approximately **$85.5K** before slippage/fees. This is about **0.72% of the pool's $11.95M borrowed balance** and **0.087% of supplied value**. The reported queued-withdrawal percentage is only **0.02613%**, and Fixed V2.1 appears in the backstop reward zone. The pool remains Admin Active.\n\nThis suggests limited first-loss backstop depth relative to the lending book, although the backstop is not intended to collateralize all outstanding loans and the estimate depends on the BLND:USDC LP spot value. It is not a direct measure of recoverable bad-debt coverage.\n\n## 6. Risk interpretation
 
 ### Confirmed from public reads
 - The pool is active and has substantial supplied liquidity and outstanding debt.
 - Its oracle aggregator uses one Reflector CEX feed.
 - XLM has a 60% per-round max-deviation setting; USDC and EURC have 20%.
 - Feed rounds are 300 seconds apart and aggregator max age is 900 seconds.
-- At least one sampled borrower position reaches HF 1 under an approximately 40% XLM price decline.
+- Direct Soroban positions confirm one sampled borrower reaches HF 1 under an approximately 36.48% XLM price decline.
 - Borrower and supplier positions are concentrated in a small number of accounts.
 
 ### Not confirmed
@@ -118,11 +118,11 @@ The detailed calculations are in `data/fixed_v21_account_stress_2026-12-19.csv`.
 - Actual bad debt under a live or forked liquidation sequence.
 - Whether the deployed oracle aggregator WASM hash matches a particular public build artifact; the pool WASM itself is byte-for-byte verified.
 
-## 6. Next read-only work
+## 7. Next read-only work
 
 1. Verify the deployed oracle aggregator WASM hash against its official build artifact; the pool WASM is already verified against the official V2.0.0 release.
 2. Inspect the Fixed pool's backstop state and reserve-specific liquidation parameters.
-3. Reconstruct the three large borrower positions directly from Soroban storage, not only the indexer's top-account API.
+3. Expand direct Soroban position reads to all large borrowers, not only the three sampled accounts.
 4. Build a local, non-submitting test harness for the exact aggregator `max_dev` behavior: one-round shocks, cumulative sub-threshold drift, missing previous rounds, and stale-feed boundary cases.
 5. Estimate liquidation and bad-debt outcomes under static price shocks without submitting any mainnet transaction.
 6. Expand the pool census beyond the 21 currently indexed pools and keep V2, V2.1 and legacy deployments separate.\n7. Verify the oracle aggregator WASM build and reproduce its deviation-check behavior in a local test harness.
