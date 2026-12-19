@@ -118,10 +118,16 @@ def parse_pairs(path):
     if not p.exists(): return out
     with p.open(newline="",encoding="utf-8") as f:
         for row in csv.DictReader(f):
+            collateral=row.get("collateral_reserve")
             try:
-                key=(row.get("collateral_reserve"),row.get("borrow_reserve"),int(row.get("elevation_group") or 0))
-                out[key]=Decimal(str(row.get("liq_ltv") or row.get("liquidation_ltv") or "0"))
-            except Exception: pass
+                terms=json.loads(row.get("borrow_reserve_terms_json") or "[]")
+            except Exception:
+                terms=[]
+            for term in terms:
+                try:
+                    key=(collateral,term.get("reserve"),int(term.get("elevationGroup") or 0))
+                    out[key]=Decimal(str(term.get("liquidationLtv") or "0"))
+                except Exception: pass
     return out
 
 def main():
@@ -276,8 +282,11 @@ def main():
           "debt_rows":rows})
     def write_csv(name,rows):
         if not rows:return
+        normalized=[]
+        for row in rows:
+            normalized.append({k:(json.dumps(v,separators=(",",":")) if isinstance(v,(dict,list)) else v) for k,v in row.items()})
         with (out/name).open("w",newline="",encoding="utf-8") as f:
-            w=csv.DictWriter(f,fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
+            w=csv.DictWriter(f,fieldnames=list(normalized[0].keys())); w.writeheader(); w.writerows(normalized)
     write_csv("kamino_obligation_positions.csv",positions)
     write_csv("kamino_obligation_deposits.csv",deposit_rows)
     write_csv("kamino_obligation_borrows.csv",borrow_rows)
