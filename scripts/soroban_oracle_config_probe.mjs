@@ -31,11 +31,15 @@ const SOURCE_ACCOUNTS = [
   "GCRYUGD5NVARGXT56XEZI5CIFCQETYHAPQQTHO2O3IQZTHDH4LATMYWC",
   "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
 ].filter(Boolean);
-const VIEW_METHODS = [
-  "oracles", "asset_configs", "max_age", "base", "decimals",
-  "assets", "resolution", "cache_size", "history_retention_period",
-  "last_timestamp", "version", "expires", "admin", "fee_config",
-];
+const METHODS_BY_ROLE = {
+  reflector_dex_feed: ["assets", "base", "decimals", "resolution", "last_timestamp", "version", "history_retention_period", "cache_size", "expires", "admin", "fee_config"],
+  YieldBlox_pool_oracle: ["oracles", "asset_configs", "max_age", "base", "decimals", "assets"],
+  Blend_V2_1_Fixed_oracle: ["oracles", "asset_configs", "max_age", "base", "decimals", "assets"],
+  Etherfuse_pool_oracle: ["oracles", "asset_configs", "max_age", "base", "decimals", "assets"],
+  Orbit_pool_oracle: ["decimals"],
+  YieldBlox_new_pool_oracle: ["resolution", "base", "decimals", "assets"],
+  ReflectorFusion_oracle: ["oracles", "asset_configs", "max_age", "base", "decimals", "assets"],
+};
 let requestId = 1;
 
 function parseCsv(text) {
@@ -71,7 +75,7 @@ async function rpcCall(url, method, params = {}) {
 }
 async function diagnoseRpc() {
   const results = [];
-  for (const url of RPC_URLS) {
+  for (const url of reachableUrls) {
     try {
       const latest = await rpcCall(url, "getLatestLedger", {});
       results.push({ url, reachable: true, latest_ledger: latest.sequence, latest_ledger_hash: latest.id });
@@ -99,7 +103,7 @@ function decodeReturnValue(encoded) {
   const value = xdr.ScVal.fromXDR(encoded, "base64");
   return scValToNative(value);
 }
-async function simulateView(contractId, method, account) {
+async function simulateView(contractId, method, account, reachableUrls) {
   const errors = [];
   if (!account) return { status: "no_simulation_account", errors: [] };
   const transaction = new TransactionBuilder(account, {
@@ -151,6 +155,7 @@ async function main() {
   const targets = parseCsv(fs.readFileSync(TARGETS, "utf8"));
   const rpcDiagnostics = await diagnoseRpc();
   const source = await loadSimulationAccount();
+  const reachableUrls = rpcDiagnostics.filter(x => x.reachable).map(x => x.url);
   const contracts = [];
   const methodRows = [];
 
@@ -162,8 +167,9 @@ async function main() {
       associated_pool_or_asset: target.associated_pool_or_asset,
       view_results: {},
     };
-    for (const method of VIEW_METHODS) {
-      const result = await simulateView(contractId, method, source.account);
+    const methods = METHODS_BY_ROLE[target.role] || ["oracles", "asset_configs", "max_age", "base", "decimals", "assets"];
+    for (const method of methods) {
+      const result = await simulateView(contractId, method, source.account, reachableUrls);
       contractResult.view_results[method] = result;
       methodRows.push({
         contract_address: contractId,
