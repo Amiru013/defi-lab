@@ -254,20 +254,21 @@ def main():
         for field in ("asset_to_usd_aggregator","base_to_usd_aggregator"):
             addr=x.get(field)
             if addr and addr.lower()!=ZERO:
-                key=(x["chain_id"],addr.lower())
+                key=(x["chain_id"],int(x["block_number"]),addr.lower())
                 parents.setdefault(key,[]).append({"market":x["market_address"],"asset":x["asset"],
                   "source":x["source"],"adapter_description":x.get("feed_description"),"relation":field})
-    for cid in sorted({k[0] for k in parents}):
-        rpc=RPC(RPCS.get(cid,[])); addresses=sorted({addr for chain,addr in parents if chain==cid})
+    for cid,block_num in sorted({(k[0],k[1]) for k in parents}):
+        rpc=RPC(RPCS.get(cid,[])); rpc.block_tag=hex(block_num)
+        addresses=sorted({addr for chain,bn,addr in parents if chain==cid and bn==block_num})
         calls=[]
         for addr in addresses:
             calls += [
-              ("eth_getCode",[addr,"latest"]),
-              ("eth_call",[{"to":addr,"data":call_data("decimals()")},"latest"]),
-              ("eth_call",[{"to":addr,"data":call_data("description()")},"latest"]),
-              ("eth_call",[{"to":addr,"data":call_data("latestAnswer()")},"latest"]),
-              ("eth_call",[{"to":addr,"data":call_data("latestRoundData()")},"latest"]),
-              ("eth_call",[{"to":addr,"data":call_data("aggregator()")},"latest"]),
+              ("eth_getCode",[addr,rpc.block_tag]),
+              ("eth_call",[{"to":addr,"data":call_data("decimals()")},rpc.block_tag]),
+              ("eth_call",[{"to":addr,"data":call_data("description()")},rpc.block_tag]),
+              ("eth_call",[{"to":addr,"data":call_data("latestAnswer()")},rpc.block_tag]),
+              ("eth_call",[{"to":addr,"data":call_data("latestRoundData()")},rpc.block_tag]),
+              ("eth_call",[{"to":addr,"data":call_data("aggregator()")},rpc.block_tag]),
             ]
         try:
             values=rpc.batch(calls) if calls else []
@@ -296,7 +297,7 @@ def main():
                   "description":decode_string(desc) if desc else None,"latest_answer":latest_answer,
                   "latest_answer_error":chunk[3].get("error"),"round_data_error":chunk[4].get("error"),
                   "aggregator_address":aggregator,**round_data,"block_number":block_num,"block_timestamp":block_ts,
-                  "parents":json.dumps(parents[(cid,addr)],separators=(",",":")),"rpc":rpc.url,"retrieved_at":now()})
+                  "parents":json.dumps(parents[(cid,block_num,addr)],separators=(",",":")),"rpc":rpc.url,"retrieved_at":now()})
         except Exception as e:
             failures.append({"source":"aave_underlying_feed_trace","chain_id":cid,"error":str(e),"rpc_failures":rpc.failures})
     def write_csv(name,rows):
