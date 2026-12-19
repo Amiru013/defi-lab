@@ -32,10 +32,14 @@ const SOURCE_ACCOUNTS = [
   "GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN",
 ].filter(Boolean);
 const USTRY = { kind: "Stellar", value: "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR" };
-const XLM = { kind: "Stellar", value: "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA" };
-const USDC = { kind: "Stellar", value: "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75" };
-const EURC = { kind: "Stellar", value: "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV" };
-const AQUA = { kind: "Stellar", value: "CBHIQPUXLFLC5O44ZJVUTCL5LMZFLVGU5DEIGSYKBSAPFMOGTKOQEPFM" };
+const XLM = { kind: "Other", value: "XLM" };
+const XLM_SAC = { kind: "Stellar", value: "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA" };
+const USDC = { kind: "Other", value: "USDC" };
+const USDC_SAC = { kind: "Stellar", value: "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75" };
+const EURC = { kind: "Other", value: "EURC" };
+const EURC_SAC = { kind: "Stellar", value: "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV" };
+const AQUA = { kind: "Other", value: "AQUA" };
+const AQUA_SAC = { kind: "Stellar", value: "CBHIQPUXLFLC5O44ZJVUTCL5LMZFLVGU5DEIGSYKBSAPFMOGTKOQEPFM" };
 let requestId = 1;
 
 function parseCsv(text) {
@@ -61,7 +65,7 @@ function flatten(value) {
 function assetScVal(asset) {
   const payload = asset.kind === "Stellar"
     ? new Address(asset.value).toScVal()
-    : xdr.ScVal.scvString(asset.value);
+    : xdr.ScVal.scvSymbol(asset.value);
   return xdr.ScVal.scvVec([
     xdr.ScVal.scvSymbol(asset.kind),
     payload,
@@ -88,9 +92,9 @@ const CALLS_BY_ROLE = {
     call("oracles", "oracles"), call("asset_configs", "asset_configs"),
     call("max_age", "max_age"), call("base", "base"), call("decimals", "decimals"),
     call("assets", "assets"),
-    call("lastprice[XLM_SAC]", "lastprice", [assetScVal(XLM)]),
-    call("lastprice[USDC_SAC]", "lastprice", [assetScVal(USDC)]),
-    call("lastprice[EURC_SAC]", "lastprice", [assetScVal(EURC)]),
+    call("lastprice[XLM_SAC]", "lastprice", [assetScVal(XLM_SAC)]),
+    call("lastprice[USDC_SAC]", "lastprice", [assetScVal(USDC_SAC)]),
+    call("lastprice[EURC_SAC]", "lastprice", [assetScVal(EURC_SAC)]),
   ],
   Etherfuse_pool_oracle: [
     call("oracles", "oracles"), call("asset_configs", "asset_configs"),
@@ -110,7 +114,7 @@ const CALLS_BY_ROLE = {
     call("lastprice[USDC]", "lastprice", [assetScVal(USDC)]),
     call("lastprice[EURC]", "lastprice", [assetScVal(EURC)]),
     call("lastprice[XLM]", "lastprice", [assetScVal(XLM)]),
-    call("lastprice[AQUA_SAC]", "lastprice", [assetScVal(AQUA)]),
+    call("lastprice[AQUA_SAC]", "lastprice", [assetScVal(AQUA_SAC)]),
     call("prices[USTRY,4]", "prices", [assetScVal(USTRY), u32(4)]),
   ],
   ReflectorFusion_oracle: [
