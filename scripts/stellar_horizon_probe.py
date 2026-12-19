@@ -213,11 +213,39 @@ def probe_pair(asset_code: str, issuer: str, counter: dict, limit: int) -> dict:
         except requests.RequestException as exc:
             result["results"][side + "_offers_error"] = request_error(exc)
     result["results"]["outlier_offer_trades"] = {}
+    result["results"]["outlier_offer_details"] = {}
+    result["results"]["outlier_operations"] = {}
+    result["results"]["outlier_transactions"] = {}
     for offer_id in sorted(set(outlier_offer_ids)):
         try:
-            result["results"]["outlier_offer_trades"][offer_id] = get_json(
+            result["results"]["outlier_offer_details"][offer_id] = get_json(
+                "/offers/" + offer_id, {}
+            )
+        except requests.RequestException as exc:
+            result["results"]["outlier_offer_details"][offer_id] = {"error": request_error(exc)}
+        try:
+            trades_payload = get_json(
                 "/offers/" + offer_id + "/trades", {"limit": 200, "order": "desc"}
             )
+            result["results"]["outlier_offer_trades"][offer_id] = trades_payload
+            for trade in trades_payload.get("_embedded", {}).get("records", []):
+                operation_href = trade.get("_links", {}).get("operation", {}).get("href", "")
+                operation_id = operation_href.rstrip("/").split("/")[-1] if operation_href else ""
+                if not operation_id:
+                    continue
+                try:
+                    operation = get_json("/operations/" + operation_id, {})
+                    result["results"]["outlier_operations"][operation_id] = operation
+                    tx_hash = operation.get("transaction_hash")
+                    if tx_hash:
+                        try:
+                            result["results"]["outlier_transactions"][tx_hash] = get_json(
+                                "/transactions/" + tx_hash, {}
+                            )
+                        except requests.RequestException as exc:
+                            result["results"]["outlier_transactions"][tx_hash] = {"error": request_error(exc)}
+                except requests.RequestException as exc:
+                    result["results"]["outlier_operations"][operation_id] = {"error": request_error(exc)}
         except requests.RequestException as exc:
             result["results"]["outlier_offer_trades"][offer_id] = {"error": request_error(exc)}
     return result
