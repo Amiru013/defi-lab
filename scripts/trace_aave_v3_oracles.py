@@ -109,7 +109,7 @@ def main():
             provider=decode_addr(rpc.eth_call(pool,call_data("ADDRESSES_PROVIDER()")))
             oracle=decode_addr(rpc.eth_call(provider,call_data("getPriceOracle()")))
             sentinel=decode_addr(rpc.eth_call(provider,call_data("getPriceOracleSentinel()")))
-            oracle_code=rpc.request("eth_getCode",[oracle,"latest"])
+            oracle_code=rpc.request("eth_getCode",[oracle,rpc.block_tag])
             try: fallback=decode_addr(rpc.eth_call(oracle,call_data("getFallbackOracle()")))
             except Exception: fallback=ZERO
             try: base_currency=decode_addr(rpc.eth_call(oracle,call_data("BASE_CURRENCY()")))
