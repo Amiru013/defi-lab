@@ -195,13 +195,31 @@ def probe_pair(asset_code: str, issuer: str, counter: dict, limit: int) -> dict:
         result["results"]["trade_summary"] = trade_summary(trades)
     except requests.RequestException as exc:
         result["results"]["recent_trades_error"] = request_error(exc)
+    outlier_offer_ids = []
     for side, params in (("asks", asks_params), ("bids", bids_params)):
         try:
             offers = get_json("/offers", params)
             result["results"][side + "_offers"] = offers
             result["results"][side + "_offers_summary"] = summarize_offers(offers, side)
+            for offer in offers.get("_embedded", {}).get("records", []):
+                try:
+                    price = Decimal(str(offer.get("price", "0")))
+                    if side == "bids" and price:
+                        price = Decimal(1) / price
+                    if price > 2 and offer.get("id") is not None:
+                        outlier_offer_ids.append(str(offer["id"]))
+                except (InvalidOperation, TypeError, ZeroDivisionError):
+                    continue
         except requests.RequestException as exc:
             result["results"][side + "_offers_error"] = request_error(exc)
+    result["results"]["outlier_offer_trades"] = {}
+    for offer_id in sorted(set(outlier_offer_ids)):
+        try:
+            result["results"]["outlier_offer_trades"][offer_id] = get_json(
+                "/offers/" + offer_id + "/trades", {"limit": 200, "order": "desc"}
+            )
+        except requests.RequestException as exc:
+            result["results"]["outlier_offer_trades"][offer_id] = {"error": request_error(exc)}
     return result
 
 
