@@ -76,6 +76,8 @@ jobs:
       - name: Trace Aave V3 Pool to price oracle, asset sources, fallbacks and feed rounds
         continue-on-error: true
         run: python scripts/trace_aave_v3_oracles.py --db database/defi_intelligence.sqlite --market-csv artifacts/aave/aave_v3_markets.csv --reserve-csv artifacts/aave/aave_v3_reserves.csv --out-dir artifacts/aave
+      - name: Compile Compound V3 discovery script
+        run: python -m py_compile scripts/discover_compound_v3.py
       - name: Discover Compound V3 Comet markets and trace collateral price feeds
         continue-on-error: true
         run: python scripts/discover_compound_v3.py --db database/defi_intelligence.sqlite --out-dir artifacts/compound
@@ -147,6 +149,7 @@ jobs:
             artifacts/discovery/
             artifacts/morpho/
             artifacts/aave/
+            artifacts/compound/
             artifacts/solana/
             database/defi_intelligence.sqlite
           if-no-files-found: warn
