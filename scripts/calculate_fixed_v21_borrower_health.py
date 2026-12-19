@@ -130,6 +130,8 @@ def main():
     feed = contracts[FEED]
 
     pool_ledger = int(pool["contract_instance"]["latest_ledger"])
+    oracle_instance_ledger = int(oracle["contract_instance"]["latest_ledger"])
+    feed_instance_ledger = int(feed["contract_instance"]["latest_ledger"])
     price_decimals = int(load_result(feed, "decimals"))
     oracle_storage = {x["key"]: x["value"] for x in oracle["contract_instance"].get("instance_storage", [])}
     max_age = int(oracle_storage["MaxAge"])
@@ -249,6 +251,8 @@ def main():
 
     result = {
         "as_of_ledger": pool_ledger,
+        "oracle_instance_ledger": oracle_instance_ledger,
+        "feed_instance_ledger": feed_instance_ledger,
         "price_timestamp_utc": price_timestamp,
         "direct_borrowers_read": len(positions),
         "reserve_liability_reconciliation_exact": all(x["difference_raw"] == 0 for x in reconciliation),
