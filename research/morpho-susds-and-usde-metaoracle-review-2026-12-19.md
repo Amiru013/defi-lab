@@ -80,7 +80,7 @@ At the snapshot:
 - Challenge timelock: 57,600 seconds; healing timelock: 86,400 seconds.
 - No challenge/healing events were returned, but historical event scanning was materially incomplete because Base RPC `mainnet.base.org` repeatedly returned HTTP 429. Treat event history as **incomplete**, not as proof that no historical events occurred.
 
-The live `getDeviation()` output matched the backup-denominator reconstruction in this snapshot. Source-history notes distinguish a pre-audit formula using the backup denominator from a post-audit formula using the average denominator. This discrepancy must be resolved against verified deployed implementation source before making a code-level conclusion. The current live value is far below the configured threshold either way.
+The live `getDeviation()` output matched the backup-denominator reconstruction in this snapshot. This differs from the current Steakhouse MetaOracle documentation, which describes an average-price denominator. Source-history notes distinguish a pre-audit formula using the backup denominator from a post-audit formula using the average denominator. The deployed implementation therefore appears to follow the older denominator behavior at this block, but this remains a bytecode/source provenance question because Sourcify did not return verified source for this clone implementation. The current live value is far below the configured threshold either way.
 
 ### Assessment
 **Confirmed:** high LLTV and high utilization; primary fixed-price oracle; backup USDe/USD Chainlink input; 0.5% deviation threshold; 16-hour challenge timelock; current deviation below threshold; on-chain market oracle matches the expected MetaOracle address.
@@ -100,6 +100,7 @@ The live `getDeviation()` output matched the backup-denominator reconstruction i
 - sUSDS source reviewed: https://github.com/sky-ecosystem/sdai/blob/dfc7f41cb7599afcb0f0eb1ddaadbf9dd4015dce/src/SUsds.sol
 - sUSDS oracle: deployed Sourcify full-match source used in the inspection.
 - USDe/USDC MetaOracle: https://github.com/Steakhouse-Financial/meta-oracle
+- Steakhouse published MetaOracle behavior and deviation formula: https://www.steakhouse.financial/docs/products/infrastructure/metaoracle
 - Base RPC used: https://base-rpc.publicnode.com
 - Ethereum RPC used: https://ethereum-rpc.publicnode.com
 - Workflow evidence: https://github.com/Amiru013/defi-lab/actions/runs/50541437577
