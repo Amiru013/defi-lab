@@ -49,3 +49,11 @@ Target contracts are listed in `data/stellar_oracle_contracts.csv`. The current 
 ## Reproducible Blend snapshots
 
 `scripts/blend_pool_snapshot.py` collects public pool, reserve, asset, oracle-WASM, code-history, and latest indexed oracle-observation data. It records endpoint failures separately and uses fallback API bases. The scheduled/manual workflow uploads the generated CSV and JSON files as artifacts.
+
+
+### USTRY oracle and market-liquidity follow-up
+
+- Cross-pool oracle exposure: `data/ustry_cross_pool_exposure_2026-12-19.csv`
+- Current USTRY/USDC and USTRY/XLM market liquidity: `data/ustry_market_liquidity_2026-12-19.csv`
+- Constant-product LP spot-impact estimates (not a proven oracle manipulation cost): `data/ustry_lp_spot_impact_estimates_2026-12-19.csv`
+- Adapter configuration and per-asset freshness/deviation settings: `data/oracle_adapter_configs_2026-12-19.csv`
