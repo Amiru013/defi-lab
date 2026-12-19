@@ -71,7 +71,11 @@ def main():
         with tmp_db.open("rb") as f:
             if f.read(16)!=b"SQLite format 3\x00":
                 raise ValueError("restored file does not have a valid SQLite header")
-        digest=hashlib.sha256(tmp_db.read_bytes()).hexdigest()
+        hasher=hashlib.sha256()
+        with tmp_db.open("rb") as f:
+            for chunk in iter(lambda:f.read(1024*1024),b""):
+                hasher.update(chunk)
+        digest=hasher.hexdigest()
         size=tmp_db.stat().st_size
         os.replace(tmp_db,out)
         print({"restored":True,"source_run_id":source_run.get("id"),
