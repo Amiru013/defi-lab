@@ -118,26 +118,42 @@ The connector's route table, explicitly dated 2026-11-26, reports:
 
 The same README states that, with the default one-step conversion, Coinbase and OKX report EURC (78% of its volume in that documented route snapshot) with 1 USDC treated as 1 USD. This is a source-documentation claim for that date and route snapshot, not a measurement from the current production cluster.
 
-## 5. Conditional stablecoin-depeg impact
+## 5. Conditional stablecoin-depeg impact and guard interaction
 
 If a material share of EURC or XLM trades is quoted in USDC on venues that lack a USDC/USD conversion route, those quote amounts can be treated as USD at par even when USDC trades below $1.
 
-A simple first-order illustration, assuming:
-- 78% of the relevant aggregate volume is from the documented USDC-at-par route; and
-- the remaining 22% is correctly dollar-converted,
+The connector README's 2026-11-26 route note says Coinbase and OKX have no direct USDC/USD market under the default one-step conversion and reports EURC (78% of its volume in that route snapshot) with 1 USDC treated as 1 USD. That 78% is a dated connector-documentation statement; it has not been independently measured from production node logs or the live cluster configuration.
 
-is:
+### Synthetic guard-interaction model
 
-| USDC market price | USDC depeg | Approx. first-order aggregate overstatement |
-|---:|---:|---:|
-| $0.99 | 1% | 0.78% |
-| $0.98 | 2% | 1.56% |
-| $0.95 | 5% | 3.90% |
-| $0.90 | 10% | 7.80% |
+A local, non-network simulation was run against the exact integer logic in `getVolumeWeightedPrice`, using an illustrative ten-provider set:
+- eight providers use the USDC-at-par route and collectively account for 78% of asset volume;
+- two providers have a valid USDC/USD conversion and collectively account for 22%;
+- all eight at-par providers report price P;
+- the two correctly converted providers report P × (1 − depeg);
+- the current public `exchanges` guard limit is 15%.
 
-This is a simplified volume-share illustration, not a reconstructed production price. Actual impact depends on the selected markets, quote volumes, conversion routes, provider set, and whether the same route snapshot still applies.
+| USDC depeg | Synthetic guard result | Providers retained | Model output / P | True USD price / P | Output overstatement vs true |
+|---:|---|---:|---:|---:|---:|
+| 1% | keep all | 10 | 0.9978 | 0.99 | 0.79% |
+| 2% | keep all | 10 | 0.9956 | 0.98 | 1.59% |
+| 5% | keep all | 10 | 0.9890 | 0.95 | 4.11% |
+| 10% | keep all | 10 | 0.9780 | 0.90 | 8.67% |
+| 15% | keep all (strict greater-than test) | 10 | 0.9670 | 0.85 | 13.76% |
+| 16% | remove correctly converted minority as outliers | 8 | 1.0000 | 0.84 | 19.05% |
+| 20% | remove correctly converted minority as outliers | 8 | 1.0000 | 0.80 | 25.00% |
+| 30% | remove correctly converted minority as outliers | 8 | 1.0000 | 0.70 | 42.86% |
 
-The Blend V2.1 temporal `max_dev` thresholds observed on-chain are 60% for XLM and 20% for USDC and EURC. A stablecoin-parity bias of a few percent would not approach those thresholds by itself. A slow depeg can also remain below a per-window temporal threshold. This does not establish that the pool is exploitable; it establishes that the Blend temporal guard is not a substitute for validating the economic correctness of the upstream USD conversion.
+This is a synthetic illustration of the documented algorithm, not a reconstruction of current market prices. It demonstrates a non-obvious failure mode: when most volume uses a parity assumption, the median can represent that assumption. Once correctly converted sources differ by more than 15%, the guard can classify the correctly priced minority as outliers and remove them, leaving only the at-par group.
+
+### Interaction with Blend V2.1
+
+The Blend V2.1 temporal `max_dev` thresholds observed on-chain are 60% for XLM and 20% for USDC and EURC. These are separate from the Reflector node's 15% exchange outlier guard:
+- Reflector's 15% guard compares provider prices within one data round.
+- Blend's `max_dev` compares a new Pulse price with an older price from the same feed.
+- Neither check independently verifies that a USDC or USDT quote has been converted into true USD.
+
+A persistent stablecoin-parity bias can therefore remain in the reported price without producing a large temporal jump. A gradual depeg can also remain below a per-window threshold. This does not establish that the pool is exploitable; it establishes a conditional upstream price-integrity risk that requires production provider configuration and price-trail evidence.
 
 ## 6. Risk classification
 
