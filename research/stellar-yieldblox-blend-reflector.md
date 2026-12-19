@@ -97,3 +97,13 @@ Stellar Horizon's public mainnet endpoint is suitable for classic account, asset
 3. Build an asset-to-oracle-to-market dependency table.
 4. Collect current reserves/debt and order-book/trade depth for the relevant assets.
 5. Check remediation and classify each pool as verified safe, unresolved, or candidate for further review.
+
+## Deployment-version note (added 2026-12-19)
+
+Blend's current deployment documentation distinguishes the original V2 factory from the V2.1 factory. The published V2 factory is `CDSYOAVXFY7SM5S64IZPPPYB4GVGGLMQVFREPSQQEZVIWXX5R23G4QSU`; the V2.1 factory is `CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL`. The V2.1 backstop is `CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ`. Do not merge pool inventories across these factories or assume the historical YieldBlox incident pool migrated to V2.1. Enumerate each factory independently and label the Blend version for every pool.
+
+The official deployment documentation is the source of the deployment addresses: https://docs.blend.capital/mainnet-deployments . A Blend community discussion reports V2.1 deployment on 2026-09-30; treat the discussion as corroboration, not a substitute for the official deployment manifest: https://github.com/blend-capital/blend-contracts-v2/discussions/64 .
+
+## Next on-chain discovery lead
+
+Blend's own technical documentation says the emitter points to the backstop, the backstop stores the pool-factory address, and the factory tracks deployed pools. This gives a defensible read-only discovery path: resolve the correct emitter/backstop/factory for each version, then enumerate factory deployment events and verify each resulting pool contract. Source: https://docs.blend.capital/tech-docs/core-contracts .
