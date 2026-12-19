@@ -36,15 +36,21 @@ def main():
 
         headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
         release_url = f"https://api.github.com/repos/{REPO}/releases/tags/{TAG}"
-        release_response = requests.get(release_url, headers=headers, timeout=30)
-        release_response.raise_for_status()
-        release = release_response.json()
-        asset = next((x for x in release.get("assets", []) if x.get("name") == ASSET_NAME), None)
-        if not asset:
-            raise RuntimeError(f"Release asset {ASSET_NAME} was not found")
-        result["release_asset_size"] = asset.get("size")
-        result["release_asset_url"] = asset.get("browser_download_url")
-        binary_response = requests.get(asset["browser_download_url"], timeout=60)
+        asset_url = f"https://github.com/{REPO}/releases/download/{TAG}/{ASSET_NAME}"
+        try:
+            release_response = requests.get(release_url, headers=headers, timeout=30)
+            release_response.raise_for_status()
+            release = release_response.json()
+            asset = next((x for x in release.get("assets", []) if x.get("name") == ASSET_NAME), None)
+            if not asset:
+                raise RuntimeError(f"Release asset {ASSET_NAME} was not found in release metadata")
+            asset_url = asset["browser_download_url"]
+            result["release_asset_size"] = asset.get("size")
+        except Exception as metadata_error:
+            # GitHub API rate limits must not prevent a direct public release download.
+            result["release_metadata_fallback"] = str(metadata_error)
+        result["release_asset_url"] = asset_url
+        binary_response = requests.get(asset_url, timeout=60)
         binary_response.raise_for_status()
         release_hash = hashlib.sha256(binary_response.content).hexdigest()
         result["release_wasm_hash"] = release_hash
