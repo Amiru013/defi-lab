@@ -130,6 +130,12 @@ def main():
          rd={"round_id":rid,"answer":signed(ans),"started_at":st,"updated_at":up,
              "answered_in_round":air,"round_complete":air>=rid,"age_seconds":max(0,bt-up) if up else None}
        elif sig=="aggregator()":agg=address(raw)
+       elif sig=="priceFeedA()":feed_a=address(raw)
+       elif sig=="priceFeedB()":feed_b=address(raw)
+       elif sig=="underlyingPriceFeed()":underlying=address(raw)
+       elif sig=="constantPrice()":const_price=signed(word(raw))
+       elif sig=="priceFeedScale()":scale=word(raw)
+       elif sig=="combinedScale()":combined=word(raw)
       except Exception as e:err.append({"method":sig,"error":str(e)})
      price=None;price_err=None
      try:price=word(rpc.ethcall(comet,"getPrice(address)",addrword(feed)))
