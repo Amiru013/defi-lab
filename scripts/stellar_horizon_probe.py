@@ -197,6 +197,24 @@ def summarize_offers(payload: dict, side: str, mid_price: Decimal | None = None)
     }
 
 
+def liquidity_pool_details(trades_payload: dict) -> dict:
+    records = trades_payload.get("_embedded", {}).get("records", [])
+    pool_ids = set()
+    for row in records:
+        if row.get("trade_type") != "liquidity_pool":
+            continue
+        for key in ("base_liquidity_pool_id", "counter_liquidity_pool_id"):
+            if row.get(key):
+                pool_ids.add(str(row[key]))
+    details = {}
+    for pool_id in sorted(pool_ids):
+        try:
+            details[pool_id] = get_json("/liquidity_pools/" + pool_id, {})
+        except requests.RequestException as exc:
+            details[pool_id] = {"error": request_error(exc)}
+    return details
+
+
 def request_error(exc: requests.RequestException) -> dict:
     response = getattr(exc, "response", None)
     return {
@@ -268,6 +286,7 @@ def probe_pair(asset_code: str, issuer: str, counter: dict, limit: int, snapshot
         trades = get_json("/trades", trade_params)
         result["results"]["recent_trades"] = trades
         result["results"]["trade_summary"] = trade_summary(trades, snapshot_ts)
+        result["results"]["liquidity_pool_details"] = liquidity_pool_details(trades)
     except requests.RequestException as exc:
         result["results"]["recent_trades_error"] = request_error(exc)
     outlier_offer_ids = []
