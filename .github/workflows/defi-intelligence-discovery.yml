@@ -33,16 +33,16 @@ jobs:
         run: |
           git fetch origin main
           git reset --hard origin/main
-      - name: Restore prior SQLite checkpoint from Actions artifact
-        continue-on-error: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/restore_previous_artifact_db.py
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install free-source client
         run: python -m pip install requests
+      - name: Restore prior SQLite checkpoint from Actions artifact
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/restore_previous_artifact_db.py
       - name: Run read-only protocol candidate discovery
         run: python scripts/discover_protocol_candidates.py --out-dir artifacts/discovery --db database/defi_intelligence.sqlite
       - name: Run paginated read-only Morpho Blue discovery and bounded state enrichment
