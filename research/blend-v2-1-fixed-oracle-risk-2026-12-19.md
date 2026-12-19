@@ -109,7 +109,7 @@ Reflector sources:
 
 ## 4. Borrower concentration and static health-factor stress
 
-The indexer surfaced 24 USDC borrowers, 7 EURC borrowers and 5 XLM borrowers, representing **27 unique accounts**. All 27 were then queried directly with Soroban `get_positions` at ledger **66,076,357**; their CEX price inputs were timestamped 09:35 UTC. Their bToken/dToken balances were converted using each reserve's live b_rate/d_rate. Health factors use Blend V2's exact implementation: collateral is multiplied by `c_factor`, while liabilities are divided by `l_factor`.
+The indexer surfaced 24 USDC borrowers, 7 EURC borrowers and 5 XLM borrowers, representing **27 unique accounts**. All 27 were queried directly with Soroban `get_positions` at ledger **66,076,357**; their CEX price inputs were timestamped 09:35 UTC. Importantly, the sum of those 27 accounts' liability positions matches each reserve's total `d_supply` **exactly** for XLM, USDC and EURC. This reconciles the complete borrower liability set at this snapshot, not merely a top-account sample. See `data/fixed_v21_borrower_reconciliation_2026-12-19.csv`. Their bToken/dToken balances were converted using each reserve's live b_rate/d_rate. Health factors use Blend V2's exact implementation: collateral is multiplied by `c_factor`, while liabilities are divided by `l_factor`.
 
 The lowest current HF in the 27-account sample is **1.0196** for `GARTBJ...`, but that account has only USDC collateral and USDC debt; an XLM price move does not change its HF. The most XLM-sensitive positions are:
 
@@ -137,7 +137,7 @@ The largest USDC borrower remains highly overcollateralized in this snapshot. Th
 
 At -15%, two accounts become liquidatable in the static model, although gross collateral still exceeds debt. At -40%, 13 accounts fall below HF 1 and two become gross-underwater. At the maximum accepted near-60% downward boundary, 15 accounts fall below HF 1 and 13 have a combined gross collateral deficit of approximately **$11.58K**. The aggregate near-60% stress uses the largest accepted integer boundary, **-59.999999999995%**. A mathematically exact -60.00% move rounds one raw price unit beyond the floored threshold in this snapshot and is rejected; one raw unit inside the boundary is accepted. A -60.01% move is also rejected.
 
-These are deterministic price-shock calculations with other prices and balances held constant. They are **not** evidence that an attacker can cause the Reflector CEX median to move by these amounts. The 27 accounts are the indexer-surfaced borrower set, not a proof that no additional smaller borrowers exist.
+These are deterministic price-shock calculations with other prices and balances held constant. They are **not** evidence that an attacker can cause the Reflector CEX median to move by these amounts. The 27-account liability reconciliation is complete for the three reserves at this ledger; it does not prove that the pool census or other V2.1 factory pools are complete.
 
 Full per-account calculations are in `data/fixed_v21_all_borrowers_2026-12-19.csv`; aggregate results are in `data/fixed_v21_all_borrower_stress_summary_2026-12-19.csv`. The three-account detail file remains in `data/fixed_v21_account_stress_2026-12-19.csv`.
 
@@ -169,7 +169,7 @@ The official V2 liquidation path calls `create_user_liq_auction_data`, which com
 - That an attacker can move the Reflector CEX median by 12.8–60%; the live provider override configuration and live node binaries are not exposed on-chain.
 - A profitable flash-loan or collateral-extraction route.
 - Actual bad debt under a live or forked liquidation sequence.
-- Whether additional borrowers beyond the 27 indexer-surfaced accounts materially change the stress totals.
+- Whether additional V2.1 pools outside the partial activity-indexed inventory materially change protocol-wide exposure.
 
 The current pool census is partial: the snapshot marks its inventory `partial_activity_index_plus_seeded_pools`, with 17 activity-indexed Blend pools and 21 total known/discovered entries. Only one V2.1 lending pool is currently identified, but historical factory deploy-event coverage is not complete. Two 404s were asset metadata lookups, not pool-query failures. The latest CI run read 18 contracts, performed 143 view queries (133 simulations) across five reachable Soroban RPC endpoints, and matched both deployed WASM hashes to official release binaries.
 
