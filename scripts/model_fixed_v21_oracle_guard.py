@@ -3,14 +3,16 @@
 import argparse
 import csv
 import json
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 
-def accepts(new_price, old_price, max_dev):
-    if old_price is None:
+def accepts(new_price_raw, old_price_raw, max_dev):
+    if old_price_raw is None:
         return False, "no_previous_price"
     if 0 < max_dev < 100:
-        if abs(new_price - old_price) > old_price * max_dev / 100:
+        max_deviation_raw = old_price_raw * int(max_dev) // 100
+        if abs(new_price_raw - old_price_raw) > max_deviation_raw:
             return False, "deviation_exceeded"
     return True, "accepted"
 
@@ -28,7 +30,7 @@ def main():
     max_dev = float(xlm["max_dev_pct"])
     max_age = int(xlm["max_age_seconds"])
     resolution = int(xlm["feed_resolution_seconds"])
-    current = float(xlm["latest_price"])
+    current_raw = int((Decimal(xlm["latest_price"]) * Decimal(10**14)).to_integral_value(rounding=ROUND_HALF_UP))
     with open(args.stress, newline="") as f:
         stress_rows = list(csv.DictReader(f))
     shocks = [float(r["xlm_shock_to_hf1_pct"]) for r in stress_rows if r.get("xlm_shock_to_hf1_pct")]
@@ -39,8 +41,8 @@ def main():
 
     scenarios = []
     for shock_pct in [hf1_down, -40, -60, -60.01, 60, hf1_up]:
-        old = current
-        new = old * (1 + shock_pct / 100)
+        old = current_raw
+        new = int((Decimal(old) * (Decimal(100) + Decimal(str(shock_pct))) / Decimal(100)).to_integral_value(rounding=ROUND_HALF_UP))
         ok, reason = accepts(new, old, max_dev)
         scenarios.append({
             "scenario": f"single_round_{shock_pct:+.4f}_percent",
@@ -50,10 +52,10 @@ def main():
             "health_factor_context": f"The {hf1_down:.4f}% shock is the sampled third borrower's static HF=1 threshold; this is not a manipulation feasibility claim.",
         })
 
-    price = current
+    price = current_raw
     all_steps_accepted = True
     for _ in range(10):
-        next_price = price * 0.9
+        next_price = int((Decimal(price) * Decimal("0.9")).to_integral_value(rounding=ROUND_HALF_UP))
         ok, _ = accepts(next_price, price, max_dev)
         all_steps_accepted = all_steps_accepted and ok
         price = next_price
@@ -61,7 +63,7 @@ def main():
         "scenario": "ten_consecutive_10_percent_drops",
         "per_round_shock_pct": -10,
         "rounds": 10,
-        "cumulative_shock_pct": (price / current - 1) * 100,
+        "cumulative_shock_pct": (price / current_raw - 1) * 100,
         "all_rounds_accepted": all_steps_accepted,
         "reason": "Each 10% adjacent move is below the 60% guard, so the sequence passes despite a cumulative decline exceeding 60%.",
     })
