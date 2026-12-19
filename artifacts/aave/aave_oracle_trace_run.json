@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-19T22:07:22.688124+00:00",
-  "completed_at": "2026-12-19T22:08:41.183802+00:00",
+  "started_at": "2026-12-19T22:12:47.058046+00:00",
+  "completed_at": "2026-12-19T22:13:26.228915+00:00",
   "markets": 9,
   "successful_markets": 9,
   "failed_markets": 0,
@@ -8,7 +8,7 @@
   "unique_sources": 148,
   "unique_sources_with_latest_answer": 148,
   "unique_sources_with_max_price_deviation_getter": 0,
-  "reserve_rows_with_latest_answer_matching_aave_oracle_price": 171,
+  "reserve_rows_with_latest_answer_matching_aave_oracle_price": 173,
   "reserve_rows_authorized_by_source_if_supported": 0,
   "reserve_rows_with_authorization_check_supported": 0,
   "reserve_rows_with_asset_to_usd_aggregator": 51,
