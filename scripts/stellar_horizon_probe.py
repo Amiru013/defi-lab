@@ -73,6 +73,58 @@ def trade_summary(payload: dict) -> dict:
     }
 
 
+def summarize_offers(payload: dict, side: str) -> dict:
+    records = payload.get("_embedded", {}).get("records", [])
+    grouped = {}
+    outliers = []
+    for row in records:
+        try:
+            amount = Decimal(str(row.get("amount", "0")))
+            price = Decimal(str(row.get("price", "0")))
+            if side == "asks":
+                base_amount = amount
+                quote_per_base = price
+            else:
+                quote_per_base = (Decimal(1) / price) if price else Decimal(0)
+                base_amount = amount * price
+            seller = row.get("seller", "unknown")
+            item = grouped.setdefault(seller, {
+                "seller": seller, "offer_count": 0, "base_amount": Decimal(0),
+                "min_price_quote_per_base": quote_per_base,
+                "max_price_quote_per_base": quote_per_base,
+            })
+            item["offer_count"] += 1
+            item["base_amount"] += base_amount
+            item["min_price_quote_per_base"] = min(item["min_price_quote_per_base"], quote_per_base)
+            item["max_price_quote_per_base"] = max(item["max_price_quote_per_base"], quote_per_base)
+            if quote_per_base > 2:
+                outliers.append({
+                    "seller": seller, "offer_id": row.get("id"),
+                    "price_quote_per_base": str(quote_per_base),
+                    "base_amount": str(base_amount),
+                    "last_modified_time": row.get("last_modified_time"),
+                })
+        except (InvalidOperation, TypeError, ZeroDivisionError):
+            continue
+    sellers = sorted(grouped.values(), key=lambda x: x["base_amount"], reverse=True)
+    total_base = sum((x["base_amount"] for x in sellers), Decimal(0))
+    return {
+        "offer_count": len(records),
+        "seller_count": len(sellers),
+        "total_base_asset_amount": str(total_base),
+        "top_sellers": [
+            {
+                "seller": x["seller"], "offer_count": x["offer_count"],
+                "base_asset_amount": str(x["base_amount"]),
+                "min_price_quote_per_base": str(x["min_price_quote_per_base"]),
+                "max_price_quote_per_base": str(x["max_price_quote_per_base"]),
+            }
+            for x in sellers[:10]
+        ],
+        "offers_above_2_quote_units_per_base": outliers,
+    }
+
+
 def request_error(exc: requests.RequestException) -> dict:
     response = getattr(exc, "response", None)
     return {
@@ -105,6 +157,28 @@ def probe_pair(asset_code: str, issuer: str, counter: dict, limit: int) -> dict:
         trade_params["counter_asset_code"] = counter["code"]
         trade_params["counter_asset_issuer"] = counter["issuer"]
 
+    asks_params = {
+        "selling_asset_type": base_type,
+        "selling_asset_code": asset_code,
+        "selling_asset_issuer": issuer,
+        "buying_asset_type": counter_type,
+        "limit": 200,
+        "order": "desc",
+    }
+    bids_params = {
+        "selling_asset_type": counter_type,
+        "buying_asset_type": base_type,
+        "buying_asset_code": asset_code,
+        "buying_asset_issuer": issuer,
+        "limit": 200,
+        "order": "desc",
+    }
+    if counter_type != "native":
+        asks_params["buying_asset_code"] = counter["code"]
+        asks_params["buying_asset_issuer"] = counter["issuer"]
+        bids_params["selling_asset_code"] = counter["code"]
+        bids_params["selling_asset_issuer"] = counter["issuer"]
+
     result = {
         "counter_asset": counter,
         "results": {},
@@ -121,6 +195,13 @@ def probe_pair(asset_code: str, issuer: str, counter: dict, limit: int) -> dict:
         result["results"]["trade_summary"] = trade_summary(trades)
     except requests.RequestException as exc:
         result["results"]["recent_trades_error"] = request_error(exc)
+    for side, params in (("asks", asks_params), ("bids", bids_params)):
+        try:
+            offers = get_json("/offers", params)
+            result["results"][side + "_offers"] = offers
+            result["results"][side + "_offers_summary"] = summarize_offers(offers, side)
+        except requests.RequestException as exc:
+            result["results"][side + "_offers_error"] = request_error(exc)
     return result
 
 
