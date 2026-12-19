@@ -72,7 +72,7 @@ def main():
             w=csv.DictWriter(f,fieldnames=["source_id","name","slug","category","chains","tvl_usd","url","verification_status"])
             w.writeheader()
             for p in candidates:
-                w.writerow({**p,"chains":";".join(p["chains"]),"tvl_usd":p["tvl"],"verification_status":"DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED"})
+                w.writerow({"source_id":p["source_id"],"name":p["name"],"slug":p["slug"],"category":p["category"],"chains":";".join(p["chains"]),"tvl_usd":p["tvl"],"url":p["url"],"verification_status":"DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED"})
         now=utcnow()
         for p in candidates:
             con.execute("""INSERT INTO protocol_candidates
