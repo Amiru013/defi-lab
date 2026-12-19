@@ -1,0 +1,10 @@
+protocol,market_records,active_markets,onchain_verified,official_api_verified,unverified,oracle_dependency_complete,oracle_dependency_incomplete
+morpho-blue,7461,2596,137,7324,0,84,7377
+save,754,443,0,754,0,0,754
+kamino-lend,306,302,0,306,0,306,0
+aave-v3,148,148,148,0,0,76,72
+jupiter-lend,91,91,0,91,0,59,32
+venus-core-pool,55,52,55,0,0,39,16
+aave-v2,50,37,37,0,13,12,38
+sparklend,20,19,20,0,0,11,9
+compound-v3,20,20,20,0,0,20,0
