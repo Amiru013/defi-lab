@@ -24,7 +24,7 @@ def main() -> int:
     parser.add_argument("--asset-code", required=True)
     parser.add_argument("--issuer", required=True)
     parser.add_argument("--counter-code", default="USDC")
-    parser.add_argument("--counter-issuer", default="CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75")
+    parser.add_argument("--counter-issuer", default="GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN")
     parser.add_argument("--limit", type=int, default=20)
     args = parser.parse_args()
     if not 1 <= args.limit <= 200:
@@ -58,7 +58,9 @@ def main() -> int:
     try:
         out["results"]["order_book"] = get_json("/order_book", base)
     except requests.RequestException as exc:
-        out["results"]["order_book_error"] = str(exc)
+        response = getattr(exc, "response", None)
+        detail = response.text[:1000] if response is not None else ""
+        out["results"]["order_book_error"] = {"error": str(exc), "response_body": detail}
 
     try:
         trades_params = {
@@ -73,7 +75,9 @@ def main() -> int:
         }
         out["results"]["recent_trades"] = get_json("/trades", trades_params)
     except requests.RequestException as exc:
-        out["results"]["recent_trades_error"] = str(exc)
+        response = getattr(exc, "response", None)
+        detail = response.text[:1000] if response is not None else ""
+        out["results"]["recent_trades_error"] = {"error": str(exc), "response_body": detail}
 
     print(json.dumps(out, indent=2))
     return 0 if out["results"] else 2
