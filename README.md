@@ -144,3 +144,17 @@ The supplied database and coverage CSV confirm **607** oracle-dependency-complet
 - Scheduled read-only discovery workflow: `.github/workflows/defi-intelligence-discovery.yml`
 
 The first collector intentionally produces protocol candidates only. It does not claim market-level or on-chain verification. Market-level integrations (Morpho Read API, Aave official market data, EVM RPC and Solana program discovery) are staged separately and must preserve independent evidence.
+
+
+## Cross-network DeFi Intelligence discovery (active)
+
+- Mission charter and evidence policy: [MISSION_CHARTER.md](MISSION_CHARTER.md).
+- Initial protocol directory collector: `scripts/discover_protocol_candidates.py`.
+- Morpho Blue Read API collector: `scripts/discover_morpho_blue_markets.py`.
+- Aave V3 AaveKit collector: `scripts/discover_aave_v3_markets.py`.
+- Official source register and coverage caveats: [research/discovery-source-register-2026-12-19.md](research/discovery-source-register-2026-12-19.md).
+- Workflow: [.github/workflows/defi-intelligence-discovery.yml](.github/workflows/defi-intelligence-discovery.yml).
+
+Latest completed Morpho run: [50534699125](https://github.com/Amiru013/defi-lab/actions/runs/50534699125). It enumerated 7,463 Morpho Blue indexed market configurations across Ethereum (1,946), Arbitrum (276), Base (4,524), Optimism (18), and Polygon (699); 75 markets received bounded state and liquidity enrichment. The BNB Chain filter returned no rows and Morpho's documented supported-chain list does not include BNB or Solana. This is API-indexed discovery, not independent on-chain verification.
+
+The initial DeFiLlama directory pass returned 9,307 raw protocol records and 400 lending/CDP/borrowing protocol candidates across the seven target networks. These are protocol candidates, not market deployments. The Aave V3 collector is now in the workflow and its first result is pending. Solana-specific account-level collectors remain outstanding.
