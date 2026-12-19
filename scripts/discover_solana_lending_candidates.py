@@ -15,7 +15,7 @@ RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"]
 PROGRAMS={
   "Kamino KLend": {"program_id":"KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD","known_market":"7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF"},
   "Save (Solend)": {"program_id":"So1endDq2YkqhipRh3WViPa8hdiSpxWy6z3Z6tMCpAo","known_market":"4UpD2fh7xH3VP9QQaXtsS1YY3bxzWhtfpks7FatyKvdY"},
-  "Project 0 / marginfi v2": {"program_id":"MFv2hWf31Z9kbCa1snEPYctwafyhdvnV7FZnsebVacA","known_market":"4qp6Fx6tnZkY5Wropq9wUYgtFxXKwE6viZxFHg3rdAG8"},
+  "Project 0 / marginfi v2": {"program_id":"MFv2hWf31Z9kbCa1snEPYctwafyhdvnV7FZnsebVacA","known_market":None,"known_group":"4qp6Fx6tnZkY5Wropq9wUYgtFxXKwE6viZxFHg3rdAG8"},
   "Drift / Velocity cross-margin": {"program_id":"dRiftyHA39MWEi3m9aunc5MzRF1JYuBsbn6VPcn33UH","known_market":None},
   "Jupiter Lend Earn": {"program_id":"jup3YeL8QhtSx1e253b2FDvsMNC87fDrgQZivbrndc9","known_market":None},
   "Jupiter Lend Liquidity": {"program_id":"jupeiUmn818Jg1ekPURTpr4mFo29p46vygyykFJ3wZC","known_market":None},
@@ -112,7 +112,7 @@ def main():
     (out/"kamino_markets_raw.json").write_text(json.dumps(body,indent=2),encoding="utf-8")
     probes=[]
     for label,info in PROGRAMS.items():
-        for typ,address in [("program",info["program_id"]),("known_market",info["known_market"])]:
+        for typ,address in [("program",info["program_id"]),("known_market",info.get("known_market")),("known_group",info.get("known_group"))]:
             if not address: continue
             result,errs=rpc_probe(session,address); result.update({"label":label,"probe_type":typ})
             probes.append(result)
