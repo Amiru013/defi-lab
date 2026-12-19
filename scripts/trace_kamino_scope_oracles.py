@@ -150,7 +150,7 @@ def decode_generic(kind,g):
           "sources_max_age_s":u64(g,8),"cap_option_tag":cap_tag,"floor_option_tag":floor_tag}
     if kind=="MostRecentOf":
         src=list(struct.unpack_from("<4H",g,0))
-        return {"source_entries":[x for x in src if x!=65535],
+        return {"source_entries":[x for x in src if x<MAX_ENTRIES],
           "max_divergence_bps":u16(g,8),"sources_max_age_s":u64(g,10)}
     if kind=="CappedMostRecentOf":
         src=list(struct.unpack_from("<4H",g,0))
@@ -231,6 +231,8 @@ def resolve_tree(idx,mapping_raw,prices_raw,now_ts,seen=None,depth=0):
             node["source_age_check_pass"]=(max_age>0 and all(x.get("age_seconds") is not None and x["age_seconds"]<=max_age for x in age_nodes)) if max_age>0 else None
             node["source_age_check_disabled"]=(max_age==0)
             node["most_recent_source_entry"]=recent["entry_id"]
+            node["latest_source_timestamp"]=recent["unix_timestamp"]
+            node["composite_refresh_lag_seconds"]=recent["unix_timestamp"]-p["unix_timestamp"]
             expected=Decimal(recent["price_decimal"])
             if kind=="CappedMostRecentOf":
                 cap=next((x for x in node["children"] if x["entry_id"]==decoded["cap_entry"]),None)
