@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 import time
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 
 import requests
@@ -35,33 +36,72 @@ def order_book_summary(book: dict) -> dict:
     bid_total = sum((dec(x.get("amount")) for x in bids), Decimal(0))
     ask_total = sum((dec(x.get("amount")) for x in asks), Decimal(0))
     ask_high = [x for x in asks if dec(x.get("price")) > Decimal(2)]
+    depth = {}
+    if mid is not None:
+        for bps in (10, 25, 50, 100, 200, 500):
+            fraction = Decimal(bps) / Decimal(10000)
+            bid_floor = mid * (Decimal(1) - fraction)
+            ask_ceiling = mid * (Decimal(1) + fraction)
+            bid_depth = sum((dec(x.get("amount")) for x in bids if dec(x.get("price")) >= bid_floor), Decimal(0))
+            ask_depth = sum((dec(x.get("amount")) for x in asks if dec(x.get("price")) <= ask_ceiling), Decimal(0))
+            depth[str(bps) + "_bps"] = {
+                "bid_base_asset_amount": str(bid_depth),
+                "ask_base_asset_amount": str(ask_depth),
+                "combined_base_asset_amount": str(bid_depth + ask_depth),
+            }
     return {
         "bid_levels": len(bids),
         "ask_levels": len(asks),
         "best_bid": str(best_bid) if best_bid is not None else None,
         "best_ask": str(best_ask) if best_ask is not None else None,
+        "mid_price": str(mid) if mid is not None else None,
         "spread_bps": str(spread_bps) if spread_bps is not None else None,
         "total_bid_amount_base_asset": str(bid_total),
         "total_ask_amount_base_asset": str(ask_total),
+        "depth_within_spread_bps": depth,
         "asks_above_2_quote_units_per_asset": [
             {"price": x.get("price"), "amount": x.get("amount")} for x in ask_high
         ],
     }
 
 
-def trade_summary(payload: dict) -> dict:
+def trade_summary(payload: dict, snapshot_ts: int) -> dict:
     records = payload.get("_embedded", {}).get("records", [])
     prices = []
+    parsed = []
     for row in records:
         try:
-            prices.append(Decimal(str(row["price"]["n"])) / Decimal(str(row["price"]["d"])))
-        except (KeyError, InvalidOperation, ZeroDivisionError, TypeError):
+            price = Decimal(str(row["price"]["n"])) / Decimal(str(row["price"]["d"]))
+            prices.append(price)
+            trade_time = datetime.fromisoformat(str(row["ledger_close_time"]).replace("Z", "+00:00"))
+            parsed.append((trade_time, row, price))
+        except (KeyError, InvalidOperation, ZeroDivisionError, TypeError, ValueError):
             continue
     ordered = sorted(prices)
     median = None
     if ordered:
         n = len(ordered)
         median = ordered[n // 2] if n % 2 else (ordered[n // 2 - 1] + ordered[n // 2]) / 2
+    snapshot = datetime.fromtimestamp(snapshot_ts, timezone.utc)
+    windows = {}
+    for seconds in (300, 600, 1800):
+        cutoff = snapshot - timedelta(seconds=seconds)
+        selected = [(ts, row, price) for ts, row, price in parsed if cutoff <= ts <= snapshot]
+        base_volume = sum((Decimal(str(row.get("base_amount", "0"))) for _, row, _ in selected), Decimal(0))
+        quote_volume = sum((Decimal(str(row.get("counter_amount", "0"))) for _, row, _ in selected), Decimal(0))
+        max_trade = max((Decimal(str(row.get("base_amount", "0"))) for _, row, _ in selected), default=Decimal(0))
+        participants = {
+            account for _, row, _ in selected
+            for account in (row.get("base_account"), row.get("counter_account")) if account
+        }
+        windows[str(seconds) + "_seconds"] = {
+            "trade_count": len(selected),
+            "base_asset_volume": str(base_volume),
+            "quote_asset_volume": str(quote_volume),
+            "max_single_trade_base_amount": str(max_trade),
+            "max_trade_share_of_window": str(max_trade / base_volume) if base_volume else None,
+            "unique_participant_accounts": len(participants),
+        }
     return {
         "trade_count": len(records),
         "latest_trade_time": records[0].get("ledger_close_time") if records else None,
@@ -70,6 +110,7 @@ def trade_summary(payload: dict) -> dict:
         "median_trade_price": str(median) if median is not None else None,
         "max_trade_price": str(max(prices)) if prices else None,
         "trade_count_above_2_quote_units_per_asset": sum(1 for x in prices if x > 2),
+        "volume_by_recent_window": windows,
     }
 
 
@@ -108,10 +149,14 @@ def summarize_offers(payload: dict, side: str) -> dict:
             continue
     sellers = sorted(grouped.values(), key=lambda x: x["base_amount"], reverse=True)
     total_base = sum((x["base_amount"] for x in sellers), Decimal(0))
+    top1_share = sellers[0]["base_amount"] / total_base if sellers and total_base else None
+    top2_share = sum((x["base_amount"] for x in sellers[:2]), Decimal(0)) / total_base if sellers and total_base else None
     return {
         "offer_count": len(records),
         "seller_count": len(sellers),
         "total_base_asset_amount": str(total_base),
+        "top_seller_share": str(top1_share) if top1_share is not None else None,
+        "top_two_seller_share": str(top2_share) if top2_share is not None else None,
         "top_sellers": [
             {
                 "seller": x["seller"], "offer_count": x["offer_count"],
@@ -133,7 +178,7 @@ def request_error(exc: requests.RequestException) -> dict:
     }
 
 
-def probe_pair(asset_code: str, issuer: str, counter: dict, limit: int) -> dict:
+def probe_pair(asset_code: str, issuer: str, counter: dict, limit: int, snapshot_ts: int) -> dict:
     base_type = "credit_alphanum4" if len(asset_code) <= 4 else "credit_alphanum12"
     counter_type = counter["type"]
     order_params = {
@@ -192,7 +237,7 @@ def probe_pair(asset_code: str, issuer: str, counter: dict, limit: int) -> dict:
     try:
         trades = get_json("/trades", trade_params)
         result["results"]["recent_trades"] = trades
-        result["results"]["trade_summary"] = trade_summary(trades)
+        result["results"]["trade_summary"] = trade_summary(trades, snapshot_ts)
     except requests.RequestException as exc:
         result["results"]["recent_trades_error"] = request_error(exc)
     outlier_offer_ids = []
@@ -286,6 +331,7 @@ def main() -> int:
             args.asset_code, args.issuer,
             {"code": pair["code"], "issuer": pair["issuer"], "type": pair["type"]},
             args.limit,
+            out["generated_at_unix"],
         )
     success = any(
         "order_book" in v["results"] or "recent_trades" in v["results"]
