@@ -9,7 +9,7 @@
     "totalSupply": "0.1",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "0.099984873"
+    "totalSupplyUsd": "0.099984014"
   },
   {
     "reserve": "BjYjt425msuKSNtf6kMT9dvUWdieXnnYHANYLHKsW77D",
@@ -17,11 +17,11 @@
     "liquidityTokenMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
     "maxLtv": "0",
     "borrowApy": "0.08004207659231888",
-    "supplyApy": "0.04038030502929968",
+    "supplyApy": "0.04038031959961508",
     "totalSupply": "9.166134012518758698",
     "totalBorrow": "5.235971995175019770831080501150012196376",
-    "totalBorrowUsd": "5.235179949691309645590346883602603234031",
-    "totalSupplyUsd": "9.1647474514266849854"
+    "totalBorrowUsd": "5.235134972691871092170515444621098355426",
+    "totalSupplyUsd": "9.1646687143355174492"
   },
   {
     "reserve": "CZVzoUE7gcroadLu5nqB59sBEEJkxSnCVWFugDLTvMCC",
@@ -33,7 +33,7 @@
     "totalSupply": "6641.477022196",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "6543.1103052645657099"
+    "totalSupplyUsd": "6543.1269488059833331"
   },
   {
     "reserve": "FmSEWWt4ZhCvaHdoyziAk9G2WpmBRNs642n49KbttfxK",
@@ -44,7 +44,7 @@
     "supplyApy": "0.014975280212693898",
     "totalSupply": "5148.6501076656895404",
     "totalBorrow": "2132.564845635293110194790597126945908002",
-    "totalBorrowUsd": "2132.242252551093859406011431153318514894",
-    "totalSupplyUsd": "5147.8712713639029515"
+    "totalBorrowUsd": "2132.223933819069852238194857902089194429",
+    "totalSupplyUsd": "5147.8270444594781033"
   }
 ]
