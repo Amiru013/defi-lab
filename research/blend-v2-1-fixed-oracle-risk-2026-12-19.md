@@ -116,15 +116,15 @@ The detailed calculations are in `data/fixed_v21_account_stress_2026-12-19.csv`.
 - Which exact exchanges are currently enabled in the live Reflector node cluster.
 - A profitable flash-loan or collateral extraction route.
 - Actual bad debt under a live or forked liquidation sequence.
-- Whether the deployed Fixed pool WASM hash exactly matches the current public V2 source revision.
+- Whether the deployed oracle aggregator WASM hash matches a particular public build artifact; the pool WASM itself is byte-for-byte verified.
 
 ## 6. Next read-only work
 
-1. Obtain and verify the Fixed pool's exact deployed WASM hash and compare it with official V2/V2.1 build artifacts.
+1. Verify the deployed oracle aggregator WASM hash against its official build artifact; the pool WASM is already verified against the official V2.0.0 release.
 2. Inspect the Fixed pool's backstop state and reserve-specific liquidation parameters.
 3. Reconstruct the three large borrower positions directly from Soroban storage, not only the indexer's top-account API.
 4. Build a local, non-submitting test harness for the exact aggregator `max_dev` behavior: one-round shocks, cumulative sub-threshold drift, missing previous rounds, and stale-feed boundary cases.
 5. Estimate liquidation and bad-debt outcomes under static price shocks without submitting any mainnet transaction.
-6. Expand the pool census beyond the 21 currently indexed pools and keep V2, V2.1 and legacy deployments separate.\n7. Compare the direct pool WASM hash above against the official `pool_v2.0.0.wasm` release artifact; the automated CI verifier is being added, and its result is not yet available in this report.
+6. Expand the pool census beyond the 21 currently indexed pools and keep V2, V2.1 and legacy deployments separate.\n7. Verify the oracle aggregator WASM build and reproduce its deviation-check behavior in a local test harness.
 
 All actions in this report were read-only. No wallet signing, transaction submission, borrowing, liquidation or market manipulation was performed.
