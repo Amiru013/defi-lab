@@ -133,9 +133,9 @@ The largest USDC borrower remains highly overcollateralized in this snapshot. Th
 | just under -60% (integer boundary) | 15 / 27 | 13 | $11,580.12 |
 | +15% | 1 / 27 | 0 | $0 |
 | +40% | 1 / 27 | 0 | $0 |
-| +60% | 2 / 27 | 1 | $0.27 |
+| just under +60% (integer boundary) | 2 / 27 | 1 | $0.27 |
 
-At -15%, two accounts become liquidatable in the static model, although gross collateral still exceeds debt. At -40%, 13 accounts fall below HF 1 and two become gross-underwater. At -60%, 15 accounts fall below HF 1 and 13 have a combined gross collateral deficit of approximately **$11.58K**. The aggregate near-60% stress uses the largest accepted integer boundary, **-59.999999999995%**. A mathematically exact -60.00% move rounds one raw price unit beyond the floored threshold in this snapshot and is rejected; one raw unit inside the boundary is accepted. A -60.01% move is also rejected.
+At -15%, two accounts become liquidatable in the static model, although gross collateral still exceeds debt. At -40%, 13 accounts fall below HF 1 and two become gross-underwater. At the maximum accepted near-60% downward boundary, 15 accounts fall below HF 1 and 13 have a combined gross collateral deficit of approximately **$11.58K**. The aggregate near-60% stress uses the largest accepted integer boundary, **-59.999999999995%**. A mathematically exact -60.00% move rounds one raw price unit beyond the floored threshold in this snapshot and is rejected; one raw unit inside the boundary is accepted. A -60.01% move is also rejected.
 
 These are deterministic price-shock calculations with other prices and balances held constant. They are **not** evidence that an attacker can cause the Reflector CEX median to move by these amounts. The 27 accounts are the indexer-surfaced borrower set, not a proof that no additional smaller borrowers exist.
 
