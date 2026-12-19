@@ -76,6 +76,13 @@ const call = (label, method, args = []) => ({ label, method, args });
 
 const YIELDBLOX_POSITION_ACCOUNTS = ["GBOHF4G4MTU4IWXQA5LFSBSLJE43R2NS3M2XAQZS3UWQHXDXGWW72RUB","GCWS6PIAKLKCCERUOGIJZVS7BOXD5JTI43CZ5VUL3OIQB5KSP3B6VAS7","GA3JEXQRDEXQE62U76PD27A7FKY5QZ7AGRLIKDUL3DLJB7HCFH2XJ6RT","GBYOFRZWGADMDF35TFNCAHXVRXZXHVXYKUSQZK36FZWC3G6HC73TOS2N","GBPUFOPDVPGM56MIO4KYSNV2N4XLYBZAXL6QMD75JWG7GC5L6ANFSYBL","GAPNT32774YFGFMSKQG3XYO5GSPEG33TSRQUNR42QQ52R2MEWSBZJK5S","GBPPNPFEGTNSH5NYM74XNHLIRSGS5KQCTXQGINBDFEOACDEHKQP2HPI4","GD33DPBRNLESN4DQCDDTFSMW6IUUSL5SO3PIV7NUDWBH43TWTCR7WABD","GDK3KAT7DMEYGZV7NHMKWUIFFV5LMPEMTIHBEBFRJUFCXFE5VT2H274G"];
 const CALLS_BY_ROLE = {
+  YieldBlox_incident_pool: [
+    call("get_positions[USTRY_borrower]", "get_positions", [new Address("GCA34HBKNLWN3AOXWBRW5Y3HSGHCWF3UDBRJ5YHGU6HWGJZEPO2NSXI3").toScVal()]),
+  ],
+  Etherfuse_USTRY_pool: [
+    call("get_positions[USTRY_borrower]", "get_positions", [new Address("GBTCIFMWQ63FIYT7D6Z7FT77IFWEPOXNHCIWLQIZI2K5O4NKCLMY6XH7").toScVal()]),
+  ],
+  Orbit_USTRY_pool: [],
   YieldBlox_new_pool: [
     ...YIELDBLOX_POSITION_ACCOUNTS.map((address, index) =>
       call("get_positions[" + index + "]", "get_positions", [new Address(address).toScVal()])
@@ -431,7 +438,7 @@ async function main() {
     if (target.role === "YieldBlox_new_pool_oracle") {
       contractResult.storage_reads = await readCustomOracleStorage(contractId, reachableUrls);
     }
-    if (target.role === "YieldBlox_new_pool") {
+    if (target.role.endsWith("_pool")) {
       contractResult.contract_instance = await readContractInstance(contractId, reachableUrls, true);
     }
     if (
