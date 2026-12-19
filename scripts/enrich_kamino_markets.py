@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse, csv, json, sqlite3, time
 from collections import defaultdict, Counter
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 import requests
 
@@ -111,8 +112,8 @@ def main():
     for market,meta in (metadata or {}).items():
         rows=[r for r in reserve_rows if r["market"]==market]
         def sm(k):
-            vals=[float(r[k]) for r in rows if r.get(k) not in (None,"")]
-            return str(sum(vals)) if vals else None
+            vals=[Decimal(str(r[k])) for r in rows if r.get(k) not in (None,"")]
+            return str(sum(vals,Decimal("0"))) if vals else None
         market_totals.append({"market":market,"name":meta.get("name"),"description":meta.get("description"),
           "is_curated":meta.get("isCurated"),"reserve_count":len(meta.get("reserves") or []),
           "reserve_stats_count":len(rows),"supply_usd_sum":sm("total_supply_usd"),
