@@ -8,7 +8,9 @@ Read-only research workspace for DeFi oracle security and economic risk.
 
 The investigation maps lending pools, collateral and debt assets, configured oracle contracts, price-source dependencies, liquidity, active debt, and publicly documented mitigations. The February 2026 YieldBlox incident is treated as a historical case study, not evidence that the same condition remains exploitable.
 
-Latest detailed result: [USTRY live oracle and market forensics](research/ustry-live-oracle-market-2026-12-19.md). It documents the residual attacker offer, current order-book concentration, USTRY reserve exposure, deployed oracle adapter configuration, and the YieldBlox `max_dev` source logic. The current verdict is historical exploit confirmed; current active USTRY-collateral exploitability not established.
+Latest detailed results:
+- [Blend V2.1 live oracle and exposure follow-up](research/blend-v21-live-oracle-exposure-2026-12-19.md): active fixed pool snapshot, direct oracle configuration reads, reserve-level position concentration, and remaining verification tasks.
+- [USTRY live oracle and market forensics](research/ustry-live-oracle-market-2026-12-19.md): residual attacker offer, current order-book concentration, USTRY reserve exposure, deployed oracle adapter configuration, and YieldBlox `max_dev` source logic. Historical exploit confirmed; current active USTRY-collateral exploitability not established.
 
 ## Safety boundary
 
@@ -35,6 +37,7 @@ python scripts/stellar_horizon_probe.py --asset-code USTRY --issuer GCRYUGD5NVAR
 ```
 
 The probe uses Stellar's public Horizon API and only performs GET requests. It inspects classic Stellar order-book/trade endpoints; it does not read Soroban contract storage or prove what an oracle consumer contract currently uses.
+
 ## Soroban oracle configuration probe
 
 The Soroban probe requires Node 22 and uses public RPC endpoints with fallbacks and sends unsigned contract-call envelopes only to `simulateTransaction`. It never signs, restores, or submits a transaction. It reads adapter storage such as `oracles`, `asset_configs`, and `max_age`, plus selected `lastprice` and price-history views. Install the SDK and run:
@@ -49,7 +52,6 @@ Target contracts are listed in `data/stellar_oracle_contracts.csv`. The current 
 ## Reproducible Blend snapshots
 
 `scripts/blend_pool_snapshot.py` collects public pool, reserve, asset, oracle-WASM, code-history, and latest indexed oracle-observation data. It records endpoint failures separately and uses fallback API bases. The scheduled/manual workflow uploads the generated CSV and JSON files as artifacts.
-
 
 ### USTRY oracle and market-liquidity follow-up
 
