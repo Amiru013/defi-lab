@@ -110,15 +110,28 @@ jobs:
           git add reports/latest_*.json research/*.md 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "chore: persist DeFi discovery snapshot"
+            # Keep the refreshed SQLite checkpoint in the Actions artifact, not in this Git commit.
+            mkdir -p /tmp/defi-db-checkpoint
+            if [ -f database/defi_intelligence.sqlite ]; then
+              cp database/defi_intelligence.sqlite /tmp/defi-db-checkpoint/defi_intelligence.sqlite
+              git restore --worktree -- database/defi_intelligence.sqlite 2>/dev/null || true
+            fi
+            push_ok=0
             for attempt in 1 2 3; do
-              git pull --rebase origin main && git push && break
-              git rebase --abort || true
-              if [ "$attempt" -eq 3 ]; then
-                echo "Could not fast-forward snapshot commit after three attempts; Actions artifact remains available."
-                exit 1
+              if git pull --rebase origin main && git push; then
+                push_ok=1
+                break
               fi
-              sleep 2
+              git rebase --abort || true
+              if [ "$attempt" -lt 3 ]; then sleep 2; fi
             done
+            if [ -f /tmp/defi-db-checkpoint/defi_intelligence.sqlite ]; then
+              cp /tmp/defi-db-checkpoint/defi_intelligence.sqlite database/defi_intelligence.sqlite
+            fi
+            if [ "$push_ok" -ne 1 ]; then
+              echo "Snapshot commit could not be pushed after three attempts; Actions artifact remains available."
+              exit 1
+            fi
           fi
       - name: Upload discovery evidence
         if: always()
