@@ -117,8 +117,10 @@ def main():
     except Exception:base_sym=None
     def feed_read(feed,role,asset=None,idx=None):
      fcode=rpc.call("eth_getCode",[feed,"latest"])
-     dec=desc=la=rd=agg=None;err=[]
-     for sig in ["decimals()","description()","latestAnswer()","latestRoundData()","aggregator()"]:
+     dec=desc=la=rd=agg=feed_a=feed_b=underlying=None
+     cap=scale=combined=const_price=None;err=[]
+     for sig in ["decimals()","description()","latestAnswer()","latestRoundData()","aggregator()",
+                 "priceFeedA()","priceFeedB()","underlyingPriceFeed()","constantPrice()","priceFeedScale()","combinedScale()"]:
       try:
        raw=rpc.ethcall(feed,sig)
        if sig=="decimals()":dec=word(raw)
