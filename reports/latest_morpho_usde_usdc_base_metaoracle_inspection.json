@@ -1,0 +1,1447 @@
+{
+  "backupOracle": "0x995aed0fa3dbe02fa1efa50f65ea57dc0b3dcf6a",
+  "backupPrice": "1000011290000000000000000",
+  "backup_oracle": {
+    "address": "0x995aed0fa3dbe02fa1efa50f65ea57dc0b3dcf6a",
+    "base_feed_1": "0x790181e93e9f4eedb5b864860c12e4d2cfffe73b",
+    "base_feed_1_data": {
+      "address": "0x790181e93e9f4eedb5b864860c12e4d2cfffe73b",
+      "age_seconds": 1654,
+      "answer_positive": true,
+      "answer_raw": "100001129",
+      "answered_in_round": "36893488147419104644",
+      "code_bytes": 9571,
+      "decimals": 8,
+      "has_code": true,
+      "round_complete": true,
+      "round_id": "36893488147419104644",
+      "sha256": "53ca1c4d67c7b092f36c66e575874226de7e8eaada554f445f43fe2779743ec1",
+      "started_at": 1797716003,
+      "updated_at": 1797716015
+    },
+    "base_feed_2": "0x0000000000000000000000000000000000000000",
+    "base_feed_2_data": null,
+    "base_vault": "0x0000000000000000000000000000000000000000",
+    "base_vault_conversion_sample": "1",
+    "code": {
+      "address": "0x995aed0fa3dbe02fa1efa50f65ea57dc0b3dcf6a",
+      "code_bytes": 2598,
+      "has_code": true,
+      "sha256": "19b3ca271cf43e5a0b30f2f67b262cb71d4231978a4f99c7c7a704bdbc087231"
+    },
+    "price_raw": "1000011290000000000000000",
+    "quote_feed_1": "0x0000000000000000000000000000000000000000",
+    "quote_feed_1_data": null,
+    "quote_feed_2": "0x0000000000000000000000000000000000000000",
+    "quote_feed_2_data": null,
+    "quote_vault": "0x0000000000000000000000000000000000000000",
+    "quote_vault_conversion_sample": "1",
+    "scale_factor": "10000000000000000"
+  },
+  "backup_sourcify": {
+    "address": "0x995aed0fa3dbe02fa1efa50f65ea57dc0b3dcf6a",
+    "full_match_http_status": 404,
+    "partial_match_http_status": 404
+  },
+  "block_number": 72636467,
+  "block_time_utc": "2026-12-19T22:01:09+00:00",
+  "block_timestamp": 1797717669,
+  "canAcceptChallenge": false,
+  "canAcceptHealing": false,
+  "chain_id": 8453,
+  "challengeExpiresAt": "0",
+  "challengeTimelockDuration": "57600",
+  "completed_at": "2026-12-19T22:02:43.315455+00:00",
+  "currentOracle": "0xf243538bc89634b0abb5686a5b72e21282a54695",
+  "deviationThreshold": "5000000000000000",
+  "deviation_reconstruction": {
+    "average_denominator": "11289936268309",
+    "backup_denominator": "11289872537339",
+    "deviation_pct": "0.001128987253733900",
+    "matches_average_denominator": false,
+    "matches_backup_denominator": true,
+    "onchain_getDeviation": "11289872537339",
+    "threshold_pct": "0.500"
+  },
+  "event_history": {
+    "challenge_or_healing_event_count": 0,
+    "events": [],
+    "from_block": 51477448,
+    "to_block": 72636467
+  },
+  "expected_oracle": "0xf4b17c79492d68775e22e8dd0a2bb22854a39a47",
+  "failures": [
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 51477448,
+      "to_block": 51577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 51577448,
+      "to_block": 51677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 51677448,
+      "to_block": 51777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 51777448,
+      "to_block": 51877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 51877448,
+      "to_block": 51977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 51977448,
+      "to_block": 52077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 52077448,
+      "to_block": 52177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 52177448,
+      "to_block": 52277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 52277448,
+      "to_block": 52377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 52377448,
+      "to_block": 52477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 52477448,
+      "to_block": 52577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 52577448,
+      "to_block": 52677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 52677448,
+      "to_block": 52777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 52777448,
+      "to_block": 52877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 52877448,
+      "to_block": 52977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 52977448,
+      "to_block": 53077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 53077448,
+      "to_block": 53177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 53177448,
+      "to_block": 53277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 53277448,
+      "to_block": 53377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 53377448,
+      "to_block": 53477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 53477448,
+      "to_block": 53577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 413 Client Error: Payload Too Large for url: https://mainnet.base.org/",
+      "from_block": 53577448,
+      "to_block": 53677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 53677448,
+      "to_block": 53777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 53777448,
+      "to_block": 53877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 53877448,
+      "to_block": 53977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 53977448,
+      "to_block": 54077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 54077448,
+      "to_block": 54177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 54177448,
+      "to_block": 54277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 54277448,
+      "to_block": 54377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 54377448,
+      "to_block": 54477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 54477448,
+      "to_block": 54577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 54577448,
+      "to_block": 54677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 54677448,
+      "to_block": 54777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 54777448,
+      "to_block": 54877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 54877448,
+      "to_block": 54977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 54977448,
+      "to_block": 55077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 55077448,
+      "to_block": 55177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 55177448,
+      "to_block": 55277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 55277448,
+      "to_block": 55377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 55377448,
+      "to_block": 55477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 55477448,
+      "to_block": 55577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 55577448,
+      "to_block": 55677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 55677448,
+      "to_block": 55777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 55777448,
+      "to_block": 55877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 55877448,
+      "to_block": 55977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 55977448,
+      "to_block": 56077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 56077448,
+      "to_block": 56177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 56177448,
+      "to_block": 56277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 56277448,
+      "to_block": 56377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 56377448,
+      "to_block": 56477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 56477448,
+      "to_block": 56577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 56577448,
+      "to_block": 56677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 56677448,
+      "to_block": 56777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 56777448,
+      "to_block": 56877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 56877448,
+      "to_block": 56977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 56977448,
+      "to_block": 57077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 57077448,
+      "to_block": 57177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 57177448,
+      "to_block": 57277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 57277448,
+      "to_block": 57377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 57377448,
+      "to_block": 57477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 57477448,
+      "to_block": 57577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 57577448,
+      "to_block": 57677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 57677448,
+      "to_block": 57777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 57777448,
+      "to_block": 57877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 57877448,
+      "to_block": 57977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 57977448,
+      "to_block": 58077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 58077448,
+      "to_block": 58177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 58177448,
+      "to_block": 58277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 58277448,
+      "to_block": 58377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 58377448,
+      "to_block": 58477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 58477448,
+      "to_block": 58577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 58577448,
+      "to_block": 58677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 58677448,
+      "to_block": 58777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 58777448,
+      "to_block": 58877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 58877448,
+      "to_block": 58977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 58977448,
+      "to_block": 59077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 59077448,
+      "to_block": 59177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 59177448,
+      "to_block": 59277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 59277448,
+      "to_block": 59377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 59377448,
+      "to_block": 59477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 59477448,
+      "to_block": 59577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 59577448,
+      "to_block": 59677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 59677448,
+      "to_block": 59777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 59777448,
+      "to_block": 59877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 59877448,
+      "to_block": 59977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 59977448,
+      "to_block": 60077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 60077448,
+      "to_block": 60177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 60177448,
+      "to_block": 60277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 60277448,
+      "to_block": 60377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 60377448,
+      "to_block": 60477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 60477448,
+      "to_block": 60577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 60577448,
+      "to_block": 60677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 60677448,
+      "to_block": 60777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 60777448,
+      "to_block": 60877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 60877448,
+      "to_block": 60977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 60977448,
+      "to_block": 61077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 61077448,
+      "to_block": 61177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 61177448,
+      "to_block": 61277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 61277448,
+      "to_block": 61377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 61377448,
+      "to_block": 61477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 61477448,
+      "to_block": 61577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 61577448,
+      "to_block": 61677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 61677448,
+      "to_block": 61777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 61777448,
+      "to_block": 61877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 61877448,
+      "to_block": 61977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 61977448,
+      "to_block": 62077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 62077448,
+      "to_block": 62177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 62177448,
+      "to_block": 62277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 62277448,
+      "to_block": 62377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 62377448,
+      "to_block": 62477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 62477448,
+      "to_block": 62577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 62577448,
+      "to_block": 62677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 62677448,
+      "to_block": 62777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 62777448,
+      "to_block": 62877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 62877448,
+      "to_block": 62977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 62977448,
+      "to_block": 63077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 63077448,
+      "to_block": 63177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 63177448,
+      "to_block": 63277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 63277448,
+      "to_block": 63377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 63377448,
+      "to_block": 63477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 63477448,
+      "to_block": 63577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 63577448,
+      "to_block": 63677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 63677448,
+      "to_block": 63777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 63777448,
+      "to_block": 63877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 63877448,
+      "to_block": 63977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 63977448,
+      "to_block": 64077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 64077448,
+      "to_block": 64177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 64177448,
+      "to_block": 64277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 64277448,
+      "to_block": 64377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 64377448,
+      "to_block": 64477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 64477448,
+      "to_block": 64577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 64577448,
+      "to_block": 64677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 64677448,
+      "to_block": 64777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 64777448,
+      "to_block": 64877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 64877448,
+      "to_block": 64977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 64977448,
+      "to_block": 65077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 65077448,
+      "to_block": 65177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 65177448,
+      "to_block": 65277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 65277448,
+      "to_block": 65377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 65377448,
+      "to_block": 65477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 65477448,
+      "to_block": 65577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 65577448,
+      "to_block": 65677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 65677448,
+      "to_block": 65777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 65777448,
+      "to_block": 65877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 65877448,
+      "to_block": 65977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 65977448,
+      "to_block": 66077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 66077448,
+      "to_block": 66177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 66177448,
+      "to_block": 66277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 66277448,
+      "to_block": 66377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 66377448,
+      "to_block": 66477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 66477448,
+      "to_block": 66577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 66577448,
+      "to_block": 66677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 66677448,
+      "to_block": 66777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 66777448,
+      "to_block": 66877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 66877448,
+      "to_block": 66977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 66977448,
+      "to_block": 67077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 67077448,
+      "to_block": 67177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 67177448,
+      "to_block": 67277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 67277448,
+      "to_block": 67377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 67377448,
+      "to_block": 67477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 67477448,
+      "to_block": 67577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 67577448,
+      "to_block": 67677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 67677448,
+      "to_block": 67777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 67777448,
+      "to_block": 67877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 67877448,
+      "to_block": 67977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 67977448,
+      "to_block": 68077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 68077448,
+      "to_block": 68177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 68177448,
+      "to_block": 68277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 68277448,
+      "to_block": 68377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 68377448,
+      "to_block": 68477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 68477448,
+      "to_block": 68577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 68577448,
+      "to_block": 68677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 68677448,
+      "to_block": 68777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 68777448,
+      "to_block": 68877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 68877448,
+      "to_block": 68977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 68977448,
+      "to_block": 69077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 69077448,
+      "to_block": 69177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 69177448,
+      "to_block": 69277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 69277448,
+      "to_block": 69377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 69377448,
+      "to_block": 69477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 69477448,
+      "to_block": 69577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 69577448,
+      "to_block": 69677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 69677448,
+      "to_block": 69777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 69777448,
+      "to_block": 69877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 69877448,
+      "to_block": 69977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 69977448,
+      "to_block": 70077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 70077448,
+      "to_block": 70177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 70177448,
+      "to_block": 70277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 70277448,
+      "to_block": 70377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 70377448,
+      "to_block": 70477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 70477448,
+      "to_block": 70577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 70577448,
+      "to_block": 70677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 70677448,
+      "to_block": 70777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 70777448,
+      "to_block": 70877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 70877448,
+      "to_block": 70977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 70977448,
+      "to_block": 71077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 71077448,
+      "to_block": 71177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 71177448,
+      "to_block": 71277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 71277448,
+      "to_block": 71377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 71377448,
+      "to_block": 71477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 71477448,
+      "to_block": 71577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 71577448,
+      "to_block": 71677447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 71677448,
+      "to_block": 71777447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 71777448,
+      "to_block": 71877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 71877448,
+      "to_block": 71977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 71977448,
+      "to_block": 72077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 72077448,
+      "to_block": 72177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 72177448,
+      "to_block": 72277447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 72277448,
+      "to_block": 72377447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 72377448,
+      "to_block": 72477447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 72477448,
+      "to_block": 72577447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 72577448,
+      "to_block": 72636467
+    }
+  ],
+  "getDeviation": "11289872537339",
+  "hasChallengeExpired": false,
+  "hasHealingExpired": false,
+  "healingExpiresAt": "0",
+  "healingTimelockDuration": "86400",
+  "implementation": "0x846e726a1bf5fd5cbe08c179ee491b085b1cac3e",
+  "implementation_code": {
+    "address": "0x846e726a1bf5fd5cbe08c179ee491b085b1cac3e",
+    "code_bytes": 9517,
+    "has_code": true,
+    "sha256": "d5b92a0b106843eef7726366e29eea307782ad533c12910cab32105c965c5e17"
+  },
+  "implementation_sourcify": {
+    "address": "0x846e726a1bf5fd5cbe08c179ee491b085b1cac3e",
+    "full_match_http_status": 404,
+    "partial_match_http_status": 404
+  },
+  "isBackup": false,
+  "isChallenged": false,
+  "isDeviant": false,
+  "isHealing": false,
+  "isPrimary": true,
+  "market_id": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
+  "market_params_match_expected": true,
+  "market_params_onchain": {
+    "collateral_token": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+    "irm": "0x46415998764c29ab2a25cbea6254146d50d22687",
+    "lltv_pct": "91.500",
+    "lltv_raw": "915000000000000000",
+    "loan_token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+    "oracle": "0xf4b17c79492d68775e22e8dd0a2bb22854a39a47"
+  },
+  "market_state_onchain": {
+    "available_cash": "29738933.248110",
+    "fee_raw": "0",
+    "last_update": 1797717649,
+    "loan_token_decimals": 6,
+    "total_borrow_assets": "215768861.775162",
+    "total_borrow_assets_raw": "215768861775162",
+    "total_borrow_shares_raw": "210744007009755056935",
+    "total_supply_assets": "245507795.023272",
+    "total_supply_assets_raw": "245507795023272",
+    "total_supply_shares_raw": "240422327434361359363",
+    "utilization_pct": "87.88676618382279543250378630419768091326269933623309378444453644108696"
+  },
+  "morpho_blue": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+  "oracle_code": {
+    "address": "0xf4b17c79492d68775e22e8dd0a2bb22854a39a47",
+    "code_bytes": 45,
+    "eip1167_implementation": "0x846e726a1bf5fd5cbe08c179ee491b085b1cac3e",
+    "has_code": true,
+    "sha256": "ad2213d29c2bca26fa24408544eaa0b5fcaca9a95a9dee1e1068a9d9d48e323b"
+  },
+  "price": "1000000000000000000000000",
+  "primaryOracle": "0xf243538bc89634b0abb5686a5b72e21282a54695",
+  "primaryPrice": "1000000000000000000000000",
+  "primary_oracle": {
+    "address": "0xf243538bc89634b0abb5686a5b72e21282a54695",
+    "base_feed_1": "0x0000000000000000000000000000000000000000",
+    "base_feed_1_data": null,
+    "base_feed_2": "0x0000000000000000000000000000000000000000",
+    "base_feed_2_data": null,
+    "base_vault": "0x0000000000000000000000000000000000000000",
+    "base_vault_conversion_sample": "1",
+    "code": {
+      "address": "0xf243538bc89634b0abb5686a5b72e21282a54695",
+      "code_bytes": 2598,
+      "has_code": true,
+      "sha256": "4bd740ef8e7390315e6b57f41d0d9f242fa4ce656fa4f1a44e406ae15eac48bf"
+    },
+    "price_raw": "1000000000000000000000000",
+    "quote_feed_1": "0x0000000000000000000000000000000000000000",
+    "quote_feed_1_data": null,
+    "quote_feed_2": "0x0000000000000000000000000000000000000000",
+    "quote_feed_2_data": null,
+    "quote_vault": "0x0000000000000000000000000000000000000000",
+    "quote_vault_conversion_sample": "1",
+    "scale_factor": "1000000000000000000000000"
+  },
+  "primary_sourcify": {
+    "address": "0xf243538bc89634b0abb5686a5b72e21282a54695",
+    "full_match_http_status": 404,
+    "partial_match_http_status": 404
+  },
+  "rpc_endpoint": "https://base-rpc.publicnode.com",
+  "source_assessment": {
+    "clone_expected_implementation_matches_eip1167": true,
+    "no_state_changes": "All operations are read-only.",
+    "pre_audit_vs_post_audit_formula_resolved_by_live_getDeviation": true,
+    "primary_backup_denomination_warning": "The published research identifies a USDe/USD backup without a USDC/USD denominator. The backup oracle getter graph above must be checked before treating this as fully verified."
+  },
+  "source_history": {
+    "note": "The source-history distinction is tested against the live getDeviation() output below; source similarity alone is not treated as bytecode proof.",
+    "post_audit_feedback_commit": "36385342274f71999b66c79c4475234a39ba9a01",
+    "post_audit_formula": "abs(primary-backup)*1e18/average(primary,backup)",
+    "pre_audit_commit": "b14f2c689ecb4497271c9b1d87112997feb609b5",
+    "pre_audit_formula": "abs(primary-backup)*1e18/backupPrice"
+  },
+  "started_at": "2026-12-19T22:01:08.801932+00:00",
+  "status": "completed_with_warnings"
+}

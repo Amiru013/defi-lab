@@ -4,12 +4,12 @@
     "liquidityToken": "SOL",
     "liquidityTokenMint": "So11111111111111111111111111111111111111112",
     "maxLtv": "0",
-    "borrowApy": "0.042214895479775194",
-    "supplyApy": "0.03207486771332868",
-    "totalSupply": "73382.485270731070185",
-    "totalBorrow": "62256.53962187759233746747801419626350272",
-    "totalBorrowUsd": "3746494.313339781427465734818098493727654",
-    "totalSupplyUsd": "4416035.093426908197"
+    "borrowApy": "0.04226529671532364",
+    "supplyApy": "0.03213666041025176",
+    "totalSupply": "73329.50184938031986",
+    "totalBorrow": "62256.7598456056475307065840663466732563",
+    "totalBorrowUsd": "3752841.160999912513076592526357298262988",
+    "totalSupplyUsd": "4420306.7030543199241"
   },
   {
     "reserve": "7ZqBu1zJSGradNPqGpQxwSezLvuk1vr6EqKwP9Ahrezc",
@@ -21,6 +21,6 @@
     "totalSupply": "53157.565464677",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "4261009.5462321793036"
+    "totalSupplyUsd": "4268212.9238129783704"
   }
 ]

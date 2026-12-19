@@ -1,0 +1,62 @@
+{
+  "started_at": "2026-12-19T22:02:48.542678+00:00",
+  "completed_at": "2026-12-19T22:03:47.697593+00:00",
+  "markets": 9,
+  "successful_markets": 9,
+  "failed_markets": 0,
+  "reserve_oracle_rows": 174,
+  "unique_sources": 148,
+  "unique_sources_with_latest_answer": 148,
+  "unique_sources_with_max_price_deviation_getter": 0,
+  "reserve_rows_with_latest_answer_matching_aave_oracle_price": 174,
+  "reserve_rows_authorized_by_source_if_supported": 0,
+  "reserve_rows_with_authorization_check_supported": 0,
+  "reserve_rows_without_latest_round_data": 121,
+  "fallback_oracles": [],
+  "chains": {
+    "1": {
+      "chain": "Ethereum",
+      "markets": 4,
+      "successful_markets": 4,
+      "reserve_oracle_rows": 95
+    },
+    "42161": {
+      "chain": "Arbitrum One",
+      "markets": 1,
+      "successful_markets": 1,
+      "reserve_oracle_rows": 21
+    },
+    "8453": {
+      "chain": "Base",
+      "markets": 1,
+      "successful_markets": 1,
+      "reserve_oracle_rows": 15
+    },
+    "10": {
+      "chain": "OP Mainnet",
+      "markets": 1,
+      "successful_markets": 1,
+      "reserve_oracle_rows": 14
+    },
+    "56": {
+      "chain": "BNB",
+      "markets": 1,
+      "successful_markets": 1,
+      "reserve_oracle_rows": 8
+    },
+    "137": {
+      "chain": "Polygon",
+      "markets": 1,
+      "successful_markets": 1,
+      "reserve_oracle_rows": 21
+    }
+  },
+  "failures": [],
+  "rpc_failures": [],
+  "verification_note": "Pool ADDRESSES_PROVIDER, provider price oracle/sentinel, AaveOracle source/fallback, asset price and Chainlink-compatible latestRoundData were read-only queried at latest. A source may be custom/non-Chainlink; missing latestRoundData is not proof of no price source.",
+  "freshness_note": "AaveOracle may consume latestAnswer() rather than latestRoundData. This tracer records feed updatedAt/answeredInRound for independent freshness review; it does not assume the consumer enforces those checks.",
+  "references": [
+    "https://aave.com/docs/aave-v3/smart-contracts/pool-addresses-provider",
+    "https://aave.com/docs/aave-v3/smart-contracts/oracles"
+  ]
+}
