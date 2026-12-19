@@ -59,17 +59,32 @@ def main():
       "borrower_principal_ata":borrower_ta,"strategy_principal_ata":strategy_ta,
       "loan_collateral_ata":loan_collateral_ta
     }
-    account_info={};failures=[];used_rpc=None
+    account_info={};failures=[];used_rpc=None;strategy_details=None
     for label,address in addresses.items():
         try:
             value,url,errs=rpc(session,urls,"getAccountInfo",[address,{"encoding":"base64","commitment":"finalized"}])
             used_rpc=url
             account=value.get("value") if value else None
             if errs:failures.extend(errs)
+            raw=__import__("base64").b64decode(account["data"][0]) if account and account.get("data") else b""
             account_info[label]={"address":address,"exists":account is not None,
               "owner":account.get("owner") if account else None,"executable":account.get("executable") if account else None,
-              "lamports":account.get("lamports") if account else None,
-              "data_length":len(__import__("base64").b64decode(account["data"][0])) if account and account.get("data") else 0}
+              "lamports":account.get("lamports") if account else None,"data_length":len(raw)}
+            if label=="strategy" and len(raw)>=8460:
+                rows=[[int.from_bytes(raw[300+(i*5+j)*8:308+(i*5+j)*8],"little") for j in range(5)] for i in range(200)]
+                strategy_details={"version":raw[8],"originations_enabled":bool(raw[106]),
+                  "external_yield_source":raw[107],"last_accrued_timestamp":int.from_bytes(raw[132:140],"little"),
+                  "liquidity_buffer_raw":str(int.from_bytes(raw[140:148],"little")),
+                  "token_balance_raw":str(int.from_bytes(raw[148:156],"little")),
+                  "origination_cap_raw":str(int.from_bytes(raw[180:188],"little")),
+                  "external_yield_amount_raw":str(int.from_bytes(raw[188:196],"little")),
+                  "current_deployed_amount_raw":str(int.from_bytes(raw[196:204],"little")),
+                  "outstanding_interest_amount_raw":str(int.from_bytes(raw[204:212],"little")),
+                  "active_loan_count":int.from_bytes(raw[260:268],"little"),
+                  "market_information":str(Pubkey.from_bytes(raw[268:300])),
+                  "collateral_map_row_for_asset_index_7":list(map(str,rows[7])),
+                  "supported_duration_indices_for_asset_7":[j for j,v in enumerate(rows[7]) if v>0],
+                  "supported_asset_indices_by_duration":{str(j):[i for i in range(200) if rows[i][j]>0] for j in range(5)}}
         except Exception as e:
             account_info[label]={"address":address,"exists":False,"error":str(e)}
     clone_accounts=[];clone_upgradeable=[]
@@ -92,7 +107,7 @@ def main():
       "principal_oracle":PRINCIPAL_ORACLE,"collateral_oracle":COLLATERAL_ORACLE,
       "principal_asset_index":0,"collateral_asset_index":7,"max_age_raw":900,
       "borrower_principal_ata":borrower_ta,"strategy_principal_ata":strategy_ta,
-      "loan_collateral_ata":loan_collateral_ta,"accounts":account_info,
+      "loan_collateral_ata":loan_collateral_ta,"accounts":account_info,"strategy_details":strategy_details,
       "clone_accounts":sorted(set(clone_accounts)),"clone_upgradeable_programs":sorted(set(clone_upgradeable)),
       "failures":failures}
     Path(a.out).parent.mkdir(parents=True,exist_ok=True)
