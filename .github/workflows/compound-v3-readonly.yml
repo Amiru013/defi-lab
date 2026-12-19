@@ -1,0 +1,38 @@
+name: Compound V3 read-only market and oracle scan
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/discover_compound_v3.py"
+      - ".github/workflows/compound-v3-readonly.yml"
+  workflow_dispatch:
+concurrency:
+  group: compound-v3-readonly-main
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install public-source client
+        run: python -m pip install requests pycryptodome
+      - name: Compile scanner
+        run: python -m py_compile scripts/discover_compound_v3.py
+      - name: Run read-only Compound V3 scan
+        run: python scripts/discover_compound_v3.py --db database/defi_intelligence.sqlite --out-dir artifacts/compound
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compound-v3-readonly
+          path: |
+            artifacts/compound/
+            database/defi_intelligence.sqlite
+          if-no-files-found: warn
+          retention-days: 90
