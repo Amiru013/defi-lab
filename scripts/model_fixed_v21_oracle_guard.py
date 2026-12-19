@@ -18,7 +18,7 @@ def accepts(new_price, old_price, max_dev):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="data/fixed_v21_oracle_config_2026-12-19.csv")
-    parser.add_argument("--stress", default="data/fixed_v21_account_stress_2026-12-19.csv")
+    parser.add_argument("--stress", default="data/fixed_v21_all_borrowers_2026-12-19.csv")
     parser.add_argument("--out", default="artifacts/oracle-guard-scenarios/fixed-v21-guard-scenarios.json")
     args = parser.parse_args()
 
@@ -31,10 +31,11 @@ def main():
     current = float(xlm["latest_price"])
     with open(args.stress, newline="") as f:
         stress_rows = list(csv.DictReader(f))
-    third = next(r for r in stress_rows if r["account_label"] == "third_relevant_borrower")
-    xlm_borrower = next(r for r in stress_rows if r["account_label"] == "largest_XLM_borrower")
-    hf1_down = float(third["xlm_price_shock_to_hf1_pct"])
-    hf1_up = float(xlm_borrower["xlm_price_shock_to_hf1_pct"])
+    shocks = [float(r["xlm_shock_to_hf1_pct"]) for r in stress_rows if r.get("xlm_shock_to_hf1_pct")]
+    feasible_down = [x for x in shocks if -100 <= x < 0]
+    feasible_up = [x for x in shocks if x > 0]
+    hf1_down = max(feasible_down)
+    hf1_up = min(feasible_up)
 
     scenarios = []
     for shock_pct in [hf1_down, -40, -60, -60.01, 60, hf1_up]:
