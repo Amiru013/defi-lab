@@ -80,7 +80,7 @@ This is meaningful protection against one isolated data provider or one node uni
 - A provider can be temporarily removed by node operators; the live exchange set therefore cannot be inferred solely from the default.
 - The Blend pool itself consumes one on-chain Reflector CEX feed contract. It does not independently cross-check Chainlink, RedStone, CoinGecko or Reflector DEX at borrow/liquidation time.
 
-At the earlier 08:55 UTC cross-check, independent public price observations were close to the CEX feed. The 09:25 on-chain prices are separately recorded in `data/fixed_v21_oracle_config_2026-12-19.csv`.
+At the earlier 08:55 UTC cross-check, independent public price observations were close to the CEX feed. The 09:55 on-chain prices are separately recorded in `data/fixed_v21_oracle_config_2026-12-19.csv`.
 - XLM: Reflector CEX $0.1215005; CoinGecko $0.121670; RedStone $0.121468.
 - USDC: Reflector CEX $1.000311; CoinGecko $0.999697; RedStone $0.999820.
 - EURC: Reflector CEX $1.066957; CoinGecko $1.066000. Other EURC observations were older.
@@ -96,7 +96,7 @@ The CEX design materially changes the attack model:
 - If the provider set degrades, there is no minimum source-count requirement. One surviving provider is accepted; two divergent providers can produce the midpoint edge case described above.
 - The actual provider override list and live node binaries are not public on-chain, so the five-provider default is not proof of the live set.
 
-A current market-size cross-check places XLM at roughly a $4.3B market capitalization and about $146.6M in reported 24-hour volume on Binance's public price page (19 Dec 2026). This is only broad market context, not a five-minute depth measurement. A 12.81% shift in the Reflector CEX median would require a substantial synchronized move across the effective provider set, unless the source set had degraded. That is not equivalent to a cheap Stellar DEX flash-loan manipulation. The more relevant unresolved risk is **provider-quorum degradation or correlated CEX price dislocation**, not direct manipulation of a Stellar AMM.
+A current market-size cross-check places XLM at roughly a $4.3B market capitalization and about $146.6M in reported 24-hour volume on Binance's public price page (19 Dec 2026). This is only broad market context, not a five-minute depth measurement. A 6.45% shift in the Reflector CEX median would require a substantial synchronized move across the effective provider set, unless the source set had degraded. That is not equivalent to a cheap Stellar DEX flash-loan manipulation. The more relevant unresolved risk is **provider-quorum degradation or correlated CEX price dislocation**, not direct manipulation of a Stellar AMM.
 
 Market context source: https://www.binance.com/en/price/stellar
 
@@ -158,13 +158,13 @@ The official V2 liquidation path calls `create_user_liq_auction_data`, which com
 ## 6. Risk interpretation
 
 ### Confirmed from public reads and source verification
-- Fixed V2.1 is active and has approximately $98.26M supplied and $11.95M borrowed in the latest snapshot.
+- Fixed V2.1 is active and has approximately $98.42M supplied and $11.94M borrowed in the latest snapshot.
 - The V2.1 factory's `is_pool(Fixed)` returns true.
 - The deployed pool and oracle-aggregator WASM hashes both match official release binaries byte-for-byte.
 - The aggregator uses one Reflector CEX feed, with 60% XLM and 20% stablecoin per-round deviation settings, 300-second resolution and 900-second max age.
 - The current public Reflector Node implementation uses per-exchange VWAPs, a median, a 4% outlier filter, and node-majority agreement on source trade data; it does not enforce a minimum provider quorum.
 - All 27 indexer-surfaced borrower accounts were queried directly. None is currently below HF 1 in the snapshot; several become liquidatable under moderate XLM price shocks.
-- A 12.81% XLM decline is enough to bring the most sensitive sampled account to HF 1, and this is below the aggregator's 60% max-deviation threshold.
+- A 6.45% XLM decline is enough to bring the most sensitive sampled account to HF 1, and this is below the aggregator's 60% max-deviation threshold.
 - The backstop's current estimated bad-debt auction capacity is about $77.74K at current LP-token spot, before slippage and correlated losses.
 
 ### Not confirmed
