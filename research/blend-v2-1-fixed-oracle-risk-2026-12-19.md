@@ -10,7 +10,7 @@
 
 The Fixed V2.1 pool is a materially larger and more relevant oracle-risk target than the small YieldBlox pools examined earlier. The direct Soroban snapshot at ledger 66,076,357 reports approximately **$98.26M supplied**, **$11.95M borrowed**, and **12.16% aggregate utilization** across USDC, XLM and EURC. It uses one Reflector CEX feed through a Blend oracle aggregator, not the DEX-derived CALI2 feed.
 
-The most notable configuration is the per-round deviation guard: **60% for XLM** and **20% for USDC/EURC**, with a 300-second feed resolution and 900-second maximum age. The official aggregator implementation compares the newest price to the previous available round; it does not calculate an independent TWAP or median across multiple oracle contracts. The 60% XLM guard is permissive relative to several borrower positions: the most XLM-sensitive account reaches HF 1 after about a 12.81% decline.
+The most notable configuration is the per-round deviation guard: **60% for XLM** and **20% for USDC/EURC**, with a 300-second feed resolution and 900-second maximum age. The official aggregator implementation compares the newest price to the previous available round; it does not calculate an independent TWAP or median across multiple oracle contracts. The 60% XLM guard is permissive relative to several borrower positions: the most XLM-sensitive account reaches HF 1 after about a 12.81% decline. The exact accepted boundary is marginally below 60% because the contract computes the threshold with integer division.
 
 A direct Soroban read of all 27 indexer-surfaced borrower accounts found several XLM-sensitive positions: the most sensitive reaches HF 1 after an approximately **12.81% XLM decline**. Under a static 60% XLM decline, 15 accounts fall below HF 1 and 13 show a combined gross collateral deficit of approximately **$11.58K** before liquidation incentives, execution costs, accrued interest and other pool mechanics. These scenarios are within the configured 60% per-round deviation boundary. They do **not** demonstrate that an attacker can induce those prices in the Reflector CEX feed or profitably manipulate external exchanges.
 
@@ -130,12 +130,12 @@ The largest USDC borrower remains highly overcollateralized in this snapshot. Th
 |---:|---:|---:|---:|
 | -15% | 2 / 27 | 0 | $0 |
 | -40% | 13 / 27 | 2 | $90.15 |
-| -60% | 15 / 27 | 13 | $11,580.12 |
+| just under -60% (integer boundary) | 15 / 27 | 13 | $11,580.12 |
 | +15% | 1 / 27 | 0 | $0 |
 | +40% | 1 / 27 | 0 | $0 |
 | +60% | 2 / 27 | 1 | $0.27 |
 
-At -15%, two accounts become liquidatable in the static model, although gross collateral still exceeds debt. At -40%, 13 accounts fall below HF 1 and two become gross-underwater. At -60%, 15 accounts fall below HF 1 and 13 have a combined gross collateral deficit of approximately **$11.58K**. The -60% scenario is exactly at the aggregator's deviation boundary and passes the source-derived guard; a -60.01% single-round move is rejected.
+At -15%, two accounts become liquidatable in the static model, although gross collateral still exceeds debt. At -40%, 13 accounts fall below HF 1 and two become gross-underwater. At -60%, 15 accounts fall below HF 1 and 13 have a combined gross collateral deficit of approximately **$11.58K**. The aggregate near-60% stress uses the largest accepted integer boundary, **-59.999999999995%**. A mathematically exact -60.00% move rounds one raw price unit beyond the floored threshold in this snapshot and is rejected; one raw unit inside the boundary is accepted. A -60.01% move is also rejected.
 
 These are deterministic price-shock calculations with other prices and balances held constant. They are **not** evidence that an attacker can cause the Reflector CEX median to move by these amounts. The 27 accounts are the indexer-surfaced borrower set, not a proof that no additional smaller borrowers exist.
 
@@ -143,7 +143,7 @@ Full per-account calculations are in `data/fixed_v21_all_borrowers_2026-12-19.cs
 
 ### Guard-boundary model results
 
-A deterministic local model of the verified aggregator source was run in CI. The most sensitive XLM-linked account reaches HF 1 after about a **12.81% XLM decline**, which is accepted by the 60% guard. A 60% decline is also accepted because the source rejects only when `diff > max_dev`; a 60.01% decline is rejected and returns no price. Ten consecutive 10% declines all pass and compound to a 65.13% cumulative fall, confirming there is no cumulative drift limit. At 901 seconds, a price is too old for the 900-second max age. These are source-derived logic tests, not evidence that an attacker can force Reflector CEX to publish those prices. Scenario outputs are in `data/fixed_v21_guard_scenarios_2026-12-19.csv`.
+A deterministic local model of the verified aggregator source was run in CI. The most sensitive XLM-linked account reaches HF 1 after about a **12.81% XLM decline**, which is accepted by the 60% guard. The integer max-deviation boundary is accepted at -59.999999999995%. A theoretical -60.00% move rounds one raw unit above the floored limit in this snapshot and is rejected; a -60.01% move is also rejected. The source's strict `diff > max_dev` check is applied to integer price units, so the exact boundary depends on raw price rounding. Ten consecutive 10% declines all pass and compound to a 65.13% cumulative fall, confirming there is no cumulative drift limit. At 901 seconds, a price is too old for the 900-second max age. These are source-derived logic tests, not evidence that an attacker can force Reflector CEX to publish those prices. Scenario outputs are in `data/fixed_v21_guard_scenarios_2026-12-19.csv`.
 
 ## 5. Backstop coverage and withdrawal pressure
 
