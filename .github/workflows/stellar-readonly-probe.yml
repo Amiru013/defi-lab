@@ -63,10 +63,8 @@ jobs:
         with:
           node-version: "22"
       - name: Install Stellar SDK
-        continue-on-error: true
         run: npm install --no-save @stellar/stellar-sdk@16.4.1
       - name: Query oracle configuration without signing or submitting
-        continue-on-error: true
         run: node scripts/soroban_oracle_config_probe.mjs
       - name: Upload Soroban oracle config snapshot
         if: always()
