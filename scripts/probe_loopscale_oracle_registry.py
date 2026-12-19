@@ -84,6 +84,32 @@ def main():
  addresses=sorted({x["oracle"] for x in rows}|{x["mint"] for x in rows})
  rpc=RPC();values=rpc.multiple(addresses)
  decoded={k:decode_account(k,v) for k,v in values.items()}
+ whirlpools=[v for v in decoded.values() if v.get("owner_type")=="orca-whirlpool" and v.get("whirlpool_token_mint_a")]
+ extra_mints=sorted({v[k] for v in whirlpools for k in ("whirlpool_token_mint_a","whirlpool_token_mint_b")})
+ extra_values=rpc.multiple(extra_mints) if extra_mints else {}
+ extra_decoded={k:decode_account(k,v) for k,v in extra_values.items()}
+ decoded.update(extra_decoded)
+ whirlpool_details=[]
+ for w in whirlpools:
+  ma=extra_decoded.get(w["whirlpool_token_mint_a"],{});mb=extra_decoded.get(w["whirlpool_token_mint_b"],{})
+  da=ma.get("mint_decimals");dbb=mb.get("mint_decimals");sqrt=int(w["whirlpool_sqrt_price_x64"])
+  spot=None
+  if da is not None and dbb is not None:
+   spot=(sqrt/(2**64))**2*(10**(da-dbb))
+  balances={}
+  for side,vault in (("a",w["whirlpool_token_vault_a"]),("b",w["whirlpool_token_vault_b"])):
+   try:
+    b=rpc.call("getTokenAccountBalance",[vault,{"commitment":"finalized"}])
+    balances[side]={"amount":b["value"].get("amount"),"decimals":b["value"].get("decimals"),
+      "ui_amount_string":b["value"].get("uiAmountString"),"context_slot":b.get("context",{}).get("slot")}
+   except Exception as e:balances[side]={"error":str(e)}
+  whirlpool_details.append({"pool_account":w["address"],"tick_spacing":w.get("whirlpool_tick_spacing"),
+   "fee_rate":w.get("whirlpool_fee_rate"),"liquidity_raw":w.get("whirlpool_liquidity_raw"),
+   "sqrt_price_x64":w.get("whirlpool_sqrt_price_x64"),"tick_current_index":w.get("whirlpool_tick_current_index"),
+   "token_mint_a":w["whirlpool_token_mint_a"],"token_a_decimals":da,
+   "token_mint_b":w["whirlpool_token_mint_b"],"token_b_decimals":dbb,
+   "spot_price_b_per_a":spot,"vault_a":w["whirlpool_token_vault_a"],"vault_a_balance":json.dumps(balances.get("a")),
+   "vault_b":w["whirlpool_token_vault_b"],"vault_b_balance":json.dumps(balances.get("b")),"retrieved_at":now()})
  for x in rows:
   o=decoded.get(x["oracle"],{});m=decoded.get(x["mint"],{})
   x.update({"oracle_exists":o.get("exists"),"oracle_owner":o.get("owner"),"oracle_owner_type":o.get("owner_type"),
@@ -101,6 +127,7 @@ def main():
  write_csv("loopscale_asset_oracle_registry.csv",rows)
  account_rows=[{"address":k,**v} for k,v in decoded.items()]
  write_csv("loopscale_account_probes.csv",account_rows)
+ write_csv("loopscale_whirlpool_details.csv",whirlpool_details)
  db=Path(a.db);db.parent.mkdir(parents=True,exist_ok=True);con=sqlite3.connect(db)
  con.executescript("""
  CREATE TABLE IF NOT EXISTS loopscale_asset_oracle_registry(role TEXT,asset TEXT,mint TEXT,oracle TEXT,retrieved_at TEXT,raw_json TEXT,PRIMARY KEY(role,asset,mint,oracle));
@@ -119,6 +146,7 @@ def main():
   "oracle_accounts_that_are_spl_mint_layout":sum(bool(decoded[x["oracle"]].get("is_spl_mint_layout_candidate")) for x in rows),
   "oracle_owner_program_counts":{owner:sum(1 for addr in {r["oracle"] for r in rows} if decoded[addr].get("owner")==owner) for owner in sorted({decoded[addr].get("owner") for addr in {r["oracle"] for r in rows} if decoded[addr].get("owner")})},
   "orca_whirlpool_accounts_decoded":sum(bool(decoded[addr].get("whirlpool_token_mint_a")) for addr in {r["oracle"] for r in rows}),
+  "whirlpool_pool_details_rows":len(whirlpool_details),
   "rpc":rpc.url,"rpc_failures":rpc.failures,
   "limitations":"This is a read-only parse of the public Loopscale asset-parameter documentation and Solana account-owner/layout probe. It does not decode Pyth/Switchboard/BEAM price payloads, establish that every documented asset remains active, or prove that the listed oracle is the live oracle for every loan. Treat documentation as a published configuration list pending current market/account binding."}
  (out/"loopscale_oracle_registry_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
