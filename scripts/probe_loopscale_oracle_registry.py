@@ -71,10 +71,14 @@ def decode_account(address,value):
  out={"address":address,"exists":True,"owner":owner,"owner_type":TOKEN_PROGRAMS.get(owner,ORACLE_PROGRAMS.get(owner,"other")),
   "lamports":value.get("lamports"),"executable":value.get("executable"),"rent_epoch":value.get("rentEpoch"),
   "data_length":len(raw),"data_sha256":hashlib.sha256(raw).hexdigest() if raw else None,
-  "is_spl_mint_layout_candidate":bool(is_token and len(raw)>=82),
-  "mint_decimals":raw[44] if is_token and len(raw)>=82 else None,
-  "mint_supply_raw":str(int.from_bytes(raw[36:44],"little")) if is_token and len(raw)>=82 else None,
-  "mint_initialized":bool(raw[45]) if is_token and len(raw)>=82 else None}
+  "is_spl_mint_layout_candidate":bool(is_token and len(raw)==82),
+  "mint_decimals":raw[44] if is_token and len(raw)==82 else None,
+  "mint_supply_raw":str(int.from_bytes(raw[36:44],"little")) if is_token and len(raw)==82 else None,
+  "mint_initialized":bool(raw[45]) if is_token and len(raw)==82 else None,
+  "token_account_mint":b58encode(raw[0:32]) if is_token and len(raw)==165 else None,
+  "token_account_authority":b58encode(raw[32:64]) if is_token and len(raw)==165 else None,
+  "token_account_amount_raw":str(int.from_bytes(raw[64:72],"little")) if is_token and len(raw)==165 else None,
+  "token_account_state":raw[108] if is_token and len(raw)==165 else None}
  if owner=="whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc" and len(raw)==653:
   out.update({"whirlpool_tick_spacing":int.from_bytes(raw[41:43],"little"),"whirlpool_fee_rate":int.from_bytes(raw[45:47],"little"),"whirlpool_protocol_fee_rate":int.from_bytes(raw[47:49],"little"),"whirlpool_liquidity_raw":str(int.from_bytes(raw[49:65],"little")),"whirlpool_sqrt_price_x64":str(int.from_bytes(raw[65:81],"little")),"whirlpool_tick_current_index":int.from_bytes(raw[81:85],"little",signed=True),"whirlpool_token_mint_a":b58encode(raw[101:133]),"whirlpool_token_vault_a":b58encode(raw[133:165]),"whirlpool_token_mint_b":b58encode(raw[181:213]),"whirlpool_token_vault_b":b58encode(raw[213:245])})
  return out
@@ -134,7 +138,7 @@ def main():
    "oracle_account_data_length":oo.get("data_length"),"quote_account_owner":qq.get("owner"),
    "quote_account_owner_type":qq.get("owner_type")})
  whirlpools=[v for v in decoded.values() if v.get("owner_type")=="orca-whirlpool" and v.get("whirlpool_token_mint_a")]
- extra_mints=sorted({v[k] for v in whirlpools for k in ("whirlpool_token_mint_a","whirlpool_token_mint_b")})
+ extra_mints=sorted({v[k] for v in whirlpools for k in ("whirlpool_token_mint_a","whirlpool_token_mint_b","whirlpool_token_vault_a","whirlpool_token_vault_b")})
  extra_values=rpc.multiple(extra_mints) if extra_mints else {}
  extra_decoded={k:decode_account(k,v) for k,v in extra_values.items()}
  decoded.update(extra_decoded)
@@ -146,12 +150,11 @@ def main():
   if da is not None and dbb is not None:
    spot=(sqrt/(2**64))**2*(10**(da-dbb))
   balances={}
-  for side,vault in (("a",w["whirlpool_token_vault_a"]),("b",w["whirlpool_token_vault_b"])):
-   try:
-    b=rpc.call("getTokenAccountBalance",[vault,{"commitment":"finalized"}])
-    balances[side]={"amount":b["value"].get("amount"),"decimals":b["value"].get("decimals"),
-      "ui_amount_string":b["value"].get("uiAmountString"),"context_slot":b.get("context",{}).get("slot")}
-   except Exception as e:balances[side]={"error":str(e)}
+  for side,vault,mint_info in (("a",w["whirlpool_token_vault_a"],ma),("b",w["whirlpool_token_vault_b"],mb)):
+   vinfo=extra_decoded.get(vault,{});amount=vinfo.get("token_account_amount_raw");dec=mint_info.get("mint_decimals")
+   balances[side]={"amount":amount,"decimals":dec,
+    "ui_amount":(int(amount)/(10**dec)) if amount is not None and dec is not None else None,
+    "vault_owner":vinfo.get("owner"),"vault_state":vinfo.get("token_account_state")}
   whirlpool_details.append({"pool_account":w["address"],"tick_spacing":w.get("whirlpool_tick_spacing"),
    "fee_rate":w.get("whirlpool_fee_rate"),"liquidity_raw":w.get("whirlpool_liquidity_raw"),
    "sqrt_price_x64":w.get("whirlpool_sqrt_price_x64"),"tick_current_index":w.get("whirlpool_tick_current_index"),
