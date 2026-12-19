@@ -56,7 +56,7 @@ For this pool, the public implementation therefore describes a comparison agains
 
 The code does not replace a rejected new price with the old price; it returns no price. That is a fail-closed behavior for price validity, but may affect protocol liveness if the lending pool requires a valid oracle price for an operation.
 
-**Source-build caveat:** the deployed adapter WASM hash is recorded in the live snapshot, while the public repository is a source candidate. A reproducible build matching that exact adapter hash has not yet been completed. Treat the above as the semantics of the public implementation, pending byte-for-byte build verification against the deployed adapter.
+**Binary provenance update (2026-12-19):** the deployed adapter hash has now been compared against the official Blend oracle-aggregator v2.0.0 release asset. GitHub Actions downloaded the official 16,039-byte WASM and calculated SHA-256 `41df04894bf2d8291492326f7a6ab9c90a90cc9828e31990ce8aeeab42680bfd`, exactly matching the deployed adapter. The release tag `v2.0.0_oracle-aggregator_cli22.0.1` resolves to source commit `b97e0a83283e585ca92016c9388320f210268cf1`. This establishes byte-for-byte identity with the official release artifact and pins the corresponding source revision. It is not a separately reproduced source build; the official release artifact is the byte-identical object used for comparison.
 
 ## 3. Reflector node aggregation path in the public implementation
 
@@ -109,7 +109,7 @@ However, the node's production `app.config.json`, including the exact `dataSourc
 - Public Reflector node source includes multi-exchange aggregation and majority agreement across nodes.
 
 ### Not confirmed
-- The exact source commit/build of the deployed Blend adapter WASM.
+- Whether a separate, independently reproduced build from the pinned source commit yields the same official release bytes (the official release artifact itself is an exact match).
 - The exact production `dataSource` and provider configuration for the Pulse contract.
 - Current exchange-by-exchange price dispersion, order-book depth, and venue contribution weights.
 - Whether a single exchange, several correlated exchanges, or a stale but quorum-consistent sample could materially affect the Pulse output.
@@ -119,15 +119,15 @@ However, the node's production `app.config.json`, including the exact `dataSourc
 - **Single configured upstream source:** confirmed.
 - **Distributed oracle-node consensus:** supported by public source; current live node set not independently enumerated.
 - **Independent-feed redundancy at the Blend adapter:** absent in the observed adapter configuration.
-- **Temporal deviation filter:** confirmed in the public Blend source implementation; exact live WASM build match pending.
+- **Temporal deviation filter:** confirmed in the public Blend source implementation; deployed WASM matches the official v2.0.0 release artifact byte-for-byte.
 - **Exploitability/profit:** not established.
 
 ## 6. Next read-only work
 
-1. The updated Soroban probe now requests 20 historical Pulse observations for XLM, USDC, and EURC. Once the new GitHub Actions run completes, compare consecutive valid records and calculate the observed per-round deviations against the 60%/20% settings.
-2. Reproduce the Blend adapter build from the public source and compare the resulting WASM hash with the live hash.
-3. Identify the production Reflector node version and the exact source/provider configuration for this Pulse feed, if those are publicly disclosed.
-4. Compare the Pulse history with independent spot references and record timestamp skew, deviation, and any missing rounds.
+1. Two separate 100-minute Pulse history windows have now been collected; continue sampling over multiple market regimes and compare them with independent USD references.
+2. Identify the production Reflector node version and the exact source/provider configuration for this Pulse feed, if those are publicly disclosed.
+3. Quantify exchange-level dispersion, venue depth, source weighting, and timestamp skew where independent public data permits.
+4. Review the pool's actual operation paths when the adapter returns no price, distinguishing user-facing liveness effects from liquidation/backstop effects.
 5. Keep all verification read-only. Any stress testing should use a local simulation with synthetic prices and must not submit market transactions or alter live liquidity.
 
 ## Sources
@@ -140,3 +140,33 @@ However, the node's production `app.config.json`, including the exact `dataSourc
 - Blend oracle aggregator source: https://github.com/blend-capital/oracle-aggregator
 - Blend V2.1 live deployments: https://docs.blend.capital/mainnet-deployments
 - Live GitHub Actions run with new history probes: https://github.com/Amiru013/defi-lab/actions/runs/50467871348
+
+
+## 7. Official deployed adapter release binary verification (2026-12-19)
+
+The deployed Blend V2.1 adapter WASM hash was independently compared with the official Blend release asset:
+
+- Official release: `v2.0.0_oracle-aggregator_cli22.0.1`
+- Release asset: `oracle-aggregator_v2.0.0.wasm`
+- Official source tag resolves to commit: `b97e0a83283e585ca92016c9388320f210268cf1`
+- Downloaded release asset size: 16,039 bytes
+- Downloaded release asset SHA-256: `41df04894bf2d8291492326f7a6ab9c90a90cc9828e31990ce8aeeab42680bfd`
+- On-chain deployed adapter SHA-256: `41df04894bf2d8291492326f7a6ab9c90a90cc9828e31990ce8aeeab42680bfd`
+
+The values match exactly. The check was performed by GitHub Actions run [50531427392](https://github.com/Amiru013/defi-lab/actions/runs/50531427392). Its job downloaded the official asset, computed SHA-256, printed the 16,039-byte size and matched the deployed hash.
+
+This resolves the prior uncertainty about whether the public Blend `oracle-aggregator` source revision corresponds to the deployed adapter: the official release artifact is byte-identical to the on-chain binary, and the release tag pins the source commit above. The verification is an artifact-to-deployed-binary comparison, not an independently reproduced Rust/stellar-cli build.
+
+## 8. Second Pulse history window (2026-12-19 10:15 UTC)
+
+A later successful Soroban collection (GitHub Actions run `50475026188`, artifact `soroban-oracle-config`) read another 21 contiguous records per asset, spanning 08:30:00–10:10:00 UTC. Each adjacent record is exactly 300 seconds apart; no missing intervals were found.
+
+| Asset | max_dev | Max absolute change over 1 round | Max over 2 rounds | Max over 3 rounds / 15 min | Full 100-minute high/low range |
+|---|---:|---:|---:|---:|---:|
+| XLM | 60% | 0.375781% | 0.407049% | 0.433517% | 1.278235% |
+| USDC | 20% | 0.028701% | 0.030226% | 0.028328% | 0.035172% |
+| EURC | 20% | 0.008138% | 0.010517% | 0.012036% | 0.018300% |
+
+The largest 15-minute movement again remained far below each configured threshold. For this window, the five RPC diagnostics were not perfectly synchronized: three endpoints reported ledger 66,076,785 and two reported 66,076,786. All three price-history view calls succeeded without errors and returned exact 300-second intervals. This one-ledger head skew is recorded as RPC timing variance, not a price-history gap.
+
+The Pulse instance itself was read at ledger 66,076,790 and retained the same official v7.1.0 WASM hash. This is a second historical sample, not a continuous or statistically sufficient market study. It still does not establish that the price source cannot be manipulated, and it does not reveal the production node provider configuration.
