@@ -288,19 +288,40 @@ def main() -> int:
         oracle_body = unwrap(oracle_payload) if oracle_payload is not None else {}
         if not isinstance(oracle_body, dict):
             oracle_body = {}
-        oracle_details[oracle_id] = {"source": oracle_source, "errors": oracle_errors, "data": oracle_payload}
+        history_path = "/v1/contracts/" + quote(oracle_id, safe="") + "/code-history"
+        history_payload, history_source, history_errors = get_json(session, bases, history_path, args.timeout)
+        errors.extend(history_errors)
+        history_body = unwrap(history_payload) if history_payload is not None else {}
+        if not isinstance(history_body, dict):
+            history_body = {}
+        versions = history_body.get("versions", [])
+        if not isinstance(versions, list):
+            versions = []
+        oracle_details[oracle_id] = {
+            "source": oracle_source, "errors": oracle_errors, "data": oracle_payload,
+            "code_history_source": history_source, "code_history_errors": history_errors,
+            "code_history": history_payload,
+        }
         exports = oracle_body.get("exports", [])
         if not isinstance(exports, list):
             exports = []
         ttl = oracle_body.get("ttl") if isinstance(oracle_body.get("ttl"), dict) else {}
+        current_hash = oracle_body.get("wasm_hash", "")
+        history_hashes = [item.get("wasm_hash", "") for item in versions if isinstance(item, dict)]
         oracle_rows.append({
             "oracle_address": oracle_id,
-            "wasm_hash": oracle_body.get("wasm_hash", ""),
+            "wasm_hash": current_hash,
             "size_bytes": oracle_body.get("size_bytes", ""),
             "exports": ";".join(item.get("name", "") for item in exports if isinstance(item, dict)),
             "source_note": oracle_body.get("source_note", ""),
             "ttl_state": ttl.get("state", ""),
+            "version_count": len(versions),
+            "first_version_ledger": versions[0].get("ledger", "") if versions else "",
+            "latest_version_ledger": versions[-1].get("ledger", "") if versions else "",
+            "history_hashes": ";".join(history_hashes),
+            "latest_history_matches_current": bool(history_hashes and history_hashes[-1] == current_hash),
             "wasm_read_status": "ok" if oracle_source else "unavailable",
+            "history_read_status": "ok" if history_source else "unavailable",
             "source_url": oracle_source.get("url", "") if oracle_source else "",
         })
     oracle_lookup = {row["oracle_address"]: row for row in oracle_rows}
@@ -354,7 +375,9 @@ def main() -> int:
 
     oracle_fields = list(oracle_rows[0].keys()) if oracle_rows else [
         "oracle_address", "wasm_hash", "size_bytes", "exports", "source_note",
-        "ttl_state", "wasm_read_status", "source_url"
+        "ttl_state", "version_count", "first_version_ledger", "latest_version_ledger",
+        "history_hashes", "latest_history_matches_current", "wasm_read_status",
+        "history_read_status", "source_url"
     ]
     with oracles_csv_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=oracle_fields)
