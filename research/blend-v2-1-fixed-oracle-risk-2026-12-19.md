@@ -1,14 +1,14 @@
 # Blend V2.1 Fixed: Oracle and borrower-concentration assessment
 
-**Snapshot:** 2026-12-19 09:29 UTC  
+**Snapshot:** 2026-12-19 09:39 UTC  
 **Pool:** `CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO`  
 **Oracle aggregator:** `CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS`  
 **Feed:** `CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN` (Reflector CEX)  
-**Pool state:** `admin_active`; direct Soroban snapshot ledger 66,076,241 (09:29 UTC). **Direct pool WASM hash:** `a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e`. **Oracle WASM hash:** `41df04894bf2d8291492326f7a6ab9c90a90cc9828e31990ce8aeeab42680bfd`. Pool config also reports `max_positions=6`.
+**Pool state:** `admin_active`; direct Soroban snapshot ledger 66,076,357 (09:39 UTC). **Direct pool WASM hash:** `a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e`. **Oracle WASM hash:** `41df04894bf2d8291492326f7a6ab9c90a90cc9828e31990ce8aeeab42680bfd`. Pool config also reports `max_positions=6`.
 
 ## Executive assessment
 
-The Fixed V2.1 pool is a materially larger and more relevant oracle-risk target than the small YieldBlox pools examined earlier. The direct Soroban snapshot at ledger 66,076,241 reports approximately **$98.26M supplied**, **$11.95M borrowed**, and **12.13% aggregate utilization** across USDC, XLM and EURC. It uses one Reflector CEX feed through a Blend oracle aggregator, not the DEX-derived CALI2 feed.
+The Fixed V2.1 pool is a materially larger and more relevant oracle-risk target than the small YieldBlox pools examined earlier. The direct Soroban snapshot at ledger 66,076,241 reports approximately **$98.26M supplied**, **$11.95M borrowed**, and **12.16% aggregate utilization** across USDC, XLM and EURC. It uses one Reflector CEX feed through a Blend oracle aggregator, not the DEX-derived CALI2 feed.
 
 The most notable configuration is the per-round deviation guard: **60% for XLM** and **20% for USDC/EURC**, with a 300-second feed resolution and 900-second maximum age. The official aggregator implementation compares the newest price to the previous available round; it does not calculate an independent TWAP or median across multiple oracle contracts. The 60% XLM guard is therefore permissive relative to the collateral sensitivity of at least one large borrower position.
 
@@ -25,7 +25,7 @@ A direct Soroban read of all 27 indexer-surfaced borrower accounts found several
 | EURC | $52,297.46 | $41,873.56 | 95% | 95% |
 | **Total** | **$98,484,700.35** | **$11,947,468.15** | — | — |
 
-The XLM reserve is overwhelmingly collateral-oriented: large supply, very small borrowing. USDC carries most of the pool debt. Actual utilization is about 0.095% for XLM, 86.72% for USDC and 80.07% for EURC; the corresponding target utilizations are 40%, 80% and 80%, with maximum utilization caps of 70%, 90% and 90%. Direct reserve values and timestamps are preserved in `data/fixed_v21_direct_reserves_2026-12-19.csv`.
+The XLM reserve is overwhelmingly collateral-oriented: large supply, very small borrowing. USDC carries most of the pool debt. Actual utilization is about 0.095% for XLM, 86.72% for USDC and 80.068% for EURC; the corresponding target utilizations are 40%, 80% and 80%, with maximum utilization caps of 70%, 90% and 90%. Direct reserve values and timestamps are preserved in `data/fixed_v21_direct_reserves_2026-12-19.csv`.
 
 ## 2. Oracle configuration verified from Soroban reads
 
@@ -96,7 +96,7 @@ Reflector sources:
 
 ## 4. Borrower concentration and static health-factor stress
 
-The indexer surfaced 24 USDC borrowers, 7 EURC borrowers and 5 XLM borrowers, representing **27 unique accounts**. All 27 were then queried directly with Soroban `get_positions` at ledger **66,076,357**. Their bToken/dToken balances were converted using each reserve's live b_rate/d_rate. Health factors use Blend V2's exact implementation: collateral is multiplied by `c_factor`, while liabilities are divided by `l_factor`.
+The indexer surfaced 24 USDC borrowers, 7 EURC borrowers and 5 XLM borrowers, representing **27 unique accounts**. All 27 were then queried directly with Soroban `get_positions` at ledger **66,076,357**; their CEX price inputs were timestamped 09:35 UTC. Their bToken/dToken balances were converted using each reserve's live b_rate/d_rate. Health factors use Blend V2's exact implementation: collateral is multiplied by `c_factor`, while liabilities are divided by `l_factor`.
 
 The lowest current HF in the 27-account sample is **1.0196** for `GARTBJ...`, but that account has only USDC collateral and USDC debt; an XLM price move does not change its HF. The most XLM-sensitive positions are:
 
