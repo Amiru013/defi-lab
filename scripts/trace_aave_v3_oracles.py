@@ -8,12 +8,12 @@ import requests
 from Crypto.Hash import keccak
 
 RPCS={
-  1:["https://ethereum-rpc.publicnode.com","https://eth.llamarpc.com"],
-  42161:["https://arbitrum-one-rpc.publicnode.com","https://arb1.arbitrum.io/rpc"],
-  8453:["https://base-rpc.publicnode.com","https://mainnet.base.org"],
-  10:["https://optimism-rpc.publicnode.com","https://mainnet.optimism.io"],
-  56:["https://bsc-rpc.publicnode.com","https://bsc-dataseed.binance.org"],
-  137:["https://polygon-bor-rpc.publicnode.com","https://polygon-rpc.com"],
+  1:["https://ethereum-rpc.publicnode.com","https://eth.llamarpc.com","https://eth.drpc.org","https://1rpc.io/eth","https://eth-mainnet.public.blastapi.io"],
+  42161:["https://arbitrum-one-rpc.publicnode.com","https://arb1.arbitrum.io/rpc","https://arbitrum.drpc.org","https://1rpc.io/arb"],
+  8453:["https://base-rpc.publicnode.com","https://mainnet.base.org","https://base.drpc.org","https://1rpc.io/base"],
+  10:["https://optimism-rpc.publicnode.com","https://mainnet.optimism.io","https://optimism.drpc.org","https://1rpc.io/op"],
+  56:["https://bsc-rpc.publicnode.com","https://bsc-dataseed.binance.org","https://bsc.drpc.org"],
+  137:["https://polygon-bor-rpc.publicnode.com","https://polygon-rpc.com","https://polygon.drpc.org","https://1rpc.io/matic"],
 }
 HEADERS={"User-Agent":"defi-lab-readonly-research/1.0","Content-Type":"application/json"}
 ZERO="0x"+"0"*40
@@ -24,6 +24,7 @@ def selector(sig):
 def word_addr(a): return a.lower().replace("0x","").rjust(64,"0")
 def call_data(sig,args=""): return selector(sig)+args
 def decode_word(h,i=0): return int(h[2+i*64:2+(i+1)*64],16)
+def signed(v): return v-2**256 if v>=2**255 else v
 def decode_addr(h,i=0): return "0x"+h[2+i*64+24:2+(i+1)*64].lower()
 def decode_string(h):
     if not h or h=="0x": return None
