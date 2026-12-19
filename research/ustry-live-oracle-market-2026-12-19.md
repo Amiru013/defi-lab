@@ -147,7 +147,7 @@ The upstream Blend v2.0.0 aggregator also returns the latest accepted price rath
 
 ### Etherfuse USTRY adapter `CAVRP...`
 
-The live Soroban simulation successfully read its storage, despite the earlier Stellar Index WASM metadata snapshot marking its TTL as archived. Treat that TTL label as stale/inconsistent until a fresh direct check confirms it.
+The Soroban simulation returned the stored configuration, but the latest Stellar Index snapshot (ledger watermark 66,074,685) still marks the contract instance archived since ledger 64,970,335. Treat the returned values as last-known archived storage, not proof that the adapter is callable in a normal transaction. A restore transaction would be required before operational use; this research did not attempt one.
 
 - Two configured sources: `CBWUSO...` at index 0 and `CAFJZQ...` at index 1; both cached at 300 seconds and 14 decimals.
 - Base asset: USD; output decimals: 14.
@@ -190,7 +190,7 @@ Key WASM hashes:
 | Reflector DEX feed | `CALI2...` | `25fc3060...1a81439` | live | 5 |
 | Incident YieldBlox adapter | `CD74...` | `8cf43882...501cf76` | live | 1 |
 | V2.1 Fixed adapter | `CCVTV...` | `41df0489...42680bfd` | live | 1 |
-| Etherfuse adapter | `CAVRP...` | `65300c00...966ff2` | archived (conflicts with successful simulation) | 1 |
+| Etherfuse adapter | `CAVRP...` | `65300c00...966ff2` | archived (simulation read does not establish live callability) | 1 |
 | Orbit adapter | `CAD2...` | `a71a844e...7ae48cab` | live | 2 |
 
 ## 7. Blend-wide aggregate snapshot
