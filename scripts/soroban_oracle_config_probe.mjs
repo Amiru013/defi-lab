@@ -504,7 +504,7 @@ async function main() {
     if (
       target.role !== "YieldBlox_new_pool" &&
       target.role !== "YieldBlox_new_pool_oracle" &&
-      (target.role.includes("adapter") || target.role.includes("feed") || target.role.includes("oracle") || target.role.includes("source"))
+      (target.role.includes("adapter") || target.role.includes("feed") || target.role.includes("oracle") || target.role.includes("source") || target.role.toLowerCase().includes("backstop") || target.role.toLowerCase().includes("factory"))
     ) {
       contractResult.contract_instance = await readContractInstance(contractId, reachableUrls, false);
     }
