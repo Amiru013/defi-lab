@@ -96,12 +96,12 @@ Only three observed pools contained a USTRY reserve:
 | Pool | Status | TVL | Borrowed | USTRY collateral factor | Oracle TTL |
 |---|---|---:|---:|---:|---|
 | YieldBlox incident pool `CCCC...` | `on_ice` | $117,678.67 | $35,170.00 | 0 | live |
-| Etherfuse `CDMAV...` | `admin_frozen` | $13,023.15 | $1,228.83 | 0.9 | archived |
+| Etherfuse `CDMAV...` | `admin_frozen` | $13,023.15 | $1,228.83 | 0.9 | CAVRP directly readable; earlier API label archived |
 | Orbit `CAE7...` | `admin_frozen` | $65.55 | $0 | 0.9 | live; reserve archived |
 
 The incident pool's current USTRY reserve has collateral factor 0 and liability factor 0.9 (7 config decimals). That means USTRY is not currently eligible as collateral in that pool, although the pool remains on_ice and still has outstanding debt.
 
-Etherfuse's frozen pool still has an enabled USTRY reserve with collateral and liability factors of 0.9, but its configured oracle contract `CAVRP...` is archived. This is a potential liveness/liquidation problem for existing positions, not proof of a manipulable active market. Orbit's USTRY reserve is itself archived and the pool is admin_frozen with negligible value.
+Etherfuse's `CDMAV...` pool is `admin_frozen`, but existing positions remain. Its USTRY reserve has collateral and liability factors of 0.9. Direct Soroban `getLedgerEntries` at ledger 66,075,168 returned the `CAVRP...` adapter instance, contradicting the earlier Stellar Index archived label. The adapter routes USTRY to Etherfuse source `CBWUSO...`, with MaxAge=600 seconds and USTRY max_dev=5%; XLM/USDC Other variants route to `CAFJZQ...`. This is not a DEX-derived USTRY collateral path. Orbit's USTRY reserve is itself archived and the pool is admin_frozen with negligible value.
 
 The newer YieldBlox pool `CBP7...` does not contain USTRY; its observed reserves are USDC, EURC, XLM, and AQUA. Its latest snapshot shows about $668.38 TVL and $58.76 borrowed. No `admin_active` USTRY-collateral pool was found in the 21 observed records. Because the pool inventory is incomplete, this is not a global absence claim.
 
@@ -149,16 +149,16 @@ The upstream Blend v2.0.0 aggregator also returns the latest accepted price rath
 
 ### Etherfuse USTRY adapter `CAVRP...`
 
-The Soroban simulation returned the stored configuration, but the latest Stellar Index snapshot (ledger watermark 66,074,685) still marks the contract instance archived since ledger 64,970,335. Treat the returned values as last-known archived storage, not proof that the adapter is callable in a normal transaction. A restore transaction would be required before operational use; this research did not attempt one.
+The latest direct Soroban read at ledger 66,075,168 returned the CAVRP contract instance and its stored configuration. This conflicts with an earlier Stellar Index snapshot (watermark 66,074,685) that labelled it archived since ledger 64,970,335. The newer direct read is evidence that the instance is currently present; no restore transaction was attempted. The adapter WASM source metadata is still missing, so its internal combination semantics remain unverified.
 
-- The last-known archived storage lists two sources: `CBWUSO...` (Etherfuse Oracle) at index 0 and `CAFJZQ...` (Reflector external CEX/DEX) at index 1; both cached at 300 seconds and 14 decimals.
+- The live instance storage lists two sources: `CBWUSO...` (Etherfuse Oracle) at index 0 and `CAFJZQ...` (Reflector external feed) at index 1; both cached at 300 seconds and 14 decimals. USTRY is explicitly routed to index 0; XLM and USDC Other variants route to index 1.
 - Base asset: USD; output decimals: 14.
-- Last-known `max_age = 600` seconds.
+- `MaxAge = 600` seconds.
 - USTRY used source index 0 with `max_dev = 5`.
 - XLM used source index 1 with `max_dev = 10`.
 - USDC used source index 1 with `max_dev = 5`.
 
-The exact implementation semantics of this distinct WASM hash have not yet been source-matched. The contract-verification registry reports that build verification failed because its WASM metadata lacks `source_repo` and `source_rev`; do not assume its `max_dev` check is identical to the YieldBlox fork merely because the storage field has the same name. Registry record: https://github.com/stellar-experimental/contract-verifications/blob/main/verifications-failed/65300c006c7b0151043be891f1f99872a25b20529d929db38fdfed96af966ff2.json
+The exact implementation semantics of this distinct WASM hash have not yet been source-matched. The contract-verification registry reports that build verification failed because its WASM metadata lacks `source_repo` and `source_rev`; do not assume its `max_dev` check is identical to the YieldBlox fork merely because the storage field has the same name. The adapter is directly readable now; it should not be labelled archived based only on the older index snapshot. Registry record: https://github.com/stellar-experimental/contract-verifications/blob/main/verifications-failed/65300c006c7b0151043be891f1f99872a25b20529d929db38fdfed96af966ff2.json
 
 ### Newer YieldBlox oracle `CBWL56...`
 
@@ -183,7 +183,7 @@ This is a dual-source circuit-breaker-style architecture, but the exact breaker 
 - Base asset: USDC SAC.
 - Decimals: 14.
 - Resolution: 300 seconds.
-- Last feed timestamp read from contract: 2026-12-19 07:05:00 UTC.
+- Last feed timestamp read from contract: 2026-12-19 07:55:00 UTC.
 - History retention: 86,400 seconds (24 hours).
 - Contract version: 7.
 
@@ -197,18 +197,18 @@ The read-only `lastprice` calls returned the following values:
 |---|---|---:|---|---|
 | Reflector DEX `CALI2...` | USTRY / USDC | 1.08170996980898 | 07:30 | Live source feed |
 | YieldBlox incident adapter `CD74...` | USTRY / USDC | 1.0817099 | 07:30 | Matches CALI2, rounded to 7 decimals |
-| Etherfuse source `CBWUSO...` | USTRY / USD | 1.08406198332558 | 07:30 | Live source feed; not the archived adapter |
-| Etherfuse adapter `CAVRP...` | USTRY / USD | 1.08406198332558 | 07:30 | Read from archived adapter state; not proof of callability |
+| Etherfuse source `CBWUSO...` | USTRY / USD | 1.08406424281411 | 08:00 | Live source feed; FX oracle CBKGPW |
+| Etherfuse adapter `CAVRP...` | USTRY / USD | 1.08406387166584 | 07:55 | Direct instance read; USTRY routes to CBWUSO |
 | Blend V2.1 Fixed adapter `CCVTV...` | XLM / USD | 0.1212014 | 07:30 | Live adapter |
 | Blend V2.1 Fixed adapter `CCVTV...` | USDC / USD | 1.0006180 | 07:30 | Live adapter |
 | Blend V2.1 Fixed adapter `CCVTV...` | EURC / USD | 1.0675285 | 07:30 | Live adapter |
-| Orbit adapter `CAD2...` | USTRY | 1.08170996980898 | 07:30 | Live adapter, but its USTRY reserve is archived |
-| ReflectorFusion adapter `CCG7...` | USTRY / USDC | 1.08170996980898 | 07:30 | Archived adapter; treat as last-known read only |
-| New YieldBlox oracle `CBWL56...` | USTRY / USDC | 1.08170996980898 | 07:30 | Live custom oracle; this pool has no USTRY reserve |
+| Orbit adapter `CAD2...` | USTRY | 1.08171341183701 | 07:55 | Live adapter; pool admin_frozen and USTRY reserve archived |
+| ReflectorFusion adapter `CCG7...` | USTRY / USDC | 1.08171341183701 | 07:55 | Archived adapter; treat as last-known read only |
+| New YieldBlox oracle `CBWL56...` | USTRY / USDC | 1.08171341183701 | 07:55 | Live custom oracle; this pool has no USTRY reserve |
 
 The five latest on-chain Reflector DEX USTRY records around the latest snapshot were updated at five-minute intervals. The newest direct value at 07:55 was 1.08171341183701; the adjacent records are nearly identical and remain far below the incident adapter's 10% deviation threshold. This confirms a calm current feed, not a robust manipulation defense. This confirms that the current feed is calm; it does not validate the threshold as a manipulation defense.
 
-At the 07:54:04 market snapshot, the USTRY/USDC mid-quote was about 1.084055. CALI2 at 07:55 returned 1.08171341 USDC, about 0.216% below that mid. The Etherfuse source CBWUSO at 08:00 returned 1.08406424 USD, closely aligned with the USTRY/USDC mid. The USTRY/XLM LP spot, converted with the 07:55 CALI2 XLM price, implied 1.08260887 USDC, about 0.083% above the CALI2 USTRY feed. The Etherfuse pool adapter `CAVRP...` itself is archived, so its simulated result is not an operational pool price.
+At the 07:54:04 market snapshot, the USTRY/USDC mid-quote was about 1.084055. CALI2 at 07:55 returned 1.08171341 USDC, about 0.216% below that mid. The Etherfuse source CBWUSO at 08:00 returned 1.08406424 USD, closely aligned with the USTRY/USDC mid. The USTRY/XLM LP spot, converted with the 07:55 CALI2 XLM price, implied 1.08260887 USDC, about 0.083% above the CALI2 USTRY feed. The Etherfuse pool adapter `CAVRP...` is directly readable at the newer ledger snapshot; the earlier API archived label is stale or inconsistent.
 
 The Reflector Indexer's `/v1/oracle/latest` response still showed the 07:00 observation while the contract's own `last_timestamp` was 07:30. In this snapshot the indexer lagged the contract by 30 minutes despite its `stale=false` flag. Use direct contract reads for the freshest observation and treat the indexer's quality flag as relative to its indexed data, not proof it is the newest on-chain round.
 
@@ -245,7 +245,7 @@ The API excluded 27 rows from its aggregate: 15 withheld, 9 unsupported Blend V1
 1. **Confirmed:** a residual USTRY/USDC offer from a BlockSec-listed attacker remains open and its historical fill matches BlockSec Tx 2.
 2. **Confirmed:** the current USTRY/USDC book is highly concentrated in one market maker, despite apparently deep quoted liquidity.
 3. **Confirmed:** the affected YieldBlox pool is on_ice and its current USTRY collateral factor is zero.
-4. **Confirmed:** two other USTRY collateral-enabled reserves are in admin_frozen pools; one uses an archived oracle instance.
+4. **Confirmed:** two other USTRY collateral-enabled reserves are in admin_frozen pools; CAVRP is directly readable and the Orbit reserve is archived.
 5. **Not confirmed:** a currently active USTRY-collateral lending pool or a profitable present-day oracle manipulation.
 6. **Confirmed:** the affected YieldBlox adapter is a single-source Reflector DEX wrapper with a 10% two-latest-record deviation check, not a TWAP. Direct `lastprice` reads now cross-check the adapter and feed. The separate newer YieldBlox circuit-breaker oracle still needs a `price(asset,timestamp)` and storage-key check.
 
@@ -285,7 +285,7 @@ Pool hash and instance details: `data/yieldblox_new_pool_wasm_2026-12-19.csv`. T
 The adapter instance storage was decoded directly; do not treat all wrappers as having the same freshness or deviation settings:
 
 - **Incident adapter CD74...**: upstream CALI2...; MaxAge=900 seconds; base USDC SAC; decimals=7; USTRY per-asset max_dev=10 (10%), while XLM and AQUA are configured with max_dev=0. The adapter exposes a single oracle source, CALI2.
-- **Etherfuse adapter CAVRP...**: upstream sources CBWUSO... (Etherfuse) and CAFJZQ... (Reflector external feed); MaxAge=600 seconds; base USD; decimals=14; USTRY max_dev=5 (5%), XLM=10, USDC=5. This is the adapter used by the CDMAV pool's active USTRY reserve.
+- **Etherfuse adapter CAVRP...**: upstream sources CBWUSO... (Etherfuse) and CAFJZQ... (Reflector external feed); MaxAge=600 seconds; base USD; decimals=14; USTRY max_dev=5 (5%), XLM=10, USDC=5. This is the adapter used by the CDMAV pool's existing USTRY reserve; the pool itself is admin_frozen.
 - **Orbit adapter CAD2...**: instance storage points to StellarOracle=CALI2... and OtherOracle=CBKGPW.... No explicit MaxAge or per-asset max_dev field was found in the decoded instance storage; these settings remain unknown.
 - **Blend V2.1 fixed adapter CCVTV...**: upstream CAFJZQ...; MaxAge=900 seconds; base USD; decimals=7; XLM max_dev=60 and USDC/EURC max_dev=20.
 - **New YieldBlox custom oracle CBWL...**: DEFOrcl=CALI2... and USDCOrcl=CAFJZQ..., base USDC SAC, decimals=14. No explicit MaxAge or per-asset max_dev fields were found in instance storage; do not assume the 900-second or 600-second settings from other adapters apply.
