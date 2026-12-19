@@ -133,12 +133,16 @@ def main():
                   ("eth_call",[{"to":source,"data":call_data("description()")},"latest"]),
                   ("eth_call",[{"to":source,"data":call_data("latestAnswer()")},"latest"]),
                   ("eth_call",[{"to":source,"data":call_data("latestRoundData()")},"latest"]),
+                  ("eth_call",[{"to":source,"data":call_data("maxPriceDeviation()")},"latest"]),
+                  ("eth_call",[{"to":source,"data":call_data("getLatestRoundId()")},"latest"]),
+                  ("eth_call",[{"to":source,"data":call_data("version()")},"latest"]),
                 ]
             fvals=rpc.batch(feed_calls) if feed_calls else []
             for j,source in enumerate(unique):
-                chunk=fvals[j*5:j*5+5]
+                chunk=fvals[j*8:j*8+8]
                 code=chunk[0].get("result"); dec=chunk[1].get("result"); desc=chunk[2].get("result")
                 la=chunk[3].get("result"); rd=chunk[4].get("result")
+                maxdev=chunk[5].get("result"); latest_id=chunk[6].get("result"); version=chunk[7].get("result")
                 latest_answer=None
                 if la and len(la)>=66:
                     latest_answer=decode_word(la)
@@ -149,6 +153,9 @@ def main():
                       "decimals":int(dec,16) if dec and len(dec)>=66 else None,
                       "description":decode_string(desc) if desc else None,
                       "latest_answer":latest_answer,"latest_answer_error":chunk[3].get("error"),
+                      "max_price_deviation_bps":int(maxdev,16) if maxdev and len(maxdev)>=66 else None,
+                      "llamaguard_latest_round_id":int(latest_id,16) if latest_id and len(latest_id)>=66 else None,
+                      "aggregator_version":int(version,16) if version and len(version)>=66 else None,
                       "round_id":None,"answer":None,"started_at":None,"updated_at":None,
                       "answered_in_round":None,"round_complete":None,"age_seconds":None,
                       "latest_round_data_error":chunk[4].get("error")}
@@ -162,9 +169,23 @@ def main():
                 feeds_by_source=feed
                 for asset in assets:
                     if feeds[asset]["source"]==source: feeds[asset]["feed"]=feeds_by_source
+            auth_calls=[]
             for asset in assets:
+                source=feeds[asset]["source"]
+                if source!=ZERO:
+                    auth_calls.append(("eth_call",[{"to":source,"data":call_data("isAuthorizedMarket(address)",word_addr(asset))},"latest"]))
+                else:
+                    auth_calls.append(None)
+            auth_values=[None]*len(auth_calls)
+            auth_indices=[i for i,call in enumerate(auth_calls) if call is not None]
+            if auth_indices:
+                auth_results=rpc.batch([auth_calls[i] for i in auth_indices])
+                for i,result in zip(auth_indices,auth_results): auth_values[i]=result
+            for asset_i,asset in enumerate(assets):
                 x=reserves_by_market[(cid,pool)][asset]; f=feeds[asset]; feed=f.get("feed") or {}
                 source=f["source"]; price=f["price"]
+                auth=auth_values[asset_i]
+                is_authorized_asset=(bool(int(auth["result"],16)) if auth and auth.get("result") and len(auth["result"])>=66 else None)
                 fallback_price=None; fallback_error=None
                 if source==ZERO or price is None or price<=0:
                     try:
@@ -181,6 +202,9 @@ def main():
                   "feed_description":feed.get("description"),"latest_answer":feed.get("latest_answer"),
                   "latest_answer_matches_oracle_price":(feed.get("latest_answer")==price) if feed.get("latest_answer") is not None and price is not None else None,
                   "latest_answer_error":feed.get("latest_answer_error"),"round_data_available":feed.get("round_id") is not None,
+                  "max_price_deviation_bps":feed.get("max_price_deviation_bps"),
+                  "llamaguard_latest_round_id":feed.get("llamaguard_latest_round_id"),
+                  "aggregator_version":feed.get("aggregator_version"),"is_authorized_asset_on_source":is_authorized_asset,
                   "round_id":feed.get("round_id"),
                   "answer":feed.get("answer"),"started_at":feed.get("started_at"),"updated_at":feed.get("updated_at"),
                   "answered_in_round":feed.get("answered_in_round"),"round_complete":feed.get("round_complete"),
@@ -233,7 +257,10 @@ def main():
       "failed_markets":sum(x.get("status")!="success" for x in market_rows),
       "reserve_oracle_rows":len(reserve_rows),"unique_sources":len({x["source"] for x in reserve_rows if x["source"]!=ZERO}),
       "unique_sources_with_latest_answer":len({x["source"] for x in reserve_rows if x["source"]!=ZERO and x.get("latest_answer") is not None}),
+      "unique_sources_with_max_price_deviation_getter":len({x["source"] for x in reserve_rows if x["source"]!=ZERO and x.get("max_price_deviation_bps") is not None}),
       "reserve_rows_with_latest_answer_matching_aave_oracle_price":sum(x.get("latest_answer_matches_oracle_price") is True for x in reserve_rows),
+      "reserve_rows_authorized_by_source_if_supported":sum(x.get("is_authorized_asset_on_source") is True for x in reserve_rows),
+      "reserve_rows_with_authorization_check_supported":sum(x.get("is_authorized_asset_on_source") is not None for x in reserve_rows),
       "reserve_rows_without_latest_round_data":sum(x.get("round_data_available") is False for x in reserve_rows),
       "fallback_oracles":sorted({x["fallback_oracle"] for x in market_rows if x.get("fallback_oracle") and x["fallback_oracle"]!=ZERO}),
       "chains":chains,"failures":failures,"rpc_failures":[f for x in market_rows for f in []],
