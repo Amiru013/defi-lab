@@ -37,10 +37,10 @@ python scripts/stellar_horizon_probe.py --asset-code USTRY --issuer GCRYUGD5NVAR
 The probe uses Stellar's public Horizon API and only performs GET requests. It inspects classic Stellar order-book/trade endpoints; it does not read Soroban contract storage or prove what an oracle consumer contract currently uses.
 ## Soroban oracle configuration probe
 
-The Soroban probe uses public RPC endpoints with fallbacks and sends unsigned contract-call envelopes only to `simulateTransaction`. It never signs, restores, or submits a transaction. It reads adapter storage such as `oracles`, `asset_configs`, and `max_age`, plus selected `lastprice` and price-history views. Install the SDK and run:
+The Soroban probe requires Node 22 and uses public RPC endpoints with fallbacks and sends unsigned contract-call envelopes only to `simulateTransaction`. It never signs, restores, or submits a transaction. It reads adapter storage such as `oracles`, `asset_configs`, and `max_age`, plus selected `lastprice` and price-history views. Install the SDK and run:
 
 ```bash
-npm install --no-save @stellar/stellar-sdk
+npm install --no-save @stellar/stellar-sdk@16.4.1
 node scripts/soroban_oracle_config_probe.mjs
 ```
 
