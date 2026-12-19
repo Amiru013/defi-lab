@@ -127,6 +127,7 @@ def main() -> int:
                 "seed_status": "api_discovered",
             })
             seeded[address]["directory_summary"] = row
+            seeded[address]["activity_indexed"] = True
 
     output_rows = []
     reserve_rows = []
@@ -160,6 +161,7 @@ def main() -> int:
             "blend_version": meta.get("blend_version", "unknown"),
             "discovery_source": meta.get("discovery_source", "unknown"),
             "seed_status": meta.get("seed_status", "unknown"),
+            "activity_indexed": bool(meta.get("activity_indexed", False)),
             "pool_name": pool_config.get("name") or directory_summary.get("name", ""),
             "oracle_address": pool_config.get("oracle", ""),
             "pool_status": pool_config.get("status_label", ""),
@@ -284,7 +286,7 @@ def main() -> int:
     oracles_csv_path = out_dir / "blend_oracles_snapshot.csv"
     json_path = out_dir / "blend_pool_snapshot.json"
     fields = list(output_rows[0].keys()) if output_rows else [
-        "pool_address", "blend_version", "discovery_source", "seed_status", "pool_name",
+        "pool_address", "blend_version", "discovery_source", "seed_status", "activity_indexed", "pool_name",
         "oracle_address", "pool_status", "pool_admin", "tvl_usd", "borrowed_usd",
         "utilization_pct", "tvl_lower_bound", "borrowed_lower_bound", "priced_reserve_count",
         "reserve_count", "omitted_reserves", "as_of_ledger",
@@ -340,6 +342,7 @@ def main() -> int:
         "protocol_aggregates": calls["protocols"],
         "activity_directory": calls["pool_directory"],
         "known_and_discovered_pool_count": len(output_rows),
+        "activity_indexed_blend_pool_count": sum(1 for row in discovered if isinstance(row, dict) and row.get("protocol") == "blend"),
         "pools": per_pool,
         "assets": asset_details,
         "oracles": oracle_details,
