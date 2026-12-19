@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only Aave V3 oracle dependency tracer across supported EVM networks."""
 from __future__ import annotations
-import argparse, csv, json, sqlite3, sys, time
+import argparse, csv, hashlib, json, sqlite3, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
@@ -131,18 +131,27 @@ def main():
                   ("eth_getCode",[source,"latest"]),
                   ("eth_call",[{"to":source,"data":call_data("decimals()")},"latest"]),
                   ("eth_call",[{"to":source,"data":call_data("description()")},"latest"]),
+                  ("eth_call",[{"to":source,"data":call_data("latestAnswer()")},"latest"]),
                   ("eth_call",[{"to":source,"data":call_data("latestRoundData()")},"latest"]),
                 ]
             fvals=rpc.batch(feed_calls) if feed_calls else []
             for j,source in enumerate(unique):
-                chunk=fvals[j*4:j*4+4]
-                code=chunk[0].get("result"); dec=chunk[1].get("result"); desc=chunk[2].get("result"); rd=chunk[3].get("result")
-                feed={"source":source,"code_present":bool(code and code!="0x"),
+                chunk=fvals[j*5:j*5+5]
+                code=chunk[0].get("result"); dec=chunk[1].get("result"); desc=chunk[2].get("result")
+                la=chunk[3].get("result"); rd=chunk[4].get("result")
+                latest_answer=None
+                if la and len(la)>=66:
+                    latest_answer=decode_word(la)
+                    if latest_answer>=2**255: latest_answer-=2**256
+                code_bytes=bytes.fromhex(code[2:]) if code and code!="0x" else b""
+                feed={"source":source,"code_present":bool(code_bytes),"code_size_bytes":len(code_bytes),
+                      "code_sha256":hashlib.sha256(code_bytes).hexdigest() if code_bytes else None,
                       "decimals":int(dec,16) if dec and len(dec)>=66 else None,
                       "description":decode_string(desc) if desc else None,
+                      "latest_answer":latest_answer,"latest_answer_error":chunk[3].get("error"),
                       "round_id":None,"answer":None,"started_at":None,"updated_at":None,
                       "answered_in_round":None,"round_complete":None,"age_seconds":None,
-                      "latest_round_data_error":chunk[3].get("error")}
+                      "latest_round_data_error":chunk[4].get("error")}
                 if rd and len(rd)>=2+5*64:
                     words=[decode_word(rd,k) for k in range(5)]
                     rid,ans,st,up,air=words
@@ -167,8 +176,12 @@ def main():
                   "asset":asset,"symbol":x.get("symbol"),"oracle":oracle,"price_raw":price,
                   "base_currency":base_currency,"base_currency_unit":base_unit,"source":source,
                   "fallback_oracle":fallback,"fallback_price_raw":fallback_price,
-                  "feed_code_present":feed.get("code_present"),"feed_decimals":feed.get("decimals"),
-                  "feed_description":feed.get("description"),"round_id":feed.get("round_id"),
+                  "feed_code_present":feed.get("code_present"),"feed_code_size_bytes":feed.get("code_size_bytes"),
+                  "feed_code_sha256":feed.get("code_sha256"),"feed_decimals":feed.get("decimals"),
+                  "feed_description":feed.get("description"),"latest_answer":feed.get("latest_answer"),
+                  "latest_answer_matches_oracle_price":(feed.get("latest_answer")==price) if feed.get("latest_answer") is not None and price is not None else None,
+                  "latest_answer_error":feed.get("latest_answer_error"),"round_data_available":feed.get("round_id") is not None,
+                  "round_id":feed.get("round_id"),
                   "answer":feed.get("answer"),"started_at":feed.get("started_at"),"updated_at":feed.get("updated_at"),
                   "answered_in_round":feed.get("answered_in_round"),"round_complete":feed.get("round_complete"),
                   "feed_age_seconds":feed.get("age_seconds"),"feed_round_error":feed.get("latest_round_data_error"),
@@ -219,6 +232,9 @@ def main():
       "successful_markets":sum(x.get("status")=="success" for x in market_rows),
       "failed_markets":sum(x.get("status")!="success" for x in market_rows),
       "reserve_oracle_rows":len(reserve_rows),"unique_sources":len({x["source"] for x in reserve_rows if x["source"]!=ZERO}),
+      "unique_sources_with_latest_answer":len({x["source"] for x in reserve_rows if x["source"]!=ZERO and x.get("latest_answer") is not None}),
+      "reserve_rows_with_latest_answer_matching_aave_oracle_price":sum(x.get("latest_answer_matches_oracle_price") is True for x in reserve_rows),
+      "reserve_rows_without_latest_round_data":sum(x.get("round_data_available") is False for x in reserve_rows),
       "fallback_oracles":sorted({x["fallback_oracle"] for x in market_rows if x.get("fallback_oracle") and x["fallback_oracle"]!=ZERO}),
       "chains":chains,"failures":failures,"rpc_failures":[f for x in market_rows for f in []],
       "verification_note":"Pool ADDRESSES_PROVIDER, provider price oracle/sentinel, AaveOracle source/fallback, asset price and Chainlink-compatible latestRoundData were read-only queried at latest. A source may be custom/non-Chainlink; missing latestRoundData is not proof of no price source.",
