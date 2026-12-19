@@ -326,6 +326,37 @@ def main():
         api_twap_ids=[int(x["priceId"]) for x in (api_oracle.get("twapChain") or []) if x.get("priceId") is not None]
         onchain_price_ids=[x for x in cfg["price_chain"] if x!=65535]
         onchain_twap_ids=[x for x in cfg["twap_chain"] if x!=65535]
+        price_root=next((json.loads(t["tree_json"]) for t in tree_rows
+          if t["reserve"]==reserve and t["chain_kind"]=="price"),None)
+        twap_root=next((json.loads(t["tree_json"]) for t in tree_rows
+          if t["reserve"]==reserve and t["chain_kind"]=="twap"),None)
+        live_price=Decimal(str(price_root.get("price_decimal"))) if price_root and price_root.get("price_decimal") else None
+        live_twap=Decimal(str(twap_root.get("price_decimal"))) if twap_root and twap_root.get("price_decimal") else None
+        live_price_age=price_root.get("age_seconds") if price_root else None
+        live_twap_age=twap_root.get("age_seconds") if twap_root else None
+        live_div_bps=(abs(live_price-live_twap)/live_price*Decimal(10000)) if live_price and live_twap else None
+        exp=cfg["heuristic_exp"]
+        lower=Decimal(cfg["heuristic_lower"])/(Decimal(10)**exp) if cfg["heuristic_lower"] else Decimal(0)
+        upper=Decimal(cfg["heuristic_upper"])/(Decimal(10)**exp) if cfg["heuristic_upper"] else Decimal(0)
+        live_loaded=bool(live_price is not None and live_price>0)
+        live_price_age_pass=bool(live_loaded and live_price_age is not None and live_price_age<=cfg["max_age_price_seconds"])
+        live_twap_age_pass=bool(live_twap is not None and live_twap_age is not None and live_twap_age<=cfg["max_age_twap_seconds"])
+        live_twap_pass=bool(live_price is not None and live_twap is not None and live_div_bps is not None and live_div_bps<cfg["max_twap_divergence_bps"])
+        live_heuristic_pass=bool(live_price is not None and (not lower or live_price>=lower) and (not upper or live_price<=upper))
+        live_usage_allowed=cfg["block_price_usage"]==0
+        live_borrow_pass=all([live_loaded,live_price_age_pass,live_twap_pass,live_twap_age_pass,live_heuristic_pass,live_usage_allowed])
+        live_liquidation_pass=all([live_loaded,live_price_age_pass,live_usage_allowed])
+        live_checks={"live_price":str(live_price) if live_price is not None else None,
+          "live_twap":str(live_twap) if live_twap is not None else None,
+          "live_price_age_seconds":live_price_age,"live_twap_age_seconds":live_twap_age,
+          "live_twap_divergence_bps":str(live_div_bps) if live_div_bps is not None else None,
+          "live_price_loaded":live_loaded,"live_price_age_pass":live_price_age_pass,
+          "live_twap_age_pass":live_twap_age_pass,"live_twap_check_pass":live_twap_pass,
+          "live_heuristic_pass":live_heuristic_pass,"live_price_usage_allowed":live_usage_allowed,
+          "live_refresh_would_pass_borrow":live_borrow_pass,
+          "live_refresh_would_pass_liquidation":live_liquidation_pass,
+          "cached_vs_live_status_mismatch":bool((live_borrow_pass and not cfg["borrow_checks_pass"]) or
+            (live_liquidation_pass and not cfg["liquidation_checks_pass"]))}
         reserve_rows.append({"reserve":reserve,"market":cfg["market"],"price_feed":feed,"oracle_mappings":mapping_key,
           "reserve_owner_match":cfg["reserve_owner_match"],"scope_prices_owner_match":pa["owner_match"],
           "scope_prices_owner":pa["owner"],"scope_prices_slot":pa["slot"],
@@ -339,6 +370,9 @@ def main():
           "api_twap_chain_matches_onchain":api_twap_ids==onchain_twap_ids,
           "max_age_price_seconds":cfg["max_age_price_seconds"],"max_age_twap_seconds":cfg["max_age_twap_seconds"],
           "max_twap_divergence_bps":cfg["max_twap_divergence_bps"],
+          "reserve_last_update_slot":cfg["reserve_last_update_slot"],
+          "reserve_last_update_timestamp":cfg["reserve_last_update_timestamp"],
+          "reserve_version":cfg["reserve_version"],
           "reserve_last_update_stale":cfg["reserve_last_update_stale"],"price_status":cfg["price_status"],
           "price_loaded":cfg["price_loaded"],"price_age_checked":cfg["price_age_checked"],
           "twap_checked":cfg["twap_checked"],"twap_age_checked":cfg["twap_age_checked"],
@@ -347,7 +381,7 @@ def main():
           "heuristic_lower":cfg["heuristic_lower"],"heuristic_upper":cfg["heuristic_upper"],
           "heuristic_exp":cfg["heuristic_exp"],"block_price_usage":cfg["block_price_usage"],
           "api_oracle_status":api.get("oracleStatus"),"api_token_mint":api.get("token"),
-          "retrieved_at":now()})
+          **live_checks,"retrieved_at":now()})
     def write_csv(name,rows):
         if not rows:return
         with (out/name).open("w",newline="",encoding="utf-8") as f:
@@ -371,6 +405,13 @@ def main():
       reserve TEXT PRIMARY KEY,reserve_slot INTEGER,price_feed TEXT,scope_prices_owner TEXT,
       scope_prices_slot INTEGER,oracle_mappings TEXT,scope_mappings_owner TEXT,
       scope_mappings_slot INTEGER,owner_matches INTEGER,retrieved_at TEXT);
+    CREATE TABLE IF NOT EXISTS kamino_scope_live_refresh_checks(
+      reserve TEXT PRIMARY KEY,market TEXT,last_update_slot INTEGER,last_update_timestamp INTEGER,
+      cached_price_status INTEGER,live_price TEXT,live_twap TEXT,live_price_age_seconds INTEGER,
+      live_twap_age_seconds INTEGER,live_twap_divergence_bps TEXT,live_price_age_pass INTEGER,
+      live_twap_age_pass INTEGER,live_twap_check_pass INTEGER,live_heuristic_pass INTEGER,
+      live_price_usage_allowed INTEGER,live_refresh_would_pass_borrow INTEGER,
+      live_refresh_would_pass_liquidation INTEGER,cached_vs_live_status_mismatch INTEGER,retrieved_at TEXT);
     CREATE TABLE IF NOT EXISTS kamino_scope_reserve_status(
       reserve TEXT PRIMARY KEY,market TEXT,reserve_last_update_stale INTEGER,price_status INTEGER,
       price_loaded INTEGER,price_age_checked INTEGER,twap_checked INTEGER,twap_age_checked INTEGER,
@@ -405,6 +446,25 @@ def main():
           (x["reserve"],x.get("reserve_slot"),x["price_feed"],x.get("scope_prices_owner"),x.get("scope_prices_slot"),
            x["oracle_mappings"],x.get("scope_mappings_owner"),x.get("scope_mappings_slot"),
            int(bool(x.get("reserve_owner_match") and x.get("scope_prices_owner_match") and x.get("scope_mappings_owner_match"))),now()))
+    for x in reserve_rows:
+        con.execute("""INSERT INTO kamino_scope_live_refresh_checks VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+          ON CONFLICT(reserve) DO UPDATE SET market=excluded.market,last_update_slot=excluded.last_update_slot,
+          last_update_timestamp=excluded.last_update_timestamp,cached_price_status=excluded.cached_price_status,
+          live_price=excluded.live_price,live_twap=excluded.live_twap,live_price_age_seconds=excluded.live_price_age_seconds,
+          live_twap_age_seconds=excluded.live_twap_age_seconds,live_twap_divergence_bps=excluded.live_twap_divergence_bps,
+          live_price_age_pass=excluded.live_price_age_pass,live_twap_age_pass=excluded.live_twap_age_pass,
+          live_twap_check_pass=excluded.live_twap_check_pass,live_heuristic_pass=excluded.live_heuristic_pass,
+          live_price_usage_allowed=excluded.live_price_usage_allowed,
+          live_refresh_would_pass_borrow=excluded.live_refresh_would_pass_borrow,
+          live_refresh_would_pass_liquidation=excluded.live_refresh_would_pass_liquidation,
+          cached_vs_live_status_mismatch=excluded.cached_vs_live_status_mismatch,retrieved_at=excluded.retrieved_at""",
+          (x["reserve"],x["market"],x.get("reserve_last_update_slot"),x.get("reserve_last_update_timestamp"),
+           x["price_status"],x.get("live_price"),x.get("live_twap"),x.get("live_price_age_seconds"),
+           x.get("live_twap_age_seconds"),x.get("live_twap_divergence_bps"),
+           int(bool(x.get("live_price_age_pass"))),int(bool(x.get("live_twap_age_pass"))),
+           int(bool(x.get("live_twap_check_pass"))),int(bool(x.get("live_heuristic_pass"))),
+           int(bool(x.get("live_price_usage_allowed"))),int(bool(x.get("live_refresh_would_pass_borrow"))),
+           int(bool(x.get("live_refresh_would_pass_liquidation")),int(bool(x.get("cached_vs_live_status_mismatch"))),now()))
     for x in status_rows:
         con.execute("""INSERT INTO kamino_scope_reserve_status VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
           ON CONFLICT(reserve) DO UPDATE SET market=excluded.market,reserve_last_update_stale=excluded.reserve_last_update_stale,
@@ -431,12 +491,16 @@ def main():
     con.commit(); con.close()
     # Compact market-specific evidence for the stablecoin collateral case in SOL/BTC.
     solbtc="7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF"
-    stable_mints={"USDC":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","USDT":"Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"}
+    stable_mints={"USDC":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "USDT":"Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "PYUSD":"2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+      "USDG":"2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+      "USDS":"USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA"}
     stable_rows=[]
     for x in reserve_rows:
         if x["market"]==solbtc and x["api_token_mint"] in stable_mints.values():
             trees=[t for t in tree_rows if t["reserve"]==x["reserve"]]
-            stable_rows.append({"token":"USDC" if x["api_token_mint"]==stable_mints["USDC"] else "USDT",
+            stable_rows.append({"token":next(k for k,v in stable_mints.items() if v==x["api_token_mint"]),
               "reserve":x["reserve"],"config":x,"max_ltv":stats.get(x["reserve"],{}).get("maxLTV"),
               "price_status":x["price_status"],"borrow_checks_pass":x["borrow_checks_pass"],
               "liquidation_checks_pass":x["liquidation_checks_pass"],"block_price_usage":x["block_price_usage"],
@@ -445,6 +509,10 @@ def main():
               "borrow_usd":stats.get(x["reserve"],{}).get("totalBorrowUsd"),
               "cap_aware_liquidity_usd":stats.get(x["reserve"],{}).get("actualAvailableLiquidityUsd"),
               "oracle_status":stats.get(x["reserve"],{}).get("oracleStatus"),
+              "live_refresh_checks":{k:x.get(k) for k in ["reserve_last_update_slot","reserve_last_update_timestamp",
+                "live_price","live_twap","live_price_age_seconds","live_twap_age_seconds","live_twap_divergence_bps",
+                "live_price_age_pass","live_twap_age_pass","live_twap_check_pass","live_heuristic_pass",
+                "live_refresh_would_pass_borrow","live_refresh_would_pass_liquidation","cached_vs_live_status_mismatch"]},
               "trees":[json.loads(t["tree_json"]) for t in trees]})
     completed=now()
     report={"started_at":started,"completed_at":completed,"reserves_with_scope_config":len(reserve_cfg),
@@ -456,6 +524,9 @@ def main():
       "reserve_age_check_failures":sum(x["reserve_age_check_pass"] is False for x in entry_rows),
       "borrow_checks_pass_reserves":sum(x["borrow_checks_pass"] for x in reserve_rows),
       "liquidation_checks_pass_reserves":sum(x["liquidation_checks_pass"] for x in reserve_rows),
+      "live_refresh_would_pass_borrow_reserves":sum(x["live_refresh_would_pass_borrow"] for x in reserve_rows),
+      "live_refresh_would_pass_liquidation_reserves":sum(x["live_refresh_would_pass_liquidation"] for x in reserve_rows),
+      "cached_vs_live_status_mismatch_reserves":sum(x["cached_vs_live_status_mismatch"] for x in reserve_rows),
       "reserve_stale_count":sum(x["reserve_last_update_stale"]!=0 for x in reserve_rows),
       "price_usage_blocked_count":sum(not x["price_usage_allowed"] for x in reserve_rows),
       "capped_floored_entries":sum(x["oracle_type"]=="CappedFloored" for x in entry_rows),
