@@ -11,6 +11,7 @@ RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"]
 LOOPSCALE_PROGRAM="1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78"
 MARKET_INFO_CANDIDATES=["Go6kfCbT9f1R1MFSfbh9uYviWE4TAG9MFrTWot8s7rCB","6TBbDMm1uoVbxVrcs8bWnmoyuks4wzHNyQqX3GaEFcgB"]
 BEAM_PRICE_CANDIDATES=["E22Z2nKBdA3RpJhM8G2mB35zFA95Qdbs3WGbMNxFhmuH"]
+LOAN_CANDIDATES=["5ZoEAKVyabv2YWuc4qB11x1BiHWuLDpordDaTMA9sQFV","Hp2jDpve9xSM6T65WPHUaTadLsVQn9EPZvkvEuPesCpV"]
 TOKEN_PROGRAMS={"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA":"spl-token",
  "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb":"token-2022"}
 ORACLE_PROGRAMS={"rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ":"pyth-receiver","FsJ3A3u2vn5cTVofAjvy6y5kwABJAqYWpe4975bi2epH":"pyth-legacy","SW1TCH7qEPTdLsDHRgPuMQjbQxKdH2aBStViMFnt64f":"switchboard-v2","SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY":"sanctum-single-validator","SPMBzsVUuoHA4Jm6KunbsotaahvVikZs1JyTW6iJvbn":"sanctum","SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy":"spl-stake-pool","24Uqj9JCLxUeoC3hGfh5W3s9FM9uCHDS2SG3LYwBpyTi":"meteora-vault","whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc":"orca-whirlpool",
@@ -174,9 +175,13 @@ def main():
    "quote_account_owner_type":qq.get("owner_type")})
  loan_accounts={};loan_scan_failures=[]
  try:
-  found_loans=rpc.call("getProgramAccounts",[LOOPSCALE_PROGRAM,{"encoding":"base64","commitment":"finalized","filters":[{"dataSize":1634},{"memcmp":{"offset":0,"bytes":"4URf4twWraU"}}]}])
+  found_loans=rpc.call("getProgramAccounts",[LOOPSCALE_PROGRAM,{"encoding":"base64","commitment":"finalized","filters":[{"memcmp":{"offset":0,"bytes":"4URf4twWraU"}}]}])
   for item in found_loans:loan_accounts[item["pubkey"]]=item["account"]
  except Exception as e:loan_scan_failures.append({"source":"getProgramAccounts_loans","error":str(e)})
+ for address in LOAN_CANDIDATES:
+  if address not in loan_accounts:
+   try:loan_accounts[address]=rpc.call("getAccountInfo",[address,{"encoding":"base64","commitment":"finalized"}]).get("value")
+   except Exception as e:loan_scan_failures.append({"source":"getAccountInfo_loan_candidate","address":address,"error":str(e)})
  loan_rows=[];loan_ledger_rows=[];loan_collateral_rows=[];loan_exposure_rows=[]
  loan_mints=set()
  for loan_address,value in loan_accounts.items():
@@ -333,6 +338,7 @@ def main():
   "pyth_verification_levels":{level:sum(1 for x in pyth_updates if x.get("pyth_verification_level")==level) for level in sorted({x.get("pyth_verification_level") for x in pyth_updates})},
   "pyth_publish_age_seconds_max":max((x.get("pyth_publish_age_seconds") or 0 for x in pyth_updates),default=None),
   "loan_accounts_discovered":len(loan_accounts),"loan_accounts_decoded":len(loan_rows),
+  "loan_account_data_lengths":sorted({len(base64.b64decode(v["data"][0])) for v in loan_accounts.values() if v and v.get("data")}),
   "loan_ledgers_with_debt":sum(x["has_outstanding_debt"] for x in loan_ledger_rows),
   "loan_collateral_oracle_exposure_rows":len(loan_exposure_rows),
   "loan_exposure_rows_with_stale_pyth_if_max_age_seconds":sum(x.get("pyth_age_exceeds_max_age_if_seconds") is True for x in loan_exposure_rows),
