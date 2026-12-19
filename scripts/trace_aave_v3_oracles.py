@@ -48,6 +48,11 @@ class RPC:
                 self.failures.append({"rpc":url,"method":method,"error":last,"time":now()})
         raise RuntimeError(last or method)
     def batch(self,calls):
+        if len(calls)>50:
+            combined=[]
+            for start in range(0,len(calls),50):
+                combined.extend(self.batch(calls[start:start+50]))
+            return combined
         payload=[]
         for method,params in calls:
             self.n+=1; payload.append({"jsonrpc":"2.0","id":self.n,"method":method,"params":params})
