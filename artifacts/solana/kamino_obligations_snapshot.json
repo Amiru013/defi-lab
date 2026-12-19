@@ -1,0 +1,1880 @@
+{
+  "started_at": "2026-12-19T21:00:10.706671+00:00",
+  "completed_at": "2026-12-19T21:00:28.956289+00:00",
+  "market": "7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF",
+  "market_name": "SOL/BTC Market",
+  "rpc_endpoint": "https://api.mainnet-beta.solana.com",
+  "rpc_slot": 483543896,
+  "obligation_accounts_returned": 101646,
+  "decoded_obligations": 101646,
+  "active_debt_obligations": 48611,
+  "account_owner_mismatch": 0,
+  "decode_failures": 0,
+  "obligations_with_eligible_floor_collateral": 9120,
+  "reconciled_fresh_obligations_with_eligible_floor_collateral": 5515,
+  "fresh_active_debt_obligations": 33971,
+  "stale_active_debt_obligations": 14640,
+  "reconciled_fresh_active_debt_obligations": 16810,
+  "current_liquidatable_obligations_total": 5434,
+  "current_liquidatable_obligations_fresh": 0,
+  "current_liquidatable_obligations_reconciled_fresh": 0,
+  "debt_reconciliation_max_error_pct": "99.99999789355128665614407269",
+  "unhealthy_reconciliation_max_error_pct": "100",
+  "api_floor_collateral_exposure": [
+    {
+      "collateral_reserve": "5xXxt9uVHrcT5b1KveAT5ZWgk2f74aDjnLEDDEeAxgpN",
+      "token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "oracle_name": "Capped USDC/USD",
+      "estimated_active_debt_usd": "0",
+      "debt_rows": []
+    },
+    {
+      "collateral_reserve": "D6q6wuQSrifJKZYpR1M8R4YawnLDtDsMmWM1NbBmgJ59",
+      "token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "oracle_name": "Capped USDC/USD",
+      "estimated_active_debt_usd": "52244.19890808933753335275000",
+      "debt_rows": [
+        {
+          "debt_reserve": "2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN",
+          "debt_mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+          "current_total": "27499.460923",
+          "estimated_debt_usd": "27499.460923",
+          "elevation_group": 8
+        },
+        {
+          "debt_reserve": "H3t6qZ1JkguCNTi9uzVKqQ7dvt2cum4XiXWom6Gn5e5S",
+          "debt_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+          "current_total": "24762.213354",
+          "estimated_debt_usd": "24744.73798508933753335275000",
+          "elevation_group": 3
+        }
+      ]
+    },
+    {
+      "collateral_reserve": "BHUi32TrEsfN2U821G4FprKrR4hTeK4LCWtA3BFetuqA",
+      "token_mint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
+      "oracle_name": "Capped USDS/USD",
+      "estimated_active_debt_usd": "0",
+      "debt_rows": []
+    },
+    {
+      "collateral_reserve": "AWnKJ9dsiHcoDCThxE5E93ikDTAXkApoNwrKM2tp9KFJ",
+      "token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "oracle_name": "Capped USDC/USD",
+      "estimated_active_debt_usd": "0",
+      "debt_rows": []
+    },
+    {
+      "collateral_reserve": "2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN",
+      "token_mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+      "oracle_name": "Capped PYUSD/USD",
+      "estimated_active_debt_usd": "0",
+      "debt_rows": []
+    },
+    {
+      "collateral_reserve": "ESCkPWKHmgNE7Msf77n9yzqJd5kQVWWGy3o5Mgxhvavp",
+      "token_mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+      "oracle_name": "Capped USDG/USD",
+      "estimated_active_debt_usd": "190522.581461",
+      "debt_rows": [
+        {
+          "debt_reserve": "2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN",
+          "debt_mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+          "current_total": "190522.581461",
+          "estimated_debt_usd": "190522.581461",
+          "elevation_group": 8
+        }
+      ]
+    },
+    {
+      "collateral_reserve": "6pazpY4icuXZ5sb2jMWAqdG4TtbUoY1SJ45237Fjht9h",
+      "token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "oracle_name": "Capped USDC/USD",
+      "estimated_active_debt_usd": "0",
+      "debt_rows": []
+    },
+    {
+      "collateral_reserve": "H3t6qZ1JkguCNTi9uzVKqQ7dvt2cum4XiXWom6Gn5e5S",
+      "token_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "oracle_name": "Capped USDT/USD",
+      "estimated_active_debt_usd": "93706.10821705909939963821920",
+      "debt_rows": [
+        {
+          "debt_reserve": "D6q6wuQSrifJKZYpR1M8R4YawnLDtDsMmWM1NbBmgJ59",
+          "debt_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "current_total": "93713.283368",
+          "estimated_debt_usd": "93706.10821705909939963821920",
+          "elevation_group": 1
+        }
+      ]
+    }
+  ],
+  "scenario_summary": [
+    {
+      "scenario": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo_0.70",
+      "affected_positions": 1293,
+      "valid_positions": 154,
+      "invalid_positions": 1139,
+      "missed_liquidation_positions": 25,
+      "gross_unhealthy_deficit_usd": "17170.306824189626519800800",
+      "max_economic_deficit_usd": "8812.825303178999874516970",
+      "top_missed_positions": [
+        {
+          "obligation": "7nTADLNmB98LGuopvEyeAd3ta2QuB9Bc7Ma7AaGxPJ1J",
+          "current_hf": "1.154758978589103003349496517",
+          "protocol_hf_with_floor": "1.120116209231429913235657030",
+          "economic_hf_at_true_price": "0.8083312850123721022111016463",
+          "economic_unhealthy_deficit_usd": "8812.825303178999874516970",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "HDDQZbLA3QMA6pW9JNm5bn38UzBNwvvoMsCPAaP9LuSV",
+          "current_hf": "1.166977974037343141839466071",
+          "protocol_hf_with_floor": "1.131968634816222847570786142",
+          "economic_hf_at_true_price": "0.8168845818261401991526667745",
+          "economic_unhealthy_deficit_usd": "6713.073142494940154414760",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "EUCzqYckuagCPsZnaWJMJaNL5dN6SBUzdPJS4drMxxx8",
+          "current_hf": "1.370305507605516681991940201",
+          "protocol_hf_with_floor": "1.329196342377351181516331154",
+          "economic_hf_at_true_price": "0.9592138553238616772358497297",
+          "economic_unhealthy_deficit_usd": "244.70388265800235749950",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "CH3XJ7fRKkw4vdK3h2i4LPLQfRF3S5ziw1QgY6AGYUTv",
+          "current_hf": "1.056876176882486015610082279",
+          "protocol_hf_with_floor": "1.026733282208672361580060035",
+          "economic_hf_at_true_price": "0.7554472301443494753098598339",
+          "economic_unhealthy_deficit_usd": "135.292243773649792310890",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "5DN3FDADnG2dTKubG3B6FH9BQrH71iLyFB8kxiSeSEdW",
+          "current_hf": "1.310938710018155389290197089",
+          "protocol_hf_with_floor": "1.273127291093188641453159154",
+          "economic_hf_at_true_price": "0.9328245207684879109198177429",
+          "economic_unhealthy_deficit_usd": "118.901544960606431419340",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "46wBqdAE7YH9wMiKnQFJetc5cGMHx73JT2anxbSWq4DV",
+          "current_hf": "1.156056580074393698111928140",
+          "protocol_hf_with_floor": "1.121374882672161887155145584",
+          "economic_hf_at_true_price": "0.8092396060520755885441025792",
+          "economic_unhealthy_deficit_usd": "37.854495089908249604040",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "HWji63jCQ6SWqTz6WBoG2L8keTNWFmukodmvFibApNr6",
+          "current_hf": "1.119848444557690007804832543",
+          "protocol_hf_with_floor": "1.086252991220959307557614325",
+          "economic_hf_at_true_price": "0.7838939111903830053326503639",
+          "economic_unhealthy_deficit_usd": "33.870817093459953935190",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "HJTL2B5eeJ2Beu6JaG1rkPtDiEZjRoHnxjSLwFYGKB4y",
+          "current_hf": "1.114033018482399823073696380",
+          "protocol_hf_with_floor": "1.080612027927927828368402676",
+          "economic_hf_at_true_price": "0.7798231129376798760207593415",
+          "economic_unhealthy_deficit_usd": "13.379433996422151356250",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "DJNjfgfDYjMcq3d9REsATAtgs9MH7gDCshSTiSXkSdzf",
+          "current_hf": "1.121780566312723160617987244",
+          "protocol_hf_with_floor": "1.088127149323341465785865535",
+          "economic_hf_at_true_price": "0.7852463964189062122967701604",
+          "economic_unhealthy_deficit_usd": "10.008696823258470931830",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "CszF47eC86vdrdc3TjTect3GZTSsfN1Sgp44BQL6gXcG",
+          "current_hf": "1.127946543870578056237994700",
+          "protocol_hf_with_floor": "1.094108148531073029389089552",
+          "economic_hf_at_true_price": "0.7895625904755277877489432184",
+          "economic_unhealthy_deficit_usd": "1.938615884945887221360",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo_0.80",
+      "affected_positions": 1293,
+      "valid_positions": 154,
+      "invalid_positions": 1139,
+      "missed_liquidation_positions": 21,
+      "gross_unhealthy_deficit_usd": "6746.252770344206299542780",
+      "max_economic_deficit_usd": "3503.305099926172113530980",
+      "top_missed_positions": [
+        {
+          "obligation": "7nTADLNmB98LGuopvEyeAd3ta2QuB9Bc7Ma7AaGxPJ1J",
+          "current_hf": "1.154758978589103003349496517",
+          "protocol_hf_with_floor": "1.120116209231429913235657030",
+          "economic_hf_at_true_price": "0.9238071828712824025905666033",
+          "economic_unhealthy_deficit_usd": "3503.305099926172113530980",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "HDDQZbLA3QMA6pW9JNm5bn38UzBNwvvoMsCPAaP9LuSV",
+          "current_hf": "1.166977974037343141839466071",
+          "protocol_hf_with_floor": "1.131968634816222847570786142",
+          "economic_hf_at_true_price": "0.9335823792298745133815998735",
+          "economic_unhealthy_deficit_usd": "2434.892433563478494658840",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "CH3XJ7fRKkw4vdK3h2i4LPLQfRF3S5ziw1QgY6AGYUTv",
+          "current_hf": "1.056876176882486015610082279",
+          "protocol_hf_with_floor": "1.026733282208672361580060035",
+          "economic_hf_at_true_price": "0.8559235457237283220766006490",
+          "economic_unhealthy_deficit_usd": "79.706424038844607649260",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "HWji63jCQ6SWqTz6WBoG2L8keTNWFmukodmvFibApNr6",
+          "current_hf": "1.119848444557690007804832543",
+          "protocol_hf_with_floor": "1.086252991220959307557614325",
+          "economic_hf_at_true_price": "0.8958787556461520061567110903",
+          "economic_unhealthy_deficit_usd": "16.319168249625431156460",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "46wBqdAE7YH9wMiKnQFJetc5cGMHx73JT2anxbSWq4DV",
+          "current_hf": "1.156056580074393698111928140",
+          "protocol_hf_with_floor": "1.121374882672161887155145584",
+          "economic_hf_at_true_price": "0.9248452640595149584000444327",
+          "economic_unhealthy_deficit_usd": "14.913706790829348576360",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "HJTL2B5eeJ2Beu6JaG1rkPtDiEZjRoHnxjSLwFYGKB4y",
+          "current_hf": "1.114033018482399823073696380",
+          "protocol_hf_with_floor": "1.080612027927927828368402676",
+          "economic_hf_at_true_price": "0.8912264147859198583717383542",
+          "economic_unhealthy_deficit_usd": "6.609817330708563727500",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "DJNjfgfDYjMcq3d9REsATAtgs9MH7gDCshSTiSXkSdzf",
+          "current_hf": "1.121780566312723160617987244",
+          "protocol_hf_with_floor": "1.088127149323341465785865535",
+          "economic_hf_at_true_price": "0.8974244530501785284038425215",
+          "economic_unhealthy_deficit_usd": "4.780583579418273512220",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "CszF47eC86vdrdc3TjTect3GZTSsfN1Sgp44BQL6gXcG",
+          "current_hf": "1.127946543870578056237994700",
+          "protocol_hf_with_floor": "1.094108148531073029389089552",
+          "economic_hf_at_true_price": "0.9023572416072112105786270457",
+          "economic_unhealthy_deficit_usd": "0.899515931591909046240",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6zSiuP4ZZXtyHnexGwLcqBJKQXDbMNR3fVbq1893oLCu",
+          "current_hf": "1.143960478396270882540875286",
+          "protocol_hf_with_floor": "1.109641664044382756048489190",
+          "economic_hf_at_true_price": "0.9151683827170167059249679768",
+          "economic_unhealthy_deficit_usd": "0.771681492383967214380",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "3Ykc6a7PyGEjzxsge7qJra4D8UR6aPxmJeUc2ohz6CAd",
+          "current_hf": "1.058084075537764956645292075",
+          "protocol_hf_with_floor": "1.026341553271632007930673482",
+          "economic_hf_at_true_price": "0.8464672604302119652145014586",
+          "economic_unhealthy_deficit_usd": "0.60367410726924412220",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo_0.85",
+      "affected_positions": 1293,
+      "valid_positions": 154,
+      "invalid_positions": 1139,
+      "missed_liquidation_positions": 21,
+      "gross_unhealthy_deficit_usd": "1716.234375260824550762835",
+      "max_economic_deficit_usd": "848.544998299758233037985",
+      "top_missed_positions": [
+        {
+          "obligation": "7nTADLNmB98LGuopvEyeAd3ta2QuB9Bc7Ma7AaGxPJ1J",
+          "current_hf": "1.154758978589103003349496517",
+          "protocol_hf_with_floor": "1.120116209231429913235657030",
+          "economic_hf_at_true_price": "0.9815451318007375527802990819",
+          "economic_unhealthy_deficit_usd": "848.544998299758233037985",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "HDDQZbLA3QMA6pW9JNm5bn38UzBNwvvoMsCPAaP9LuSV",
+          "current_hf": "1.166977974037343141839466071",
+          "protocol_hf_with_floor": "1.131968634816222847570786142",
+          "economic_hf_at_true_price": "0.9919312779317416704960664229",
+          "economic_unhealthy_deficit_usd": "295.802079097747664780880",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "CH3XJ7fRKkw4vdK3h2i4LPLQfRF3S5ziw1QgY6AGYUTv",
+          "current_hf": "1.056876176882486015610082279",
+          "protocol_hf_with_floor": "1.026733282208672361580060035",
+          "economic_hf_at_true_price": "0.9061617035134177454599710565",
+          "economic_unhealthy_deficit_usd": "51.913514171442015318445",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "HWji63jCQ6SWqTz6WBoG2L8keTNWFmukodmvFibApNr6",
+          "current_hf": "1.119848444557690007804832543",
+          "protocol_hf_with_floor": "1.086252991220959307557614325",
+          "economic_hf_at_true_price": "0.9518711778740365065687414535",
+          "economic_unhealthy_deficit_usd": "7.543343827708169767095",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "46wBqdAE7YH9wMiKnQFJetc5cGMHx73JT2anxbSWq4DV",
+          "current_hf": "1.156056580074393698111928140",
+          "protocol_hf_with_floor": "1.121374882672161887155145584",
+          "economic_hf_at_true_price": "0.9826480930632346433280153595",
+          "economic_unhealthy_deficit_usd": "3.443312641289898062520",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "HJTL2B5eeJ2Beu6JaG1rkPtDiEZjRoHnxjSLwFYGKB4y",
+          "current_hf": "1.114033018482399823073696380",
+          "protocol_hf_with_floor": "1.080612027927927828368402676",
+          "economic_hf_at_true_price": "0.9469280657100398495472278606",
+          "economic_unhealthy_deficit_usd": "3.225008997851769913125",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "DJNjfgfDYjMcq3d9REsATAtgs9MH7gDCshSTiSXkSdzf",
+          "current_hf": "1.121780566312723160617987244",
+          "protocol_hf_with_floor": "1.088127149323341465785865535",
+          "economic_hf_at_true_price": "0.9535134813658146864573787020",
+          "economic_unhealthy_deficit_usd": "2.166526957498174802415",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "3Ykc6a7PyGEjzxsge7qJra4D8UR6aPxmJeUc2ohz6CAd",
+          "current_hf": "1.058084075537764956645292075",
+          "protocol_hf_with_floor": "1.026341553271632007930673482",
+          "economic_hf_at_true_price": "0.8993714642071002130721991126",
+          "economic_unhealthy_deficit_usd": "0.39566050655259485165",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "CszF47eC86vdrdc3TjTect3GZTSsfN1Sgp44BQL6gXcG",
+          "current_hf": "1.127946543870578056237994700",
+          "protocol_hf_with_floor": "1.094108148531073029389089552",
+          "economic_hf_at_true_price": "0.9587545671730529219934689594",
+          "economic_unhealthy_deficit_usd": "0.379965954914919958680",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6zSiuP4ZZXtyHnexGwLcqBJKQXDbMNR3fVbq1893oLCu",
+          "current_hf": "1.143960478396270882540875286",
+          "protocol_hf_with_floor": "1.109641664044382756048489190",
+          "economic_hf_at_true_price": "0.9723664066368302500789448041",
+          "economic_unhealthy_deficit_usd": "0.251372462878885318785",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo_0.90",
+      "affected_positions": 1293,
+      "valid_positions": 154,
+      "invalid_positions": 1139,
+      "missed_liquidation_positions": 11,
+      "gross_unhealthy_deficit_usd": "346.018196867126247302730",
+      "max_economic_deficit_usd": "305.349043242064268869530",
+      "top_missed_positions": [
+        {
+          "obligation": "CH3XJ7fRKkw4vdK3h2i4LPLQfRF3S5ziw1QgY6AGYUTv",
+          "current_hf": "1.056876176882486015610082279",
+          "protocol_hf_with_floor": "1.026733282208672361580060035",
+          "economic_hf_at_true_price": "0.9563998613031071688433414641",
+          "economic_unhealthy_deficit_usd": "24.120604304039422987630",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "3Ykc6a7PyGEjzxsge7qJra4D8UR6aPxmJeUc2ohz6CAd",
+          "current_hf": "1.058084075537764956645292075",
+          "protocol_hf_with_floor": "1.026341553271632007930673482",
+          "economic_hf_at_true_price": "0.9522756679839884609298967667",
+          "economic_unhealthy_deficit_usd": "0.18764690583594558110",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "7nbziS2YYDTfQUYYAuVAXc9VjUKPj7ZT6CtT1phWCt3u",
+          "current_hf": "1.062989618605892883318796048",
+          "protocol_hf_with_floor": "1.031099930047716096802315697",
+          "economic_hf_at_true_price": "0.9566906567453035949305282127",
+          "economic_unhealthy_deficit_usd": "0.099847337172096816530",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "D3YbyZbifVWqxXVujQttHGV6jyaM3Qv7Kd2R6qhHaoSg",
+          "current_hf": "1.062289686107545706739537340",
+          "protocol_hf_with_floor": "1.030420995524319335462637142",
+          "economic_hf_at_true_price": "0.9560607174967911358165366794",
+          "economic_unhealthy_deficit_usd": "0.012350081253183754270",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "3a1pR7fdv9dQVoA9gmsw49odU1gGHFemvpNao4ZPwnB6",
+          "current_hf": "1.047834116879481315687191163",
+          "protocol_hf_with_floor": "1.016399093373096872590096590",
+          "economic_hf_at_true_price": "0.9430507051915331720302092545",
+          "economic_unhealthy_deficit_usd": "0.00047111231604614130",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "GoaWevHyKiKsbzuHAdjKH1brVshJtR7HYPq77U7k7Xgj",
+          "current_hf": "1.099647063767693519439728851",
+          "protocol_hf_with_floor": "1.066657651854662703728091356",
+          "economic_hf_at_true_price": "0.9896823573909241337342705344",
+          "economic_unhealthy_deficit_usd": "0.00003056039293662180",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "8BdkkhAaC4wS2XqE4Eqh6W91eYDqpV4dp5CFzeFVZWVS",
+          "current_hf": "1.104788689228110355009024579",
+          "protocol_hf_with_floor": "1.071645028551267041488180018",
+          "economic_hf_at_true_price": "0.9943098203052993099395427074",
+          "economic_unhealthy_deficit_usd": "0.000029733670216118550",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "Ga2VjEFyeatUZuredb5i3TbsvzGnj2tm5W8VnCFSwCh7",
+          "current_hf": "1.099451223968103621510872704",
+          "protocol_hf_with_floor": "1.066467687249060505105855073",
+          "economic_hf_at_true_price": "0.9895061015712932334941472679",
+          "economic_unhealthy_deficit_usd": "0.000016228323247402340",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "5sMCopCvqNJu1nxUJrfHZBLjztur8PeXGfhFuXLd65iz",
+          "current_hf": "1.075322995112475434456467642",
+          "protocol_hf_with_floor": "1.043063305259100977035170826",
+          "economic_hf_at_true_price": "0.9677906956012272430521449203",
+          "economic_unhealthy_deficit_usd": "0.000003976710934680680",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "9zhWVViMTxwASLVct5U83dxqEHvLmGhD7U2sSkStNBX2",
+          "current_hf": "1.090348618137173890800306988",
+          "protocol_hf_with_floor": "1.057638159593058572453316204",
+          "economic_hf_at_true_price": "0.9813137563234561629770043757",
+          "economic_unhealthy_deficit_usd": "0.000001654903157574430",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo_0.95",
+      "affected_positions": 1293,
+      "valid_positions": 154,
+      "invalid_positions": 1139,
+      "missed_liquidation_positions": 1,
+      "gross_unhealthy_deficit_usd": "141.021780064354036502200",
+      "max_economic_deficit_usd": "134.169890701133641560765",
+      "top_missed_positions": [
+        {
+          "obligation": "3a1pR7fdv9dQVoA9gmsw49odU1gGHFemvpNao4ZPwnB6",
+          "current_hf": "1.047834116879481315687191163",
+          "protocol_hf_with_floor": "1.016399093373096872590096590",
+          "economic_hf_at_true_price": "0.9954424110355072438587002086",
+          "economic_unhealthy_deficit_usd": "0.00003770259666726015",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH_0.70",
+      "affected_positions": 1493,
+      "valid_positions": 47,
+      "invalid_positions": 1446,
+      "missed_liquidation_positions": 1,
+      "gross_unhealthy_deficit_usd": "0.002499153327669584010",
+      "max_economic_deficit_usd": "0.002499153327669584010",
+      "top_missed_positions": [
+        {
+          "obligation": "4BAbMZszBQrbYTMHu8oxB6UxxS7bZWxdcwpiGMny9mat",
+          "current_hf": "1.126703795174572685752496569",
+          "protocol_hf_with_floor": "1.092902681319335503404338653",
+          "economic_hf_at_true_price": "0.7886926566222008622709174066",
+          "economic_unhealthy_deficit_usd": "0.002499153327669584010",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH_0.80",
+      "affected_positions": 1493,
+      "valid_positions": 47,
+      "invalid_positions": 1446,
+      "missed_liquidation_positions": 1,
+      "gross_unhealthy_deficit_usd": "0.001166589350480174340",
+      "max_economic_deficit_usd": "0.001166589350480174340",
+      "top_missed_positions": [
+        {
+          "obligation": "4BAbMZszBQrbYTMHu8oxB6UxxS7bZWxdcwpiGMny9mat",
+          "current_hf": "1.126703795174572685752496569",
+          "protocol_hf_with_floor": "1.092902681319335503404338653",
+          "economic_hf_at_true_price": "0.9013630361396581367647771274",
+          "economic_unhealthy_deficit_usd": "0.001166589350480174340",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH_0.85",
+      "affected_positions": 1493,
+      "valid_positions": 47,
+      "invalid_positions": 1446,
+      "missed_liquidation_positions": 1,
+      "gross_unhealthy_deficit_usd": "0.000500307361885469505",
+      "max_economic_deficit_usd": "0.000500307361885469505",
+      "top_missed_positions": [
+        {
+          "obligation": "4BAbMZszBQrbYTMHu8oxB6UxxS7bZWxdcwpiGMny9mat",
+          "current_hf": "1.126703795174572685752496569",
+          "protocol_hf_with_floor": "1.092902681319335503404338653",
+          "economic_hf_at_true_price": "0.9576982258983867740117069878",
+          "economic_unhealthy_deficit_usd": "0.000500307361885469505",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH_0.90",
+      "affected_positions": 1493,
+      "valid_positions": 47,
+      "invalid_positions": 1446,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH_0.95",
+      "affected_positions": 1493,
+      "valid_positions": 47,
+      "invalid_positions": 1446,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "ALL_FLOOR_ASSETS_0.70",
+      "affected_positions": 22215,
+      "valid_positions": 5922,
+      "invalid_positions": 16293,
+      "missed_liquidation_positions": 14,
+      "gross_unhealthy_deficit_usd": "5222.798141976583140362285047",
+      "max_economic_deficit_usd": "2510.86206727094108984418000",
+      "top_missed_positions": [
+        {
+          "obligation": "rThND72Mt7z9h6nGZUMDVH29PtGyhxuWeXjz8aXNwUr",
+          "current_hf": "1.193440340494363303308826099",
+          "protocol_hf_with_floor": "1.157725771471687202483283950",
+          "economic_hf_at_true_price": "0.8354722062166814862000684334",
+          "economic_unhealthy_deficit_usd": "2510.86206727094108984418000",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "4f7htjEY2iYGefU7TbkGFFMzWtyduEdJG5bXbqeJTuPy",
+          "current_hf": "1.011506393085955761605099253",
+          "protocol_hf_with_floor": "1.004395147685019668769834182",
+          "economic_hf_at_true_price": "0.9229210726461888540136965836",
+          "economic_unhealthy_deficit_usd": "555.155375563155763043430355",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "5EzvgfDAxH4t65F7QMGq3eYji76BdVB7okfjMhWm6kRs",
+          "current_hf": "1.130735289026691315224740077",
+          "protocol_hf_with_floor": "1.096897214213843045994796768",
+          "economic_hf_at_true_price": "0.7915753092264846722458512266",
+          "economic_unhealthy_deficit_usd": "97.0515860312920543999149885",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "GCuP8BhvGzzvK38RyjovTfLtJCVDqmDbgUaG81SQif5L",
+          "current_hf": "1.042541887365327658138262123",
+          "protocol_hf_with_floor": "1.012978414930064023366003124",
+          "economic_hf_at_true_price": "0.7462263679563795258211244060",
+          "economic_unhealthy_deficit_usd": "81.5738552064196003726925002",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6FnefhtBA7Bzms53oa8DxRqD5s7YuhGzFWERPFE5guom",
+          "current_hf": "1.267723552928106599319954191",
+          "protocol_hf_with_floor": "1.229786004819109285986874763",
+          "economic_hf_at_true_price": "0.8874744364673984536686175022",
+          "economic_unhealthy_deficit_usd": "27.5669997120999276039349526",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "9UVJJbh65tBNCwDPwYaa7HEhCccDBtHDLhzj5vezj2LK",
+          "current_hf": "1.119860308696002431330076810",
+          "protocol_hf_with_floor": "1.086347675568391437290805276",
+          "economic_hf_at_true_price": "0.7839622401009010370914978281",
+          "economic_unhealthy_deficit_usd": "3.08450301161921493280388893",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6zSiuP4ZZXtyHnexGwLcqBJKQXDbMNR3fVbq1893oLCu",
+          "current_hf": "1.143960478396270882540875286",
+          "protocol_hf_with_floor": "1.109641664044382756048489190",
+          "economic_hf_at_true_price": "0.8007723348773896176170143223",
+          "economic_unhealthy_deficit_usd": "1.812299551394131005570",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "GatBq5MW6N274b7GfYEnWRjs8uvdznsZXBbP8b2biCHM",
+          "current_hf": "1.127727450825708979988071892",
+          "protocol_hf_with_floor": "1.102157858752739369136619868",
+          "economic_hf_at_true_price": "0.8527470489110169663686329263",
+          "economic_unhealthy_deficit_usd": "0.197831954706049148087133463",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "DgqtDRXGR4K7dPMrs8Fbkyod8m2ToJWx8pi5qyB3gq9c",
+          "current_hf": "1.123979791472321955657171165",
+          "protocol_hf_with_floor": "1.090343879830519255363296915",
+          "economic_hf_at_true_price": "0.7868460988467664721372559337",
+          "economic_unhealthy_deficit_usd": "0.0736735715341257988012196163",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "ExFhEtKqfdsQdEhNh7oqXTwxjb5wexYcyA8FNmRu7dxw",
+          "current_hf": "1.119518664825397782835510246",
+          "protocol_hf_with_floor": "1.086016255638761355921891931",
+          "economic_hf_at_true_price": "0.7837230710795184863890847840",
+          "economic_unhealthy_deficit_usd": "0.001346439166494125283210609111",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "ALL_FLOOR_ASSETS_0.80",
+      "affected_positions": 22215,
+      "valid_positions": 5922,
+      "invalid_positions": 16293,
+      "missed_liquidation_positions": 13,
+      "gross_unhealthy_deficit_usd": "2400.116941030010052339085820",
+      "max_economic_deficit_usd": "1279.302103897443585308371798",
+      "top_missed_positions": [
+        {
+          "obligation": "rThND72Mt7z9h6nGZUMDVH29PtGyhxuWeXjz8aXNwUr",
+          "current_hf": "1.193440340494363303308826099",
+          "protocol_hf_with_floor": "1.157725771471687202483283950",
+          "economic_hf_at_true_price": "0.9548253785333502700086667732",
+          "economic_unhealthy_deficit_usd": "689.41083348699696166164857",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "4f7htjEY2iYGefU7TbkGFFMzWtyduEdJG5bXbqeJTuPy",
+          "current_hf": "1.011506393085955761605099253",
+          "protocol_hf_with_floor": "1.004395147685019668769834182",
+          "economic_hf_at_true_price": "0.9575227670292231098960550782",
+          "economic_unhealthy_deficit_usd": "334.828709894937884375306120",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "GCuP8BhvGzzvK38RyjovTfLtJCVDqmDbgUaG81SQif5L",
+          "current_hf": "1.042541887365327658138262123",
+          "protocol_hf_with_floor": "1.012978414930064023366003124",
+          "economic_hf_at_true_price": "0.8450234223910774878747831905",
+          "economic_unhealthy_deficit_usd": "49.8161956403874491258342859",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "5EzvgfDAxH4t65F7QMGq3eYji76BdVB7okfjMhWm6kRs",
+          "current_hf": "1.130735289026691315224740077",
+          "protocol_hf_with_floor": "1.096897214213843045994796768",
+          "economic_hf_at_true_price": "0.9046574962588396254862014273",
+          "economic_unhealthy_deficit_usd": "44.3956096081194897002885582",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "9UVJJbh65tBNCwDPwYaa7HEhCccDBtHDLhzj5vezj2LK",
+          "current_hf": "1.119860308696002431330076810",
+          "protocol_hf_with_floor": "1.086347675568391437290805276",
+          "economic_hf_at_true_price": "0.8959568458296011853134635494",
+          "economic_unhealthy_deficit_usd": "1.48548764126625210926158735",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6zSiuP4ZZXtyHnexGwLcqBJKQXDbMNR3fVbq1893oLCu",
+          "current_hf": "1.143960478396270882540875286",
+          "protocol_hf_with_floor": "1.109641664044382756048489190",
+          "economic_hf_at_true_price": "0.9151683827170167059249679768",
+          "economic_unhealthy_deficit_usd": "0.771681492383967214380",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "GatBq5MW6N274b7GfYEnWRjs8uvdznsZXBbP8b2biCHM",
+          "current_hf": "1.127727450825708979988071892",
+          "protocol_hf_with_floor": "1.102157858752739369136619868",
+          "economic_hf_at_true_price": "0.9492078279582613675213198988",
+          "economic_unhealthy_deficit_usd": "0.070061604822259315613866814",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "DgqtDRXGR4K7dPMrs8Fbkyod8m2ToJWx8pi5qyB3gq9c",
+          "current_hf": "1.123979791472321955657171165",
+          "protocol_hf_with_floor": "1.090343879830519255363296915",
+          "economic_hf_at_true_price": "0.8992526843963045399987525936",
+          "economic_unhealthy_deficit_usd": "0.0348218565217069606299652758",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "ExFhEtKqfdsQdEhNh7oqXTwxjb5wexYcyA8FNmRu7dxw",
+          "current_hf": "1.119518664825397782835510246",
+          "protocol_hf_with_floor": "1.086016255638761355921891931",
+          "economic_hf_at_true_price": "0.8956835098051639936234578013",
+          "economic_unhealthy_deficit_usd": "0.000649425756184881552240696127",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "BbR2vYfTMu2cECN95JibXvrBbMNWq7ast6NNMoUkw9nu",
+          "current_hf": "1.119844096243014511810725160",
+          "protocol_hf_with_floor": "1.086331948284834791017518670",
+          "economic_hf_at_true_price": "0.8959438748740905112121749477",
+          "economic_unhealthy_deficit_usd": "0.000478895527220203074151389247",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "ALL_FLOOR_ASSETS_0.85",
+      "affected_positions": 22215,
+      "valid_positions": 5922,
+      "invalid_positions": 16293,
+      "missed_liquidation_positions": 12,
+      "gross_unhealthy_deficit_usd": "1223.874623817748574559070830",
+      "max_economic_deficit_usd": "946.244645159583461581770036",
+      "top_missed_positions": [
+        {
+          "obligation": "4f7htjEY2iYGefU7TbkGFFMzWtyduEdJG5bXbqeJTuPy",
+          "current_hf": "1.011506393085955761605099253",
+          "protocol_hf_with_floor": "1.004395147685019668769834182",
+          "economic_hf_at_true_price": "0.9726771017014146907365597633",
+          "economic_unhealthy_deficit_usd": "224.665377060828945041244003",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "GCuP8BhvGzzvK38RyjovTfLtJCVDqmDbgUaG81SQif5L",
+          "current_hf": "1.042541887365327658138262123",
+          "protocol_hf_with_floor": "1.012978414930064023366003124",
+          "economic_hf_at_true_price": "0.8944219496084264689016125826",
+          "economic_unhealthy_deficit_usd": "33.9373658573713735024051788",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "5EzvgfDAxH4t65F7QMGq3eYji76BdVB7okfjMhWm6kRs",
+          "current_hf": "1.130735289026691315224740077",
+          "protocol_hf_with_floor": "1.096897214213843045994796768",
+          "economic_hf_at_true_price": "0.9611985897750171021063765275",
+          "economic_unhealthy_deficit_usd": "18.0676213965332073504753431",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "9UVJJbh65tBNCwDPwYaa7HEhCccDBtHDLhzj5vezj2LK",
+          "current_hf": "1.119860308696002431330076810",
+          "protocol_hf_with_floor": "1.086347675568391437290805276",
+          "economic_hf_at_true_price": "0.9519541486939512594244464100",
+          "economic_unhealthy_deficit_usd": "0.68597995608977069749043656",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6zSiuP4ZZXtyHnexGwLcqBJKQXDbMNR3fVbq1893oLCu",
+          "current_hf": "1.143960478396270882540875286",
+          "protocol_hf_with_floor": "1.109641664044382756048489190",
+          "economic_hf_at_true_price": "0.9723664066368302500789448041",
+          "economic_unhealthy_deficit_usd": "0.251372462878885318785",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "DgqtDRXGR4K7dPMrs8Fbkyod8m2ToJWx8pi5qyB3gq9c",
+          "current_hf": "1.123979791472321955657171165",
+          "protocol_hf_with_floor": "1.090343879830519255363296915",
+          "economic_hf_at_true_price": "0.9554559771710735739295009236",
+          "economic_unhealthy_deficit_usd": "0.0153959990154975415443381055",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "GatBq5MW6N274b7GfYEnWRjs8uvdznsZXBbP8b2biCHM",
+          "current_hf": "1.127727450825708979988071892",
+          "protocol_hf_with_floor": "1.102157858752739369136619868",
+          "economic_hf_at_true_price": "0.9955798189920905349353010019",
+          "economic_unhealthy_deficit_usd": "0.006176429880364399377233490",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "ExFhEtKqfdsQdEhNh7oqXTwxjb5wexYcyA8FNmRu7dxw",
+          "current_hf": "1.119518664825397782835510246",
+          "protocol_hf_with_floor": "1.086016255638761355921891931",
+          "economic_hf_at_true_price": "0.9516637291679867472406443102",
+          "economic_unhealthy_deficit_usd": "0.000300919051030259686755739634",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "BbR2vYfTMu2cECN95JibXvrBbMNWq7ast6NNMoUkw9nu",
+          "current_hf": "1.119844096243014511810725160",
+          "protocol_hf_with_floor": "1.086331948284834791017518670",
+          "economic_hf_at_true_price": "0.9519403670537211817431583954",
+          "economic_unhealthy_deficit_usd": "0.000221183935399943828785851075",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "G11drhX5AcX4YEY4Fdo7NiMuKr7eU5Vhx8F9NPCix3j2",
+          "current_hf": "1.104746415633247217706911742",
+          "protocol_hf_with_floor": "1.072360817422577752121781490",
+          "economic_hf_at_true_price": "0.9396976235146299561731898175",
+          "economic_unhealthy_deficit_usd": "0.000090978052793399881943061515",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "ALL_FLOOR_ASSETS_0.90",
+      "affected_positions": 22215,
+      "valid_positions": 5922,
+      "invalid_positions": 16293,
+      "missed_liquidation_positions": 4,
+      "gross_unhealthy_deficit_usd": "745.7478013756810600841469522",
+      "max_economic_deficit_usd": "613.187186421723337855168273",
+      "top_missed_positions": [
+        {
+          "obligation": "4f7htjEY2iYGefU7TbkGFFMzWtyduEdJG5bXbqeJTuPy",
+          "current_hf": "1.011506393085955761605099253",
+          "protocol_hf_with_floor": "1.004395147685019668769834182",
+          "economic_hf_at_true_price": "0.9866277531772487776229173864",
+          "economic_unhealthy_deficit_usd": "114.502044226720005707181885",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "GCuP8BhvGzzvK38RyjovTfLtJCVDqmDbgUaG81SQif5L",
+          "current_hf": "1.042541887365327658138262123",
+          "protocol_hf_with_floor": "1.012978414930064023366003124",
+          "economic_hf_at_true_price": "0.9438204768257754499284419748",
+          "economic_unhealthy_deficit_usd": "18.0585360743552978789760717",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "BYKQy5djpMhZah7cWkakBB9AuwZJGjv2VwxDNmvy5SER",
+          "current_hf": "1.070540031848174110798894246",
+          "protocol_hf_with_floor": "1.039157192447876812323704711",
+          "economic_hf_at_true_price": "0.9641664672196794401674137564",
+          "economic_unhealthy_deficit_usd": "0.0000270700991717264986650962988",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "G11drhX5AcX4YEY4Fdo7NiMuKr7eU5Vhx8F9NPCix3j2",
+          "current_hf": "1.104746415633247217706911742",
+          "protocol_hf_with_floor": "1.072360817422577752121781490",
+          "economic_hf_at_true_price": "0.9949739543096082044851030147",
+          "economic_unhealthy_deficit_usd": "0.000007582783246916322057359251",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "ALL_FLOOR_ASSETS_0.95",
+      "affected_positions": 22215,
+      "valid_positions": 5922,
+      "invalid_positions": 16293,
+      "missed_liquidation_positions": 2,
+      "gross_unhealthy_deficit_usd": "286.6481453678135027572332425",
+      "max_economic_deficit_usd": "280.129727683863214128566510",
+      "top_missed_positions": [
+        {
+          "obligation": "4f7htjEY2iYGefU7TbkGFFMzWtyduEdJG5bXbqeJTuPy",
+          "current_hf": "1.011506393085955761605099253",
+          "protocol_hf_with_floor": "1.004395147685019668769834182",
+          "economic_hf_at_true_price": "0.9995126533901143723010547621",
+          "economic_unhealthy_deficit_usd": "4.338711392611066373119768",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "GCuP8BhvGzzvK38RyjovTfLtJCVDqmDbgUaG81SQif5L",
+          "current_hf": "1.042541887365327658138262123",
+          "protocol_hf_with_floor": "1.012978414930064023366003124",
+          "economic_hf_at_true_price": "0.9932190040431244309552713672",
+          "economic_unhealthy_deficit_usd": "2.1797062913392222555469645",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.70",
+      "affected_positions": 18338,
+      "valid_positions": 5439,
+      "invalid_positions": 12899,
+      "missed_liquidation_positions": 1861,
+      "gross_unhealthy_deficit_usd": "68984.25520055409764558366283",
+      "max_economic_deficit_usd": "8216.53503740329716892463906",
+      "top_missed_positions": [
+        {
+          "obligation": "4KnocVyKAAMvYHb1QrnifRjUpx5QT5buokkoPKtPoidJ",
+          "current_hf": "1.177546032009797091132379343",
+          "protocol_hf_with_floor": "1.142307111713059484296594880",
+          "economic_hf_at_true_price": "0.8243453383496305555515964003",
+          "economic_unhealthy_deficit_usd": "8216.53503740329716892463906",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "5VxJQ2vLzW5AShkunEzqiRdBptsPvTVQjiW9zkcssSHV",
+          "current_hf": "1.137314795004989264891458555",
+          "protocol_hf_with_floor": "1.103279823696837599293143996",
+          "economic_hf_at_true_price": "0.7961813160698828034915685268",
+          "economic_unhealthy_deficit_usd": "7840.73658164220151686782466",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "2e3u5dZ5JmcukwAuTZZ1bgbgWV8exWvLE9MTdNb5uybL",
+          "current_hf": "1.061892695650601896817714297",
+          "protocol_hf_with_floor": "1.034192155620377667435373168",
+          "economic_hf_at_true_price": "0.7842494003666033715471041385",
+          "economic_unhealthy_deficit_usd": "2674.707241449242315816835377",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "rThND72Mt7z9h6nGZUMDVH29PtGyhxuWeXjz8aXNwUr",
+          "current_hf": "1.193440340494363303308826099",
+          "protocol_hf_with_floor": "1.157725771471687202483283950",
+          "economic_hf_at_true_price": "0.8354722062166814862000684334",
+          "economic_unhealthy_deficit_usd": "2510.86206727094108984418000",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "3esrBcryH9Tmo1Xn5scurqpjb5BpPWLqLV2mfZQfAisz",
+          "current_hf": "1.109222476945112480346572860",
+          "protocol_hf_with_floor": "1.076445866299338247217815660",
+          "economic_hf_at_true_price": "0.7807015824786488616774460947",
+          "economic_unhealthy_deficit_usd": "2497.740610448982528022356260",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "8vwdE5zDi4p7dXn7SLEmzqNicC1LqKPKc36Ypby3UhmQ",
+          "current_hf": "1.061853459851105227576266071",
+          "protocol_hf_with_floor": "1.030076723807382697386679779",
+          "economic_hf_at_true_price": "0.7433543367682143175877763422",
+          "economic_unhealthy_deficit_usd": "1879.419335552480498558942360",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "AzaKWJHCfPvv11g4sE5k6CnKq1jgELadq7F1yywskjnK",
+          "current_hf": "1.099645155056364980866616173",
+          "protocol_hf_with_floor": "1.066737475084324182386888611",
+          "economic_hf_at_true_price": "0.7698105490299246675838396014",
+          "economic_unhealthy_deficit_usd": "1391.292016528064778942638719",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "FA7cjiDk6jcThBdm8iij55rg4m8KCGwu4NS5XWZrfPvu",
+          "current_hf": "1.064847086536500491312210706",
+          "protocol_hf_with_floor": "1.032980764039851972409419048",
+          "economic_hf_at_true_price": "0.7454500359050478150265332888",
+          "economic_unhealthy_deficit_usd": "1110.321542091725453822473052",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "CuMQCEEvQhQHECSDZ3dfZ5SC4rq5E426xsxqZs1vULCC",
+          "current_hf": "1.210964746537280174954820465",
+          "protocol_hf_with_floor": "1.174725746935240636876578276",
+          "economic_hf_at_true_price": "0.8477402297470808718428383236",
+          "economic_unhealthy_deficit_usd": "925.642954314187556314757696",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "125ASj4pYDCeyajw9Z51nnh32WRDabGLzkRNnKRg8mHf",
+          "current_hf": "1.199149486890707341144175218",
+          "protocol_hf_with_floor": "1.163264067515387446225319201",
+          "economic_hf_at_true_price": "0.8394689147018259919926888062",
+          "economic_unhealthy_deficit_usd": "890.618385539066530640922908",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.80",
+      "affected_positions": 18338,
+      "valid_positions": 5439,
+      "invalid_positions": 12899,
+      "missed_liquidation_positions": 1769,
+      "gross_unhealthy_deficit_usd": "32839.23223447564788193710549",
+      "max_economic_deficit_usd": "3465.24540616925501730615675",
+      "top_missed_positions": [
+        {
+          "obligation": "5VxJQ2vLzW5AShkunEzqiRdBptsPvTVQjiW9zkcssSHV",
+          "current_hf": "1.137314795004989264891458555",
+          "protocol_hf_with_floor": "1.103279823696837599293143996",
+          "economic_hf_at_true_price": "0.9099215040798660611958557378",
+          "economic_unhealthy_deficit_usd": "3465.24540616925501730615675",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "4KnocVyKAAMvYHb1QrnifRjUpx5QT5buokkoPKtPoidJ",
+          "current_hf": "1.177546032009797091132379343",
+          "protocol_hf_with_floor": "1.142307111713059484296594880",
+          "economic_hf_at_true_price": "0.9421089581138634921238180592",
+          "economic_unhealthy_deficit_usd": "2707.94847993276720587265893",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "2e3u5dZ5JmcukwAuTZZ1bgbgWV8exWvLE9MTdNb5uybL",
+          "current_hf": "1.061892695650601896817714297",
+          "protocol_hf_with_floor": "1.034192155620377667435373168",
+          "economic_hf_at_true_price": "0.8768207912013345922464630388",
+          "economic_unhealthy_deficit_usd": "1527.07951834020897425012614",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "3esrBcryH9Tmo1Xn5scurqpjb5BpPWLqLV2mfZQfAisz",
+          "current_hf": "1.109222476945112480346572860",
+          "protocol_hf_with_floor": "1.076445866299338247217815660",
+          "economic_hf_at_true_price": "0.8902365024122375229886940820",
+          "economic_unhealthy_deficit_usd": "1250.17201933607512140405001",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "8vwdE5zDi4p7dXn7SLEmzqNicC1LqKPKc36Ypby3UhmQ",
+          "current_hf": "1.061853459851105227576266071",
+          "protocol_hf_with_floor": "1.030076723807382697386679779",
+          "economic_hf_at_true_price": "0.8495478134493877915873702077",
+          "economic_unhealthy_deficit_usd": "1101.763205030261911255805554",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "AzaKWJHCfPvv11g4sE5k6CnKq1jgELadq7F1yywskjnK",
+          "current_hf": "1.099645155056364980866616173",
+          "protocol_hf_with_floor": "1.066737475084324182386888611",
+          "economic_hf_at_true_price": "0.8797834846056281915849688645",
+          "economic_unhealthy_deficit_usd": "726.602706675537622586715678",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "rThND72Mt7z9h6nGZUMDVH29PtGyhxuWeXjz8aXNwUr",
+          "current_hf": "1.193440340494363303308826099",
+          "protocol_hf_with_floor": "1.157725771471687202483283950",
+          "economic_hf_at_true_price": "0.9548253785333502700086667732",
+          "economic_unhealthy_deficit_usd": "689.41083348699696166164857",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "FA7cjiDk6jcThBdm8iij55rg4m8KCGwu4NS5XWZrfPvu",
+          "current_hf": "1.064847086536500491312210706",
+          "protocol_hf_with_floor": "1.032980764039851972409419048",
+          "economic_hf_at_true_price": "0.8519428981771975029461206071",
+          "economic_unhealthy_deficit_usd": "645.810303678552414699983488",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "oC2HixuybLZAwsXMuMLxGjyb4zuUPj4RR6286xPqxkR",
+          "current_hf": "1.054201268512100608018349494",
+          "protocol_hf_with_floor": "1.022653529852225850927945664",
+          "economic_hf_at_true_price": "0.8434255916307017326528471696",
+          "economic_unhealthy_deficit_usd": "398.062174002140608568863083",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6RHYEVFqzbrYEWd8VcCkWg6J2cMxscZne4dY7VBdzTjx",
+          "current_hf": "1.085146111742823759243044171",
+          "protocol_hf_with_floor": "1.052672326173053405963849739",
+          "economic_hf_at_true_price": "0.8681833617922089945360104322",
+          "economic_unhealthy_deficit_usd": "380.936091237841990635737711",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.85",
+      "affected_positions": 18338,
+      "valid_positions": 5439,
+      "invalid_positions": 12899,
+      "missed_liquidation_positions": 1697,
+      "gross_unhealthy_deficit_usd": "16122.93565279549724645429261",
+      "max_economic_deficit_usd": "1277.49981843278176752532280",
+      "top_missed_positions": [
+        {
+          "obligation": "5VxJQ2vLzW5AShkunEzqiRdBptsPvTVQjiW9zkcssSHV",
+          "current_hf": "1.137314795004989264891458555",
+          "protocol_hf_with_floor": "1.103279823696837599293143996",
+          "economic_hf_at_true_price": "0.9667915980848576900479993432",
+          "economic_unhealthy_deficit_usd": "1277.49981843278176752532280",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "2e3u5dZ5JmcukwAuTZZ1bgbgWV8exWvLE9MTdNb5uybL",
+          "current_hf": "1.061892695650601896817714297",
+          "protocol_hf_with_floor": "1.034192155620377667435373168",
+          "economic_hf_at_true_price": "0.9231064866187002025961424882",
+          "economic_unhealthy_deficit_usd": "953.26565678569230346677153",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "8vwdE5zDi4p7dXn7SLEmzqNicC1LqKPKc36Ypby3UhmQ",
+          "current_hf": "1.061853459851105227576266071",
+          "protocol_hf_with_floor": "1.030076723807382697386679779",
+          "economic_hf_at_true_price": "0.9026445517899745285871671404",
+          "economic_unhealthy_deficit_usd": "712.935139769152617604237151",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "3esrBcryH9Tmo1Xn5scurqpjb5BpPWLqLV2mfZQfAisz",
+          "current_hf": "1.109222476945112480346572860",
+          "protocol_hf_with_floor": "1.076445866299338247217815660",
+          "economic_hf_at_true_price": "0.9450039623790318536443180751",
+          "economic_unhealthy_deficit_usd": "626.38772377962141809489689",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "FA7cjiDk6jcThBdm8iij55rg4m8KCGwu4NS5XWZrfPvu",
+          "current_hf": "1.064847086536500491312210706",
+          "protocol_hf_with_floor": "1.032980764039851972409419048",
+          "economic_hf_at_true_price": "0.9051893293132723469059142662",
+          "economic_unhealthy_deficit_usd": "413.554684471965895138738706",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "AzaKWJHCfPvv11g4sE5k6CnKq1jgELadq7F1yywskjnK",
+          "current_hf": "1.099645155056364980866616173",
+          "protocol_hf_with_floor": "1.066737475084324182386888611",
+          "economic_hf_at_true_price": "0.9347699523934799535855334959",
+          "economic_unhealthy_deficit_usd": "394.258051749274044408754158",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "oC2HixuybLZAwsXMuMLxGjyb4zuUPj4RR6286xPqxkR",
+          "current_hf": "1.054201268512100608018349494",
+          "protocol_hf_with_floor": "1.022653529852225850927945664",
+          "economic_hf_at_true_price": "0.8961396911076205909690526091",
+          "economic_unhealthy_deficit_usd": "264.046090167702503848210776",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "5TMQsAtqHwKWetXLzCHZqEL2SW6jx9kH97MNSmeT58rM",
+          "current_hf": "1.064696493953682963642953752",
+          "protocol_hf_with_floor": "1.032834678049455404605676550",
+          "economic_hf_at_true_price": "0.9050613158165330864593332125",
+          "economic_unhealthy_deficit_usd": "236.306934976418353939454424",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6RHYEVFqzbrYEWd8VcCkWg6J2cMxscZne4dY7VBdzTjx",
+          "current_hf": "1.085146111742823759243044171",
+          "protocol_hf_with_floor": "1.052672326173053405963849739",
+          "economic_hf_at_true_price": "0.9224448219042220567206690520",
+          "economic_unhealthy_deficit_usd": "224.126231716582972022190068",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "GUdm1wUHn9hoBd9nVxH5hdCXLRE4LXfrwYHJTaWBedGg",
+          "current_hf": "1.060707350313824220112296766",
+          "protocol_hf_with_floor": "1.029773830625649244899228072",
+          "economic_hf_at_true_price": "0.9057231541627303883793598077",
+          "economic_unhealthy_deficit_usd": "215.890221466726677064538581",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.90",
+      "affected_positions": 18338,
+      "valid_positions": 5439,
+      "invalid_positions": 12899,
+      "missed_liquidation_positions": 1464,
+      "gross_unhealthy_deficit_usd": "5303.008607345399403130473354",
+      "max_economic_deficit_usd": "793.417861632515059913484684",
+      "top_missed_positions": [
+        {
+          "obligation": "2e3u5dZ5JmcukwAuTZZ1bgbgWV8exWvLE9MTdNb5uybL",
+          "current_hf": "1.061892695650601896817714297",
+          "protocol_hf_with_floor": "1.034192155620377667435373168",
+          "economic_hf_at_true_price": "0.9693921820360658129458219385",
+          "economic_unhealthy_deficit_usd": "379.45179523117563268341691",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "8vwdE5zDi4p7dXn7SLEmzqNicC1LqKPKc36Ypby3UhmQ",
+          "current_hf": "1.061853459851105227576266071",
+          "protocol_hf_with_floor": "1.030076723807382697386679779",
+          "economic_hf_at_true_price": "0.9557412901305612655869640732",
+          "economic_unhealthy_deficit_usd": "324.107074508043323952668748",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "FA7cjiDk6jcThBdm8iij55rg4m8KCGwu4NS5XWZrfPvu",
+          "current_hf": "1.064847086536500491312210706",
+          "protocol_hf_with_floor": "1.032980764039851972409419048",
+          "economic_hf_at_true_price": "0.9584357604493471908657079254",
+          "economic_unhealthy_deficit_usd": "181.299065265379375577493924",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "oC2HixuybLZAwsXMuMLxGjyb4zuUPj4RR6286xPqxkR",
+          "current_hf": "1.054201268512100608018349494",
+          "protocol_hf_with_floor": "1.022653529852225850927945664",
+          "economic_hf_at_true_price": "0.9488537905845394492852580486",
+          "economic_unhealthy_deficit_usd": "130.030006333264399127558469",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "5TMQsAtqHwKWetXLzCHZqEL2SW6jx9kH97MNSmeT58rM",
+          "current_hf": "1.064696493953682963642953752",
+          "protocol_hf_with_floor": "1.032834678049455404605676550",
+          "economic_hf_at_true_price": "0.9583002167469173856869762700",
+          "economic_unhealthy_deficit_usd": "103.792759026177308442775272",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6DCxRugfD8AHXi62Frqtk94cYxsfJbCQf7hw54eh8WG8",
+          "current_hf": "1.053781470991756214304919089",
+          "protocol_hf_with_floor": "1.022246295077589950329021329",
+          "economic_hf_at_true_price": "0.9484759438864236652243954174",
+          "economic_unhealthy_deficit_usd": "98.381478842160864585465497",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "GUdm1wUHn9hoBd9nVxH5hdCXLRE4LXfrwYHJTaWBedGg",
+          "current_hf": "1.060707350313824220112296766",
+          "protocol_hf_with_floor": "1.029773830625649244899228072",
+          "economic_hf_at_true_price": "0.9574109360222799119293049180",
+          "economic_unhealthy_deficit_usd": "97.527259981535976433729086",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "59vR75UeKwnzkbssbHSB8gi2NecsFHAkqb1PWmPiBsaF",
+          "current_hf": "1.057208179414952645234511017",
+          "protocol_hf_with_floor": "1.025570456762295759117994842",
+          "economic_hf_at_true_price": "0.9515602176145012197707659882",
+          "economic_unhealthy_deficit_usd": "85.920522520525796448691962",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "HzTxGmp6X6R9psxFB1inmmDSi7vrT8iaqaUxt2ojH3Bv",
+          "current_hf": "1.063631244297910787282116435",
+          "protocol_hf_with_floor": "1.031801306763356653104412395",
+          "economic_hf_at_true_price": "0.9573414186464133894487020880",
+          "economic_unhealthy_deficit_usd": "81.153388878444336850989733",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6RHYEVFqzbrYEWd8VcCkWg6J2cMxscZne4dY7VBdzTjx",
+          "current_hf": "1.085146111742823759243044171",
+          "protocol_hf_with_floor": "1.052672326173053405963849739",
+          "economic_hf_at_true_price": "0.9767062820162351189053276717",
+          "economic_unhealthy_deficit_usd": "67.316372195323953408642425",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.95",
+      "affected_positions": 18338,
+      "valid_positions": 5439,
+      "invalid_positions": 12899,
+      "missed_liquidation_positions": 40,
+      "gross_unhealthy_deficit_usd": "651.1800893102388509468731991",
+      "max_economic_deficit_usd": "343.195598667293085781272722",
+      "top_missed_positions": [
+        {
+          "obligation": "GCuP8BhvGzzvK38RyjovTfLtJCVDqmDbgUaG81SQif5L",
+          "current_hf": "1.042541887365327658138262123",
+          "protocol_hf_with_floor": "1.012978414930064023366003124",
+          "economic_hf_at_true_price": "0.9932190040431244309552713672",
+          "economic_unhealthy_deficit_usd": "2.1797062913392222555469645",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "47ynPyhr4jR83EVegtmY1Rc6agfA81Nv9nQa6JJFqxqo",
+          "current_hf": "1.047338299821300455692231405",
+          "protocol_hf_with_floor": "1.015995940484288637083454876",
+          "economic_hf_at_true_price": "0.9950475705773960878568775487",
+          "economic_unhealthy_deficit_usd": "1.9636531038316253995143260",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "A6Y7F9wWVPyDnTgaauyVo9k8xf8SBQegDvoyDi1m2Tff",
+          "current_hf": "1.049082634743646746603250961",
+          "protocol_hf_with_floor": "1.017688074917118212850820704",
+          "economic_hf_at_true_price": "0.9967048156404766002063752639",
+          "economic_unhealthy_deficit_usd": "0.6325259159035301196382794",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6bssmR2BVXkVxNiX4wRr3ybFrxGEz6aE88DyrWLEvdn5",
+          "current_hf": "1.051303403604976217609641039",
+          "protocol_hf_with_floor": "1.019842385657257891708623934",
+          "economic_hf_at_true_price": "0.9988147076024690691907688843",
+          "economic_unhealthy_deficit_usd": "0.3928220175304441437515841",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6Gb8ar7NaxinTP7xSEZ3BgmWtdEHwv2avkwQrec66tyg",
+          "current_hf": "1.049905772137527450573831208",
+          "protocol_hf_with_floor": "1.018486579326616370741942146",
+          "economic_hf_at_true_price": "0.9974868560415314971098123261",
+          "economic_unhealthy_deficit_usd": "0.11709982208798644173803157",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "GiTnoxZFNKB92MJmpyj5HtU3SXCYeyzTtgdi2SNePSjN",
+          "current_hf": "1.051584753828493519880137358",
+          "protocol_hf_with_floor": "1.020115316270982892425984085",
+          "economic_hf_at_true_price": "0.9990820107808595338106321080",
+          "economic_unhealthy_deficit_usd": "0.06250243291780456041209785",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "3kQcJd77ebbWdBS3PCRF9o65znTnepokb443HQW6YfNX",
+          "current_hf": "1.051136509310141436619244750",
+          "protocol_hf_with_floor": "1.019680485795416634781816329",
+          "economic_hf_at_true_price": "0.9986561458821090752930938251",
+          "economic_unhealthy_deficit_usd": "0.04211257627626912653297432",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "5dd2QGqeaZTiHun397UpKWdpD4AZmRD8caNezy7TiDRP",
+          "current_hf": "1.050369001369627831800416837",
+          "protocol_hf_with_floor": "1.018935946087488138045696386",
+          "economic_hf_at_true_price": "0.9979269575083646712722138079",
+          "economic_unhealthy_deficit_usd": "0.015496614031815812597415855",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "7GkgpNpM3ErTxcKbvmqoTKfe4kxB8Mwk8FoQBUKS94JN",
+          "current_hf": "1.051874476578388810047774898",
+          "protocol_hf_with_floor": "1.020396368857152789620376050",
+          "economic_hf_at_true_price": "0.9993572684683455155980003421",
+          "economic_unhealthy_deficit_usd": "0.005115904355528177698627099",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "RhkzAbDk7zexfCHH3AfmQhLX8T96ynoWFECEfLpqpu7",
+          "current_hf": "1.050600151307790314032584780",
+          "protocol_hf_with_floor": "1.019160178695859613200785572",
+          "economic_hf_at_true_price": "0.9981465667639862191017324563",
+          "economic_unhealthy_deficit_usd": "0.003993868461086575674516000",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB_0.70",
+      "affected_positions": 8436,
+      "valid_positions": 4550,
+      "invalid_positions": 3886,
+      "missed_liquidation_positions": 1580,
+      "gross_unhealthy_deficit_usd": "49671.82366583356296083114533",
+      "max_economic_deficit_usd": "4640.45636338655939223716140",
+      "top_missed_positions": [
+        {
+          "obligation": "HbTaSzE6aESg9totjo763ANVenpsRdK9Ru9NgBKpWbJn",
+          "current_hf": "1.042534324681182312886646105",
+          "protocol_hf_with_floor": "1.011972471497342670376346884",
+          "economic_hf_at_true_price": "0.7302894124207627517061151121",
+          "economic_unhealthy_deficit_usd": "4640.45636338655939223716140",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "ErjvUDKtzPkAQrmeUXEzAnuW4s1UdoVA8s2H5V8eiV5M",
+          "current_hf": "1.154657917591117340301063801",
+          "protocol_hf_with_floor": "1.125218278524785718856681041",
+          "economic_hf_at_true_price": "0.8538784634804667240069226300",
+          "economic_unhealthy_deficit_usd": "3469.06100037657592310634171",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "EjgnUjFvfZ1CqZWwL2nNo9mfTrSsssmNcN37CSa6U6jn",
+          "current_hf": "1.140148583212483025018672822",
+          "protocol_hf_with_floor": "1.106725171836019562645375568",
+          "economic_hf_at_true_price": "0.7986676497785708182815096756",
+          "economic_unhealthy_deficit_usd": "1627.515130299032329804664692",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "76fzjzuAM2fGJPoi3vjm9r5jDZ62trCv33KnczkTgBeU",
+          "current_hf": "1.050826446629858513269580210",
+          "protocol_hf_with_floor": "1.020021510213574283815491618",
+          "economic_hf_at_true_price": "0.7360979970613422665581705680",
+          "economic_unhealthy_deficit_usd": "897.550157957346532442039916",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "Fcm42h1sMDqZ2af94fKtTfEPhKcwmNHYXythraKSK4zb",
+          "current_hf": "1.040770340283233878164654010",
+          "protocol_hf_with_floor": "1.010260198233418691154952219",
+          "economic_hf_at_true_price": "0.7290537513024670965980266826",
+          "economic_unhealthy_deficit_usd": "844.543079717125339624881865",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "AjH5ep9gEfWtWmKWEb3XYCmuZ8uyF5FUfyyc7zYE9NTh",
+          "current_hf": "1.039749538923917059665025306",
+          "protocol_hf_with_floor": "1.009269321626251251607087292",
+          "economic_hf_at_true_price": "0.7283386857096658515635433893",
+          "economic_unhealthy_deficit_usd": "659.516650305163226354885076",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "7U8H5FyiMfYN7xzhyhhFhQawq3QEZBS5gzyxsSSfjq9G",
+          "current_hf": "1.049277989327604582214329803",
+          "protocol_hf_with_floor": "1.018518445876916378700947215",
+          "economic_hf_at_true_price": "0.7350133114575685205994086462",
+          "economic_unhealthy_deficit_usd": "633.746033346241724992168212",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "EWF4s18vfj3w66xUP3BpAZ2gG56tuYbqYKUkpQScFsYV",
+          "current_hf": "1.169839460393174334778256382",
+          "protocol_hf_with_floor": "1.135545662106837955524773759",
+          "economic_hf_at_true_price": "0.8194659417265840914902570631",
+          "economic_unhealthy_deficit_usd": "625.710230277019331114507604",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "8LrfR5UDVJPUdA5p4cxdtw72BipSJg8mEJyaqmetys6d",
+          "current_hf": "1.091393536758269660019625236",
+          "protocol_hf_with_floor": "1.059399377672526334186751959",
+          "economic_hf_at_true_price": "0.7645150148152251895021496032",
+          "economic_unhealthy_deficit_usd": "617.395270191991394127791220",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6rwudqTarq5UGJSsmRJHsiYindTqy4eSNG53dvR1yoTn",
+          "current_hf": "1.054164455607258699507135035",
+          "protocol_hf_with_floor": "1.023261665587617246634463786",
+          "economic_hf_at_true_price": "0.7384362535168371881797327452",
+          "economic_unhealthy_deficit_usd": "561.651206829164155783755259",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB_0.80",
+      "affected_positions": 8436,
+      "valid_positions": 4550,
+      "invalid_positions": 3886,
+      "missed_liquidation_positions": 1452,
+      "gross_unhealthy_deficit_usd": "24816.56935025872117985678681",
+      "max_economic_deficit_usd": "2845.47616342041449879422732",
+      "top_missed_positions": [
+        {
+          "obligation": "HbTaSzE6aESg9totjo763ANVenpsRdK9Ru9NgBKpWbJn",
+          "current_hf": "1.042534324681182312886646105",
+          "protocol_hf_with_floor": "1.011972471497342670376346884",
+          "economic_hf_at_true_price": "0.8346164713380145734358305832",
+          "economic_unhealthy_deficit_usd": "2845.47616342041449879422732",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "ErjvUDKtzPkAQrmeUXEzAnuW4s1UdoVA8s2H5V8eiV5M",
+          "current_hf": "1.154657917591117340301063801",
+          "protocol_hf_with_floor": "1.125218278524785718856681041",
+          "economic_hf_at_true_price": "0.9543746912746589443216479676",
+          "economic_unhealthy_deficit_usd": "1083.18720771228384956410481",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "EjgnUjFvfZ1CqZWwL2nNo9mfTrSsssmNcN37CSa6U6jn",
+          "current_hf": "1.140148583212483025018672822",
+          "protocol_hf_with_floor": "1.106725171836019562645375568",
+          "economic_hf_at_true_price": "0.9127630283183666495273859321",
+          "economic_unhealthy_deficit_usd": "705.199592500533208787502505",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "76fzjzuAM2fGJPoi3vjm9r5jDZ62trCv33KnczkTgBeU",
+          "current_hf": "1.050826446629858513269580210",
+          "protocol_hf_with_floor": "1.020021510213574283815491618",
+          "economic_hf_at_true_price": "0.8412548537843911618386598458",
+          "economic_unhealthy_deficit_usd": "539.903939622241954692288476",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "Fcm42h1sMDqZ2af94fKtTfEPhKcwmNHYXythraKSK4zb",
+          "current_hf": "1.040770340283233878164654010",
+          "protocol_hf_with_floor": "1.010260198233418691154952219",
+          "economic_hf_at_true_price": "0.8332042872028195390265176218",
+          "economic_unhealthy_deficit_usd": "519.904466832452498015550703",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "AjH5ep9gEfWtWmKWEb3XYCmuZ8uyF5FUfyyc7zYE9NTh",
+          "current_hf": "1.039749538923917059665025306",
+          "protocol_hf_with_floor": "1.009269321626251251607087292",
+          "economic_hf_at_true_price": "0.8323870693824752589870781676",
+          "economic_unhealthy_deficit_usd": "406.916674306301283117868659",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "7U8H5FyiMfYN7xzhyhhFhQawq3QEZBS5gzyxsSSfjq9G",
+          "current_hf": "1.049277989327604582214329803",
+          "protocol_hf_with_floor": "1.018518445876916378700947215",
+          "economic_hf_at_true_price": "0.8400152130943640235999784867",
+          "economic_unhealthy_deficit_usd": "382.621952275747385288392242",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6rwudqTarq5UGJSsmRJHsiYindTqy4eSNG53dvR1yoTn",
+          "current_hf": "1.054164455607258699507135035",
+          "protocol_hf_with_floor": "1.023261665587617246634463786",
+          "economic_hf_at_true_price": "0.8439271468763853579777812791",
+          "economic_unhealthy_deficit_usd": "335.132477221157003331706010",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "8LrfR5UDVJPUdA5p4cxdtw72BipSJg8mEJyaqmetys6d",
+          "current_hf": "1.091393536758269660019625236",
+          "protocol_hf_with_floor": "1.059399377672526334186751959",
+          "economic_hf_at_true_price": "0.8737314455031145023482986237",
+          "economic_unhealthy_deficit_usd": "331.051290846364885060118537",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6atu9aqHVJ6Gy7uxyD8CRPtAwEiNzrtKkdFMQsNyFeQt",
+          "current_hf": "1.042641909903504677904906197",
+          "protocol_hf_with_floor": "1.012076902863056647586952936",
+          "economic_hf_at_true_price": "0.8347026002994281628878126612",
+          "economic_unhealthy_deficit_usd": "279.632819854753610996110758",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB_0.85",
+      "affected_positions": 8436,
+      "valid_positions": 4550,
+      "invalid_positions": 3886,
+      "missed_liquidation_positions": 1368,
+      "gross_unhealthy_deficit_usd": "13906.90411552609752716288904",
+      "max_economic_deficit_usd": "1947.98606343734205207276028",
+      "top_missed_positions": [
+        {
+          "obligation": "HbTaSzE6aESg9totjo763ANVenpsRdK9Ru9NgBKpWbJn",
+          "current_hf": "1.042534324681182312886646105",
+          "protocol_hf_with_floor": "1.011972471497342670376346884",
+          "economic_hf_at_true_price": "0.8867800007966404843006883187",
+          "economic_unhealthy_deficit_usd": "1947.98606343734205207276028",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "76fzjzuAM2fGJPoi3vjm9r5jDZ62trCv33KnczkTgBeU",
+          "current_hf": "1.050826446629858513269580210",
+          "protocol_hf_with_floor": "1.020021510213574283815491618",
+          "economic_hf_at_true_price": "0.8938332821459156094789044847",
+          "economic_unhealthy_deficit_usd": "361.080830454689665817412756",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "Fcm42h1sMDqZ2af94fKtTfEPhKcwmNHYXythraKSK4zb",
+          "current_hf": "1.040770340283233878164654010",
+          "protocol_hf_with_floor": "1.010260198233418691154952219",
+          "economic_hf_at_true_price": "0.8852795551529957602407630914",
+          "economic_unhealthy_deficit_usd": "357.585160390116077210885122",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "AjH5ep9gEfWtWmKWEb3XYCmuZ8uyF5FUfyyc7zYE9NTh",
+          "current_hf": "1.039749538923917059665025306",
+          "protocol_hf_with_floor": "1.009269321626251251607087292",
+          "economic_hf_at_true_price": "0.8844112612188799626988455569",
+          "economic_unhealthy_deficit_usd": "280.616686306870311499360450",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "7U8H5FyiMfYN7xzhyhhFhQawq3QEZBS5gzyxsSSfjq9G",
+          "current_hf": "1.049277989327604582214329803",
+          "protocol_hf_with_floor": "1.018518445876916378700947215",
+          "economic_hf_at_true_price": "0.8925161639127617751002634069",
+          "economic_unhealthy_deficit_usd": "257.059911740500215436504257",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "EjgnUjFvfZ1CqZWwL2nNo9mfTrSsssmNcN37CSa6U6jn",
+          "current_hf": "1.140148583212483025018672822",
+          "protocol_hf_with_floor": "1.106725171836019562645375568",
+          "economic_hf_at_true_price": "0.9698107175882645651503240603",
+          "economic_unhealthy_deficit_usd": "244.041823601283648278921412",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6rwudqTarq5UGJSsmRJHsiYindTqy4eSNG53dvR1yoTn",
+          "current_hf": "1.054164455607258699507135035",
+          "protocol_hf_with_floor": "1.023261665587617246634463786",
+          "economic_hf_at_true_price": "0.8966725935561594428768055458",
+          "economic_unhealthy_deficit_usd": "221.873112417153427105681386",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6atu9aqHVJ6Gy7uxyD8CRPtAwEiNzrtKkdFMQsNyFeQt",
+          "current_hf": "1.042641909903504677904906197",
+          "protocol_hf_with_floor": "1.012076902863056647586952936",
+          "economic_hf_at_true_price": "0.8868715128181424230934421541",
+          "economic_unhealthy_deficit_usd": "191.378920260508763726273930",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "8LrfR5UDVJPUdA5p4cxdtw72BipSJg8mEJyaqmetys6d",
+          "current_hf": "1.091393536758269660019625236",
+          "protocol_hf_with_floor": "1.059399377672526334186751959",
+          "economic_hf_at_true_price": "0.9283396608470591587713731338",
+          "economic_unhealthy_deficit_usd": "187.879301173551630526282196",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "BLvMAtS6ryvjfiw2E5mwfxUDAuEXQBpjWv3oSiUK8nmb",
+          "current_hf": "1.052607473974199492617846047",
+          "protocol_hf_with_floor": "1.021750326810580110882119868",
+          "economic_hf_at_true_price": "0.8953482245247351486609207195",
+          "economic_unhealthy_deficit_usd": "177.072367077142074945448352",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB_0.90",
+      "affected_positions": 8436,
+      "valid_positions": 4550,
+      "invalid_positions": 3886,
+      "missed_liquidation_positions": 1253,
+      "gross_unhealthy_deficit_usd": "5747.049696782764806697650117",
+      "max_economic_deficit_usd": "1050.49596345426960535129324",
+      "top_missed_positions": [
+        {
+          "obligation": "HbTaSzE6aESg9totjo763ANVenpsRdK9Ru9NgBKpWbJn",
+          "current_hf": "1.042534324681182312886646105",
+          "protocol_hf_with_floor": "1.011972471497342670376346884",
+          "economic_hf_at_true_price": "0.9389435302552663951655460543",
+          "economic_unhealthy_deficit_usd": "1050.49596345426960535129324",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "Fcm42h1sMDqZ2af94fKtTfEPhKcwmNHYXythraKSK4zb",
+          "current_hf": "1.040770340283233878164654010",
+          "protocol_hf_with_floor": "1.010260198233418691154952219",
+          "economic_hf_at_true_price": "0.9373548231031719814550085613",
+          "economic_unhealthy_deficit_usd": "195.265853947779656406219540",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "76fzjzuAM2fGJPoi3vjm9r5jDZ62trCv33KnczkTgBeU",
+          "current_hf": "1.050826446629858513269580210",
+          "protocol_hf_with_floor": "1.020021510213574283815491618",
+          "economic_hf_at_true_price": "0.9464117105074400571191491239",
+          "economic_unhealthy_deficit_usd": "182.257721287137376942537035",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "AjH5ep9gEfWtWmKWEb3XYCmuZ8uyF5FUfyyc7zYE9NTh",
+          "current_hf": "1.039749538923917059665025306",
+          "protocol_hf_with_floor": "1.009269321626251251607087292",
+          "economic_hf_at_true_price": "0.9364354530552846664106129463",
+          "economic_unhealthy_deficit_usd": "154.316698307439339880852241",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "7U8H5FyiMfYN7xzhyhhFhQawq3QEZBS5gzyxsSSfjq9G",
+          "current_hf": "1.049277989327604582214329803",
+          "protocol_hf_with_floor": "1.018518445876916378700947215",
+          "economic_hf_at_true_price": "0.9450171147311595266005483272",
+          "economic_unhealthy_deficit_usd": "131.497871205253045584616272",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6rwudqTarq5UGJSsmRJHsiYindTqy4eSNG53dvR1yoTn",
+          "current_hf": "1.054164455607258699507135035",
+          "protocol_hf_with_floor": "1.023261665587617246634463786",
+          "economic_hf_at_true_price": "0.9494180402359335277758298129",
+          "economic_unhealthy_deficit_usd": "108.613747613149850879656761",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6atu9aqHVJ6Gy7uxyD8CRPtAwEiNzrtKkdFMQsNyFeQt",
+          "current_hf": "1.042641909903504677904906197",
+          "protocol_hf_with_floor": "1.012076902863056647586952936",
+          "economic_hf_at_true_price": "0.9390404253368566832990716470",
+          "economic_unhealthy_deficit_usd": "103.125020666263916456437102",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "7hD3qn1P5aqThcdDUtKXcN4R3ZSVRHLY5LBtEiGmbTQg",
+          "current_hf": "1.042033008254506203363981714",
+          "protocol_hf_with_floor": "1.011485851142218361067115867",
+          "economic_hf_at_true_price": "0.9384920268329861081776056063",
+          "economic_unhealthy_deficit_usd": "90.437587238437197134804177",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "GBo8b3QcJgtogPYs8xijudo92jZE13RPYRZC1xoBGpcY",
+          "current_hf": "1.043628105374846897033445335",
+          "protocol_hf_with_floor": "1.013034188052509639187364340",
+          "economic_hf_at_true_price": "0.9399286280899573971550834752",
+          "economic_unhealthy_deficit_usd": "89.447897929588628577489223",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "Ege5QMbZVBBxepZMPtmsjztGy1ng6Qwsw7Zp9nyDHZ6S",
+          "current_hf": "1.043276078495945370373301577",
+          "protocol_hf_with_floor": "1.012692480827872775557028729",
+          "economic_hf_at_true_price": "0.9396115801495726783228109606",
+          "economic_unhealthy_deficit_usd": "88.578544032418361341656282",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB_0.95",
+      "affected_positions": 8436,
+      "valid_positions": 4550,
+      "invalid_positions": 3886,
+      "missed_liquidation_positions": 516,
+      "gross_unhealthy_deficit_usd": "507.9667227252805880592449614",
+      "max_economic_deficit_usd": "153.00586347119715862982619",
+      "top_missed_positions": [
+        {
+          "obligation": "HbTaSzE6aESg9totjo763ANVenpsRdK9Ru9NgBKpWbJn",
+          "current_hf": "1.042534324681182312886646105",
+          "protocol_hf_with_floor": "1.011972471497342670376346884",
+          "economic_hf_at_true_price": "0.9911070597138923060304037904",
+          "economic_unhealthy_deficit_usd": "153.00586347119715862982619",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "Fcm42h1sMDqZ2af94fKtTfEPhKcwmNHYXythraKSK4zb",
+          "current_hf": "1.040770340283233878164654010",
+          "protocol_hf_with_floor": "1.010260198233418691154952219",
+          "economic_hf_at_true_price": "0.9894300910533482026692540309",
+          "economic_unhealthy_deficit_usd": "32.946547505443235601553959",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "AjH5ep9gEfWtWmKWEb3XYCmuZ8uyF5FUfyyc7zYE9NTh",
+          "current_hf": "1.039749538923917059665025306",
+          "protocol_hf_with_floor": "1.009269321626251251607087292",
+          "economic_hf_at_true_price": "0.9884596448916893701223803356",
+          "economic_unhealthy_deficit_usd": "28.016710308008368262344032",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "6atu9aqHVJ6Gy7uxyD8CRPtAwEiNzrtKkdFMQsNyFeQt",
+          "current_hf": "1.042641909903504677904906197",
+          "protocol_hf_with_floor": "1.012076902863056647586952936",
+          "economic_hf_at_true_price": "0.9912093378555709435047011394",
+          "economic_unhealthy_deficit_usd": "14.871121072019069186600275",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "7hD3qn1P5aqThcdDUtKXcN4R3ZSVRHLY5LBtEiGmbTQg",
+          "current_hf": "1.042033008254506203363981714",
+          "protocol_hf_with_floor": "1.011485851142218361067115867",
+          "economic_hf_at_true_price": "0.9906304727681520030986843642",
+          "economic_unhealthy_deficit_usd": "13.776383658624529085248853",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "Ege5QMbZVBBxepZMPtmsjztGy1ng6Qwsw7Zp9nyDHZ6S",
+          "current_hf": "1.043276078495945370373301577",
+          "protocol_hf_with_floor": "1.012692480827872775557028729",
+          "economic_hf_at_true_price": "0.9918122234912156049186807947",
+          "economic_unhealthy_deficit_usd": "12.009940379419070290587187",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "GBo8b3QcJgtogPYs8xijudo92jZE13RPYRZC1xoBGpcY",
+          "current_hf": "1.043628105374846897033445335",
+          "protocol_hf_with_floor": "1.013034188052509639187364340",
+          "economic_hf_at_true_price": "0.9921468852060661414638555216",
+          "economic_unhealthy_deficit_usd": "11.693500384327081337749736",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "BKj9KL1452yfx2BdLtbxoNY2fHBBnS3PUS4Hzm26W2No",
+          "current_hf": "1.044043270646801167570397765",
+          "protocol_hf_with_floor": "1.013437182770662359389881228",
+          "economic_hf_at_true_price": "0.9925415707547724138271425986",
+          "economic_unhealthy_deficit_usd": "8.509010288422737412886863",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "DtG6ytWMBUkv9xv179v74MhvAvLF76MEqd7otKZQB8hk",
+          "current_hf": "1.040593679723570543063957864",
+          "protocol_hf_with_floor": "1.010088716471191552587312550",
+          "economic_hf_at_true_price": "0.9892621449975587370617499046",
+          "economic_unhealthy_deficit_usd": "7.7557332266093726682699668",
+          "elevation_group": 0
+        },
+        {
+          "obligation": "B7jtRjuK7aP91BJTR14nbAkTKLHcrEEV4JZRmzatxqvk",
+          "current_hf": "1.046673215129448015951581172",
+          "protocol_hf_with_floor": "1.015990030533079030330451893",
+          "economic_hf_at_true_price": "0.9950417824808505967070614462",
+          "economic_unhealthy_deficit_usd": "6.826397449658833875872842",
+          "elevation_group": 0
+        }
+      ]
+    },
+    {
+      "scenario": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA_0.70",
+      "affected_positions": 563,
+      "valid_positions": 48,
+      "invalid_positions": 515,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA_0.80",
+      "affected_positions": 563,
+      "valid_positions": 48,
+      "invalid_positions": 515,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA_0.85",
+      "affected_positions": 563,
+      "valid_positions": 48,
+      "invalid_positions": 515,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA_0.90",
+      "affected_positions": 563,
+      "valid_positions": 48,
+      "invalid_positions": 515,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA_0.95",
+      "affected_positions": 563,
+      "valid_positions": 48,
+      "invalid_positions": 515,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    }
+  ],
+  "failures": [],
+  "methodology_note": "The model revalues stored deposit and borrow market values offline. The protocol-floor path uses the configured CappedFloored floor; the economic path uses the assumed true depeg price. It recalculates unhealthy collateral value using reserve/elevation-group liquidation thresholds and debt using stored borrow-factor-adjusted market values. It is a conditional model, not an exploit or proof of realizable bad debt.",
+  "layout_reference": "https://github.com/Kamino-Finance/klend/blob/master/libs/klend-interface/src/state/obligation.rs"
+}

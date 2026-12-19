@@ -1,23 +1,23 @@
 source_id,name,slug,category,chains,tvl_usd,url,verification_status
 aave-v3,Aave V3,aave-v3,Lending,Ethereum;Base;Arbitrum;Plasma;Monad;Avalanche;Binance;X Layer;Polygon;xDai;Optimism;Mantle;MegaETH;Linea;Sonic;Celo;Scroll;zkSync Era;Metis;Soneium;Fantom,12737874262.6899,https://aave.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-morpho-blue,Morpho Blue,morpho-blue,Lending,Ethereum;Base;Robinhood Chain;Stable;Arc;Pharos;Arbitrum;X Layer;Hyperliquid L1;Monad;Tempo;Flare;World Chain;Katana;Citrea;Etherlink;Optimism;Polygon;Morph;Unichain;MegaETH;Celo;Plume Mainnet;XDC;Klaytn;Sei;TAC;Soneium;Avalanche;Sonic;Binance;RISE;0G;Ink;Lisk;Abstract;xDai;Linea;Fraxtal;Scroll;Mode;Corn;Hemi;Zircuit;Bitlayer;Botanix,8623091849.593882,https://app.morpho.org,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+morpho-blue,Morpho Blue,morpho-blue,Lending,Ethereum;Base;Robinhood Chain;Stable;Arc;Pharos;Arbitrum;X Layer;Hyperliquid L1;Monad;Tempo;Flare;World Chain;Katana;Citrea;Etherlink;Optimism;Polygon;Morph;Unichain;MegaETH;Celo;Plume Mainnet;XDC;Klaytn;Sei;TAC;Soneium;Avalanche;Sonic;Binance;RISE;0G;Ink;Lisk;Abstract;xDai;Linea;Fraxtal;Scroll;Mode;Corn;Hemi;Zircuit;Bitlayer;Botanix,8629791784.865902,https://app.morpho.org,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 sky-lending,Sky Lending,sky-lending,CDP,Ethereum,4353159012.5244,https://app.sky.money/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 sparklend,SparkLend,sparklend,Lending,Ethereum;xDai,2837693784.57283,https://spark.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-maple,Maple,maple,Lending,Ethereum;Bitcoin;Ripple;Hyperliquid L1;Solana,1589599246.1108308,https://www.maple.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-compound-v3,Compound V3,compound-v3,Lending,Ethereum;Arbitrum;Base;Optimism;Polygon;Unichain;Linea;Scroll;Mantle;Ronin,969262012.7578679,https://www.compound.xyz/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+maple,Maple,maple,Lending,Ethereum;Bitcoin;Ripple;Hyperliquid L1;Solana,1592391981.7545524,https://www.maple.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+compound-v3,Compound V3,compound-v3,Lending,Ethereum;Arbitrum;Base;Optimism;Polygon;Unichain;Linea;Scroll;Mantle;Ronin,969697275.2730848,https://www.compound.xyz/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 aave-v4,Aave V4,aave-v4,Lending,Ethereum;Arc;Avalanche;Base,959312330.3270959,https://aave.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-usdd,USDD,usdd,CDP,Tron;Ethereum;Binance,942543135.4772481,https://usdd.io/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+usdd,USDD,usdd,CDP,Tron;Ethereum;Binance,942347773.8680623,https://usdd.io/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 jupiter-lend,Jupiter Lend,jupiter-lend,Lending,Solana,912853547.1045382,https://jup.ag/?ref=f6y1ryr2snn3,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-kamino-lend,Kamino Lend,kamino-lend,Lending,Solana,870860321.7414104,https://kamino.com/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+kamino-lend,Kamino Lend,kamino-lend,Lending,Solana,871608784.9513165,https://kamino.com/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 venus-core-pool,Venus Core Pool,venus-core-pool,Lending,Binance;Ethereum;Arbitrum;zkSync Era;Base;Unichain;Optimism;Op_Bnb,755222047.683662,https://app.venus.io/#/core-pool,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 lista-lending,Lista Lending,lista-lending,Lending,Binance;Ethereum;Robinhood Chain,613401842.9436512,https://lista.org/lending,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-fluid-lending,Fluid Lending,fluid-lending,Lending,Ethereum;Arbitrum;Sui;Plasma;Base;Polygon,582238406.6651939,https://www.fluid.io/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+fluid-lending,Fluid Lending,fluid-lending,Lending,Ethereum;Arbitrum;Sui;Plasma;Base;Polygon,582474637.4784781,https://www.fluid.io/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 etherfi-borrowing-market,EtherFi Borrowing Market,etherfi-borrowing-market,Lending,Optimism;Scroll,310112393.09233963,https://www.ether.fi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-aave-horizon-rwa,Aave Horizon RWA,aave-horizon-rwa,Lending,Ethereum,225167971.4507585,https://app.aave.com/markets/?marketName=proto_horizon_v3,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+aave-horizon-rwa,Aave Horizon RWA,aave-horizon-rwa,Lending,Ethereum,225165636.48565593,https://app.aave.com/markets/?marketName=proto_horizon_v3,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 morpho-midnight,Morpho Midnight,morpho-midnight,Lending,Ethereum;Base;Robinhood Chain;Arc;Arbitrum;Tempo,216160356.38929394,https://app.morpho.org,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-euler-v2,Euler V2,euler-v2,Lending,Monad;Ethereum;Base;Avalanche;Plasma;Unichain;Hyperliquid L1;Binance;Arbitrum;Sonic;Linea;Berachain;BOB;TAC;Swellchain;Mantle,168891443.18936792,https://www.euler.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+euler-v2,Euler V2,euler-v2,Lending,Monad;Ethereum;Base;Avalanche;Plasma;Unichain;Hyperliquid L1;Binance;Arbitrum;Sonic;Linea;Berachain;BOB;TAC;Swellchain;Mantle,169153858.5352016,https://www.euler.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 cooler-loans,Cooler Loans,cooler-loans,Lending,Ethereum,160865043.8508129,https://app.olympusdao.finance/#/lending/cooler,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-cap,cap,cap,Lending,Ethereum,105036400.54524653,https://cap.app/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+cap,cap,cap,Lending,Ethereum,105065172.27911147,https://cap.app/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 liquity-v1,Liquity V1,liquity-v1,CDP,Ethereum,103857211.90072262,https://www.liquity.org/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 reservoir-protocol,Reservoir Protocol,reservoir-protocol,CDP,Monad;Pharos;Ethereum;Plasma;World Chain;Berachain;Binance;Arbitrum;Base;Optimism;Mantle;Hyperliquid L1;Katana;Tempo;Sei;Solana;Plume Mainnet,90252586.5328128,https://app.reservoir.xyz,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 curve-llamalend,Curve LlamaLend,curve-llamalend,Lending,Ethereum;Arbitrum;Fraxtal;Optimism,82723918.46830016,https://www.curve.finance/lend/ethereum/markets/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
@@ -26,105 +26,105 @@ compound-v2,Compound V2,compound-v2,Lending,Ethereum,59557157.448063545,https://
 save,Save,save,Lending,Solana;Eclipse,50764521.017637886,https://www.save.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 frankencoin,Frankencoin,frankencoin,CDP,Ethereum,50538464.8675693,https://frankencoin.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 liquity-v2,Liquity V2,liquity-v2,CDP,Ethereum,46136008.2181344,https://www.liquity.org/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-loopscale-lending,Loopscale Lending,loopscale-lending,Lending,Solana,44586497.38747358,https://loop.sl,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+loopscale-lending,Loopscale Lending,loopscale-lending,Lending,Solana,44618249.27619174,https://loop.sl,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 flux-finance,Flux Finance,flux-finance,Lending,Ethereum,43232806.2533012,https://fluxfinance.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 fira,Fira,fira,Lending,Ethereum,36776529.34936992,https://www.fira.money/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-project-0-lending,Project 0 Lending,project-0-lending,Lending,Solana,36139076.01072701,https://app.0.xyz,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+project-0-lending,Project 0 Lending,project-0-lending,Lending,Solana,36175144.40440355,https://app.0.xyz,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 resupply,Resupply,resupply,Lending,Ethereum,31787108.630890824,https://resupply.fi/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-crvusd,crvUSD,crvusd,CDP,Ethereum,29664673.20761075,https://www.curve.finance/crvusd/ethereum/markets/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+crvusd,crvUSD,crvusd,CDP,Ethereum,29818387.072299227,https://www.curve.finance/crvusd/ethereum/markets/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 40-acres,40 Acres,40-acres,Lending,Base;Avalanche;Optimism,23626186.363415197,https://www.40acres.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 curve-llamalend-v2,Curve LlamaLend V2,curve-llamalend-v2,Lending,Ethereum;Optimism,22164197.05215295,https://www.curve.finance/lend/ethereum/markets/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-marginfi-lending,marginfi Lending,marginfi-lending,Lending,Solana,20913298.62415881,marginfi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+marginfi-lending,marginfi Lending,marginfi-lending,Lending,Solana,21015597.195899896,marginfi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 rnt-lend,RNT Lend,rnt-lend,Lending,Polygon,20512804.53196814,https://lend.rnt.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-templar-lending,Templar Lending,templar-lending,Lending,Stellar;Ethereum;Bitcoin;Near;Zcash;Ripple;Flare;Solana;Doge;Cardano;Litecoin,19713036.796132088,https://www.templarfi.org/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+templar-lending,Templar Lending,templar-lending,Lending,Stellar;Ethereum;Bitcoin;Near;Zcash;Ripple;Flare;Solana;Doge;Cardano;Litecoin,19714622.85700825,https://www.templarfi.org/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 dolomite,Dolomite,dolomite,Lending,Arbitrum;Berachain;Ethereum;Mantle;X Layer;Botanix;Polygon zkEVM,19302289.14677099,https://dolomite.io,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 fraxlend,Fraxlend,fraxlend,Lending,Ethereum;Fraxtal;Arbitrum,15785272.4484694,https://frax.com/lend,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 native-credit-pool,Native Credit Pool,native-credit-pool,Lending,Morph;Ethereum;Binance;Arbitrum;Base;Robinhood Chain;X Layer,15620939.421654066,https://native.org,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 inverse-finance-firm,Inverse Finance FiRM,inverse-finance-firm,CDP,Ethereum,14494017.764086058,https://inverse.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 gearbox,Gearbox,gearbox,Lending,Ethereum;Etherlink;Monad;Plasma;Hemi;Arbitrum;Somnia;Optimism;Sonic;Binance;Lisk,14295750.85866917,https://gearbox.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 flex,Flex,flex,Lending,Ethereum,12255927.655924791,https://flexmeow.com/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-exactly,Exactly,exactly,Lending,Base;Optimism;Ethereum,10021222.88272147,https://exact.ly,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-monolith-market,Monolith Market,monolith-market,CDP,Ethereum,9387655.516312128,https://monolith.market,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-twyne,Twyne,twyne,Lending,Ethereum,9100892.547077022,https://twyne.xyz/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+exactly,Exactly,exactly,Lending,Base;Optimism;Ethereum,10045477.25332317,https://exact.ly,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+monolith-market,Monolith Market,monolith-market,CDP,Ethereum,9391622.410784038,https://monolith.market,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+twyne,Twyne,twyne,Lending,Ethereum,9152299.626953717,https://twyne.xyz/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 swan-dao,Swan DAO,swan-dao,CDP,Ethereum,8936359.107450781,https://www.swanusd.com/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-flying-tulip-lend,Flying Tulip Lend,flying-tulip-lend,Lending,Ethereum;Sonic;Binance,8228700.799650959,https://flyingtulip.com/lend/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+flying-tulip-lend,Flying Tulip Lend,flying-tulip-lend,Lending,Ethereum;Sonic;Binance,8228049.134468361,https://flyingtulip.com/lend/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 aave-v1,Aave V1,aave-v1,Lending,Ethereum,5538613.261619485,https://aave.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-mstable-v2,mStable V2,mstable-v2,CDP,Ethereum,5161013.500978174,https://mstable.org/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-bifi,BiFi,bifi,Lending,Bifrost Network;Binance;Ethereum;Klaytn;Avalanche,4777186.6508566225,https://bifi.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-seamless-v2,Seamless V2,seamless-v2,Lending,Ethereum;Base,4285516.210776212,SeamlessFi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-wing-finance,Wing Finance,wing-finance,Lending,Ontology;Ethereum;Binance;OKExChain;OntologyEVM,4244611.471537201,https://wing.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-moonwell-lending,Moonwell Lending,moonwell-lending,Lending,Base;Ethereum;Optimism;Moonbeam,4000374.9904788844,https://moonwell.fi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+mstable-v2,mStable V2,mstable-v2,CDP,Ethereum,5161018.048329215,https://mstable.org/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+bifi,BiFi,bifi,Lending,Bifrost Network;Binance;Ethereum;Klaytn;Avalanche,4776403.679897574,https://bifi.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+seamless-v2,Seamless V2,seamless-v2,Lending,Ethereum;Base,4289265.658120204,SeamlessFi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+wing-finance,Wing Finance,wing-finance,Lending,Ontology;Ethereum;Binance;OKExChain;OntologyEVM,4244653.639987392,https://wing.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+moonwell-lending,Moonwell Lending,moonwell-lending,Lending,Base;Ethereum;Optimism;Moonbeam,4008743.814578182,https://moonwell.fi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 revert-lend,Revert Lend,revert-lend,Lending,Base;Arbitrum;Ethereum,3745593.163965511,https://revert.finance/#/ref/w6vno3,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-unitus,Unitus,unitus,Lending,Conflux;Ethereum;Binance;Arbitrum;Optimism;Polygon;Base,3452106.8562065256,https://unitus.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+unitus,Unitus,unitus,Lending,Conflux;Ethereum;Binance;Arbitrum;Optimism;Polygon;Base,3452509.7235092367,https://unitus.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 jupiter-offerbook,Jupiter Offerbook,jupiter-offerbook,Lending,Solana,3443104.7809730973,https://offerbook.jup.ag,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 capyfi,Capyfi,capyfi,Lending,Ethereum;Base;LaChain Network;World Chain,3270644.7091722516,https://capyfi.com/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 abracadabra-spell,Abracadabra Spell,abracadabra-spell,CDP,Ethereum;Arbitrum;Binance;Avalanche;Fantom;Kava;Blast;Optimism,3087244.086554002,https://abracadabra.money/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-mstable-cdp,mStable CDP,mstable-cdp,CDP,Ethereum;Polygon,2790256.89046285,https://mstable.org/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+mstable-cdp,mStable CDP,mstable-cdp,CDP,Ethereum;Polygon,2790272.8584927246,https://mstable.org/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 btcfi-cdp,BTCFi CDP,btcfi-cdp,CDP,Bifrost Network;Bitcoin;Base;CORE,2542099.312126983,https://btcfi.one,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-lido-lend,Lido Lend,lido-lend,Lending,Ethereum,2538041.720457772,https://lend.lido.fi/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-surge-credit,Surge Credit,surge-credit,Lending,Bitcoin;Base,2112444.2993271956,https://surge.credit,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-compound-v1,Compound V1,compound-v1,Lending,Ethereum,2013847.0658215466,https://www.compound.xyz/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+lido-lend,Lido Lend,lido-lend,Lending,Ethereum,2540078.787610708,https://lend.lido.fi/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+surge-credit,Surge Credit,surge-credit,Lending,Bitcoin;Base,2122875.5563815413,https://surge.credit,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+compound-v1,Compound V1,compound-v1,Lending,Ethereum,2018288.1980516294,https://www.compound.xyz/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 tangent-finance,Tangent Finance,tangent-finance,Lending,Ethereum,1838832.338882654,https://app.tangent.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-folks-finance-xchain,Folks Finance xChain,folks-finance-xchain,Lending,Avalanche;Monad;Polygon;Arbitrum;Ethereum;Base;Sei;Binance,1758759.117310842,https://xapp.folks.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-defil,DeFIL,defil,Lending,Ethereum;Binance,1758282.3239476504,defilofficial,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+folks-finance-xchain,Folks Finance xChain,folks-finance-xchain,Lending,Avalanche;Monad;Polygon;Arbitrum;Ethereum;Base;Sei;Binance,1762195.956701639,https://xapp.folks.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+defil,DeFIL,defil,Lending,Ethereum;Binance,1758275.752254377,defilofficial,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 reflexer,Reflexer,reflexer,CDP,Ethereum,1608166.845014242,https://reflexer.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 omnibtc,OmniBTC,omnibtc,Lending,Sui;Base;Arbitrum;Ethereum;Polygon;Optimism;Avalanche;Binance,1606786.1261583446,https://www.omnibtc.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-qidao,QiDao,qidao,CDP,Polygon;Base;Ethereum;Avalanche;Optimism;Fantom;Linea;Metis;Arbitrum;xDai;Binance;Moonbeam;Moonriver;Harmony,1535879.045136509,https://app.mai.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-rezerve-lending,Rezerve Lending,rezerve-lending,Lending,Ethereum,1519231.7100712848,https://app.euler.finance/market/rezerve-vaults?network=ethereum,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+qidao,QiDao,qidao,CDP,Polygon;Base;Ethereum;Avalanche;Optimism;Fantom;Linea;Metis;Arbitrum;xDai;Binance;Moonbeam;Moonriver;Harmony,1537418.5188260234,https://app.mai.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+rezerve-lending,Rezerve Lending,rezerve-lending,Lending,Ethereum,1519344.7073138943,https://app.euler.finance/market/rezerve-vaults?network=ethereum,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 silo-v2,Silo V2,silo-v2,Lending,Sonic;Avalanche;Arbitrum;Ethereum,1500268.181022955,https://app.silo.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-angle,Angle,angle,CDP,Ethereum;Arbitrum;Polygon;Optimism;Avalanche;Binance;Celo;xDai,1458463.7855849352,https://app.angle.money,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-avalon-finance,Avalon Finance,avalon-finance,Lending,Pharos;Binance;Merlin;Bitlayer;Klaytn;Arbitrum;Sonic;Base;Plume Mainnet;Ethereum;Goat;Taiko;BOB;Mode;CORE;IoTeX;Scroll;Sei;BSquared;ZetaChain;Corn;DuckChain,1435853.2596528279,https://www.avalonfinance.xyz,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+angle,Angle,angle,CDP,Ethereum;Arbitrum;Polygon;Optimism;Avalanche;Binance;Celo;xDai,1458379.578521046,https://app.angle.money,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+avalon-finance,Avalon Finance,avalon-finance,Lending,Pharos;Binance;Merlin;Bitlayer;Klaytn;Arbitrum;Sonic;Base;Plume Mainnet;Ethereum;Goat;Taiko;BOB;Mode;CORE;IoTeX;Scroll;Sei;BSquared;ZetaChain;Corn;DuckChain,1439468.3622003589,https://www.avalonfinance.xyz,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 kinza-finance,Kinza Finance,kinza-finance,Lending,Binance;Op_Bnb;Ethereum;Mantle,1404168.074383147,https://app.kinza.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 yala,Yala,yala,CDP,Bitcoin;Ethereum,1358500.2339084577,https://www.yala.org,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 hubble,Hubble,hubble,CDP,Solana,1311838.0391199444,https://hubbleprotocol.io,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 dforce-lending,dForce Lending,dforce-lending,Lending,Ethereum;Binance;Optimism;Arbitrum;Polygon;Avalanche;Kava;Conflux,1079435.727123763,https://dforce.network/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-interest-protocol,Interest Protocol,interest-protocol,CDP,Ethereum;Optimism,1066755.6101322158,InterestDeFi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+interest-protocol,Interest Protocol,interest-protocol,CDP,Ethereum;Optimism,1066757.0735857855,InterestDeFi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 decentralized-euro,Decentralized Euro,decentralized-euro,CDP,Ethereum,1063949.4271477114,https://deuro.com/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 threshold-thusd,Threshold thUSD,threshold-thusd,CDP,Ethereum,1021090.4493265977,https://app.thresholdusd.org,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 hyperbeat-usd,Hyperbeat USD,hyperbeat-usd,Lending,Hyperliquid L1;Ethereum,938906.614230438,https://app.hyperbeat.org,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 yamato-protocol,Yamato Protocol,yamato-protocol,CDP,Ethereum,929356.8908638293,https://app.yamato.fi/#/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 extra-finance-xlend,Extra Finance Xlend,extra-finance-xlend,Lending,Base;Optimism,868292.5035343334,https://xlend.extrafi.io/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-lendflare,LendFlare,lendflare,Lending,Ethereum,841780.0949440383,LendFlareOffic,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+lendflare,LendFlare,lendflare,Lending,Ethereum,841132.9071871827,LendFlareOffic,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 larix,Larix,larix,Lending,Solana,801411.5701888193,ProjectLarix,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-jpy-defi,JPY DeFi,jpy-defi,CDP,Ethereum,757315.7464729947,https://app.jpydf.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-silo-v3,Silo V3,silo-v3,Lending,Avalanche;XDC;Ethereum;Injective;Arbitrum;Sonic;MegaETH,703590.6411744212,https://app.silo.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+jpy-defi,JPY DeFi,jpy-defi,CDP,Ethereum,758199.5578883172,https://app.jpydf.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+silo-v3,Silo V3,silo-v3,Lending,Avalanche;XDC;Ethereum;Injective;Arbitrum;Sonic;MegaETH,703533.5570143812,https://app.silo.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 lets-get-hai,Lets Get HAI,lets-get-hai,CDP,Optimism,651777.2089321102,https://www.letsgethai.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 teller,Teller,teller,Lending,Base;Ethereum;Arbitrum;ApeChain;Katana;Polygon;Hyperliquid L1;XDC;Binance,598207.3915390712,useteller,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-mortgagefi,MortgageFi,mortgagefi,Lending,Base;Arbitrum,584455.5068004179,https://mortgagefi.app,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-vetro,VETRO,vetro,CDP,Ethereum,567314.5628884641,https://vetro.org,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-venus-isolated-pools,Venus Isolated Pools,venus-isolated-pools,Lending,Binance;Ethereum;Arbitrum,555576.1566936985,https://app.venus.io/#/isolated-pools/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+mortgagefi,MortgageFi,mortgagefi,Lending,Base;Arbitrum,584791.984716031,https://mortgagefi.app,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+vetro,VETRO,vetro,CDP,Ethereum,567353.7913754145,https://vetro.org,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+venus-isolated-pools,Venus Isolated Pools,venus-isolated-pools,Lending,Binance;Ethereum;Arbitrum,556591.3491267383,https://app.venus.io/#/isolated-pools/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 silo-v1,Silo V1,silo-v1,Lending,Arbitrum;Ethereum;Optimism;Base;Sonic,471365.8731002605,https://app.silo.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-parallel-protocol-v3,Parallel Protocol V3,parallel-protocol-v3,CDP,Hyperliquid L1;Ethereum;Base;Avalanche;Sonic,454274.62626904383,https://parallel.best/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+parallel-protocol-v3,Parallel Protocol V3,parallel-protocol-v3,CDP,Hyperliquid L1;Ethereum;Base;Avalanche;Sonic,455608.17733151495,https://parallel.best/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 level,Level,level,CDP,Ethereum,442289.6198956256,https://www.level.money,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-wepiggy,WePiggy,wepiggy,Lending,Ethereum;Optimism;Arbitrum;Binance;Polygon;Aurora;Oasis;OKExChain;Heco;Moonriver;Harmony;Moonbeam,434738.88946694456,https://www.wepiggy.com/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-compound-blue,Compound Blue,compound-blue,Lending,Polygon,429343.8640959486,https://www.compound.blue/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+wepiggy,WePiggy,wepiggy,Lending,Ethereum;Optimism;Arbitrum;Binance;Polygon;Aurora;Oasis;OKExChain;Heco;Moonriver;Harmony;Moonbeam,434949.01699738397,https://www.wepiggy.com/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+compound-blue,Compound Blue,compound-blue,Lending,Polygon,430179.55229741713,https://www.compound.blue/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 impermax-v2,Impermax V2,impermax-v2,Lending,Polygon;Ethereum;Base;Avalanche;Arbitrum;Optimism;Sonic;zkSync Era;Fantom;Scroll;Linea;Mantle;Moonriver;Canto;Blast,420191.10217986384,https://impermax.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 sumer.money,Sumer.money,sumer.money,Lending,Berachain;Goat;Binance;Arbitrum;Base;Ethereum;CORE;Monad;Bitlayer;Hemi;zkLink;Meter;BSquared,412725.34260230756,SumerMoney,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 dtrinity-dlend,dTRINITY dLEND,dtrinity-dlend,Lending,Sonic;Fraxtal;Ethereum,411989.12367592735,https://app.dtrinity.org/dlend/lending-borrow/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-beta-finance-v1,Beta Finance V1,beta-finance-v1,Lending,Ethereum;Avalanche,411257.37299101346,beta_finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+beta-finance-v1,Beta Finance V1,beta-finance-v1,Lending,Ethereum;Avalanche,411545.3438207842,beta_finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 seamless-v1,Seamless V1,seamless-v1,Lending,Base,406145.78180878283,SeamlessFi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 radiant-v2,Radiant V2,radiant-v2,Lending,Arbitrum;Ethereum;Base;Binance,390833.3788222596,https://radiant.capital/#/markets,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 88mph,88mph,88mph,Lending,Ethereum;Fantom;Avalanche;Polygon,348017.11928031966,88mphapp,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 mochifi,MochiFi,mochifi,Lending,Ethereum,332063.0957477225,MochiDeFi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-nolus-protocol,Nolus Protocol,nolus-protocol,Lending,Nolus;Solana;Neutron;Osmosis,328011.42869530316,https://nolus.io/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-tarot,Tarot,tarot,Lending,Base;Optimism;Fantom;Binance;Linea;Avalanche;Arbitrum;zkSync Era;Scroll;Kava;Ethereum;Polygon;Canto,300052.2479593214,https://www.tarot.to,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-iron-finance,Iron Finance,iron-finance,CDP,Polygon;Avalanche;Fantom,296530.56245156494,IronFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-defituna-lending,DefiTuna Lending,defituna-lending,Lending,Solana,288270.0881388841,https://defituna.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+nolus-protocol,Nolus Protocol,nolus-protocol,Lending,Nolus;Solana;Neutron;Osmosis,327907.8736676044,https://nolus.io/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+tarot,Tarot,tarot,Lending,Base;Optimism;Fantom;Binance;Linea;Avalanche;Arbitrum;zkSync Era;Scroll;Kava;Ethereum;Polygon;Canto,300070.9339413862,https://www.tarot.to,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+iron-finance,Iron Finance,iron-finance,CDP,Polygon;Avalanche;Fantom,296504.9749233339,IronFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+defituna-lending,DefiTuna Lending,defituna-lending,Lending,Solana,288508.5544580865,https://defituna.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 coffer-protocol,Coffer Protocol,coffer-protocol,Lending,Ethereum,286447.24446739425,https://coffer.bond,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 gravita-protocol,Gravita Protocol,gravita-protocol,CDP,Ethereum;Optimism;Arbitrum;zkSync Era;Linea;Polygon zkEVM;Mantle,251765.51367589846,gravitaprotocol,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-timeswap-v2,Timeswap V2,timeswap-v2,Lending,Hyperliquid L1;Base;Arbitrum;Polygon;Optimism;Mantle;Ethereum;X Layer;Polygon zkEVM;inEVM,247080.04942348233,TimeswapLabs,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-parallel-protocol-v2,Parallel Protocol V2,parallel-protocol-v2,CDP,Ethereum;Polygon;Fantom,233584.8268601163,https://mimo.capital,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+timeswap-v2,Timeswap V2,timeswap-v2,Lending,Hyperliquid L1;Base;Arbitrum;Polygon;Optimism;Mantle;Ethereum;X Layer;Polygon zkEVM;inEVM,247189.06372078377,TimeswapLabs,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+parallel-protocol-v2,Parallel Protocol V2,parallel-protocol-v2,CDP,Ethereum;Polygon;Fantom,234883.17687015195,https://mimo.capital,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 lybra-v1,Lybra V1,lybra-v1,CDP,Ethereum,219703.45497463332,LybraFinanceLSD,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-asymmetry-usdaf,Asymmetry USDaf,asymmetry-usdaf,CDP,Ethereum,219510.3738601264,https://usdaf.asymmetry.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+asymmetry-usdaf,Asymmetry USDaf,asymmetry-usdaf,CDP,Ethereum,219547.4386166315,https://usdaf.asymmetry.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 secured-finance-lending,Secured Finance Lending,secured-finance-lending,Lending,Filecoin;Ethereum;Arbitrum;Avalanche;Polygon zkEVM,202841.75622700015,https://secured.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 prismalst,PrismaLST,prismalst,CDP,Ethereum,191785.09049388865,PrismaFi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 radiant-v1,Radiant V1,radiant-v1,Lending,Arbitrum,191093.22518445595,https://radiant.capital/#/markets,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 yield-protocol,Yield Protocol,yield-protocol,Lending,Arbitrum;Ethereum,187911.18698055582,https://www.yo.xyz/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 termmax,TermMax,termmax,Lending,Ethereum;Binance;Robinhood Chain;X Layer;Berachain;Arbitrum;Base;Hyperliquid L1;BSquared,181914.3651297582,https://ts.finance/termmax/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-ammalgam-dlex,Ammalgam DLEX,ammalgam-dlex,Lending,Ethereum,178954.48951900343,https://ammalgam.xyz/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+ammalgam-dlex,Ammalgam DLEX,ammalgam-dlex,Lending,Ethereum,178994.96287679096,https://ammalgam.xyz/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 preon-finance,Preon Finance,preon-finance,CDP,Arbitrum;Polygon;Base,172352.0042929365,https://app.preon.finance/borrow,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-mesher,Mesher,mesher,Lending,Ethereum;Klaytn,170417.08960577496,https://center.mesher.io,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-unit-protocol,Unit Protocol,unit-protocol,CDP,Ethereum,166791.98185682122,unitprotocol,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+mesher,Mesher,mesher,Lending,Ethereum;Klaytn,169161.79279006404,https://center.mesher.io,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+unit-protocol,Unit Protocol,unit-protocol,CDP,Ethereum,164995.555020626,unitprotocol,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 everything,Everything,everything,Lending,Arbitrum;Ethereum;Binance;Base,155845.2491399202,https://everything.inc/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 sturdy-v2,Sturdy V2,sturdy-v2,Lending,Mode;Ethereum;Optimism;Linea;Flow;Sei,150153.87879434996,https://v2.sturdy.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 jpow-ai,JPOW AI,jpow-ai,CDP,Solana,145238.69218272236,https://www.jpow.ai/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
@@ -147,7 +147,7 @@ xdollar,xDollar,xdollar,CDP,IoTeX;Ethereum;Arbitrum;Polygon;Avalanche,95129.9955
 midas-capital,Midas Capital,midas-capital,Lending,Binance;Arbitrum;Polygon;Moonbeam,92982.50237564882,MidasCapitalxyz,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 jet-v1,Jet V1,jet-v1,Lending,Solana,90102.57234532728,JetProtocol,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 polyquity,PolyQuity,polyquity,CDP,Polygon,89832.14955952782,polyquity_org,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-omnipair,Omnipair,omnipair,Lending,Solana,86752.3520207615,https://www.omnipair.fi/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+omnipair,Omnipair,omnipair,Lending,Solana,87177.49503383148,https://www.omnipair.fi/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 arkis,Arkis,arkis,Lending,Ethereum;Hyperliquid L1,85778.55393629432,https://www.arkis.xyz/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 yama-finance,Yama Finance,yama-finance,CDP,Arbitrum;Polygon zkEVM,80089.66946637628,YamaFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 paraspace-lending-v1,ParaSpace Lending V1,paraspace-lending-v1,Lending,Ethereum;Arbitrum;Polygon;zkSync Era;Moonbeam,76903.20216620165,https://parallel.fi/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
@@ -155,12 +155,12 @@ uwu-lend,UwU Lend,uwu-lend,Lending,Ethereum,76095.72726879558,UwU_Lend,DIRECTORY
 altitude.fi,Altitude.Fi,altitude.fi,Lending,Ethereum,71936.33909485646,AltitudeFi_,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 minterest,Minterest,minterest,Lending,Mantle;Ethereum;Taiko;Morph,66976.23673695554,Minterest,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 filda,FilDA,filda,Lending,Elastos;IoTeX;Bittorrent;Arbitrum;Binance;Polygon;Kava;Heco;REI,66262.23860570356,https://filda.io/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-percent-finance,Percent Finance,percent-finance,Lending,Ethereum,64083.773856667336,PercentFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+percent-finance,Percent Finance,percent-finance,Lending,Ethereum,63670.98426095608,PercentFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 carrot-lend,Carrot Lend,carrot-lend,Lending,Solana,62919.560895348055,DeFiCarrot,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 aloe,Aloe,aloe,Lending,Arbitrum;Optimism;Base;Linea;Ethereum,60361.918179797285,aloecapital,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 hundred-finance,Hundred Finance,hundred-finance,Lending,Arbitrum;Fantom;Polygon;xDai;Optimism;Ethereum;Harmony;Moonriver,58461.493817800205,HundredFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 aave-arc,Aave Arc,aave-arc,Lending,Ethereum,57260.30524442663,https://aave.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-urm,URM,urm,CDP,Base,55110.18332391596,https://ultraroundmoney.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+urm,URM,urm,CDP,Base,54542.88918654884,https://ultraroundmoney.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 ape-finance,Ape Finance,ape-finance,Lending,Ethereum,53006.387449739064,https://ape.fi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 sonne-finance,Sonne Finance,sonne-finance,Lending,Base;Optimism,50811.93061634786,https://sonne.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 hedge,Hedge,hedge,CDP,Solana,46291.852292480384,https://www.hedge.so,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
@@ -169,12 +169,12 @@ vendor-v2,Vendor V2,vendor-v2,Lending,Arbitrum;Berachain;Base;Superposition,4507
 ripe-protocol,Ripe Protocol,ripe-protocol,Lending,Base;Robinhood Chain,44850.59637623338,https://www.ripe.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 nerite,Nerite,nerite,CDP,Arbitrum,44219.13093678002,https://app.nerite.org/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 timeswap-v1,Timeswap V1,timeswap-v1,Lending,Polygon,43808.27840741296,TimeswapLabs,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-lodestar-v1,Lodestar V1,lodestar-v1,Lending,Arbitrum,42054.718158387,LodestarFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+lodestar-v1,Lodestar V1,lodestar-v1,Lending,Arbitrum,41282.273575508894,LodestarFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 bima-cdp,BIMA CDP,bima-cdp,CDP,Bitcoin;Hemi;Ethereum;CORE;Sonic;Plume Mainnet;Binance;Goat,41160.47841892542,https://bima.money/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 warp-protocol,Warp Protocol,warp-protocol,Lending,Ethereum,39256.43642518778,warpfinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 sendit,Sendit,sendit,Lending,Solana,36577.11799506691,senditfun,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-credit-guild,Credit Guild,credit-guild,Lending,Arbitrum,35132.455403053485,CreditGuild,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-ajna-v2,Ajna V2,ajna-v2,Lending,Ethereum;Base;Optimism;Arbitrum;Polygon;Avalanche;Hemi;Binance;xDai;Filecoin;Blast;Linea;Mode;Rari,34243.346426309305,https://www.ajna.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+credit-guild,Credit Guild,credit-guild,Lending,Arbitrum,35006.14041276778,CreditGuild,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+ajna-v2,Ajna V2,ajna-v2,Lending,Ethereum;Base;Optimism;Arbitrum;Polygon;Avalanche;Hemi;Binance;xDai;Filecoin;Blast;Linea;Mode;Rari,34030.31602316079,https://www.ajna.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 base-dollar,Base Dollar,base-dollar,CDP,Base,33266.10037432809,https://basedollar.org,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 multiplier,Multiplier,multiplier,Lending,Binance;Ethereum,31495.724774188722,MultiplierMXX,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 astaria-v2,Astaria V2,astaria-v2,Lending,Base;Ethereum,31425.36277143245,AstariaXYZ,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
@@ -197,18 +197,18 @@ alkemi,Alkemi,alkemi,Lending,Ethereum,18587.8846060734,AlkemiNetwork,DIRECTORY_C
 button-wrappers,Button Wrappers,button-wrappers,CDP,Base;Ethereum;Avalanche;Arbitrum,18480.06112253558,https://app.button.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 onyx-protocol,Onyx Protocol,onyx-protocol,Lending,Ethereum,17567.692381218447,https://app.onyx.org/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 the-gavel-protocol,The Gavel Protocol,the-gavel-protocol,Lending,Arbitrum,17320.244253005094,GavelProtocol,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-bima-lending,BIMA Lending,bima-lending,Lending,Monad;Binance;Ethereum;Base,16684.765466231518,https://bima.money/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+bima-lending,BIMA Lending,bima-lending,Lending,Monad;Binance;Ethereum;Base,16536.034437221286,https://bima.money/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 euler-v1,Euler V1,euler-v1,Lending,Ethereum,16347.12327843863,https://www.euler.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 fringe-v1,Fringe V1,fringe-v1,Lending,Ethereum,15939.649189747635,fringefinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 wefi,wefi,wefi,Lending,Polygon;Boba;Linea;XDC,15899.973481891042,wefi_xyz,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 beta-finance-v2,Beta Finance V2,beta-finance-v2,Lending,Ethereum;Binance;Arbitrum,15883.167496914682,beta_finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-aquarius-loan,Aquarius Loan,aquarius-loan,Lending,Arbitrum;CORE,15259.61008484031,AquariusLoan,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+aquarius-loan,Aquarius Loan,aquarius-loan,Lending,Arbitrum;CORE,15160.284928357809,AquariusLoan,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 coupon-finance,Coupon Finance,coupon-finance,Lending,Arbitrum,14825.455472263036,CouponFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 copra-finance,Copra Finance,copra-finance,Lending,Arbitrum,14504.98465557949,CopraFi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 umee,Umee,umee,Lending,Ethereum;Umee,13874.094543300238,ux_xyz,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 tonpound,Tonpound,tonpound,Lending,Ethereum,13807.367409963928,Tonpound_com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 international-meme-fund-v1,International Meme Fund V1,international-meme-fund-v1,CDP,Ethereum,13590.69133615394,imfcrypto,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-termfinance-lend,TermFinance Lend,termfinance-lend,Lending,Ethereum;Arbitrum;Plasma;Avalanche;Base,13374.691198455479,https://term.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+termfinance-lend,TermFinance Lend,termfinance-lend,Lending,Ethereum;Arbitrum;Plasma;Avalanche;Base,13375.768283623282,https://term.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 vaultedge,Vaultedge,vaultedge,CDP,Base;Plasma,13212.929297833845,VaultedgeFi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 raft,Raft,raft,CDP,Ethereum,12802.089715060854,raft_fi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 rocifi-v2,RociFi V2,rocifi-v2,Lending,zkSync Era;Polygon,12754.37510895438,rocifi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
@@ -221,7 +221,7 @@ fringe-v2,Fringe V2,fringe-v2,Lending,Optimism;Polygon;Ethereum;zkSync Era;Arbit
 pwn,PWN,pwn,Lending,Polygon;Ethereum;Arbitrum;Optimism;Unichain;Base;xDai;Cronos;Linea;Binance;World Chain;Mantle,11508.933736989444,https://pwn.xyz,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 seneca,Seneca,seneca,CDP,Ethereum;Arbitrum,10770.592422648619,SenecaUSD,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 rheo,Rheo,rheo,Lending,Ethereum;Base,10742.814874263828,rheo_xyz,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-lendexe-finance,LendeXe Finance,lendexe-finance,Lending,Ethereum,10545.861691484113,LendeXeFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+lendexe-finance,LendeXe Finance,lendexe-finance,Lending,Ethereum,10538.321805691137,LendeXeFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 davos-protocol,Davos Protocol,davos-protocol,CDP,Polygon;Ethereum;Binance;Linea;Optimism;Arbitrum;Mode;Polygon zkEVM,10426.42319271154,Davos_Protocol,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 yldr,YLDR,yldr,Lending,Polygon;Ethereum;Arbitrum;Base,10088.976188371713,https://yldr.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 bitstable-finance,BitStable Finance,bitstable-finance,CDP,Bitcoin;Binance;Ethereum;BounceBit,9370.60501669819,https://bitstable.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
@@ -234,8 +234,8 @@ nuon-finance,NUON Finance,nuon-finance,CDP,Arbitrum,6601.599511943284,https://nu
 strike,Strike,strike,Lending,Ethereum,6233.330583801381,StrikeFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 nxfi-protocol,NxFi Protocol,nxfi-protocol,Lending,Solana,6213.667444550289,nxfi_protocol,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 the-standard,The Standard,the-standard,CDP,Arbitrum,6175.661793080502,https://www.thestandard.io/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-milk-finance,Milk Finance,milk-finance,Lending,Base,6077.369555782471,https://app.basedmilk.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-unilend-v1,Unilend V1,unilend-v1,Lending,Polygon;Ethereum;Binance,6030.463431490628,https://unilend.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+milk-finance,Milk Finance,milk-finance,Lending,Base,6077.338981564706,https://app.basedmilk.com,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+unilend-v1,Unilend V1,unilend-v1,Lending,Polygon;Ethereum;Binance,5939.645342830938,https://unilend.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 unlockd-v1,Unlockd V1,unlockd-v1,Lending,Ethereum,5876.837858515971,Unlockd_Finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 h2odata,H2Odata,h2odata,CDP,Ethereum,5738.56552670118,H2O_data,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 solidlizard-lending,SolidLizard Lending,solidlizard-lending,Lending,Arbitrum,5717.706290404767,https://lending.solidlizard.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
@@ -251,8 +251,8 @@ smardex-p2p-lending,SMARDEX P2P Lending,smardex-p2p-lending,Lending,Ethereum;Pol
 fluidity-money,Fluidity Money,fluidity-money,CDP,Ethereum;Arbitrum;Solana,3820.984084890554,fluiditylabs,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 ebtc-protocol,eBTC Protocol,ebtc-protocol,CDP,Ethereum,3557.6182084420448,eBTCprotocol,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 ladao-xocolatl,LaDAO Xocolatl,ladao-xocolatl,CDP,Polygon;Binance,3236.5132811241456,https://xocolatl.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-alternity,Alternity,alternity,CDP,Ethereum,3198.1766188593547,0xAlternity,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 pike-v2,Pike V2,pike-v2,Lending,Base,3183.9927886565174,PikeFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+alternity,Alternity,alternity,CDP,Ethereum,3159.991008906557,0xAlternity,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 shezmu,Shezmu,shezmu,CDP,Ethereum,2856.846147132284,ShezmuTech,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 chfry-finance,CHFRY Finance,chfry-finance,Lending,Ethereum,2321.090304543045,ChfryFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 vmex-finance,VMEX Finance,vmex-finance,Lending,Optimism;Base,1960.5906181649934,vmexfinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
@@ -276,9 +276,9 @@ mahalend,MahaLend,mahalend,Lending,Ethereum;Arbitrum,941.7482259998808,https://m
 mooncake-finance,Mooncake Finance,mooncake-finance,Lending,Base;Linea,934.7970157799537,MooncakeFi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 rebalance-finance,Rebalance Finance,rebalance-finance,Lending,Arbitrum;Binance;Base,900.7674391127708,rebalancefin,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 edel,Edel,edel,Lending,Ethereum,800.7268647208662,https://www.edel.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-saabfi,SaabFi,saabfi,Lending,Base,628.5973315767274,SaabFi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-hakura-protocol,Hakura Protocol,hakura-protocol,Lending,Optimism,573.6213010234129,Hakura_io,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+saabfi,SaabFi,saabfi,Lending,Base,628.9967482236052,SaabFi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 syno-finance,SYNO Finance,syno-finance,Lending,Optimism;Ethereum;Scroll;Arbitrum;Base,571.9627228373544,https://syno.finance/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+hakura-protocol,Hakura Protocol,hakura-protocol,Lending,Optimism,567.5803673721697,Hakura_io,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 notional-v3,Notional V3,notional-v3,Lending,Arbitrum;Ethereum,535.846537723981,https://notional.finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 grace,Grace,grace,Lending,Base;Ethereum,482.7917889577544,https://grace.loans/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 norekt,NoRekt,norekt,Lending,Arbitrum,454.25563682863225,https://norekt.xyz/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
@@ -288,7 +288,7 @@ lila-finance,Lila Finance,lila-finance,Lending,Arbitrum,316.0544801870372,LilaFi
 primefi,PrimeFi,primefi,Lending,Hyperliquid L1;Base;XDC,281.187077514819,https://primefi.xyz/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 iloop,ILoop,iloop,Lending,Solana,202.76907567371904,iLoop_HQ,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 definer,DeFiner,definer,Lending,Ethereum;Polygon;OKExChain,199.93562505616848,https://definer.org/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-basin-dao,Basin DAO,basin-dao,CDP,Base,172.8158108983685,BasinOnBase,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+basin-dao,Basin DAO,basin-dao,CDP,Base,171.25627592153825,BasinOnBase,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 handle.fi,handle.fi,handle.fi,CDP,Arbitrum,156.72252865489963,handle_fi,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 liqee,Liqee,liqee,Lending,Binance;Ethereum,150.54039013831385,liqeeio,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 aimstrong,AImstrong,aimstrong,Lending,Binance;Base;Arbitrum;ZetaChain,137.61152501939011,https://www.aimstrong.ai/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
@@ -302,13 +302,13 @@ cygnusdao,CygnusDAO,cygnusdao,Lending,Polygon;Arbitrum;Polygon zkEVM,41.07574447
 chedda-finance,Chedda Finance,chedda-finance,Lending,Base,27.519437907154284,chedda_finance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 tren-finance,Tren Finance,tren-finance,CDP,Arbitrum,25.64630271685873,TrenFinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 defi-halal,Defi Halal,defi-halal,CDP,Polygon,12.703767178363828,DefiHalal,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-prime-protocol,Prime Protocol,prime-protocol,Lending,Arbitrum;Base;Avalanche;Binance;Polygon;Optimism;Celo;Ethereum;Moonbeam,12.359426101244683,prime_protocol,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+prime-protocol,Prime Protocol,prime-protocol,Lending,Arbitrum;Base;Avalanche;Binance;Polygon;Optimism;Celo;Ethereum;Moonbeam,12.338890010594108,prime_protocol,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 blend-finance,Blend Finance,blend-finance,Lending,Arbitrum;Base;EDU Chain;BEVM,9.25373769674295,https://app.blend.fan/,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 lotus,Lotus,lotus,Lending,Ethereum,7.165098073162156,lotusfi_,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 size-lending,Size Lending,size-lending,Lending,Base,6.045590855505229,SizeLending,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 keom-protocol,Keom Protocol,keom-protocol,Lending,Manta;Polygon;Polygon zkEVM;Astar zkEVM,4.8008317342834825,https://keom.io,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 psy,PSY,psy,CDP,Arbitrum,3.6416658679541674,PSY_Stablecoin,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
-avalon-usda,Avalon USDa,avalon-usda,CDP,Ethereum;Binance;Mantle;Sonic;Berachain;Klaytn,2.9996236949999995,https://www.avalonfinance.xyz,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
+avalon-usda,Avalon USDa,avalon-usda,CDP,Ethereum;Binance;Mantle;Sonic;Berachain;Klaytn,2.9994886139999997,https://www.avalonfinance.xyz,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 arbor-finance,Arbor Finance,arbor-finance,Lending,Ethereum,2.7498162939611785,arborfinance,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 themis-protocol,Themis Protocol,themis-protocol,Lending,Arbitrum,2.163930442936475,ThemisProtocol,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
 zenydex,ZenyDex,zenydex,Lending,Base,1.0891860722024531,zenydex,DIRECTORY_CANDIDATE_NOT_MARKET_VERIFIED
