@@ -33,6 +33,7 @@ jobs:
           git add artifacts/discovery database/defi_intelligence.sqlite reports/latest_discovery_run.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "chore: persist DeFi discovery snapshot"
+            git pull --rebase origin main
             git push
           fi
       - name: Upload discovery evidence
