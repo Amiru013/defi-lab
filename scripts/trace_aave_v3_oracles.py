@@ -32,7 +32,7 @@ def decode_string(h):
 
 class RPC:
     def __init__(self,urls):
-        self.urls=urls; self.url=None; self.s=requests.Session(); self.n=0; self.failures=[]
+        self.urls=urls; self.url=None; self.s=requests.Session(); self.n=0; self.failures=[]; self.block_tag="latest"
     def request(self,method,params):
         candidates=([self.url] if self.url else [])+[x for x in self.urls if x!=self.url]
         last=None
@@ -80,7 +80,7 @@ class RPC:
             except Exception as e: results.append({"error":str(e)})
         return results
     def eth_call(self,to,data):
-        return self.request("eth_call",[{"to":to,"data":data},"latest"])
+        return self.request("eth_call",[{"to":to,"data":data},self.block_tag])
 
 def main():
     ap=argparse.ArgumentParser()
@@ -103,6 +103,9 @@ def main():
         try:
             pool_code=rpc.request("eth_getCode",[pool,"latest"])
             if not pool_code or pool_code=="0x": raise ValueError("Pool has no code")
+            block=rpc.request("eth_getBlockByNumber",[rpc.block_tag,False])
+            block_ts=int(block["timestamp"],16)
+            rpc.block_tag=hex(block_num)
             provider=decode_addr(rpc.eth_call(pool,call_data("ADDRESSES_PROVIDER()")))
             oracle=decode_addr(rpc.eth_call(provider,call_data("getPriceOracle()")))
             sentinel=decode_addr(rpc.eth_call(provider,call_data("getPriceOracleSentinel()")))
@@ -113,15 +116,13 @@ def main():
             except Exception: base_currency=None
             try: base_unit=decode_word(rpc.eth_call(oracle,call_data("BASE_CURRENCY_UNIT()")))
             except Exception: base_unit=None
-            block=rpc.request("eth_getBlockByNumber",["latest",False])
-            block_num=int(block["number"],16); block_ts=int(block["timestamp"],16)
             assets=sorted(reserves_by_market.get((cid,pool),{}))
             # Batch source and oracle price reads for every reserve asset.
             calls=[]
             for asset in assets:
                 arg=word_addr(asset)
-                calls += [("eth_call",[{"to":oracle,"data":call_data("getSourceOfAsset(address)",arg)},"latest"]),
-                          ("eth_call",[{"to":oracle,"data":call_data("getAssetPrice(address)",arg)},"latest"])]
+                calls += [("eth_call",[{"to":oracle,"data":call_data("getSourceOfAsset(address)",arg)},rpc.block_tag]),
+                          ("eth_call",[{"to":oracle,"data":call_data("getAssetPrice(address)",arg)},rpc.block_tag])]
             vals=rpc.batch(calls) if calls else []
             feeds={}
             for i,asset in enumerate(assets):
@@ -133,20 +134,20 @@ def main():
             feed_calls=[]
             for source in unique:
                 feed_calls += [
-                  ("eth_getCode",[source,"latest"]),
-                  ("eth_call",[{"to":source,"data":call_data("decimals()")},"latest"]),
-                  ("eth_call",[{"to":source,"data":call_data("description()")},"latest"]),
-                  ("eth_call",[{"to":source,"data":call_data("latestAnswer()")},"latest"]),
-                  ("eth_call",[{"to":source,"data":call_data("latestRoundData()")},"latest"]),
-                  ("eth_call",[{"to":source,"data":call_data("maxPriceDeviation()")},"latest"]),
-                  ("eth_call",[{"to":source,"data":call_data("getLatestRoundId()")},"latest"]),
-                  ("eth_call",[{"to":source,"data":call_data("version()")},"latest"]),
-                  ("eth_call",[{"to":source,"data":call_data("ASSET_TO_USD_AGGREGATOR()")},"latest"]),
-                  ("eth_call",[{"to":source,"data":call_data("getPriceCap()")},"latest"]),
-                  ("eth_call",[{"to":source,"data":call_data("isCapped()")},"latest"]),
-                  ("eth_call",[{"to":source,"data":call_data("ACL_MANAGER()")},"latest"]),
-                  ("eth_call",[{"to":source,"data":call_data("RATIO_PROVIDER()")},"latest"]),
-                  ("eth_call",[{"to":source,"data":call_data("BASE_TO_USD_AGGREGATOR()")},"latest"]),
+                  ("eth_getCode",[source,rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("decimals()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("description()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("latestAnswer()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("latestRoundData()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("maxPriceDeviation()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("getLatestRoundId()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("version()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("ASSET_TO_USD_AGGREGATOR()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("getPriceCap()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("isCapped()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("ACL_MANAGER()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("RATIO_PROVIDER()")},rpc.block_tag]),
+                  ("eth_call",[{"to":source,"data":call_data("BASE_TO_USD_AGGREGATOR()")},rpc.block_tag]),
                 ]
             fvals=rpc.batch(feed_calls) if feed_calls else []
             for j,source in enumerate(unique):
@@ -192,7 +193,7 @@ def main():
             for asset in assets:
                 source=feeds[asset]["source"]
                 if source!=ZERO:
-                    auth_calls.append(("eth_call",[{"to":source,"data":call_data("isAuthorizedMarket(address)",word_addr(asset))},"latest"]))
+                    auth_calls.append(("eth_call",[{"to":source,"data":call_data("isAuthorizedMarket(address)",word_addr(asset))},rpc.block_tag]))
                 else:
                     auth_calls.append(None)
             auth_values=[None]*len(auth_calls)
