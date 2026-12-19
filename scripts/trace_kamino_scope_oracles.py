@@ -93,7 +93,7 @@ def fetch_accounts(s,addresses,failures,batch=80):
     return out,slot_max
 
 def decode_reserve(raw):
-    if not raw or len(raw)<RESERVE_SCOPE_CONFIG_OFFSET+48: raise ValueError("reserve account data too short")
+    if not raw or len(raw)!=RESERVE_SIZE+8: raise ValueError(f"Reserve account size mismatch: {len(raw) if raw else 0}")
     if raw[:8]!=disc("Reserve"): raise ValueError("Reserve discriminator mismatch")
     o=RESERVE_SCOPE_CONFIG_OFFSET
     feed=raw[o:o+32]
@@ -261,7 +261,7 @@ def main():
     for feed,info in price_accounts.items():
         try:
             raw=info["data"]
-            if not raw or raw[:8]!=disc("OraclePrices"): raise ValueError("OraclePrices discriminator/owner mismatch")
+            if not raw or len(raw)<ORACLE_PRICES_DATA_OFFSET+MAX_ENTRIES*ORACLE_PRICES_ENTRY_SIZE or raw[:8]!=disc("OraclePrices"): raise ValueError("OraclePrices discriminator/size mismatch")
             mapping=b58(raw[8:40])
             price_account_info[feed]={"oracle_mappings":mapping,"owner":info["owner"],"slot":info["slot"],
               "owner_match":info["owner"]==SCOPE_PROGRAM,"raw":raw}
@@ -300,7 +300,7 @@ def main():
                           "reserve_max_age_seconds":max_age,"reserve_age_check_pass":
                             (n.get("age_seconds") is not None and (max_age==0 or n["age_seconds"]<=max_age)) if n["entry_id"]==idx else None,
                           "decoded_json":json.dumps(n.get("decoded"),separators=(",",":")),
-                          "composite_check_json":json.dumps({k:v for k,v in n.items() if k.startswith("recomputed") or k in ("source_spread_bps","source_divergence_pass","max_divergence_bps","most_recent_source_entry")},separators=(",",":"))})
+                          "composite_check_json":json.dumps({k:v for k,v in n.items() if k.startswith("recomputed") or k in ("source_spread_bps","source_divergence_pass","max_divergence_bps","most_recent_source_entry","source_age_check_pass","source_age_check_disabled")},separators=(",",":"))})
                     tree_rows.append({"reserve":reserve,"market":cfg["market"],"chain_kind":chain_kind,
                       "root_entry":idx,"tree_json":json.dumps(tree,separators=(",",":"))})
                 except Exception as e:
@@ -380,7 +380,13 @@ def main():
         if x["market"]==solbtc and x["api_token_mint"] in stable_mints.values():
             trees=[t for t in tree_rows if t["reserve"]==x["reserve"]]
             stable_rows.append({"token":"USDC" if x["api_token_mint"]==stable_mints["USDC"] else "USDT",
-              "reserve":x["reserve"],"config":x,"trees":[json.loads(t["tree_json"]) for t in trees]})
+              "reserve":x["reserve"],"config":x,"max_ltv":stats.get(x["reserve"],{}).get("maxLTV"),
+              "liquidation_ltv":stats.get(x["reserve"],{}).get("liqLTV"),
+              "supply_usd":stats.get(x["reserve"],{}).get("totalSupplyUsd"),
+              "borrow_usd":stats.get(x["reserve"],{}).get("totalBorrowUsd"),
+              "cap_aware_liquidity_usd":stats.get(x["reserve"],{}).get("actualAvailableLiquidityUsd"),
+              "oracle_status":stats.get(x["reserve"],{}).get("oracleStatus"),
+              "trees":[json.loads(t["tree_json"]) for t in trees]})
     completed=now()
     report={"started_at":started,"completed_at":completed,"reserves_with_scope_config":len(reserve_cfg),
       "reserves_with_verified_scope_prices":sum(x["scope_prices_owner_match"] for x in reserve_rows),
