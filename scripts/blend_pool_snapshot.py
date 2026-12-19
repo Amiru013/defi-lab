@@ -24,6 +24,26 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 LEGACY_CSV = REPO_ROOT / "data" / "blend_v2_legacy_pools.csv"
 V21_CSV = REPO_ROOT / "data" / "blend_v2_1_components.csv"
 
+# Targeted position reads for reserves implicated in the USTRY incident and the newer
+# YieldBlox custom-oracle price-availability mismatch. Each response is read-only.
+TOP_ACCOUNT_TARGETS = {
+    "CBP7NO6F7FRDHSOFQBT2L2UWYIZ2PU76JKVRYAQTG3KZSQLYAOKIF2WB": [
+        "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",  # XLM
+        "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",  # EURC
+        "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",  # USDC
+        "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",  # AQUA
+    ],
+    "CCCCIQSDILITHMM7PBSLVDT5MISSY7R26MNZXCX4H7J5JQ5FPIYOGYFS": [
+        "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",  # USTRY
+    ],
+    "CDMAVJPFXPADND3YRL4BSM3AKZWCTFMX27GLLXCML3PD62HEQS5FPVAI": [
+        "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",  # USTRY
+    ],
+    "CAE7QVOMBLZ53CDRGK3UNRRHG5EZ5NQA7HHTFASEMYBWHG6MDFZTYHXC": [
+        "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",  # USTRY
+    ],
+}
+
 
 def load_seed_pools() -> dict[str, dict]:
     pools: dict[str, dict] = {}
@@ -332,6 +352,66 @@ def main() -> int:
         row["oracle_exports"] = info.get("exports", "")
         row["oracle_ttl_state"] = info.get("ttl_state", "")
 
+    # Read the top account positions for selected reserves. Rows are per-account, per-reserve positions,
+    # not aggregate account balances. The endpoint reports lower bounds and exclusions explicitly.
+    top_account_payloads = {}
+    top_account_rows = []
+    top_account_summary_rows = []
+    for pool_address, assets in TOP_ACCOUNT_TARGETS.items():
+        for side in ("borrow", "supply"):
+            for asset_id in assets:
+                query_path = (
+                    "/v1/lending/pools/" + quote(pool_address, safe="") +
+                    "/top-accounts?side=" + side +
+                    "&asset=" + quote(asset_id, safe="") +
+                    "&limit=100"
+                )
+                payload, source, request_errors = get_json(session, bases, query_path, args.timeout)
+                errors.extend(request_errors)
+                body = unwrap(payload) if payload is not None else {}
+                if not isinstance(body, dict):
+                    body = {}
+                key = pool_address + "|" + side + "|" + asset_id
+                top_account_payloads[key] = {
+                    "source": source, "errors": request_errors, "data": payload,
+                }
+                top_account_summary_rows.append({
+                    "pool_address": pool_address,
+                    "side": side,
+                    "asset": asset_id,
+                    "ranking": body.get("ranking", ""),
+                    "accounts": body.get("accounts", ""),
+                    "lower_bound": body.get("lower_bound", ""),
+                    "as_of_ledger": body.get("as_of_ledger", ""),
+                    "excluded_json": json.dumps(body.get("excluded", []), separators=(",", ":")),
+                    "unattributed_json": json.dumps(body.get("unattributed", []), separators=(",", ":")),
+                    "note": body.get("note", ""),
+                    "read_status": "ok" if source else "unavailable",
+                    "source_url": source.get("url", "") if source else "",
+                })
+                rows = body.get("rows", [])
+                if not isinstance(rows, list):
+                    rows = []
+                for row in rows:
+                    if not isinstance(row, dict):
+                        continue
+                    top_account_rows.append({
+                        "pool_address": pool_address,
+                        "side": side,
+                        "asset": asset_id,
+                        "rank": row.get("rank", ""),
+                        "account": row.get("account", ""),
+                        "tokens": row.get("tokens", ""),
+                        "amount": row.get("amount", ""),
+                        "value_usd": row.get("value_usd", ""),
+                        "usd_reason": row.get("usd_reason", ""),
+                        "share_of_reserve": row.get("share_of_reserve", ""),
+                        "last_modified_ledger": row.get("last_modified_ledger", ""),
+                        "rank_lower_bound": row.get("rank_lower_bound", ""),
+                        "decimals": row.get("decimals", ""),
+                        "raw_record_json": json.dumps(row, separators=(",", ":")),
+                    })
+
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     csv_path = out_dir / "blend_pool_snapshot.csv"
@@ -339,6 +419,8 @@ def main() -> int:
     assets_csv_path = out_dir / "blend_assets_snapshot.csv"
     oracles_csv_path = out_dir / "blend_oracles_snapshot.csv"
     oracle_readings_csv_path = out_dir / "blend_oracle_readings_snapshot.csv"
+    top_accounts_csv_path = out_dir / "blend_top_accounts_snapshot.csv"
+    top_accounts_summary_csv_path = out_dir / "blend_top_accounts_summary.csv"
     json_path = out_dir / "blend_pool_snapshot.json"
     fields = list(output_rows[0].keys()) if output_rows else [
         "pool_address", "blend_version", "discovery_source", "seed_status", "activity_indexed", "pool_name",
@@ -393,6 +475,23 @@ def main() -> int:
         writer.writeheader()
         writer.writerows(oracle_reading_rows)
 
+    top_fields = list(top_account_rows[0].keys()) if top_account_rows else [
+        "pool_address", "side", "asset", "rank", "account", "tokens", "amount", "value_usd",
+        "usd_reason", "share_of_reserve", "last_modified_ledger", "rank_lower_bound", "decimals", "raw_record_json"
+    ]
+    with top_accounts_csv_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=top_fields)
+        writer.writeheader()
+        writer.writerows(top_account_rows)
+    top_summary_fields = list(top_account_summary_rows[0].keys()) if top_account_summary_rows else [
+        "pool_address", "side", "asset", "ranking", "accounts", "lower_bound", "as_of_ledger",
+        "excluded_json", "unattributed_json", "note", "read_status", "source_url"
+    ]
+    with top_accounts_summary_csv_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=top_summary_fields)
+        writer.writeheader()
+        writer.writerows(top_account_summary_rows)
+
     report = {
         "generated_at": stamp,
         "mode": "read-only HTTP GET",
@@ -413,8 +512,9 @@ def main() -> int:
         "assets": asset_details,
         "oracles": oracle_details,
         "oracle_readings": oracle_readings,
+        "top_accounts": top_account_payloads,
         "errors": errors,
-        "artifacts": {"pools_csv": str(csv_path), "reserves_csv": str(reserves_csv_path), "assets_csv": str(assets_csv_path), "oracles_csv": str(oracles_csv_path), "oracle_readings_csv": str(oracle_readings_csv_path), "json": str(json_path)},
+        "artifacts": {"pools_csv": str(csv_path), "reserves_csv": str(reserves_csv_path), "assets_csv": str(assets_csv_path), "oracles_csv": str(oracles_csv_path), "oracle_readings_csv": str(oracle_readings_csv_path), "top_accounts_csv": str(top_accounts_csv_path), "top_accounts_summary_csv": str(top_accounts_summary_csv_path), "json": str(json_path)},
     }
     json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps({
@@ -428,6 +528,8 @@ def main() -> int:
         "assets_csv": str(assets_csv_path),
         "oracles_csv": str(oracles_csv_path),
         "oracle_readings_csv": str(oracle_readings_csv_path),
+        "top_accounts_csv": str(top_accounts_csv_path),
+        "top_accounts_summary_csv": str(top_accounts_summary_csv_path),
         "json": str(json_path),
     }, indent=2))
     return 0 if directory_source or protocol_source else 2
