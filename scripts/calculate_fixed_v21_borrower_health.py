@@ -130,7 +130,7 @@ def main():
     feed = contracts[FEED]
 
     pool_ledger = int(pool["contract_instance"]["latest_ledger"])
-    price_decimals = int(load_result(oracle, "get_config")["decimals"]) if "get_config" in oracle.get("view_results", {}) else int(load_result(feed, "decimals"))
+    price_decimals = int(load_result(feed, "decimals"))
     oracle_storage = {x["key"]: x["value"] for x in oracle["contract_instance"].get("instance_storage", [])}
     max_age = int(oracle_storage["MaxAge"])
     asset_config = oracle_storage["Assets"]
