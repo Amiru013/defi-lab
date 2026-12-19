@@ -10,9 +10,9 @@
 
 The Fixed V2.1 pool is a materially larger and more relevant oracle-risk target than the small YieldBlox pools examined earlier. The direct Soroban snapshot at ledger 66,076,690 reports approximately **$98.07M supplied**, **$11.94M borrowed**, and **12.18% aggregate utilization** across USDC, XLM and EURC. It uses one Reflector CEX feed through a Blend oracle aggregator, not the DEX-derived CALI2 feed.
 
-The most notable configuration is the per-round deviation guard: **60% for XLM** and **20% for USDC/EURC**, with a 300-second feed resolution and 900-second maximum age. The official aggregator implementation compares the newest price to the previous available round; it does not calculate an independent TWAP or median across multiple oracle contracts. The 60% XLM guard is permissive relative to several borrower positions: the most XLM-sensitive account reaches HF 1 after about a 6.45% decline. The exact accepted boundary is marginally below 60% because the contract computes the threshold with integer division.
+The most notable configuration is the per-round deviation guard: **60% for XLM** and **20% for USDC/EURC**, with a 300-second feed resolution and 900-second maximum age. The official aggregator implementation compares the newest price to the previous available round; it does not calculate an independent TWAP or median across multiple oracle contracts. The 60% XLM guard is permissive relative to several borrower positions: the most XLM-sensitive account reaches HF 1 after about a 6.07% decline. The exact accepted boundary is marginally below 60% because the contract computes the threshold with integer division.
 
-A direct Soroban read of all 27 indexer-surfaced borrower accounts found several XLM-sensitive positions: the most sensitive reaches HF 1 after an approximately **6.45% XLM decline**. At the maximum accepted near-60% XLM boundary, 15 accounts fall below HF 1 and 13 show a combined gross collateral deficit of approximately **$11.46K** before liquidation incentives, execution costs, accrued interest and other pool mechanics. These scenarios are within the configured 60% per-round deviation boundary. They do **not** demonstrate that an attacker can induce those prices in the Reflector CEX feed or profitably manipulate external exchanges.
+A direct Soroban read of all 27 indexer-surfaced borrower accounts found several XLM-sensitive positions: the most sensitive reaches HF 1 after an approximately **6.07% XLM decline**. At the maximum accepted near-60% XLM boundary, 15 accounts fall below HF 1 and 13 show a combined gross collateral deficit of approximately **$11.46K** before liquidation incentives, execution costs, accrued interest and other pool mechanics. These scenarios are within the configured 60% per-round deviation boundary. They do **not** demonstrate that an attacker can induce those prices in the Reflector CEX feed or profitably manipulate external exchanges.
 
 **Current classification: HIGH-PRIORITY ECONOMIC ORACLE RISK / NO CONFIRMED EXPLOIT.**
 
@@ -158,17 +158,17 @@ The official V2 liquidation path calls `create_user_liq_auction_data`, which com
 ## 6. Risk interpretation
 
 ### Confirmed from public reads and source verification
-- Fixed V2.1 is active and has approximately $98.42M supplied and $11.94M borrowed in the latest snapshot.
+- Fixed V2.1 is active and has approximately $98.07M supplied and $11.94M borrowed in the latest snapshot.
 - The V2.1 factory's `is_pool(Fixed)` returns true.
 - The deployed pool and oracle-aggregator WASM hashes both match official release binaries byte-for-byte.
 - The aggregator uses one Reflector CEX feed, with 60% XLM and 20% stablecoin per-round deviation settings, 300-second resolution and 900-second max age.
 - The current public Reflector Node implementation uses per-exchange VWAPs, a median, a 4% outlier filter, and node-majority agreement on source trade data; it does not enforce a minimum provider quorum.
 - All 27 borrower accounts were queried directly and their liabilities reconcile exactly to the reserve d_supply totals. None is currently below HF 1 in the snapshot; several become liquidatable under moderate XLM price shocks.
-- A 6.45% XLM decline is enough to bring the most sensitive sampled account to HF 1, and this is below the aggregator's 60% max-deviation threshold.
-- The backstop's current estimated bad-debt auction capacity is about $77.74K at current LP-token spot, before slippage and correlated losses.
+- A 6.07% XLM decline is enough to bring the most sensitive sampled account to HF 1, and this is below the aggregator's 60% max-deviation threshold.
+- The backstop's current estimated bad-debt auction capacity is about $77.70K at current LP-token spot, before slippage and correlated losses.
 
 ### Not confirmed
-- That an attacker can move the Reflector CEX median by 6.45–60%; the live provider override configuration and live node binaries are not exposed on-chain.
+- That an attacker can move the Reflector CEX median by 6.07–60%; the live provider override configuration and live node binaries are not exposed on-chain.
 - A profitable flash-loan or collateral-extraction route.
 - Actual bad debt under a live or forked liquidation sequence.
 - Whether additional V2.1 pools outside the partial activity-indexed inventory materially change protocol-wide exposure.
