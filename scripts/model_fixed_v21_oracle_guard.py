@@ -26,6 +26,7 @@ def main():
 
     snapshot = json.loads(Path(args.snapshot).read_text())
     contracts = {x["contract_address"]: x for x in snapshot["contracts"]}
+    pool = contracts["CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO"]
     oracle = contracts["CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS"]
     feed = contracts["CAFJZQWSED6YAWZU3GWRTOCNPPCGBN32L7QV43XX5LZLFTK6JLN34DLN"]
     storage = {x["key"]: x["value"] for x in oracle["contract_instance"].get("instance_storage", [])}
@@ -36,7 +37,9 @@ def main():
     latest = feed["view_results"]["lastprice[Other:XLM]"]["result"]
     current_raw = int(latest["price"])
     price_timestamp = int(latest["timestamp"])
-    snapshot_ledger = int(oracle["contract_instance"]["latest_ledger"])
+    snapshot_ledger = int(pool["contract_instance"]["latest_ledger"])
+    oracle_instance_ledger = int(oracle["contract_instance"]["latest_ledger"])
+    feed_instance_ledger = int(feed["contract_instance"]["latest_ledger"])
     with open(args.stress, newline="") as f:
         stress_rows = list(csv.DictReader(f))
     shocks = [float(r["xlm_shock_to_hf1_pct"]) for r in stress_rows if r.get("xlm_shock_to_hf1_pct")]
@@ -106,6 +109,8 @@ def main():
         "oracle": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
         "asset": "XLM",
         "snapshot_ledger": snapshot_ledger,
+        "oracle_instance_ledger": oracle_instance_ledger,
+        "feed_instance_ledger": feed_instance_ledger,
         "price_timestamp": price_timestamp,
         "max_dev_pct": max_dev,
         "max_deviation_raw_at_latest_price": max_deviation_raw,
