@@ -39,7 +39,7 @@ const USDC_SAC = { kind: "Stellar", value: "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUW
 const EURC = { kind: "Other", value: "EURC" };
 const EURC_SAC = { kind: "Stellar", value: "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV" };
 const AQUA = { kind: "Other", value: "AQUA" };
-const AQUA_SAC = { kind: "Stellar", value: "CBHIQPUXLFLC5O44ZJVUTCL5LMZFLVGU5DEIGSYKBSAPFMOGTKOQEPFM" };
+const AQUA_SAC = { kind: "Stellar", value: "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK" };
 let requestId = 1;
 
 function parseCsv(text) {
