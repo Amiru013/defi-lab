@@ -105,7 +105,7 @@ def parse_obligation(pubkey,account,market):
       "deposited_value_usd":str(deposited),"borrowed_assets_market_value_usd":str(borrowed_assets),
       "borrow_factor_adjusted_debt_usd":str(debt_adjusted),"allowed_borrow_value_usd":str(allowed),
       "unhealthy_borrow_value_usd":str(unhealthy),"health_factor":str(hf) if hf is not None else None,
-      "is_liquidatable":bool(debt_adjusted and debt_adjusted>=unhealthy),
+      "is_liquidatable":bool(debt_adjusted>unhealthy and unhealthy>0),
       "deposits":deposits,"borrows":borrows,"raw_size":len(raw)}
 
 def parse_floor(x):
@@ -187,6 +187,7 @@ def main():
             if k in pair_ltv and pair_ltv[k]>0: candidates.append(pair_ltv[k])
         if candidates: return min(candidates)
         st=stats.get(deposit["reserve"],{})
+        if Decimal(str(st.get("maxLTV") or "0"))<=0: return Decimal(0)
         return Decimal(str(st.get("liqLTV") or "0"))
     for ob in obligations:
         dep_total=Decimal(ob["deposited_value_usd"]); debt_total=Decimal(ob["borrow_factor_adjusted_debt_usd"])
@@ -198,7 +199,7 @@ def main():
         for d in ob["deposits"]:
             value=Decimal(d["market_value_usd"]); ltv=ltv_for(d,ob)
             meta=floor_by_reserve.get(d["reserve"])
-            if meta:
+            if meta and meta["max_ltv"]>0:
                 stable_collateral_value+=value
                 aggregate[d["reserve"]]["deposit_value_usd"]+=value
                 aggregate[d["reserve"]]["positions"]+=1
@@ -218,7 +219,7 @@ def main():
         debt_reconcile=abs(calc_debt-debt_total)/max(debt_total,Decimal("1"))
         unhealthy_reconcile=abs(calc_unhealthy-unhealthy)/max(unhealthy,Decimal("1"))
         position={k:v for k,v in ob.items() if k not in ("owner","deposits","borrows")}
-        model_valid=(debt_reconcile<=Decimal("0.01") and unhealthy_reconcile<=Decimal("0.01"))
+        model_valid=(debt_reconcile<=Decimal("0.01") and unhealthy_reconcile<=Decimal("0.01") and ob["last_update_stale"]==0)
         position.update({"scenario_model_valid":model_valid,"stable_collateral_value_usd":str(stable_collateral_value),
           "stable_debt_adjusted_value_usd":str(stable_debt_value),
           "calculated_debt_usd":str(calc_debt),"calculated_unhealthy_value_usd":str(calc_unhealthy),
@@ -245,6 +246,7 @@ def main():
                     meta=affected.get(d["reserve"])
                     if not meta: continue
                     value=Decimal(d["market_value_usd"]); ltv=ltv_for(d,ob)
+                    if ltv<=0: continue
                     floor_ratio=meta["floor"]/meta["current_price"]
                     true_ratio=scenario/meta["current_price"]
                     protocol_unhealthy += value*ltv*(floor_ratio-1)
@@ -346,8 +348,13 @@ def main():
       "rpc_endpoint":endpoint,"rpc_slot":slot,"obligation_accounts_returned":len(accounts),
       "decoded_obligations":len(obligations),"active_debt_obligations":len(positions),
       "account_owner_mismatch":account_owner_mismatch,"decode_failures":invalid,
-      "obligations_with_floor_collateral":sum(Decimal(x["stable_collateral_value_usd"])>0 for x in positions),
-      "current_liquidatable_obligations":sum(x["is_liquidatable"] for x in positions),
+      "obligations_with_eligible_floor_collateral":sum(Decimal(x["stable_collateral_value_usd"])>0 for x in positions),
+      "fresh_active_debt_obligations":sum(x["last_update_stale"]==0 for x in positions),
+      "stale_active_debt_obligations":sum(x["last_update_stale"]!=0 for x in positions),
+      "reconciled_fresh_active_debt_obligations":sum(x["scenario_model_valid"] for x in positions),
+      "current_liquidatable_obligations_total":sum(x["is_liquidatable"] for x in positions),
+      "current_liquidatable_obligations_fresh":sum(x["is_liquidatable"] and x["last_update_stale"]==0 for x in positions),
+      "current_liquidatable_obligations_reconciled_fresh":sum(x["is_liquidatable"] and x["scenario_model_valid"] for x in positions),
       "debt_reconciliation_max_error_pct":str(max((Decimal(x["debt_reconciliation_error_pct"]) for x in positions),default=Decimal(0))),
       "unhealthy_reconciliation_max_error_pct":str(max((Decimal(x["unhealthy_reconciliation_error_pct"]) for x in positions),default=Decimal(0))),
       "api_floor_collateral_exposure":api_exposure,
