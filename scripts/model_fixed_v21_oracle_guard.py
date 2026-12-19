@@ -52,6 +52,25 @@ def main():
             "health_factor_context": f"The {hf1_down:.4f}% shock is the sampled third borrower's static HF=1 threshold; this is not a manipulation feasibility claim.",
         })
 
+    max_deviation_raw = current_raw * int(max_dev) // 100
+    boundary_down = current_raw - max_deviation_raw
+    boundary_up = current_raw + max_deviation_raw
+    for name, new_raw in [
+        ("exact_integer_max_dev_boundary_down", boundary_down),
+        ("one_raw_unit_beyond_down_boundary", boundary_down - 1),
+        ("exact_integer_max_dev_boundary_up", boundary_up),
+        ("one_raw_unit_beyond_up_boundary", boundary_up + 1),
+    ]:
+        ok, reason = accepts(new_raw, current_raw, max_dev)
+        scenarios.append({
+            "scenario": name,
+            "new_price_raw": new_raw,
+            "max_deviation_raw": max_deviation_raw,
+            "effective_move_pct": (new_raw / current_raw - 1) * 100,
+            "accepted": ok,
+            "reason": reason,
+        })
+
     price = current_raw
     all_steps_accepted = True
     for _ in range(10):
@@ -81,6 +100,7 @@ def main():
         "oracle": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
         "asset": "XLM",
         "max_dev_pct": max_dev,
+        "max_deviation_raw_at_latest_price": max_deviation_raw,
         "max_age_seconds": max_age,
         "resolution_seconds": resolution,
         "scenarios": scenarios,
