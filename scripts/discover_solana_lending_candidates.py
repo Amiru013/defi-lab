@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Read-only Solana lending discovery seeds: Kamino API + Save/Marginfi RPC probes.
+
+This is a candidate-discovery pass. Program existence or a public API record is
+not an independently verified lending market. No transactions are submitted.
+"""
+from __future__ import annotations
+import argparse, csv, json, sqlite3, sys, time
+from datetime import datetime, timezone
+from pathlib import Path
+import requests
+
+KAMINO_URL="https://api.kamino.finance/v2/kamino-market"
+RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"]
+PROGRAMS={
+  "Save (Solend)": {"program_id":"So1endDq2YkqhipRh3WViPa8hdiSpxWy6z3Z6tMCpAo","known_market":"4UpD2fh7xH3VP9QQaXtsS1YY3bxzWhtfpks7FatyKvdY"},
+  "Project 0 / marginfi v2": {"program_id":"MFv2hWf31Z9kbCa1snEPYctwafyhdvnV7FZnsebVacA","known_market":None},
+}
+HEADERS={"User-Agent":"defi-lab-readonly-research/1.0","Accept":"application/json","Content-Type":"application/json"}
+
+def now(): return datetime.now(timezone.utc).isoformat()
+
+def get_json(session,url,params=None):
+    errors=[]
+    for attempt in range(1,4):
+        try:
+            r=session.get(url,params=params,headers=HEADERS,timeout=(10,45))
+            r.raise_for_status()
+            return r.json(),errors
+        except Exception as e:
+            errors.append({"attempt":attempt,"url":url,"status":getattr(getattr(e,"response",None),"status_code",None),"error":str(e),"time":now()})
+            if attempt<3: time.sleep(2**(attempt-1))
+    return None,errors
+
+def rpc_probe(session, address):
+    errors=[]
+    for endpoint in RPCS:
+        try:
+            payload={"jsonrpc":"2.0","id":1,"method":"getAccountInfo","params":[address,{"encoding":"base64","commitment":"finalized"}]}
+            r=session.post(endpoint,headers=HEADERS,json=payload,timeout=(10,35))
+            r.raise_for_status(); body=r.json()
+            if body.get("error"): raise ValueError(json.dumps(body["error"]))
+            value=(body.get("result") or {}).get("value")
+            return {"address":address,"rpc":endpoint,"status":"account_found" if value else "account_not_found",
+              "slot":(body.get("result") or {}).get("context",{}).get("slot"),
+              "owner":value.get("owner") if value else None,"executable":value.get("executable") if value else None,
+              "lamports":value.get("lamports") if value else None,
+              "data_length":len(value.get("data",[None])[0]) if value and value.get("data") else None,
+              "retrieved_at":now(),"raw_json":json.dumps(body,separators=(",",":"))},errors
+        except Exception as e:
+            errors.append({"rpc":endpoint,"address":address,"time":now(),"error":str(e)})
+    return {"address":address,"status":"rpc_unavailable","retrieved_at":now()},errors
+
+def extract_rows(body):
+    if isinstance(body,list): return body
+    if isinstance(body,dict):
+        for k in ("markets","data","items","results"):
+            if isinstance(body.get(k),list): return body[k]
+        if isinstance(body.get("data"),dict):
+            for k in ("markets","items","results"):
+                if isinstance(body["data"].get(k),list): return body["data"][k]
+    return None
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--db",default="database/defi_intelligence.sqlite")
+    ap.add_argument("--out-dir",default="artifacts/solana")
+    a=ap.parse_args(); started=now()
+    run_id=datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    out=Path(a.out_dir); out.mkdir(parents=True,exist_ok=True)
+    db=Path(a.db); db.parent.mkdir(parents=True,exist_ok=True)
+    con=sqlite3.connect(db)
+    con.executescript("""
+    PRAGMA journal_mode=WAL;
+    CREATE TABLE IF NOT EXISTS solana_discovery_runs(
+      run_id TEXT PRIMARY KEY,started_at TEXT,completed_at TEXT,kamino_status TEXT,
+      kamino_record_count INTEGER,kamino_keyed_count INTEGER,program_probe_count INTEGER,failures_json TEXT);
+    CREATE TABLE IF NOT EXISTS solana_kamino_markets(
+      market_key TEXT PRIMARY KEY,market_index INTEGER,source_url TEXT,retrieved_at TEXT,raw_json TEXT);
+    CREATE TABLE IF NOT EXISTS solana_program_probes(
+      label TEXT,address TEXT,probe_type TEXT,rpc TEXT,status TEXT,slot INTEGER,
+      owner TEXT,executable INTEGER,lamports INTEGER,data_length INTEGER,retrieved_at TEXT,raw_json TEXT,
+      PRIMARY KEY(label,address,probe_type));
+    CREATE TABLE IF NOT EXISTS solana_discovery_failures(
+      run_id TEXT,source TEXT,occurred_at TEXT,error TEXT);
+    """)
+    session=requests.Session(); failures=[]; records=[]; keyed=0
+    body,errs=get_json(session,KAMINO_URL,{"env":"mainnet-beta"})
+    failures.extend([{"source":"kamino","error":json.dumps(e)} for e in errs])
+    kamino_status="failed"
+    if body is not None:
+        rows=extract_rows(body)
+        if rows is not None:
+            kamino_status="success"; records=[x for x in rows if isinstance(x,dict)]
+            for i,item in enumerate(records):
+                key=next((str(item.get(k)) for k in ("pubkey","marketPubkey","address","lendingMarket") if item.get(k)),None)
+                if key: keyed+=1
+                con.execute("""INSERT INTO solana_kamino_markets VALUES(?,?,?,?,?)
+                  ON CONFLICT(market_key) DO UPDATE SET market_index=excluded.market_index,
+                  source_url=excluded.source_url,retrieved_at=excluded.retrieved_at,raw_json=excluded.raw_json""",
+                  (key or f"unkeyed:{run_id}:{i}",i,KAMINO_URL,now(),json.dumps(item,separators=(",",":"))))
+        else:
+            failures.append({"source":"kamino","error":"Unexpected response shape; raw response retained"})
+    (out/"kamino_markets_raw.json").write_text(json.dumps(body,indent=2),encoding="utf-8")
+    probes=[]
+    for label,info in PROGRAMS.items():
+        for typ,address in [("program",info["program_id"]),("known_market",info["known_market"])]:
+            if not address: continue
+            result,errs=rpc_probe(session,address); result.update({"label":label,"probe_type":typ})
+            probes.append(result)
+            for e in errs: failures.append({"source":"solana_rpc","error":json.dumps(e)})
+            con.execute("""INSERT INTO solana_program_probes VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+              ON CONFLICT(label,address,probe_type) DO UPDATE SET rpc=excluded.rpc,status=excluded.status,
+              slot=excluded.slot,owner=excluded.owner,executable=excluded.executable,lamports=excluded.lamports,
+              data_length=excluded.data_length,retrieved_at=excluded.retrieved_at,raw_json=excluded.raw_json""",
+              (label,address,typ,result.get("rpc"),result.get("status"),result.get("slot"),result.get("owner"),
+               result.get("executable"),result.get("lamports"),result.get("data_length"),result.get("retrieved_at"),result.get("raw_json")))
+    for e in failures: con.execute("INSERT INTO solana_discovery_failures VALUES(?,?,?,?)",(run_id,e["source"],now(),e["error"]))
+    completed=now()
+    con.execute("INSERT INTO solana_discovery_runs VALUES(?,?,?,?,?,?,?,?)",
+      (run_id,started,completed,kamino_status,len(records),keyed,len(probes),json.dumps(failures)))
+    con.commit(); con.close()
+    with (out/"solana_program_probes.csv").open("w",newline="",encoding="utf-8") as f:
+        cols=["label","address","probe_type","rpc","status","slot","owner","executable","lamports","data_length","retrieved_at"]
+        w=csv.DictWriter(f,fieldnames=cols); w.writeheader(); w.writerows([{k:p.get(k) for k in cols} for p in probes])
+    report={"run_id":run_id,"started_at":started,"completed_at":completed,"network":"Solana Mainnet",
+      "kamino_endpoint":KAMINO_URL,"kamino_status":kamino_status,"kamino_records":len(records),
+      "kamino_records_with_recognized_market_key":keyed,"program_account_probes":probes,"failures":failures,
+      "verification_note":"Kamino API rows and account existence probes are discovery evidence only. Decode and independently verify market/reserve accounts, program ownership, oracle accounts, liquidity, debt and risk parameters before market-level confirmation.",
+      "coverage_note":"This initial Solana pass seeds Kamino, Save and Project 0/marginfi. It is not a complete Solana lending-market inventory; no broad getProgramAccounts scan is performed.",
+      "references":["https://api.kamino.finance/documentation/","https://docs.marginfi.com/protocol-overview/program-addresses","https://docs.marginfi.com/protocol-overview/architecture","https://docs.save.finance/architecture/addresses/mainnet/main-pools","https://docs.save.finance/access-controls"]}
+    (out/"solana_discovery_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+    print(json.dumps(report,indent=2))
+    return 0 if kamino_status=="success" or any(p.get("status")=="account_found" for p in probes) else 2
+
+if __name__=="__main__": sys.exit(main())
