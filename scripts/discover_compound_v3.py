@@ -189,12 +189,11 @@ def main():
   for field in ("price_feed_a","price_feed_b","underlying_price_feed"):
    addr=x.get(field)
    if addr and addr.lower()!=ZERO:
-    key=(x["chain_id"],addr.lower())
+    key=(x["chain_id"],int(x["block_number"]),addr.lower())
     deps.setdefault(key,[]).append({"comet":x["comet"],"market_name":x["market_name"],
       "parent_feed":x["price_feed"],"asset":x["asset"],"role":x["role"],"relation":field})
- for cid in sorted({k[0] for k in deps}):
-  rpc=RPC(RPCS[cid]);addresses=sorted({a for chain,a in deps if chain==cid})
-  block_number=min(int(x["block_number"]) for x in oracles if x["chain_id"]==cid)
+ for cid,block_number in sorted({(k[0],k[1]) for k in deps}):
+  rpc=RPC(RPCS[cid]);addresses=sorted({a for chain,bn,a in deps if chain==cid and bn==block_number})
   rpc.block_tag=hex(block_number)
   calls=[]
   for addr in addresses:
@@ -225,7 +224,7 @@ def main():
       "decimals":int(dec,16) if dec and len(dec)>=66 else None,"description":string(desc) if desc else None,
       "latest_answer":latest_answer,"latest_round_data_error":chunk[3].get("error"),
       "aggregator_address":address(agg) if agg and len(agg)>=66 else None,**rd_data,
-      "block_number":block_number,"block_timestamp":bt,"parents":json.dumps(deps[(cid,addr)],separators=(",",":")),
+      "block_number":block_number,"block_timestamp":bt,"parents":json.dumps(deps[(cid,block_number,addr)],separators=(",",":")),
       "rpc":rpc.url,"retrieved_at":now()})
   except Exception as e:failures.append({"stage":"underlying_feed_trace","chain_id":cid,"error":str(e),"rpc_failures":rpc.failures})
  def write_csv(name,rows):
