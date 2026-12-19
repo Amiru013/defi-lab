@@ -19,6 +19,7 @@ CHAINS = {
 }
 HEADERS = {"User-Agent": "defi-lab-readonly-research/1.0", "Accept": "application/json"}
 SAMPLE_PER_CHAIN = 15
+PRIORITY_MARKETS = {1: ["0x26b178d49895f80ca3c39b2745efc4cd9adcddfcc73dae93e531e86977ec4d96"]}  # sUSDS/USDT from Phase 39 Buff evidence
 
 def now():
     return datetime.now(timezone.utc).isoformat()
@@ -127,7 +128,11 @@ def main():
                 chain_errors.append({"chain_id":chain_id,"endpoint":"markets","error":"pagination safety cap reached","occurred_at":now()}); break
             time.sleep(0.15)
         # Enrich a deterministic bounded sample; this is explicitly not full state coverage.
-        sample=sorted(chain_markets,key=lambda x:x["market_id"])[:max(0,args.sample_per_chain)]
+        priority_ids=PRIORITY_MARKETS.get(chain_id, [])
+        by_id={m["market_id"].lower():m for m in chain_markets}
+        priority=[by_id[mid.lower()] for mid in priority_ids if mid.lower() in by_id]
+        remaining=sorted([m for m in chain_markets if m["market_id"].lower() not in {x["market_id"].lower() for x in priority}],key=lambda x:x["market_id"])
+        sample=(priority + remaining)[:max(0,args.sample_per_chain)]
         for m in sample:
             selector=f'{chain_id}:{m["market_id"]}'
             for endpoint,table in [("state","morpho_market_state"),("liquidity","morpho_market_liquidity")]:
@@ -173,7 +178,7 @@ def main():
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows([{k:m.get(k) for k in fields} for m in all_markets])
     report={"run_id":run_id,"started_at":started,"completed_at":completed,"api_base":BASE,
       "status":status,"total_markets":len(all_markets),"sample_enriched":enriched,
-      "sample_per_chain":args.sample_per_chain,"chains":chain_results,"failures":failures,
+      "sample_per_chain":args.sample_per_chain,"priority_market_ids":PRIORITY_MARKETS,"chains":chain_results,"failures":failures,
       "scope_note":"Morpho Blue only. This API does not cover BNB Chain or Solana in its documented supported-chain list; attempted chain filters and failures are retained. Directory/API indexed markets are candidates until independently verified on-chain.",
       "liquidity_note":"Only sampled markets have liquidity endpoint observations. No unqueried liquidity is imputed as zero.",
       "amount_note":"Raw amount strings are retained exactly; decimals and USD conversion require token metadata and are not inferred here.",
