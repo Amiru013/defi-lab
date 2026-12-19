@@ -6,6 +6,8 @@ on:
     paths:
       - "scripts/stellar_horizon_probe.py"
       - "scripts/blend_pool_snapshot.py"
+      - "scripts/soroban_oracle_config_probe.mjs"
+      - "data/stellar_oracle_contracts.csv"
       - "data/blend_v2_legacy_pools.csv"
       - "data/blend_v2_1_components.csv"
       - ".github/workflows/stellar-readonly-probe.yml"
@@ -50,6 +52,29 @@ jobs:
           name: stellar-horizon-probe
           path: stellar-probe.json
           if-no-files-found: error
+          retention-days: 30
+
+  soroban-oracle-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Stellar SDK
+        continue-on-error: true
+        run: npm install --no-save @stellar/stellar-sdk
+      - name: Query oracle configuration without signing or submitting
+        continue-on-error: true
+        run: node scripts/soroban_oracle_config_probe.mjs
+      - name: Upload Soroban oracle config snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: soroban-oracle-config
+          path: artifacts/soroban-oracle-config/
+          if-no-files-found: warn
           retention-days: 30
 
   blend-pool-snapshot:
