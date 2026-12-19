@@ -46,15 +46,15 @@ Sources:
 
 ## 2. USTRY/USDC current market structure
 
-Snapshot at 2026-12-19 07:04:48 UTC:
+Snapshot at 2026-12-19 07:20:16 UTC:
 
 - Best bid: 1.0837841 USDC.
 - Best ask: 1.0843259 USDC.
 - Displayed spread: about 5.0 basis points.
 - Displayed order book: 18 bid levels and 12 ask levels.
-- Displayed depth: approximately 263,877.95 USTRY on bids and 254,532.82 USTRY on asks.
+- Displayed depth: approximately 263,877.85 USTRY on bids and 254,532.70 USTRY on asks.
 - The ask side consists of 14 offers from 8 sellers. One seller, `GABFRFPYM2BXM4OM2ZA4YDBWY4CMPVESHQMKXSM47MWWJD4TW2KQDWWN`, supplies 253,591.96 USTRY, about 99.63% of displayed ask depth.
-- The same account represents approximately 243,547.47 USTRY-equivalent of the displayed bid depth, around 92.3% of the 18-level book.
+- The same account represents approximately 243,547.37 USTRY-equivalent of the displayed bid depth, around 92.3% of the 18-level book.
 
 The displayed book is therefore not broadly distributed liquidity. It is overwhelmingly dependent on one market maker on both sides. A narrow spread and large quoted depth should not be mistaken for resilient, diversified liquidity.
 
@@ -68,7 +68,7 @@ Recent execution sample:
 
 ## 3. USTRY/XLM is a separate, thinner market
 
-The current USTRY/XLM book has a displayed spread of about 31.1%, with 12.6695 USTRY on the ask side and 1,198.9006 USTRY on the bid side. The recent 50-trade sample is classified as `liquidity_pool` trades, not order-book trades, and 46 of 50 records are associated with one base account.
+The current USTRY/XLM book has a displayed spread of about 31.1%, with 12.6695 USTRY on the ask side and 1,198.9006 USTRY on the bid side. The recent 50-trade sample consists of `liquidity_pool` trades, not order-book trades; the Horizon records do not provide a usable base-account field for most of those trades, so no account-concentration claim is made.
 
 This is a secondary market observation. BlockSec identifies USTRY/USDC on SDEX as the historical manipulation market. Do not treat USTRY/XLM pool trades as the proven input to the affected oracle.
 
@@ -205,6 +205,8 @@ The five latest on-chain Reflector DEX USTRY records were:
 - 06:55 — 1.08170651819367
 
 The newest two differ by approximately **0.00000386%**, far below the incident adapter's 10% threshold. This confirms that the current feed is calm; it does not validate the threshold as a manipulation defense.
+
+At the 07:20:16 market snapshot, the USTRY/USDC mid-quote was 1.084055. The live Etherfuse USTRY source `CBWUSO...` read 1.0840612310 USD at 07:20, about 0.0006% above that mid-quote. The live Reflector DEX feed `CALI2...` read 1.08170992267708 USDC at 07:15, about 0.216% below the mid-quote. The Etherfuse pool adapter `CAVRP...` itself is archived, so its simulated result is not an operational pool price.
 
 The Reflector Indexer's `/v1/oracle/latest` response still showed the 07:00 observation while the contract's own `last_timestamp` was 07:15. In this snapshot the indexer lagged the contract by 15 minutes despite its `stale=false` flag. Use direct contract reads for the freshest observation and treat the indexer's quality flag as relative to its indexed data, not proof it is the newest on-chain round.
 
