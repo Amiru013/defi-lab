@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /**
- * Read-only Soroban contract configuration probe.
+ * Read-only Soroban oracle configuration probe.
  *
- * Uses getContractMethods + queryContract only. It never signs or submits a
- * transaction. queryContract simulates the requested call and reports whether
- * the call is read-only. Only a fixed allowlist of expected view methods is
- * queried; mutating methods are never invoked.
+ * Uses rpc.Server.queryContract only. This simulates a call and returns the
+ * decoded value plus isReadCall; it never signs, restores, or submits anything.
+ * Only a fixed allowlist of expected view methods is queried.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -23,10 +22,10 @@ const DEFAULT_RPCS = [
 ];
 const RPC_URLS = (process.env.STELLAR_RPC_URLS || DEFAULT_RPCS.join(","))
   .split(",").map(x => x.trim()).filter(Boolean);
-const ALLOWED_VIEW_METHODS = new Set([
+const VIEW_METHODS = [
   "oracles", "asset_configs", "max_age", "base", "decimals",
   "assets", "resolution", "lastprice", "price", "prices",
-]);
+];
 
 function parseCsv(text) {
   const [headerLine, ...lines] = text.trim().split(/\r?\n/);
@@ -48,28 +47,14 @@ function flatten(value) {
   if (value === null || value === undefined) return "";
   return typeof value === "string" ? value : jsonSafe(value);
 }
-async function discoverMethods(contractId) {
+async function queryWithFallback(contractId, method) {
   const errors = [];
   for (const url of RPC_URLS) {
     try {
       const server = new rpc.Server(url);
-      const response = await server.getContractMethods(contractId);
-      const methods = Array.isArray(response) ? response : (response.methods || []);
-      return { methods, url, errors };
-    } catch (error) {
-      errors.push({ url, error: String(error) });
-    }
-  }
-  return { methods: [], url: null, errors };
-}
-async function queryView(contractId, method) {
-  const errors = [];
-  for (const url of RPC_URLS) {
-    try {
-      const server = new rpc.Server(url);
-      const response = await server.queryContract(contractId, method.name);
+      const response = await server.queryContract(contractId, method, {});
       return {
-        url,
+        rpc_url: url,
         result: response.result,
         isReadCall: response.isReadCall,
         error: null,
@@ -79,7 +64,13 @@ async function queryView(contractId, method) {
       errors.push({ url, error: String(error) });
     }
   }
-  return { url: null, result: null, isReadCall: null, error: "all_rpc_endpoints_failed", errors };
+  return {
+    rpc_url: null,
+    result: null,
+    isReadCall: null,
+    error: "all_rpc_endpoints_failed",
+    errors,
+  };
 }
 
 async function main() {
@@ -91,85 +82,62 @@ async function main() {
 
   for (const target of targets) {
     const contractId = target.contract_address;
-    const discovered = await discoverMethods(contractId);
-    allErrors.push(...discovered.errors.map(e => ({ contractId, ...e })));
-    const methodNames = discovered.methods.map(m => m.name);
     const contractResult = {
       contract_address: contractId,
       role: target.role,
       associated_pool_or_asset: target.associated_pool_or_asset,
-      discovery_rpc: discovered.url,
-      discovered_methods: discovered.methods,
       view_results: {},
-      errors: discovered.errors,
     };
 
-    for (const method of discovered.methods) {
-      if (!ALLOWED_VIEW_METHODS.has(method.name)) continue;
-      const inputs = method.inputs || [];
-      if (inputs.length !== 0) {
-        methodRows.push({
-          contract_address: contractId,
-          role: target.role,
-          method: method.name,
-          inputs: flatten(inputs),
-          outputs: flatten(method.outputs || []),
-          result: "",
-          is_read_call: "",
-          status: "skipped_requires_arguments",
-          rpc_url: discovered.url || "",
-        });
-        continue;
-      }
-      const result = await queryView(contractId, method);
-      allErrors.push(...result.errors.map(e => ({ contractId, method: method.name, ...e })));
-      const status = result.error
+    for (const method of VIEW_METHODS) {
+      const response = await queryWithFallback(contractId, method);
+      allErrors.push(...response.errors.map(e => ({ contractId, method, ...e })));
+      const status = response.error
         ? "unavailable"
-        : (result.isReadCall === true ? "read_only_success" : "not_confirmed_read_only");
-      contractResult.view_results[method.name] = {
+        : (response.isReadCall === true ? "read_only_success" : "not_confirmed_read_only");
+      contractResult.view_results[method] = {
         status,
-        isReadCall: result.isReadCall,
-        result: result.isReadCall === true ? result.result : null,
-        rpc_url: result.url,
-        error: result.error,
-        fallback_errors: result.errors,
+        isReadCall: response.isReadCall,
+        result: response.isReadCall === true ? response.result : null,
+        rpc_url: response.rpc_url,
+        error: response.error,
+        fallback_errors: response.errors,
       };
       methodRows.push({
         contract_address: contractId,
         role: target.role,
-        method: method.name,
-        inputs: flatten(inputs),
-        outputs: flatten(method.outputs || []),
-        result: result.isReadCall === true ? flatten(result.result) : "",
-        is_read_call: result.isReadCall,
+        method,
+        result: response.isReadCall === true ? flatten(response.result) : "",
+        is_read_call: response.isReadCall,
         status,
-        rpc_url: result.url || "",
+        rpc_url: response.rpc_url || "",
+        error: response.error || "",
       });
     }
-    contractResult.method_names = methodNames;
     contracts.push(contractResult);
   }
 
   const report = {
     generated_at: new Date().toISOString(),
     network: "Stellar Mainnet",
-    mode: "read-only RPC queryContract simulation; no signing or submission",
+    mode: "queryContract read-only simulation only; no signing, restore, or submission",
     rpc_urls_tried_in_order: RPC_URLS,
     contract_count: contracts.length,
     contracts,
     errors: allErrors,
   };
   fs.writeFileSync(path.join(OUT_DIR, "soroban_oracle_config.json"), jsonSafe(report) + "\n");
-  const columns = ["contract_address", "role", "method", "inputs", "outputs", "result", "is_read_call", "status", "rpc_url"];
+  const columns = ["contract_address", "role", "method", "result", "is_read_call", "status", "rpc_url", "error"];
   const quote = value => '"' + String(value ?? "").replaceAll('"', '""') + '"';
   const csv = [columns.join(","), ...methodRows.map(row => columns.map(c => quote(row[c])).join(","))].join("\n");
   fs.writeFileSync(path.join(OUT_DIR, "soroban_oracle_config.csv"), csv + "\n");
   console.log(JSON.stringify({
     generated_at: report.generated_at,
     contracts: contracts.length,
-    methods_discovered: contracts.reduce((n, c) => n + c.discovered_methods.length, 0),
+    method_queries: methodRows.length,
     read_only_results: methodRows.filter(r => r.status === "read_only_success").length,
     unavailable: methodRows.filter(r => r.status === "unavailable").length,
+    not_confirmed_read_only: methodRows.filter(r => r.status === "not_confirmed_read_only").length,
     errors: allErrors.length,
     output_dir: OUT_DIR,
   }, null, 2));
