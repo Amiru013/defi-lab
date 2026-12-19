@@ -168,6 +168,13 @@ def resolve_tree(idx,mapping_raw,prices_raw,now_ts,seen=None,depth=0):
     kind=m["oracle_type_name"]
     age=max(0,now_ts-p["unix_timestamp"]) if p["unix_timestamp"] else None
     node={**m,**p,"age_seconds":age,"decoded":decoded,"children":[]}
+    if kind=="PythLazer":
+        gd=bytes.fromhex(p["generic_data_hex"])
+        node["pyth_lazer_stored"]={"spot_feed_update_timestamp_us":u64(gd,0),
+          "ema_price_value":u64(gd,8),"ema_feed_update_timestamp_us":u64(gd,16)}
+    if kind=="Chainlink":
+        gd=bytes.fromhex(p["generic_data_hex"])
+        node["chainlink_observations_timestamp"]=u64(gd,0)
     child_ids=[]
     if kind=="CappedFloored":
         child_ids=[decoded["source_entry"]]+[x for x in (decoded["cap_entry"],decoded["floor_entry"]) if x is not None]
@@ -193,6 +200,9 @@ def resolve_tree(idx,mapping_raw,prices_raw,now_ts,seen=None,depth=0):
             if floor and floor.get("price_decimal"): expected=max(expected,Decimal(floor["price_decimal"]))
         node["recomputed_price"]=str(expected) if expected is not None else None
         node["recomputed_matches_stored"]=abs(expected-Decimal(p["price_decimal"]))<Decimal("0.000000000001") if expected is not None and p.get("price_decimal") else None
+        max_age=decoded["sources_max_age_s"]
+        node["source_age_check_pass"]=(max_age>0 and all(x.get("age_seconds") is not None and x["age_seconds"]<=max_age for x in node["children"])) if max_age>0 else None
+        node["source_age_check_disabled"]=(max_age==0)
     if kind in ("MostRecentOf","CappedMostRecentOf") and node["children"]:
         sources=[x for x in node["children"] if x["entry_id"] in decoded["source_entries"] and x.get("price_decimal")]
         if sources:
@@ -203,6 +213,9 @@ def resolve_tree(idx,mapping_raw,prices_raw,now_ts,seen=None,depth=0):
             node["source_spread_bps"]=str(spread) if spread is not None else None
             node["max_divergence_bps"]=decoded["max_divergence_bps"]
             node["source_divergence_pass"]=spread<=decoded["max_divergence_bps"] if spread is not None else None
+            max_age=decoded["sources_max_age_s"]
+            node["source_age_check_pass"]=(max_age>0 and all(x.get("age_seconds") is not None and x["age_seconds"]<=max_age for x in sources)) if max_age>0 else None
+            node["source_age_check_disabled"]=(max_age==0)
             node["most_recent_source_entry"]=recent["entry_id"]
             expected=Decimal(recent["price_decimal"])
             if kind=="CappedMostRecentOf":
@@ -259,7 +272,7 @@ def main():
             mapping_meta[key]={"owner":info["owner"],"owner_match":info["owner"]==SCOPE_PROGRAM,"slot":info["slot"],"space":info["space"]}
         except Exception as e: failures.append({"source":"oracle_mappings_decode","mapping":key,"error":str(e)})
     # Resolve each reserve's price and TWAP chains against the exact on-chain mappings and prices.
-    reserve_rows=[]; entry_rows=[]; tree_rows=[]; used_external_ids=set()
+    reserve_rows=[]; entry_rows=[]; tree_rows=[]
     for reserve,cfg in reserve_cfg.items():
         feed=cfg["price_feed"]; pa=price_account_info.get(feed)
         if not pa: continue
@@ -275,15 +288,13 @@ def main():
                     tree=resolve_tree(idx,mapping_raw,prices_raw,now_ts)
                     nodes=list(walk_nodes(tree))
                     for n in nodes:
-                        if n.get("mapping_identifier") not in (None,"11111111111111111111111111111111",SCOPE_PROGRAM):
-                            used_external_ids.add(n["mapping_identifier"])
                         entry_rows.append({"reserve":reserve,"market":cfg["market"],"chain_kind":chain_kind,
                           "root_entry":idx,"entry_id":n["entry_id"],"oracle_type":n["oracle_type_name"],
                           "raw_type":n["raw_type"],"frozen":n["frozen"],"mapping_identifier":n["mapping_identifier"],
                           "price":n.get("price_decimal"),"price_exp":n.get("price_exp"),
                           "unix_timestamp":n.get("unix_timestamp"),"age_seconds":n.get("age_seconds"),
                           "reserve_max_age_seconds":max_age,"reserve_age_check_pass":
-                            (n.get("age_seconds") is not None and (max_age==0 or n["age_seconds"]<=max_age)),
+                            (n.get("age_seconds") is not None and (max_age==0 or n["age_seconds"]<=max_age)) if n["entry_id"]==idx else None,
                           "decoded_json":json.dumps(n.get("decoded"),separators=(",",":")),
                           "composite_check_json":json.dumps({k:v for k,v in n.items() if k.startswith("recomputed") or k in ("source_spread_bps","source_divergence_pass","max_divergence_bps","most_recent_source_entry")},separators=(",",":"))})
                     tree_rows.append({"reserve":reserve,"market":cfg["market"],"chain_kind":chain_kind,
@@ -300,13 +311,6 @@ def main():
           "max_twap_divergence_bps":cfg["max_twap_divergence_bps"],
           "api_oracle_status":api.get("oracleStatus"),"api_token_mint":api.get("token"),
           "retrieved_at":now()})
-    # For feed identifiers that are actual account keys (not Chainlink feed IDs), fetch owner/space evidence.
-    external_infos,slot4=fetch_accounts(s,list(used_external_ids),failures)
-    external_rows=[]
-    for addr,info in external_infos.items():
-        external_rows.append({"identifier":addr,"owner":info["owner"],"account_found":info["found"],
-          "data_space":info["space"],"executable":info["executable"],"rpc":info["rpc"],
-          "slot":info["slot"]})
     def write_csv(name,rows):
         if not rows:return
         with (out/name).open("w",newline="",encoding="utf-8") as f:
@@ -314,7 +318,6 @@ def main():
     write_csv("kamino_scope_reserve_traces.csv",reserve_rows)
     write_csv("kamino_scope_entry_details.csv",entry_rows)
     write_csv("kamino_scope_entry_trees.csv",tree_rows)
-    write_csv("kamino_scope_mapping_identifiers.csv",external_rows)
     db=Path(a.db); db.parent.mkdir(parents=True,exist_ok=True)
     con=sqlite3.connect(db)
     con.executescript("""
@@ -367,7 +370,7 @@ def main():
       "reserves_with_verified_scope_mappings":sum(x["scope_mappings_owner_match"] for x in reserve_rows),
       "reserve_trace_rows":len(reserve_rows),"entry_detail_rows":len(entry_rows),"entry_tree_rows":len(tree_rows),
       "unique_price_feed_accounts":len(price_feeds),"unique_oracle_mappings_accounts":len(mappings),
-      "unique_mapping_identifiers":len(used_external_ids),"frozen_entry_rows":sum(x["frozen"] for x in entry_rows),
+      "unique_mapping_identifiers":len({x["mapping_identifier"] for x in entry_rows if x.get("mapping_identifier")}),"frozen_entry_rows":sum(x["frozen"] for x in entry_rows),
       "reserve_age_check_failures":sum(not x["reserve_age_check_pass"] for x in entry_rows),
       "capped_floored_entries":sum(x["oracle_type"]=="CappedFloored" for x in entry_rows),
       "most_recent_of_entries":sum(x["oracle_type"]=="MostRecentOf" for x in entry_rows),
@@ -381,6 +384,7 @@ def main():
           "ref_price":MAPPING_REF_PRICE_OFFSET,"generic":MAPPING_GENERIC_OFFSET}},
       "verification_note":"This decodes live Reserve, Scope OraclePrices and OracleMappings accounts and checks their program ownership. Chainlink mappings store feed IDs (not Solana accounts); Pyth Lazer mappings store feed ID and validation parameters in generic data. A feed identifier is not itself proof of the off-chain source's operation.",
       "time_note":"Price ages are calculated against the local UTC clock at collection time. The account slots and on-chain unix timestamps are retained for independent reproduction.",
+      "mapping_identifier_note":"Chainlink mapping identifiers are 32-byte Chainlink FeedIDs, not Solana account addresses. Pyth Lazer feed IDs and generic-data parameters are decoded separately. This script does not query mapping_identifier values as accounts.",
       "references":["https://github.com/Kamino-Finance/klend/blob/master/libs/klend-interface/src/state/reserve.rs","https://github.com/Kamino-Finance/klend/blob/master/programs/klend/src/utils/prices/scope.rs","https://github.com/Kamino-Finance/scope/blob/master/programs/scope/src/states/oracle_mappings.rs","https://github.com/Kamino-Finance/scope/blob/master/programs/scope/src/oracles/capped_floored.rs","https://github.com/Kamino-Finance/scope/blob/master/programs/scope/src/oracles/most_recent_of.rs"]}
     (out/"kamino_scope_oracle_trace_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(json.dumps(report,indent=2))
