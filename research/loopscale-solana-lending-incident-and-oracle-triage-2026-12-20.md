@@ -56,7 +56,32 @@ The six pool states were decoded read-only at Solana slot 483566890. Token mints
 
 This is a material DEX-state dependency. Whether the BEAM oracle reads the Whirlpool sqrtPrice, derives a TWAP, applies confidence/deviation checks, or uses another valuation method remains unverified until the BEAM account mapping and deployed code path are decoded.
 
-A third-party client repository contains a measured mainnet-state simulation showing Loopscale's health-check remaining-account grouping for oracleType 19 (BEAM price account), including a live market-information account and the BEAM price account E22Z2nKBdA3RpJhM8G2mB35zFA95Qdbs3WGbMNxFhmuH. The test states that simulations used mainnet state with signature verification disabled and nothing was signed or sent. It also documents AssetData fields: assetIdentifier, quoteMint, oracleAccount, oracleType, maxUncertainty, maxAge, decimals, LTV and liquidation threshold. This enables direct read-only decoding of live MarketInformation accounts; that decode is now included in the next probe run.
+A third-party client repository contains a measured mainnet-state simulation showing Loopscale's health-check remaining-account grouping for oracleType 19 (BEAM price account), including a live market-information account and the BEAM price account E22Z2nKBdA3RpJhM8G2mB35zFA95Qdbs3WGbMNxFhmuH. The test states that simulations used mainnet state with signature verification disabled and nothing was signed or sent. It also documents AssetData fields: assetIdentifier, quoteMint, oracleAccount, oracleType, maxUncertainty, maxAge, decimals, LTV and liquidation threshold.
+
+The next read-only probe successfully decoded **101 MarketInformation accounts** (account data length 25,785 bytes, including an 8-byte trailer beyond the generated client's decoded 25,777-byte layout). **87 accounts contained populated AssetData entries**, yielding **1,574 populated asset slots** and **16 distinct oracleType values**. This is a market-configuration inventory, not a claim that all 87 markets are currently borrowable or economically active.
+
+| oracleType | Populated asset slots | Unique oracle accounts | Interpretation |
+|---:|---:|---:|---|
+| 19 | 573 | 4 | BEAM price account (identified by third-party measured client) |
+| 1 | 441 | 49 | Quote-asset pricing path (third-party measured client) |
+| 5 | 258 | 47 | Unmapped; requires source/behavior decoding |
+| 6 | 116 | 28 | Account-only group in measured client; full mapping incomplete |
+| 3 | 55 | 4 | Unmapped |
+| 9 | 53 | 27 | Account-only group in measured client; full mapping incomplete |
+| 18 | 24 | 15 | Unmapped |
+| 2 | 16 | 2 | Unmapped |
+| 8 | 9 | 4 | Unmapped |
+| 17 | 9 | 6 | Unmapped |
+| 16 | 9 | 6 | Unmapped |
+| 12 | 5 | 4 | Unmapped |
+| 11 | 2 | 1 | Unmapped |
+| 4 | 2 | 2 | Unmapped |
+| 14 | 1 | 1 | Unmapped |
+| 10 | 1 | 1 | Unmapped |
+
+The 573 type-19 entries use four oracle accounts: E22Z2nKBdA3RpJhM8G2mB35zFA95Qdbs3WGbMNxFhmuH (450 slots), H84M3es89eLfGRDhUFxo7xgTQmhzAx4h2oBexU7WNiGN (119), 8YbqPry4EkNqGj2tV5RNrUE6Wi7owpCmcZqMxaaYT4Jk (2), and 69oaFtf9MWJjmLWxJg5dhN5fGHLmLzYpvx3CwHSp8agq (2). The raw maxAge field among type-19 entries is 300 for 293 slots, 65535 for 151, 3600 for 40, 900 for 39, 1200 for 31, 14400 for 13, 43200 for 3 and 4320 for 2. Raw maxUncertainty is 50000 for 418, zero for 132, 30000 for 10, 100 for 6 and 20000 for 4. These are stored integer values; their units and exact enforcement semantics have not yet been confirmed from deployed BEAM/core code.
+
+This is a major expansion beyond the legacy documentation list: the live MarketInformation state exposes hundreds of BEAM-typed asset entries and a broad range of other oracle types. The next step is to join every market asset/oracle account to its on-chain owner, decode the BEAM price accounts and determine how maxAge/maxUncertainty are actually enforced by the deployed program.
 
 A new read-only script, scripts/probe_loopscale_oracle_registry.py, parses these published tables, probes each oracle and mint account at Solana finalized commitment, records account owner/data length/executable status, and flags cases where the documented oracle address is identical to the SPL token mint. It does not yet decode Pyth/Switchboard/BEAM payloads or prove that a documented mapping is still active.
 
@@ -95,8 +120,8 @@ The addresses were initially drawn from public protocol/security research and pr
 ## Current classification
 - **Confirmed from public protocol statements:** November 2026 incident, two described classes of accounting/configuration failure, temporary pause, stated restoration on November 7, and December 11 Hylo USDC/hyUSD vault pause.
 - **Confirmed from official documentation:** order-book model, curator-set collateral/loan terms, vault allocation, liquidity-buffer behavior, and optional external idle-capital deployment.
-- **Confirmed on-chain:** core and BEAM executable program accounts exist and are owned by the upgradeable BPF loader; 70 of 71 unique documented oracle accounts exist at finalized commitment; six documented Orca oracle addresses are Whirlpool state accounts with decoded pool reserves and spot ratios.
-- **Pending on-chain verification:** ProgramData upgrade authority, current vault accounts, active market state, current oracle configuration and actual price-source mappings; live MarketInformation decoding and BEAM source semantics remain pending.
+- **Confirmed on-chain:** core and BEAM executable program accounts exist and are owned by the upgradeable BPF loader; 70 of 71 unique documented oracle accounts exist at finalized commitment; six documented Orca oracle addresses are Whirlpool state accounts with decoded pool reserves and spot ratios; 101 MarketInformation accounts and 1,574 populated asset slots were decoded.
+- **Pending on-chain verification:** ProgramData upgrade authority, current vault accounts, active market state, all live market/oracle account joins, BEAM price payload decoding and deployed enforcement of maxAge/maxUncertainty.
 - **Not established:** current exploitable weakness, unremediated incident path, current user loss, or a profitable attack path.
 
 ## References
