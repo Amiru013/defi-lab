@@ -1,0 +1,60 @@
+{
+  "run_id": "20261219T201837Z",
+  "started_at": "2026-12-19T20:18:37.849149+00:00",
+  "completed_at": "2026-12-19T20:18:38.826543+00:00",
+  "status": "success",
+  "endpoint": "https://api.v3.aave.com/graphql",
+  "markets": 9,
+  "reserve_rows": 174,
+  "chains": {
+    "1": {
+      "chain": "Ethereum",
+      "status": "success",
+      "market_count": 4,
+      "reserve_count": 95,
+      "errors": 0
+    },
+    "42161": {
+      "chain": "Arbitrum",
+      "status": "success",
+      "market_count": 1,
+      "reserve_count": 21,
+      "errors": 0
+    },
+    "8453": {
+      "chain": "Base",
+      "status": "success",
+      "market_count": 1,
+      "reserve_count": 15,
+      "errors": 0
+    },
+    "10": {
+      "chain": "Optimism",
+      "status": "success",
+      "market_count": 1,
+      "reserve_count": 14,
+      "errors": 0
+    },
+    "56": {
+      "chain": "BNB Chain",
+      "status": "success",
+      "market_count": 1,
+      "reserve_count": 8,
+      "errors": 0
+    },
+    "137": {
+      "chain": "Polygon",
+      "status": "success",
+      "market_count": 1,
+      "reserve_count": 21,
+      "errors": 0
+    }
+  },
+  "failures": [],
+  "verification_note": "AaveKit is an official indexed market-data source. Results are not on-chain verified until pool/reserve/oracle addresses and selected values are independently read at a recorded block.",
+  "liquidity_note": "totalAvailableLiquidity is market-level indexed liquidity; per-reserve borrowInfo.availableLiquidity is retained separately. Missing fields remain null.",
+  "references": [
+    "https://aave.com/docs/aave-v3/getting-started/graphql",
+    "https://aave.com/docs/aave-v3/markets/data"
+  ]
+}
