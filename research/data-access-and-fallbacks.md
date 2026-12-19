@@ -69,3 +69,8 @@ Important source distinction: `/v1/oracle/latest` reports the latest indexed sou
 ## Soroban contract-instance and circuit-breaker storage reads
 
 The Soroban probe now uses `getLedgerEntries` with XDR-encoded `LedgerKey.contractData` keys. It reads the special contract-instance key to recover instance storage (for example `DEFOrcl`, `USDCOrcl`, `Base`, and `Decimals`) and queries asset-scoped `AggregatorDataKey` variants (`AssetConfig`, `CircuitBreakerStatus`, `CircuitBreakerTimeout`, and `Blocked`) under both persistent and temporary durability. These are read-only RPC calls. Missing entries are reported as absent, not converted to false or zero; only an explicit decoded boolean is treated as a value. The current YieldBlox custom oracle instance confirms `DEFOrcl=CALI2...` and `USDCOrcl=CAFJZQ...`; one explicit `Blocked(USDC_SAC)=false` entry was found. The absence of other per-asset entries is not proof of their effective state if the contract applies defaults or derives state elsewhere.
+
+
+## Per-account reserve positions (read-only)
+
+The Blend snapshot now also queries `GET /v1/lending/pools/{pool}/top-accounts?side=supply|borrow&asset={C-strkey}&limit=100` for the targeted USTRY pools and the newer YieldBlox XLM/EURC/USDC/AQUA reserves. Each row is one account's position in one reserve, not an account-wide total. The endpoint reports the as-of ledger, lower-bound status, excluded positions, unattributed reserve totals, and per-position last-modified ledger. When an asset filter is present, rows rank by underlying token amount within that reserve; without the filter they rank by USD value. Treat a lower-bound result or any excluded/unattributed amount as incomplete, and do not infer the absence of borrowers from a partial response.
