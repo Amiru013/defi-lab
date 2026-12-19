@@ -279,7 +279,9 @@ def main():
             price_account_info[feed]={"oracle_mappings":mapping,"owner":info["owner"],"slot":info["slot"],
               "owner_match":info["owner"]==SCOPE_PROGRAM,"raw":raw}
             if mapping!="11111111111111111111111111111111": mappings.add(mapping)
-        except Exception as e: failures.append({"source":"oracle_prices_decode","feed":feed,"error":str(e)})
+        except Exception as e:
+            related=[reserve for reserve,cfg in reserve_cfg.items() if cfg["price_feed"]==feed]
+            failures.append({"source":"oracle_prices_decode","feed":feed,"reserves":related,"error":str(e)})
     mapping_accounts,slot3=fetch_accounts(s,list(mappings),failures)
     mapping_raws={}; mapping_meta={}
     for key,info in mapping_accounts.items():
@@ -326,7 +328,10 @@ def main():
         onchain_twap_ids=[x for x in cfg["twap_chain"] if x!=65535]
         reserve_rows.append({"reserve":reserve,"market":cfg["market"],"price_feed":feed,"oracle_mappings":mapping_key,
           "reserve_owner_match":cfg["reserve_owner_match"],"scope_prices_owner_match":pa["owner_match"],
+          "scope_prices_owner":pa["owner"],"scope_prices_slot":pa["slot"],
           "scope_mappings_owner_match":mapping_meta.get(mapping_key,{}).get("owner_match"),
+          "scope_mappings_owner":mapping_meta.get(mapping_key,{}).get("owner"),
+          "scope_mappings_slot":mapping_meta.get(mapping_key,{}).get("slot"),
           "price_chain":";".join(str(x) for x in onchain_price_ids),
           "twap_chain":";".join(str(x) for x in onchain_twap_ids),
           "api_price_chain":";".join(str(x) for x in api_price_ids),"api_twap_chain":";".join(str(x) for x in api_twap_ids),
@@ -444,6 +449,7 @@ def main():
       "most_recent_of_entries":sum(x["oracle_type"]=="MostRecentOf" for x in entry_rows),
       "capped_most_recent_of_entries":sum(x["oracle_type"]=="CappedMostRecentOf" for x in entry_rows),
       "solbtc_stablecoin_reserve_evidence":stable_rows,"failures":failures,
+      "rpc_slots":{"reserve_accounts":slot1,"scope_oracle_prices":slot2,"scope_oracle_mappings":slot3},
       "layout_references":{"klend_reserve_size":RESERVE_SIZE,"reserve_scope_config_offset":RESERVE_SCOPE_CONFIG_OFFSET,
         "scope_program_id":SCOPE_PROGRAM,"klend_program_id":KLEND_PROGRAM,
         "oracle_mappings_size":ORACLE_MAPPINGS_ACCOUNT_SIZE,
@@ -454,7 +460,7 @@ def main():
       "time_note":"Price ages are calculated against the local UTC clock at collection time. The account slots and on-chain unix timestamps are retained for independent reproduction.",
       "price_status_note":"Borrow operations require all six price status checks; liquidations require PRICE_LOADED, PRICE_AGE_CHECKED and PRICE_USAGE_ALLOWED only. A TWAP divergence or age failure can therefore block borrowing while leaving the price eligible for liquidation, subject to the other liquidation checks. Source: Kamino klend programs/klend/src/state/last_update.rs and lending_market/lending_operations.rs.",
       "mapping_identifier_note":"Chainlink mapping identifiers are 32-byte Chainlink FeedIDs, not Solana account addresses. Pyth Lazer feed IDs and generic-data parameters are decoded separately. This script does not query mapping_identifier values as accounts.",
-      "references":["https://github.com/Kamino-Finance/klend/blob/master/libs/klend-interface/src/state/reserve.rs","https://github.com/Kamino-Finance/klend/blob/master/programs/klend/src/utils/prices/scope.rs","https://github.com/Kamino-Finance/scope/blob/master/programs/scope/src/states/oracle_mappings.rs","https://github.com/Kamino-Finance/scope/blob/master/programs/scope/src/oracles/capped_floored.rs","https://github.com/Kamino-Finance/scope/blob/master/programs/scope/src/oracles/most_recent_of.rs"]}
+      "references":["https://github.com/Kamino-Finance/klend/blob/c325c20b2145bda9ec50cc1192e9f5364eb9c4e7/libs/klend-interface/src/state/reserve.rs","https://github.com/Kamino-Finance/klend/blob/c325c20b2145bda9ec50cc1192e9f5364eb9c4e7/programs/klend/src/utils/prices/scope.rs","https://github.com/Kamino-Finance/klend/blob/c325c20b2145bda9ec50cc1192e9f5364eb9c4e7/programs/klend/src/state/last_update.rs","https://github.com/Kamino-Finance/klend/blob/c325c20b2145bda9ec50cc1192e9f5364eb9c4e7/programs/klend/src/lending_market/lending_operations.rs","https://github.com/Kamino-Finance/scope/blob/c050fb7f807b50bd77d5f40f74f4d15d3f32e519/programs/scope/src/states/oracle_mappings.rs","https://github.com/Kamino-Finance/scope/blob/c050fb7f807b50bd77d5f40f74f4d15d3f32e519/programs/scope/src/oracles/capped_floored.rs","https://github.com/Kamino-Finance/scope/blob/c050fb7f807b50bd77d5f40f74f4d15d3f32e519/programs/scope/src/oracles/most_recent_of.rs"]}
     (out/"kamino_scope_oracle_trace_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(json.dumps(report,indent=2))
     return 0 if reserve_rows else 1
