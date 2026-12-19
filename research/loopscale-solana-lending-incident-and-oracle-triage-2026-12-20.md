@@ -1,6 +1,6 @@
 # Loopscale Solana Lending — Incident, Oracle and Vault-Risk Triage
 **Research date:** 2026-12-20  
-**Status:** high-priority candidate; public-source triage complete, current program/BEAM RPC verification queued in the next Solana discovery run.  
+**Status:** high-priority candidate; public-source triage complete and core/BEAM executable program accounts independently confirmed on Solana Mainnet. ProgramData upgrade-authority decoding is queued.  
 **Scope:** defensive review of public documentation and incident statements. No live transaction, market manipulation, or state change was performed.
 
 ## Executive summary
@@ -47,12 +47,13 @@ Candidate addresses queued for read-only Solana RPC checks:
 - Loopscale core lending program: `1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78`
 - Loopscale BEAM oracle program: `beamVVkNmKeXcuZ6zLpC9eM5YgVyAn4Z9xdPrz3gCW2`
 
-The addresses are drawn from public protocol/security research and program directories. They are **not yet treated as independently verified deployments** in this report. The next automated run probes executable status, owner, account size, slot and program-data metadata. Follow-up work must decode the program-data upgrade authority and inspect the deployed BEAM configuration and price mappings.
+The addresses were initially drawn from public protocol/security research and program directories, then independently read through Solana Mainnet RPC at slot 483560077 (core) and 483560078 (BEAM). Both accounts were found, marked executable, owned by `BPFLoaderUpgradeab1e11111111111111111111111`, and had 36-byte Program account data. This verifies deployed executable program accounts, not the current lending-market state or the oracle's configured price sources. The next automated run decodes the associated ProgramData accounts to record deployment slot and upgrade authority. Follow-up work must inspect the deployed BEAM configuration and price mappings.
 
 ## Current classification
 - **Confirmed from public protocol statements:** November 2026 incident, two described classes of accounting/configuration failure, temporary pause, stated restoration on November 7, and December 3 Hylo vault pause.
 - **Confirmed from official documentation:** order-book model, curator-set collateral/loan terms, vault allocation, liquidity-buffer behavior, and optional external idle-capital deployment.
-- **Pending on-chain verification:** core and BEAM program existence, upgrade authority, current vault accounts, active market state, current oracle configuration and actual price-source mappings.
+- **Confirmed on-chain:** core and BEAM executable program accounts exist and are owned by the upgradeable BPF loader.
+- **Pending on-chain verification:** ProgramData upgrade authority, current vault accounts, active market state, current oracle configuration and actual price-source mappings.
 - **Not established:** current exploitable weakness, unremediated incident path, current user loss, or a profitable attack path.
 
 ## References
@@ -61,6 +62,7 @@ The addresses are drawn from public protocol/security research and program direc
 - Loopscale public program repository: https://github.com/LoopscaleLabs/loopscale-program-library
 - Loopscale core program candidate: `1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78`
 - Loopscale BEAM oracle candidate: `beamVVkNmKeXcuZ6zLpC9eM5YgVyAn4Z9xdPrz3gCW2`
+- RPC evidence: `artifacts/solana/solana_program_probes.csv`, run slot 483560077–483560078, workflow https://github.com/Amiru013/defi-lab/actions/runs/50544504746
 - Loopscale November 5–7 incident and restoration statements: https://twiscan.com/en/x/LoopScale
 - Solana Compass incident coverage: https://solanacompass.com/news/loopscale-pauses-protocol-after-week-long-attack-campaign-on-its-sol-and-usdc-genesis-vaults
 - Current Dec 3 Hylo vault status: https://teapaw.org/loopscale
