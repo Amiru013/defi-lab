@@ -186,7 +186,10 @@ def resolve_tree(idx,mapping_raw,prices_raw,now_ts,seen=None,depth=0):
     elif kind in ("ScopeTwap1h","ScopeTwap8h","ScopeTwap24h","ScopeTwap7d"):
         child_ids=[m["twap_source"]] if m["twap_source"]!=65535 else []
     for child in child_ids:
-        node["children"].append(resolve_tree(child,mapping_raw,prices_raw,now_ts,seen,depth+1))
+        try:
+            node["children"].append(resolve_tree(child,mapping_raw,prices_raw,now_ts,seen,depth+1))
+        except Exception as e:
+            node["children"].append({"entry_id":child,"error":str(e)})
     # Recompute composite output from stored current inputs as an offline consistency check.
     if kind=="CappedFloored" and node["children"]:
         by={x["entry_id"]:x for x in node["children"]}
@@ -230,6 +233,7 @@ def resolve_tree(idx,mapping_raw,prices_raw,now_ts,seen=None,depth=0):
     return node
 
 def walk_nodes(node):
+    if "oracle_type" not in node: return
     yield node
     for x in node.get("children",[]): yield from walk_nodes(x)
 
