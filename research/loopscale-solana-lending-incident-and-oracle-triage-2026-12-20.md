@@ -178,6 +178,7 @@ The addresses were initially drawn from public protocol/security research and pr
 - Loopscale client/oracle group analysis and measured mainnet simulation (third-party, not official): https://github.com/sava-software/idl-clients/blob/1d6e5aec1d8c5d11d48e8a26ba5c4e24ef07274c/idl-clients-bundle/src/main/java/software/sava/idl/clients/loopscale/LoopscaleClient.java
 - Measured remaining-account simulation test: https://github.com/sava-software/idl-clients/blob/1d6e5aec1d8c5d11d48e8a26ba5c4e24ef07274c/idl-clients-bundle/src/test/java/software/sava/idl/clients/loopscale/LoopscaleRemainingAccountsTests.java
 - Orca Whirlpool account layout: https://github.com/orca-so/whirlpools/blob/044d08286c12eff1948b78f8cb692bb9e05ebdcd/programs/whirlpool/src/state/whirlpool.rs
+- Latest Loopscale finalized oracle/loan evidence artifact: https://github.com/Amiru013/defi-lab/actions/runs/50548891696
 - Loopscale Dec 11 Hylo pause statement: https://www.teapawt.org/loopscale
 - Dec 11 Hylo Earn Pool event coverage and collateral context: https://www.cropty.io/wallets/news/loopscale-pauses-two-hylo-vaults-after-earn-pool-attack
 - Loopscale public program repository: https://github.com/LoopscaleLabs/loopscale-program-library
