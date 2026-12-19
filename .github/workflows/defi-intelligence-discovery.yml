@@ -48,6 +48,9 @@ jobs:
       - name: Run paginated read-only Morpho Blue discovery and bounded state enrichment
         continue-on-error: true
         run: python scripts/discover_morpho_blue_markets.py --db database/defi_intelligence.sqlite --out-dir artifacts/morpho --sample-per-chain 15
+      - name: Inspect high-priority Morpho sUSDS oracle and vault (read-only)
+        continue-on-error: true
+        run: python scripts/inspect_morpho_susds_oracle.py
       - name: Run read-only official Aave V3 market and reserve discovery
         continue-on-error: true
         run: python scripts/discover_aave_v3_markets.py --db database/defi_intelligence.sqlite --out-dir artifacts/aave
