@@ -1,0 +1,16 @@
+asset,source,price_usd,observed_at_utc,delta_vs_reflector_cex_pct,staleness_note
+XLM,Reflector_CEX,0.12150052864082,2026-12-19T08:55:00Z,0,Selected Fixed V2.1 feed
+XLM,CoinGecko,0.121670,2026-12-19T08:53:30Z,0.1395,Fresh independent cross-check
+XLM,Chainlink_Stellar,0.121669,2026-12-19T07:39:59Z,0.1387,About 75 minutes old
+XLM,RedStone,0.121468,2026-12-19T08:56:50Z,-0.0268,Fresh independent cross-check
+XLM,Reflector_DEX,0.12149703409609,2026-12-19T08:55:00Z,-0.0029,Fresh but not used by Fixed V2.1 oracle
+USDC,Reflector_CEX,1.00031096796544,2026-12-19T08:55:00Z,0,Selected Fixed V2.1 feed
+USDC,CoinGecko,0.999697,2026-12-19T08:53:30Z,-0.0614,Fresh independent cross-check
+USDC,Chainlink_Stellar,0.999771,2026-12-18T18:00:29Z,-0.0540,Stale by about 15 hours
+USDC,RedStone,0.999820,2026-12-19T08:56:00Z,-0.0491,Fresh independent cross-check
+USDC,Band,0.999743,2026-12-19T08:09:25Z,-0.0568,About 46 minutes old
+EURC,Reflector_CEX,1.06695713557364,2026-12-19T08:55:00Z,0,Selected Fixed V2.1 feed
+EURC,CoinGecko,1.066000,2026-12-19T08:53:30Z,-0.0897,Fresh independent cross-check
+EURC,Chainlink_Stellar,1.071361,2026-12-18T11:38:14Z,0.4127,Stale by about 21 hours
+EURC,RedStone,1.066665,2026-12-18T20:58:30Z,-0.0274,Stale by about 12 hours
+EURC,Reflector_DEX,1.065829,2026-12-19T08:55:00Z,-0.1057,Fresh but not used by Fixed V2.1 oracle
