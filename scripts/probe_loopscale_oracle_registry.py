@@ -65,7 +65,7 @@ def decode_account(address,value):
  if "error" in value:return {"address":address,"exists":None,"error":value["error"]}
  raw=base64.b64decode(value["data"][0]) if value.get("data") else b""
  owner=value.get("owner");is_token=owner in TOKEN_PROGRAMS
- return {"address":address,"exists":True,"owner":owner,"owner_type":TOKEN_PROGRAMS.get(owner,"other"),
+ out={"address":address,"exists":True,"owner":owner,"owner_type":TOKEN_PROGRAMS.get(owner,ORACLE_PROGRAMS.get(owner,"other")),
   "lamports":value.get("lamports"),"executable":value.get("executable"),"rent_epoch":value.get("rentEpoch"),
   "data_length":len(raw),"data_sha256":hashlib.sha256(raw).hexdigest() if raw else None,
   "is_spl_mint_layout_candidate":bool(is_token and len(raw)>=82),
@@ -114,10 +114,11 @@ def main():
   "unique_oracle_accounts":len({x["oracle"] for x in rows}),"unique_token_mints":len({x["mint"] for x in rows}),
   "oracle_equals_asset_address_rows":sum(x["oracle_equals_asset_address"] for x in rows),
   "asset_addresses_that_are_not_spl_mint_layout":sum(not x["asset_address_is_spl_mint"] for x in rows),
-  "oracle_accounts_found":sum(decoded[x["oracle"]].get("exists") is True for x in rows),
-  "oracle_accounts_missing":sum(decoded[x["oracle"]].get("exists") is False for x in rows),
+  "oracle_accounts_found":sum(decoded[x].get("exists") is True for x in {r["oracle"] for r in rows}),
+  "oracle_accounts_missing":sum(decoded[x].get("exists") is False for x in {r["oracle"] for r in rows}),
   "oracle_accounts_that_are_spl_mint_layout":sum(bool(decoded[x["oracle"]].get("is_spl_mint_layout_candidate")) for x in rows),
-  "oracle_owner_program_counts":{owner:sum(1 for x in decoded.values() if x.get("owner")==owner) for owner in sorted({x.get("owner") for x in decoded.values() if x.get("owner")})},
+  "oracle_owner_program_counts":{owner:sum(1 for addr in {r["oracle"] for r in rows} if decoded[addr].get("owner")==owner) for owner in sorted({decoded[addr].get("owner") for addr in {r["oracle"] for r in rows} if decoded[addr].get("owner")})},
+  "orca_whirlpool_accounts_decoded":sum(bool(decoded[addr].get("whirlpool_token_mint_a")) for addr in {r["oracle"] for r in rows}),
   "rpc":rpc.url,"rpc_failures":rpc.failures,
   "limitations":"This is a read-only parse of the public Loopscale asset-parameter documentation and Solana account-owner/layout probe. It does not decode Pyth/Switchboard/BEAM price payloads, establish that every documented asset remains active, or prove that the listed oracle is the live oracle for every loan. Treat documentation as a published configuration list pending current market/account binding."}
  (out/"loopscale_oracle_registry_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
