@@ -86,14 +86,14 @@ def decode_account(address,value):
  out={"address":address,"exists":True,"owner":owner,"owner_type":TOKEN_PROGRAMS.get(owner,ORACLE_PROGRAMS.get(owner,"other")),
   "lamports":value.get("lamports"),"executable":value.get("executable"),"rent_epoch":value.get("rentEpoch"),"context_slot":value.get("_context_slot"),
   "data_length":len(raw),"data_sha256":hashlib.sha256(raw).hexdigest() if raw else None,
-  "is_spl_mint_layout_candidate":bool(is_token and len(raw)==82),
-  "mint_decimals":raw[44] if is_token and len(raw)==82 else None,
-  "mint_supply_raw":str(int.from_bytes(raw[36:44],"little")) if is_token and len(raw)==82 else None,
-  "mint_initialized":bool(raw[45]) if is_token and len(raw)==82 else None,
-  "token_account_mint":b58encode(raw[0:32]) if is_token and len(raw)==165 else None,
-  "token_account_authority":b58encode(raw[32:64]) if is_token and len(raw)==165 else None,
-  "token_account_amount_raw":str(int.from_bytes(raw[64:72],"little")) if is_token and len(raw)==165 else None,
-  "token_account_state":raw[108] if is_token and len(raw)==165 else None}
+  "is_spl_mint_layout_candidate":is_mint,"token2022_account_type":raw[165] if owner=="TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb" and len(raw)>=166 else None,
+  "mint_decimals":raw[44] if is_mint else None,
+  "mint_supply_raw":str(int.from_bytes(raw[36:44],"little")) if is_mint else None,
+  "mint_initialized":bool(raw[45]) if is_mint else None,
+  "token_account_mint":b58encode(raw[0:32]) if is_token_account else None,
+  "token_account_authority":b58encode(raw[32:64]) if is_token_account else None,
+  "token_account_amount_raw":str(int.from_bytes(raw[64:72],"little")) if is_token_account else None,
+  "token_account_state":raw[108] if is_token_account else None}
  if owner=="rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ" and len(raw)==134 and raw[:8]==bytes.fromhex("22f123639d7ef4cd"):
   variant=raw[40];off=42 if variant==0 else 41 if variant==1 else 42
   feed=raw[off:off+32].hex()
@@ -251,9 +251,11 @@ def main():
  for x in loan_collateral_rows:
   mint=loan_mint_decoded.get(x["asset_mint"],{});dec=mint.get("mint_decimals")
   x["asset_mint_decimals"]=dec;x["amount_ui"]=(int(x["amount_raw"])/(10**dec)) if dec is not None else None
+ collateral_lookup={(x["loan"],str(x["collateral_index"])):x for x in loan_collateral_rows}
  for x in loan_exposure_rows:
   mint=loan_mint_decoded.get(x["principal_mint"],{});dec=mint.get("mint_decimals")
   x["outstanding_total_ui"]=(int(x["outstanding_total_raw"])/(10**dec)) if dec is not None else None
+  col=collateral_lookup.get((x["loan"],str(x["collateral_index"])),{});x["collateral_amount_ui"]=col.get("amount_ui");x["collateral_decimals"]=col.get("asset_mint_decimals")
  whirlpools=[v for v in decoded.values() if v.get("owner_type")=="orca-whirlpool" and v.get("whirlpool_token_mint_a")]
  extra_mints=sorted({v[k] for v in whirlpools for k in ("whirlpool_token_mint_a","whirlpool_token_mint_b","whirlpool_token_vault_a","whirlpool_token_vault_b")})
  extra_values=rpc.multiple(extra_mints) if extra_mints else {}
