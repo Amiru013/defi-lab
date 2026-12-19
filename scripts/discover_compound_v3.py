@@ -11,11 +11,11 @@ TREE_URL="https://api.github.com/repos/compound-finance/comet/git/trees/main?rec
 RAW_ROOT="https://raw.githubusercontent.com/compound-finance/comet/main/"
 NETWORKS={"mainnet":(1,"Ethereum"),"arbitrum":(42161,"Arbitrum"),"base":(8453,"Base"),
           "optimism":(10,"Optimism"),"polygon":(137,"Polygon")}
-RPCS={1:["https://ethereum-rpc.publicnode.com","https://eth.llamarpc.com"],
- 42161:["https://arbitrum-one-rpc.publicnode.com","https://arb1.arbitrum.io/rpc"],
- 8453:["https://base-rpc.publicnode.com","https://mainnet.base.org"],
- 10:["https://optimism-rpc.publicnode.com","https://mainnet.optimism.io"],
- 137:["https://polygon-bor-rpc.publicnode.com","https://polygon-rpc.com"]}
+RPCS={1:["https://ethereum-rpc.publicnode.com","https://eth.llamarpc.com","https://eth.drpc.org","https://1rpc.io/eth","https://cloudflare-eth.com"],
+ 42161:["https://arbitrum-one-rpc.publicnode.com","https://arb1.arbitrum.io/rpc","https://arbitrum.drpc.org","https://1rpc.io/arb"],
+ 8453:["https://base-rpc.publicnode.com","https://mainnet.base.org","https://base.drpc.org","https://1rpc.io/base"],
+ 10:["https://optimism-rpc.publicnode.com","https://mainnet.optimism.io","https://optimism.drpc.org","https://1rpc.io/op"],
+ 137:["https://polygon-bor-rpc.publicnode.com","https://polygon-rpc.com","https://polygon.drpc.org","https://1rpc.io/matic"]}
 HEADERS={"User-Agent":"defi-lab-readonly-research/1.0","Content-Type":"application/json"}
 ZERO="0x"+"0"*40
 
@@ -46,6 +46,11 @@ class RPC:
     last=f"{u}: {type(e).__name__}: {e}";self.failures.append({"url":u,"method":method,"error":last,"time":now()})
   raise RuntimeError(last or method)
  def batch(self,calls):
+  if len(calls)>25:
+   out=[]
+   for start in range(0,len(calls),25):
+    out.extend(self.batch(calls[start:start+25]));time.sleep(0.15)
+   return out
   payload=[]
   for method,params in calls:self.i+=1;payload.append({"jsonrpc":"2.0","id":self.i,"method":method,"params":params})
   urls=([self.url] if self.url else [])+[x for x in self.urls if x!=self.url];last=None
