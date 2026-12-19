@@ -112,7 +112,7 @@ def main():
       "program_id":LOOPSCALE_PROGRAM,"selected_loan":LOAN,"borrower":BORROWER,"strategy":STRATEGY,
       "market_information":MARKET,"principal_mint":USDC,"collateral_mint":COLLATERAL_MINT,
       "principal_oracle":PRINCIPAL_ORACLE,"collateral_oracle":COLLATERAL_ORACLE,
-      "principal_asset_index":0,"collateral_asset_index":7,"max_age_raw":900,
+      "principal_asset_index":0,"collateral_slot_index":0,"collateral_asset_index":7,"max_age_raw":900,
       "borrower_principal_ata":borrower_ta,"strategy_principal_ata":strategy_ta,
       "loan_collateral_ata":loan_collateral_ta,"accounts":account_info,"strategy_details":strategy_details,
       "clone_accounts":sorted(set(clone_accounts)),"clone_upgradeable_programs":sorted(set(clone_upgradeable)),
