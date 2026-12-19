@@ -59,7 +59,10 @@ def get_program_accounts(s,market,failures):
                 body=r.json()
                 if body.get("error"): raise ValueError(json.dumps(body["error"]))
                 result=body.get("result") or {}
-                return endpoint,result.get("context",{}).get("slot"),result.get("value") or []
+                values=result.get("value") or []
+                if values or not use_size:
+                    return endpoint,result.get("context",{}).get("slot"),values
+                failures.append({"rpc":endpoint,"filter":"dataSize+memcmp","error":"empty result; trying memcmp-only fallback","time":now()})
             except Exception as e:
                 failures.append({"rpc":endpoint,"filter":"dataSize+memcmp" if use_size else "memcmp-only","error":str(e),"time":now()})
     return None,None,[]
