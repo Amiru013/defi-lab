@@ -118,6 +118,9 @@ const CALLS_BY_ROLE = {
   ],
   Blend_V2_1_Fixed_pool: [
     call("get_config", "get_config"), call("get_reserve_list", "get_reserve_list"),
+    call("get_positions[largest_USDC_borrower]", "get_positions", [new Address("GCTSFIICPYZW2R6HWA25IWDHQYSFBJJUAXVYHGUQ7K64G54ZQ6OOJUF6").toScVal()]),
+    call("get_positions[largest_XLM_borrower]", "get_positions", [new Address("GB5F2BYPFRSCMQPPR226EDCMZDVAVYNN5JIEDLPIN2AV3QMYKUFNXHNB").toScVal()]),
+    call("get_positions[third_relevant_borrower]", "get_positions", [new Address("GA2T6Z2YBWFQZLNSZI6XDWXSZZUXEJ2ZPQNZMYHNFIXSVAEI3AEMKPWN").toScVal()]),
     call("get_reserve[XLM]", "get_reserve", [new Address("CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA").toScVal()]),
     call("get_reserve[USDC]", "get_reserve", [new Address("CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75").toScVal()]),
     call("get_reserve[EURC]", "get_reserve", [new Address("CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV").toScVal()]),
