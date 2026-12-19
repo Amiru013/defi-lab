@@ -75,7 +75,7 @@ async function rpcCall(url, method, params = {}) {
 }
 async function diagnoseRpc() {
   const results = [];
-  for (const url of reachableUrls) {
+  for (const url of RPC_URLS) {
     try {
       const latest = await rpcCall(url, "getLatestLedger", {});
       results.push({ url, reachable: true, latest_ledger: latest.sequence, latest_ledger_hash: latest.id });
@@ -115,7 +115,7 @@ async function simulateView(contractId, method, account, reachableUrls) {
     .build();
   const txXdr = transaction.toXDR();
 
-  for (const url of RPC_URLS) {
+  for (const url of reachableUrls) {
     try {
       const response = await rpcCall(url, "simulateTransaction", { transaction: txXdr });
       if (response.error) throw new Error(String(response.error));
