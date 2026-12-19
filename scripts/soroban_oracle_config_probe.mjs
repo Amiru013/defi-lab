@@ -116,6 +116,10 @@ const CALLS_BY_ROLE = {
     call("lastprice[XLM]", "lastprice", [assetScVal(XLM)]),
     call("lastprice[AQUA]", "lastprice", [assetScVal(AQUA)]),
     call("lastprice[AQUA_SAC]", "lastprice", [assetScVal(AQUA_SAC)]),
+    call("price[USTRY,07:15]", "price", [assetScVal(USTRY), xdr.ScVal.scvU64(1797664500)]),
+    call("price[XLM_SAC,07:15]", "price", [assetScVal(XLM_SAC), xdr.ScVal.scvU64(1797664500)]),
+    call("price[EURC_SAC,07:15]", "price", [assetScVal(EURC_SAC), xdr.ScVal.scvU64(1797664500)]),
+    call("price[AQUA_SAC,07:15]", "price", [assetScVal(AQUA_SAC), xdr.ScVal.scvU64(1797664500)]),
     call("prices[USTRY,4]", "prices", [assetScVal(USTRY), u32(4)]),
   ],
   ReflectorFusion_oracle: [
