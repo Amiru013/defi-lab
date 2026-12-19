@@ -68,6 +68,22 @@ The first depeg-model run exposed a validation bug: the script treated `maxLTV=0
 
 The final model will remain conditional: it revalues stored obligation positions under assumed stablecoin prices and is not a transaction-level liquidation simulation. Freshness, reserve price status, exact elevation-group terms, collateral exchange rates, cumulative borrow rates and current-slot re-pricing must be considered before making claims about bad debt.
 
+## Cross-market stablecoin floor exposure in the 53-market sample
+A secondary aggregation of the 306 reserve-stat rows identified stablecoin reserves whose price chain contains `CappedFloored`. This is a bounded sample of the 53 Kamino markets returned by the configuration API, not a full Solana-wide inventory.
+
+| Asset | Reserve rows | Supply | Borrow | Cap-aware liquidity |
+|---|---:|---:|---:|---:|
+| USDC | 55 | $219.53m | $204.79m | $9.89m |
+| PYUSD | 10 | $117.64m | $97.14m | $15.60m |
+| USDG | 23 | $54.52m | $52.60m | $1.51m |
+| USDT | 10 | $9.06m | $7.84m | $1.20m |
+| USDS | 5 | $3.27m | $2.90m | $0.27m |
+| FDUSD | 3 | $56.54k | $22.97k | $0 |
+| USD1 | 3 | $27.74k | $17.20k | $10.67k |
+| **Total** | **109** | **$404.10m** | **$365.31m** | **$28.50m** |
+
+These totals sum reserve rows across the 53-market sample. They are not a measure of immediately withdrawable liquidity, not a bad-debt estimate and not a proof that all collateral is currently eligible for borrowing. Per-market caps, utilization limits, collateral eligibility, elevation groups and obligation health still constrain actual use.
+
 ## Preliminary risk assessment
 - **Confirmed architecture:** Scope `CappedFloored` with a fixed 0.97 lower bound exists in the sampled PYUSD and USDT reserve price paths.
 - **Confirmed defense:** source divergence, source age, reserve price age, TWAP age/divergence and heuristic checks were all passing for the sampled PYUSD and USDT reserves at the collection instant.
