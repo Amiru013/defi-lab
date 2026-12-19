@@ -87,7 +87,7 @@ Latest CI run `50470397974` succeeded. The Soroban job read 17 contracts, comple
 - Source-derived max_dev/max_age guard scenarios: `data/fixed_v21_guard_scenarios_2026-12-19.csv`
 
 
-### Latest Fixed V2.1 update (2026-12-19 09:29 UTC)
+### Latest Fixed V2.1 update (2026-12-19 10:07 UTC)
 
 - Direct V2.1 factory membership: `data/fixed_v21_factory_membership_2026-12-19.csv` (factory `is_pool(Fixed)` returned true).
 - Direct backstop state and bad-debt auction coverage: `data/fixed_v21_backstop_2026-12-19.csv`.
