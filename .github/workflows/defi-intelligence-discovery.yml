@@ -11,6 +11,7 @@ on:
       - "scripts/discover_solana_lending_candidates.py"
       - "scripts/verify_aave_v3_markets_onchain.py"
       - "scripts/trace_aave_v3_oracles.py"
+      - "scripts/discover_compound_v3.py"
       - "scripts/verify_kamino_markets_onchain.py"
       - "scripts/enrich_kamino_markets.py"
       - "scripts/trace_kamino_scope_oracles.py"
@@ -75,6 +76,9 @@ jobs:
       - name: Trace Aave V3 Pool to price oracle, asset sources, fallbacks and feed rounds
         continue-on-error: true
         run: python scripts/trace_aave_v3_oracles.py --db database/defi_intelligence.sqlite --market-csv artifacts/aave/aave_v3_markets.csv --reserve-csv artifacts/aave/aave_v3_reserves.csv --out-dir artifacts/aave
+      - name: Discover Compound V3 Comet markets and trace collateral price feeds
+        continue-on-error: true
+        run: python scripts/discover_compound_v3.py --db database/defi_intelligence.sqlite --out-dir artifacts/compound
       - name: Run read-only Solana lending candidate discovery (Kamino, Save, Project 0)
         continue-on-error: true
         run: python scripts/discover_solana_lending_candidates.py --db database/defi_intelligence.sqlite --out-dir artifacts/solana
@@ -99,6 +103,7 @@ jobs:
           cp artifacts/aave/aave_v3_discovery_run.json reports/latest_aave_v3_discovery_run.json 2>/dev/null || true
           cp artifacts/aave/aave_onchain_verification_run.json reports/latest_aave_onchain_verification_run.json 2>/dev/null || true
           cp artifacts/aave/aave_oracle_trace_run.json reports/latest_aave_oracle_trace_run.json 2>/dev/null || true
+          cp artifacts/compound/compound_v3_discovery_run.json reports/latest_compound_v3_discovery_run.json 2>/dev/null || true
           cp artifacts/solana/solana_discovery_run.json reports/latest_solana_discovery_run.json 2>/dev/null || true
           cp artifacts/solana/kamino_onchain_verification_run.json reports/latest_kamino_onchain_verification_run.json 2>/dev/null || true
           cp artifacts/solana/kamino_full_enrichment_run.json reports/latest_kamino_full_enrichment_run.json 2>/dev/null || true
