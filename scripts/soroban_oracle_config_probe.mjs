@@ -75,6 +75,7 @@ const u32 = value => xdr.ScVal.scvU32(value);
 const call = (label, method, args = []) => ({ label, method, args });
 
 const CALLS_BY_ROLE = {
+  YieldBlox_new_pool: [],
   reflector_dex_feed: [
     call("base", "base"), call("decimals", "decimals"), call("assets", "assets"),
     call("resolution", "resolution"), call("last_timestamp", "last_timestamp"),
@@ -202,6 +203,41 @@ function aggregatorDataKey(variant, asset) {
     assetScVal(asset),
   ]);
 }
+async function readContractInstance(contractId, reachableUrls) {
+  const ledgerKey = contractDataLedgerKey(contractId, xdr.ScVal.scvLedgerKeyContractInstance());
+  const encoded = ledgerKey.toXDR("base64");
+  const errors = [];
+  for (const url of reachableUrls) {
+    try {
+      const response = await rpcCall(url, "getLedgerEntries", { keys: [encoded] });
+      const entry = response.entries?.[0];
+      if (!entry) return { status: "not_found", rpc_url: url, latest_ledger: response.latestLedger || null, errors };
+      const ledgerEntry = xdr.LedgerEntryData.fromXDR(entry.xdr, "base64");
+      const val = ledgerEntry.contractData().val();
+      const instance = val.instance();
+      const executable = instance.executable();
+      const storage = instance.storage();
+      const storageItems = Array.isArray(storage) ? storage : [];
+      return {
+        status: "read",
+        rpc_url: url,
+        latest_ledger: response.latestLedger || null,
+        wasm_hash: executable.wasmHash().toString("hex"),
+        last_modified_ledger: entry.lastModifiedLedgerSeq || null,
+        live_until_ledger: entry.liveUntilLedgerSeq || null,
+        instance_storage: storageItems.map(item => ({
+          key: scValToNative(item.key()),
+          value: scValToNative(item.val()),
+        })),
+        errors,
+      };
+    } catch (error) {
+      errors.push({ url, error: String(error) });
+    }
+  }
+  return { status: "all_rpc_endpoints_failed", errors };
+}
+
 async function readCustomOracleStorage(contractId, reachableUrls) {
   const assets = [
     ["USTRY_SAC", USTRY], ["XLM_SAC", XLM_SAC], ["USDC_SAC", USDC_SAC],
@@ -368,6 +404,9 @@ async function main() {
     }
     if (target.role === "YieldBlox_new_pool_oracle") {
       contractResult.storage_reads = await readCustomOracleStorage(contractId, reachableUrls);
+    }
+    if (target.role === "YieldBlox_new_pool") {
+      contractResult.contract_instance = await readContractInstance(contractId, reachableUrls);
     }
     contracts.push(contractResult);
   }
