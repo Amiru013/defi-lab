@@ -21,6 +21,7 @@ def main():
     ap.add_argument("--local-rpc",default="http://127.0.0.1:8899")
     ap.add_argument("--amount",type=int,default=1000,help="raw USDC units; simulation only")
     ap.add_argument("--expected-apy",type=int,default=20000)
+    ap.add_argument("--duration-index",type=int,default=-1,help="-1 tests all five duration indices")
     ap.add_argument("--out",default="artifacts/loopscale/local_fork/borrow_simulation.json")
     a=ap.parse_args()
     if not a.local_rpc.startswith(("http://127.0.0.1","http://localhost")):
@@ -54,20 +55,27 @@ def main():
       AccountMeta(collateral_oracle,False,False)
     ]
     guidance=bytes([m["principal_asset_index"],m["collateral_asset_index"],0])
-    data=(bytes.fromhex("6a0a26cc8bbc7c32")+struct.pack("<Q",a.amount)+
-      struct.pack("<I",len(guidance))+guidance+bytes([2])+
-      struct.pack("<Q",a.expected_apy)+struct.pack("<5I",0,0,0,0,0)+bytes([0]))
+    durations=[a.duration_index] if a.duration_index>=0 else list(range(5))
+    simulations=[]
     session=requests.Session()
     slot=rpc(session,a.local_rpc,"getSlot",[{"commitment":"processed"}])
     bh=rpc(session,a.local_rpc,"getLatestBlockhash",[{"commitment":"processed"}])["value"]["blockhash"]
-    message=Message.new_with_blockhash([Instruction(program,data,metas)],borrower,Hash.from_string(bh))
-    tx=Transaction.new_unsigned(message)
-    encoded=base64.b64encode(bytes(tx)).decode()
-    sim=rpc(session,a.local_rpc,"simulateTransaction",[encoded,{
-      "encoding":"base64","sigVerify":False,"replaceRecentBlockhash":True,
-      "commitment":"processed","accounts":{"encoding":"base64","addresses":[str(loan),str(market),str(strategy)]}
-    }])
-    value=sim.get("value",{})
+    for duration in durations:
+        data=(bytes.fromhex("6a0a26cc8bbc7c32")+struct.pack("<Q",a.amount)+
+          struct.pack("<I",len(guidance))+guidance+bytes([duration])+
+          struct.pack("<Q",a.expected_apy)+struct.pack("<5I",0,0,0,0,0)+bytes([0]))
+        message=Message.new_with_blockhash([Instruction(program,data,metas)],borrower,Hash.from_string(bh))
+        tx=Transaction.new_unsigned(message)
+        encoded=base64.b64encode(bytes(tx)).decode()
+        sim=rpc(session,a.local_rpc,"simulateTransaction",[encoded,{
+          "encoding":"base64","sigVerify":False,"replaceRecentBlockhash":True,
+          "commitment":"processed","accounts":{"encoding":"base64","addresses":[str(loan),str(market),str(strategy)]}
+        }])
+        value=sim.get("value",{})
+        simulations.append({"duration_index":duration,"instruction_data_hex":data.hex(),
+          "simulation_error":value.get("err"),"logs":value.get("logs",[]),
+          "units_consumed":value.get("unitsConsumed"),"return_data":value.get("returnData"),
+          "post_simulation_accounts":value.get("accounts"),"simulation_context_slot":sim.get("context",{}).get("slot")})
     report={"scope":"local Solana test-validator fork only; simulateTransaction; never submitted",
       "local_rpc":a.local_rpc,"local_slot_before_simulation":slot,"blockhash":bh,
       "program_id":str(program),"loan":str(loan),"borrower":str(borrower),"strategy":str(strategy),
@@ -75,14 +83,11 @@ def main():
       "principal_oracle":str(principal_oracle),"collateral_oracle":str(collateral_oracle),
       "principal_asset_index":m["principal_asset_index"],"collateral_asset_index":m["collateral_asset_index"],
       "max_age_raw":m["max_age_raw"],"amount_raw":a.amount,"expected_apy_raw":a.expected_apy,
-      "guidance_bytes":list(guidance),"instruction_data_hex":data.hex(),
+      "guidance_bytes":list(guidance),"strategy_details":m.get("strategy_details"),
       "instruction_accounts":[{"pubkey":str(x.pubkey),"is_signer":x.is_signer,"is_writable":x.is_writable} for x in metas],
-      "simulation_error":value.get("err"),"logs":value.get("logs",[]),
-      "units_consumed":value.get("unitsConsumed"),"return_data":value.get("returnData"),
-      "post_simulation_accounts":value.get("accounts"),"simulation_context_slot":sim.get("context",{}).get("slot")}
+      "simulations":simulations}
     Path(a.out).parent.mkdir(parents=True,exist_ok=True)
     Path(a.out).write_text(json.dumps(report,indent=2),encoding="utf-8")
-    print(json.dumps({"out":a.out,"simulation_error":report["simulation_error"],
-      "units_consumed":report["units_consumed"],"log_tail":report["logs"][-12:]},indent=2))
+    print(json.dumps({"out":a.out,"simulations":[{"duration_index":x["duration_index"],"error":x["simulation_error"],"units_consumed":x["units_consumed"],"log_tail":x["logs"][-8:]} for x in simulations]},indent=2))
     return 0
 if __name__=="__main__":sys.exit(main())
