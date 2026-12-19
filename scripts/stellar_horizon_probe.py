@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Read-only Stellar Horizon probe. Uses HTTP GET only; never submits transactions."""
+"""Read-only Stellar Horizon market probe for USTRY pairs. Uses HTTP GET only."""
 from __future__ import annotations
 
 import argparse
 import json
 import sys
 import time
+from decimal import Decimal, InvalidOperation
 
 import requests
 
@@ -19,10 +20,114 @@ def get_json(path: str, params: dict) -> dict:
     return response.json()
 
 
+def order_book_summary(book: dict) -> dict:
+    bids = book.get("bids", [])
+    asks = book.get("asks", [])
+    def dec(value):
+        try:
+            return Decimal(str(value))
+        except (InvalidOperation, TypeError):
+            return Decimal(0)
+    best_bid = dec(bids[0].get("price")) if bids else None
+    best_ask = dec(asks[0].get("price")) if asks else None
+    mid = (best_bid + best_ask) / 2 if best_bid is not None and best_ask is not None else None
+    spread_bps = ((best_ask - best_bid) / mid * Decimal(10000)) if mid else None
+    bid_total = sum((dec(x.get("amount")) for x in bids), Decimal(0))
+    ask_total = sum((dec(x.get("amount")) for x in asks), Decimal(0))
+    ask_high = [x for x in asks if dec(x.get("price")) > Decimal(2)]
+    return {
+        "bid_levels": len(bids),
+        "ask_levels": len(asks),
+        "best_bid": str(best_bid) if best_bid is not None else None,
+        "best_ask": str(best_ask) if best_ask is not None else None,
+        "spread_bps": str(spread_bps) if spread_bps is not None else None,
+        "total_bid_amount_base_asset": str(bid_total),
+        "total_ask_amount_base_asset": str(ask_total),
+        "asks_above_2_usd_per_asset": [
+            {"price": x.get("price"), "amount": x.get("amount")} for x in ask_high
+        ],
+    }
+
+
+def trade_summary(payload: dict) -> dict:
+    records = payload.get("_embedded", {}).get("records", [])
+    prices = []
+    for row in records:
+        try:
+            prices.append(Decimal(str(row["price"]["n"])) / Decimal(str(row["price"]["d"])))
+        except (KeyError, InvalidOperation, ZeroDivisionError, TypeError):
+            continue
+    ordered = sorted(prices)
+    median = None
+    if ordered:
+        n = len(ordered)
+        median = ordered[n // 2] if n % 2 else (ordered[n // 2 - 1] + ordered[n // 2]) / 2
+    return {
+        "trade_count": len(records),
+        "latest_trade_time": records[0].get("ledger_close_time") if records else None,
+        "oldest_trade_time_in_page": records[-1].get("ledger_close_time") if records else None,
+        "min_trade_price": str(min(prices)) if prices else None,
+        "median_trade_price": str(median) if median is not None else None,
+        "max_trade_price": str(max(prices)) if prices else None,
+        "trade_count_above_2_usd_per_asset": sum(1 for x in prices if x > 2),
+    }
+
+
+def request_error(exc: requests.RequestException) -> dict:
+    response = getattr(exc, "response", None)
+    return {
+        "error": str(exc),
+        "response_body": response.text[:1000] if response is not None else "",
+    }
+
+
+def probe_pair(asset_code: str, issuer: str, counter: dict, limit: int) -> dict:
+    base_type = "credit_alphanum4" if len(asset_code) <= 4 else "credit_alphanum12"
+    counter_type = counter["type"]
+    order_params = {
+        "selling_asset_type": base_type,
+        "selling_asset_code": asset_code,
+        "selling_asset_issuer": issuer,
+        "buying_asset_type": counter_type,
+        "limit": limit,
+    }
+    trade_params = {
+        "base_asset_type": base_type,
+        "base_asset_code": asset_code,
+        "base_asset_issuer": issuer,
+        "counter_asset_type": counter_type,
+        "limit": limit,
+        "order": "desc",
+    }
+    if counter_type != "native":
+        order_params["buying_asset_code"] = counter["code"]
+        order_params["buying_asset_issuer"] = counter["issuer"]
+        trade_params["counter_asset_code"] = counter["code"]
+        trade_params["counter_asset_issuer"] = counter["issuer"]
+
+    result = {
+        "counter_asset": counter,
+        "results": {},
+    }
+    try:
+        book = get_json("/order_book", order_params)
+        result["results"]["order_book"] = book
+        result["results"]["order_book_summary"] = order_book_summary(book)
+    except requests.RequestException as exc:
+        result["results"]["order_book_error"] = request_error(exc)
+    try:
+        trades = get_json("/trades", trade_params)
+        result["results"]["recent_trades"] = trades
+        result["results"]["trade_summary"] = trade_summary(trades)
+    except requests.RequestException as exc:
+        result["results"]["recent_trades_error"] = request_error(exc)
+    return result
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--asset-code", required=True)
-    parser.add_argument("--issuer", required=True)
+    parser.add_argument("--issuer", required=True, help="Classic G-account issuer, not the SAC C-contract ID")
     parser.add_argument("--counter-code", default="USDC")
     parser.add_argument("--counter-issuer", default="GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN")
     parser.add_argument("--limit", type=int, default=20)
@@ -30,57 +135,37 @@ def main() -> int:
     if not 1 <= args.limit <= 200:
         parser.error("--limit must be between 1 and 200")
 
-    base = {
-        "selling_asset_type": "credit_alphanum4" if len(args.asset_code) <= 4 else "credit_alphanum12",
-        "selling_asset_code": args.asset_code,
-        "selling_asset_issuer": args.issuer,
-        "buying_asset_type": "credit_alphanum4" if len(args.counter_code) <= 4 else "credit_alphanum12",
-        "buying_asset_code": args.counter_code,
-        "buying_asset_issuer": args.counter_issuer,
-        "limit": args.limit,
-    }
+    pairs = [
+        {"name": f"{args.asset_code}/{args.counter_code}", "code": args.counter_code,
+         "issuer": args.counter_issuer, "type": "credit_alphanum4" if len(args.counter_code) <= 4 else "credit_alphanum12"},
+        {"name": f"{args.asset_code}/XLM", "code": "XLM", "issuer": None, "type": "native"},
+    ]
     out = {
         "generated_at_unix": int(time.time()),
         "network": "Stellar Mainnet",
         "source": HORIZON,
         "mode": "read-only HTTP GET",
         "asset": {"code": args.asset_code, "issuer": args.issuer},
-        "counter_asset": {"code": args.counter_code, "issuer": args.counter_issuer},
-        "results": {},
+        "pairs": {},
         "limitations": [
             "Horizon exposes classic Stellar DEX data, not Soroban contract storage.",
-            "This does not prove which feed a lending pool currently consumes.",
-            "No result on this pair does not prove there is no liquidity on other venues or pairs.",
+            "Order-book offers are not executed trades and do not by themselves prove oracle input.",
+            "This pair-level probe does not cover every venue or every price source.",
+            "A 50-trade page is a recent sample, not a complete TWAP reconstruction.",
         ],
     }
-
-    # Independent requests: one endpoint failing does not suppress the other.
-    try:
-        out["results"]["order_book"] = get_json("/order_book", base)
-    except requests.RequestException as exc:
-        response = getattr(exc, "response", None)
-        detail = response.text[:1000] if response is not None else ""
-        out["results"]["order_book_error"] = {"error": str(exc), "response_body": detail}
-
-    try:
-        trades_params = {
-            "base_asset_type": base["selling_asset_type"],
-            "base_asset_code": args.asset_code,
-            "base_asset_issuer": args.issuer,
-            "counter_asset_type": base["buying_asset_type"],
-            "counter_asset_code": args.counter_code,
-            "counter_asset_issuer": args.counter_issuer,
-            "limit": args.limit,
-            "order": "desc",
-        }
-        out["results"]["recent_trades"] = get_json("/trades", trades_params)
-    except requests.RequestException as exc:
-        response = getattr(exc, "response", None)
-        detail = response.text[:1000] if response is not None else ""
-        out["results"]["recent_trades_error"] = {"error": str(exc), "response_body": detail}
-
+    for pair in pairs:
+        out["pairs"][pair["name"]] = probe_pair(
+            args.asset_code, args.issuer,
+            {"code": pair["code"], "issuer": pair["issuer"], "type": pair["type"]},
+            args.limit,
+        )
+    success = any(
+        "order_book" in v["results"] or "recent_trades" in v["results"]
+        for v in out["pairs"].values()
+    )
     print(json.dumps(out, indent=2))
-    return 0 if out["results"] else 2
+    return 0 if success else 2
 
 
 if __name__ == "__main__":
