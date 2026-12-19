@@ -14,6 +14,7 @@ on:
       - "scripts/trace_kamino_scope_oracles.py"
       - "scripts/analyze_kamino_obligations.py"
       - "scripts/restore_previous_artifact_db.py"
+      - "scripts/import_buff_baseline.py"
       - ".github/workflows/defi-intelligence-discovery.yml"
   workflow_dispatch:
   schedule:
@@ -44,6 +45,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/restore_previous_artifact_db.py
+      - name: Import Buff Phase-39 baseline if archive is supplied
+        run: |
+          ARCHIVE="database/incoming/DeFi_Intelligence_Oracle_Risk_Research_2026_12_19_part1_reports.zip"
+          if [ -f "$ARCHIVE" ]; then
+            python scripts/import_buff_baseline.py --zip "$ARCHIVE" --db database/defi_intelligence.sqlite
+          else
+            echo "Buff source ZIP not present in workflow workspace; preserving current live database."
+          fi
       - name: Run read-only protocol candidate discovery
         run: python scripts/discover_protocol_candidates.py --out-dir artifacts/discovery --db database/defi_intelligence.sqlite
       - name: Run paginated read-only Morpho Blue discovery and bounded state enrichment
