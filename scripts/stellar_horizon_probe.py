@@ -43,7 +43,7 @@ def order_book_summary(book: dict) -> dict:
         "spread_bps": str(spread_bps) if spread_bps is not None else None,
         "total_bid_amount_base_asset": str(bid_total),
         "total_ask_amount_base_asset": str(ask_total),
-        "asks_above_2_usd_per_asset": [
+        "asks_above_2_quote_units_per_asset": [
             {"price": x.get("price"), "amount": x.get("amount")} for x in ask_high
         ],
     }
@@ -69,7 +69,7 @@ def trade_summary(payload: dict) -> dict:
         "min_trade_price": str(min(prices)) if prices else None,
         "median_trade_price": str(median) if median is not None else None,
         "max_trade_price": str(max(prices)) if prices else None,
-        "trade_count_above_2_usd_per_asset": sum(1 for x in prices if x > 2),
+        "trade_count_above_2_quote_units_per_asset": sum(1 for x in prices if x > 2),
     }
 
 
