@@ -163,12 +163,12 @@ The official V2 liquidation path calls `create_user_liq_auction_data`, which com
 - The deployed pool and oracle-aggregator WASM hashes both match official release binaries byte-for-byte.
 - The aggregator uses one Reflector CEX feed, with 60% XLM and 20% stablecoin per-round deviation settings, 300-second resolution and 900-second max age.
 - The current public Reflector Node implementation uses per-exchange VWAPs, a median, a 4% outlier filter, and node-majority agreement on source trade data; it does not enforce a minimum provider quorum.
-- All 27 indexer-surfaced borrower accounts were queried directly. None is currently below HF 1 in the snapshot; several become liquidatable under moderate XLM price shocks.
+- All 27 borrower accounts were queried directly and their liabilities reconcile exactly to the reserve d_supply totals. None is currently below HF 1 in the snapshot; several become liquidatable under moderate XLM price shocks.
 - A 6.45% XLM decline is enough to bring the most sensitive sampled account to HF 1, and this is below the aggregator's 60% max-deviation threshold.
 - The backstop's current estimated bad-debt auction capacity is about $77.74K at current LP-token spot, before slippage and correlated losses.
 
 ### Not confirmed
-- That an attacker can move the Reflector CEX median by 12.8–60%; the live provider override configuration and live node binaries are not exposed on-chain.
+- That an attacker can move the Reflector CEX median by 6.45–60%; the live provider override configuration and live node binaries are not exposed on-chain.
 - A profitable flash-loan or collateral-extraction route.
 - Actual bad debt under a live or forked liquidation sequence.
 - Whether additional V2.1 pools outside the partial activity-indexed inventory materially change protocol-wide exposure.
