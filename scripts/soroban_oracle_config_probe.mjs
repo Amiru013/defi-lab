@@ -208,7 +208,7 @@ function aggregatorDataKey(variant, asset) {
     assetScVal(asset),
   ]);
 }
-async function readContractInstance(contractId, reachableUrls) {
+async function readContractInstance(contractId, reachableUrls, includeReserveList = false) {
   const ledgerKey = contractDataLedgerKey(contractId, xdr.ScVal.scvLedgerKeyContractInstance());
   const encoded = ledgerKey.toXDR("base64");
   const errors = [];
@@ -225,20 +225,22 @@ async function readContractInstance(contractId, reachableUrls) {
       const storageItems = Array.isArray(storage) ? storage : [];
       let reserveList = null;
       let reserveListMeta = null;
-      try {
-        const resListKey = contractDataLedgerKey(contractId, xdr.ScVal.scvSymbol("ResList")).toXDR("base64");
-        const resListResponse = await rpcCall(url, "getLedgerEntries", { keys: [resListKey] });
-        const resListEntry = resListResponse.entries?.[0];
-        if (resListEntry) {
-          const resListData = xdr.LedgerEntryData.fromXDR(resListEntry.xdr, "base64");
-          reserveList = scValToNative(resListData.contractData().val());
-          reserveListMeta = {
-            last_modified_ledger: resListEntry.lastModifiedLedgerSeq || null,
-            live_until_ledger: resListEntry.liveUntilLedgerSeq || null,
-          };
+      if (includeReserveList) {
+        try {
+          const resListKey = contractDataLedgerKey(contractId, xdr.ScVal.scvSymbol("ResList")).toXDR("base64");
+          const resListResponse = await rpcCall(url, "getLedgerEntries", { keys: [resListKey] });
+          const resListEntry = resListResponse.entries?.[0];
+          if (resListEntry) {
+            const resListData = xdr.LedgerEntryData.fromXDR(resListEntry.xdr, "base64");
+            reserveList = scValToNative(resListData.contractData().val());
+            reserveListMeta = {
+              last_modified_ledger: resListEntry.lastModifiedLedgerSeq || null,
+              live_until_ledger: resListEntry.liveUntilLedgerSeq || null,
+            };
+          }
+        } catch (error) {
+          errors.push({ url, key: "ResList", error: String(error) });
         }
-      } catch (error) {
-        errors.push({ url, key: "ResList", error: String(error) });
       }
       return {
         status: "read",
@@ -430,7 +432,14 @@ async function main() {
       contractResult.storage_reads = await readCustomOracleStorage(contractId, reachableUrls);
     }
     if (target.role === "YieldBlox_new_pool") {
-      contractResult.contract_instance = await readContractInstance(contractId, reachableUrls);
+      contractResult.contract_instance = await readContractInstance(contractId, reachableUrls, true);
+    }
+    if (
+      target.role !== "YieldBlox_new_pool" &&
+      target.role !== "YieldBlox_new_pool_oracle" &&
+      (target.role.includes("adapter") || target.role.includes("feed"))
+    ) {
+      contractResult.contract_instance = await readContractInstance(contractId, reachableUrls, false);
     }
     contracts.push(contractResult);
   }
