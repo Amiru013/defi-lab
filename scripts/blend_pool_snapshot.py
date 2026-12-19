@@ -191,6 +191,7 @@ def main() -> int:
                 "price_stale": reserve.get("price_stale", ""),
                 "price_basis": reserve.get("price_basis", ""),
                 "collateral_factor": config.get("collateral_factor", ""),
+                "config_decimals": body.get("config_decimals", ""),
                 "liability_factor": config.get("liability_factor", ""),
                 "reserve_enabled": config.get("enabled", ""),
                 "supply_cap_base_units": config.get("supply_cap", ""),
@@ -216,7 +217,7 @@ def main() -> int:
     reserve_fields = list(reserve_rows[0].keys()) if reserve_rows else [
         "pool_address", "blend_version", "oracle_address", "asset", "decimals",
         "supplied_base_units", "borrowed_base_units", "supplied_usd", "borrowed_usd",
-        "price_usd", "price_stale", "price_basis", "collateral_factor",
+        "price_usd", "price_stale", "price_basis", "collateral_factor", "config_decimals",
         "liability_factor", "reserve_enabled", "supply_cap_base_units", "last_update", "archived"
     ]
     with reserves_csv_path.open("w", newline="", encoding="utf-8") as handle:
