@@ -1,0 +1,99 @@
+# Stellar Oracle Risk Triage: YieldBlox DAO, Blend V2, Reflector
+
+**Snapshot date:** 2026-12-19  
+**Status:** Preliminary, source-backed; on-chain verification pending  
+**Scope:** Read-only research. No live transaction or manipulation testing.
+
+## Executive summary
+
+YieldBlox is a Stellar lending/borrowing deployment built using Blend. Blend V2 is a permissionless isolated-pool primitive: pool creators select assets, risk parameters, and an oracle. Consequently, protocol-level statements such as "Blend uses oracle X" are too broad; the relevant unit of analysis is each individual pool and its configured oracle adapter.
+
+A publicly documented February 2026 incident provides a concrete historical oracle-risk case. Public incident analyses attribute the YieldBlox DAO pool loss to the valuation of the thinly traded USTRY collateral asset through a Reflector feed derived from Stellar DEX activity, combined with a pool-level oracle wrapper whose consecutive-window deviation check did not catch a sustained step change. This supports a **historical confirmed incident** classification. It does not establish that the same pool is currently active, that the same configuration remains deployed, or that other pools are vulnerable.
+
+## What is established from sources
+
+1. **YieldBlox architecture.** YieldBlox is a Stellar lending and borrowing protocol built on Stellar smart-contract infrastructure. Its documentation describes pool tokens representing claims on pool balances and permits governance-approved Stellar assets.
+2. **Blend architecture.** Blend pools are isolated and independently configured. The pool creator selects supported assets, collateral/liability parameters, and the oracle. Bad debt or bad pricing in one isolated pool is not automatically shared across other pools.
+3. **Reflector architecture.** Reflector describes a decentralized oracle network with peer operators and SEP-40-compatible interfaces. Its public docs describe price feeds and historical retrieval utilities. A separate public incident analysis says the USTRY feed in the incident was sensitive to sparse Stellar DEX activity.
+4. **Incident evidence.** Blockaid's retrospective reports that USTRY had almost no prior trading activity and that a single transaction dominated a 300-second aggregation window. It also reports that the affected pool wrapper compared the new observation with the immediately preceding window, allowing two consecutive similarly manipulated windows to pass a 10% deviation check. These are third-party retrospective claims and must be independently checked against ledger data and deployed contract code before being treated as verified implementation facts.
+5. **Immediate response.** Public Script3 statements reported that the affected pool was put on ice and that no additional funds were at risk. Those statements are historical; they do not prove the pool's current state.
+
+## Historical incident identifiers reported publicly
+
+| Item | Reported value |
+|---|---|
+| Network | Stellar mainnet |
+| Lending primitive | Blend V2 |
+| Deployment | YieldBlox DAO community pool |
+| Pool contract | `CCCCIQSDILITHMM7PBSLVDT5MISSY7R26MNZXCX4H7J5JQ5FPIYOGYFS` |
+| Oracle adapter | `CD74A3C54EKUVEGUC6WNTUPOTHB624WFKXN3IYTFJGX3EHXDXHCYMXXR` |
+| Reflector contract | `CALI2BYU2JE6WVRUFYTS6MSBNEHGJ35P4AVCZYF3B6QOE3QKOB2PLE6M` |
+| Collateral asset | USTRY, issuer `CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR` |
+| Reported debt assets | XLM and USDC |
+
+Addresses above are copied from public incident research and remain **unverified against current on-chain state** in this repository.
+
+## Threat model and questions to verify
+
+### Pool inventory
+- Enumerate active Blend V2 pools and YieldBlox deployments.
+- For each pool, obtain the pool contract, reserves, collateral/debt assets, configuration, and current lifecycle/status.
+- Distinguish active pools from deprecated, frozen, or historical deployments.
+
+### Oracle dependency graph
+- Identify the oracle address configured by each pool.
+- Resolve adapter/wrapper contracts and their underlying feed contract(s).
+- Determine whether each asset price is derived from Stellar DEX trades, order books, external sources, cross rates, or a combination.
+- Record observation window, update cadence, timestamp/ledger freshness, confidence/deviation checks, and behavior on missing/stale data.
+- Verify whether historical observations are independent or can be correlated across adjacent windows.
+
+### Economic exposure
+- Measure current supply, available liquidity, outstanding debt, collateral composition, utilization, and concentration.
+- Compare on-chain price with independent reference markets where available.
+- Estimate bad-debt sensitivity under clearly labeled hypothetical price deviations. Do not describe a hypothetical scenario as an exploit.
+
+### Remediation
+- Verify whether the affected pool remains frozen or was replaced.
+- Inspect deployed adapter/oracle code and any configuration changes.
+- Search for feed-level liquidity filters, minimum-volume requirements, robust aggregation, cross-market checks, longer lookbacks, and circuit breakers.
+- Do not infer a fix from a public assurance alone.
+
+## Initial risk assessment
+
+| Area | Preliminary assessment | Evidence status |
+|---|---|---|
+| Blend V2 per-pool oracle configuration | High importance for pool-by-pool review | Official documentation |
+| Thin-market DEX-derived collateral price | Material oracle design risk | Incident retrospective; ledger verification pending |
+| Consecutive-window deviation guard | Potentially weak against persistent step changes if only adjacent windows are compared | Third-party incident analysis; code verification pending |
+| Current YieldBlox pool exposure | Unknown | Current on-chain inventory required |
+| Other Blend pools | No blanket conclusion | Must inspect each pool's oracle and asset markets |
+| Current Reflector implementation | Unknown for this specific feed/configuration | Current contract/feed verification required |
+
+**Disposition:** Historical incident confirmed by multiple public reports; present-day exploitability is **not established**. Continue with read-only pool and contract inventory.
+
+## Data collection constraints
+
+Stellar Horizon's public mainnet endpoint is suitable for classic account, asset, offer, and trade history. It is not a substitute for Soroban RPC when reading contract storage or invoking read-only contract methods. Stellar ecosystem documentation lists third-party RPC providers; a provider key may be required. The collector must report unavailable Soroban reads explicitly and continue with Horizon evidence rather than inventing contract state.
+
+## Sources
+
+- YieldBlox general documentation: https://docs.ybx.script3.io/user-docs/general
+- YieldBlox lending documentation: https://docs.ybx.script3.io/user-docs/lending-borrowing/lending
+- Blend FAQ: https://docs.blend.capital/users/general-faq
+- Blend whitepaper: https://docs.blend.capital/blend-whitepaper
+- Blend borrowing documentation: https://docs.blend.capital/users/lending-borrowing/borrowing
+- Reflector interface documentation: https://reflector.network/docs/interface
+- Reflector oracle overview: https://reflector.network/oracles
+- Reflector contract source: https://github.com/reflector-network/reflector-contract
+- Blockaid incident retrospective: https://blockaid.io/blog/73-quarantined-how-blockaid-and-stellar-validators-contained-a-10m-price-manipulation-attack
+- BlockSec incident analysis: https://blocksec.com/blog/yieldblox-dao-incident-on-stellar-oracle-misconfiguration-enabled-a-10m-drain
+- Public incident PoC repository (untrusted third-party research; use only as a lead, not as ground truth): https://github.com/DK27ss/YieldBlox-10M-PoC
+- Stellar ecosystem infrastructure resources: https://github.com/stellar/ecosystem-resources/blob/main/infrastructure/README.md
+
+## Next work items
+
+1. Enumerate Blend pools and YieldBlox pool deployments from official registries and on-chain discovery sources.
+2. Verify the reported incident addresses and retrieve the relevant contract WASM/source and configuration.
+3. Build an asset-to-oracle-to-market dependency table.
+4. Collect current reserves/debt and order-book/trade depth for the relevant assets.
+5. Check remediation and classify each pool as verified safe, unresolved, or candidate for further review.
