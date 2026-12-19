@@ -6,6 +6,7 @@ on:
       - "scripts/discover_protocol_candidates.py"
       - "scripts/discover_morpho_blue_markets.py"
       - "scripts/inspect_morpho_susds_oracle.py"
+      - "scripts/inspect_morpho_usde_base_metaoracle.py"
       - "scripts/discover_aave_v3_markets.py"
       - "scripts/discover_solana_lending_candidates.py"
       - "scripts/verify_aave_v3_markets_onchain.py"
@@ -61,6 +62,9 @@ jobs:
       - name: Inspect high-priority Morpho sUSDS oracle and vault (read-only)
         continue-on-error: true
         run: python scripts/inspect_morpho_susds_oracle.py
+      - name: Inspect high-priority Base USDe/USDC MetaOracle (read-only)
+        continue-on-error: true
+        run: python scripts/inspect_morpho_usde_base_metaoracle.py
       - name: Run read-only official Aave V3 market and reserve discovery
         continue-on-error: true
         run: python scripts/discover_aave_v3_markets.py --db database/defi_intelligence.sqlite --out-dir artifacts/aave
