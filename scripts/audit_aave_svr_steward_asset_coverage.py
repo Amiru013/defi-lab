@@ -80,7 +80,7 @@ def main():
     errors = []
     for chain_id in sorted(assets_by_chain):
         stewards = STEWARD_ADDRESSES_BY_CHAIN.get(chain_id, [STEWARD_BY_CHAIN[chain_id]])
-            for steward in stewards:
+        for steward in stewards:
             rpc = RPC(RPCS[chain_id])
             try:
                 rpc, block, _ = select_rpc(chain_id, steward)
