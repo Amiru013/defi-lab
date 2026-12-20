@@ -6,6 +6,7 @@ import argparse
 import csv
 import json
 import sys
+import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -32,6 +33,93 @@ def safe_call(rpc, to, signature, args=""):
         return rpc.eth_call(to, call_data(signature, args))
     except Exception:
         return None
+
+def select_rpc(chain_id, steward):
+    failures = []
+    for url in RPCS[chain_id]:
+        candidate = RPC([url])
+        try:
+            observed_chain = int(candidate.request("eth_chainId", []), 16)
+            if observed_chain != chain_id:
+                failures.append({"url": url, "error": f"wrong chain id {observed_chain}"})
+                continue
+            block = candidate.request("eth_getBlockByNumber", ["latest", False])
+            code = candidate.request("eth_getCode", [steward, block["number"]])
+            if code and code != "0x":
+                return candidate, block, code
+            failures.append({"url": url, "error": "no steward bytecode at latest block"})
+        except Exception as e:
+            failures.append({"url": url, "error": str(e)})
+    raise RuntimeError(f"No RPC endpoint verified steward code on chain {chain_id}: {failures}")
+
+def safe_call_from(rpc, to, from_addr, signature, args=""):
+    try:
+        return rpc.request("eth_call", [
+            {"to": to, "from": from_addr, "data": call_data(signature, args)},
+            rpc.block_tag
+        ])
+    except Exception as e:
+        return {"error": str(e)}
+
+def decode_round(raw, feed, block_ts):
+    if not raw or isinstance(raw, dict) or len(raw) < 2 + 5 * 64:
+        return {"feed": feed, "available": False}
+    rid = decode_word(raw, 0)
+    answer = signed(decode_word(raw, 1))
+    started = decode_word(raw, 2)
+    updated = decode_word(raw, 3)
+    answered = decode_word(raw, 4)
+    return {
+        "feed": feed, "available": True, "round_id": rid, "answer": answer,
+        "started_at": started, "updated_at": updated, "answered_in_round": answered,
+        "round_complete": answered >= rid,
+        "age_seconds": max(0, block_ts - updated) if updated else None,
+    }
+
+def round_result_from(rpc, aggregator, caller, block_ts):
+    try:
+        raw = rpc.request("eth_call", [
+            {"to": aggregator, "from": caller, "data": call_data("latestRoundData()")},
+            rpc.block_tag
+        ])
+        return decode_round(raw, aggregator, block_ts)
+    except Exception as e:
+        return {"feed": aggregator, "available": False, "error": str(e)}
+
+def scan_cutoff_events(chain_id, aggregator, block_number, topic0):
+    # Constructor deployment events can be several million blocks old. Scan
+    # backwards in bounded windows; stop at the newest window containing a set.
+    lookback = {1: 8_000_000, 42161: 50_000_000, 8453: 50_000_000}.get(chain_id, 8_000_000)
+    initial_chunk = {1: 1_000_000, 42161: 5_000_000, 8453: 5_000_000}.get(chain_id, 1_000_000)
+    start_floor = max(0, block_number - lookback)
+    last_error = None
+    for url in RPCS[chain_id]:
+        candidate = RPC([url])
+        try:
+            if int(candidate.request("eth_chainId", []), 16) != chain_id:
+                continue
+        except Exception as e:
+            last_error = str(e)
+            continue
+        chunk = initial_chunk
+        end = block_number
+        while end >= start_floor:
+            start = max(start_floor, end - chunk + 1)
+            try:
+                logs = candidate.request("eth_getLogs", [{
+                    "address": aggregator, "fromBlock": hex(start),
+                    "toBlock": hex(end), "topics": [topic0],
+                }])
+                if logs:
+                    return logs, None, start_floor
+                end = start - 1
+            except Exception as e:
+                last_error = str(e)
+                if chunk > 100_000:
+                    chunk = max(100_000, chunk // 2)
+                    continue
+                break
+    return [], last_error or "no matching CutoffTimeSet event in lookback", start_floor
 
 def address_result(raw):
     return decode_addr(raw) if raw and len(raw) >= 66 else ZERO
@@ -96,23 +184,21 @@ def main():
             continue
         rpc = RPC(RPCS[chain_id])
         try:
-            block = rpc.request("eth_getBlockByNumber", ["latest", False])
+            rpc, block, steward_code = select_rpc(chain_id, steward)
             block_number = int(block["number"], 16)
             block_ts = int(block["timestamp"], 16)
             rpc.block_tag = hex(block_number)
-            steward_code = rpc.request("eth_getCode", [steward, rpc.block_tag])
-            if not steward_code or steward_code == "0x":
-                raise RuntimeError(f"No steward code at {steward}")
             owner = address_result(safe_call(rpc, steward, "owner()"))
             guardian = address_result(safe_call(rpc, steward, "guardian()"))
             provider = address_result(safe_call(rpc, steward, "POOL_ADDRESSES_PROVIDER()"))
             oracle = address_result(safe_call(rpc, provider, "getPriceOracle()")) if provider != ZERO else ZERO
+            oracle_owner = address_result(safe_call(rpc, oracle, "owner()")) if oracle != ZERO else ZERO
             chain_rows.append({
                 "chain_id": chain_id, "block_number": block_number,
                 "block_timestamp": block_ts, "steward": steward,
                 "steward_code_present": True, "steward_owner": owner,
                 "steward_guardian": guardian, "pool_addresses_provider": provider,
-                "aave_oracle": oracle, "rpc": rpc.url,
+                "aave_oracle": oracle, "aave_oracle_owner": oracle_owner, "rpc": rpc.url,
             })
 
             for (cid, svr_feed), assets in sorted(assets_by_chain_feed.items()):
@@ -122,6 +208,9 @@ def main():
                 aggregator_version_raw = safe_call(rpc, svr_aggregator, "typeAndVersion()") if svr_aggregator != ZERO else None
                 aggregator_owner = address_result(safe_call(rpc, svr_aggregator, "owner()")) if svr_aggregator != ZERO else ZERO
                 aggregator_version = decode_string(aggregator_version_raw) if aggregator_version_raw else None
+                aggregator_code = rpc.request("eth_getCode", [svr_aggregator, rpc.block_tag]) if svr_aggregator != ZERO else "0x"
+                standard_aggregator = ZERO
+                standard_aggregator_version = None
 
                 for asset, asset_meta in sorted(assets.items()):
                     cfg = safe_call(rpc, steward, "getOracleConfig(address)", word_addr(asset))
@@ -133,6 +222,20 @@ def main():
                     current = address_result(safe_call(rpc, oracle, "getSourceOfAsset(address)", word_addr(asset))) if oracle != ZERO else ZERO
                     standard_round = round_result(rpc, cached, block_ts)
                     svr_round = round_result(rpc, configured_svr, block_ts)
+                    standard_aggregator = address_result(safe_call(rpc, cached, "aggregator()")) if cached != ZERO else ZERO
+                    standard_aggregator_version_raw = safe_call(rpc, standard_aggregator, "typeAndVersion()") if standard_aggregator != ZERO else None
+                    standard_aggregator_version = decode_string(standard_aggregator_version_raw) if standard_aggregator_version_raw else None
+                    svr_round_as_svr_caller = round_result_from(rpc, svr_aggregator, svr_feed, block_ts) if svr_aggregator != ZERO else {"available": False}
+                    svr_round_as_standard_caller = round_result_from(rpc, svr_aggregator, cached, block_ts) if svr_aggregator != ZERO and cached != ZERO else {"available": False}
+                    dual_code_lower = aggregator_code.lower()
+                    standard_proxy_embedded = cached != ZERO and cached[2:].lower() in dual_code_lower
+                    svr_proxy_embedded = svr_feed[2:].lower() in dual_code_lower
+                    rollback_raw = safe_call_from(rpc, steward, guardian, "disableSvrOracle(address)", word_addr(asset))
+                    rollback_simulation = (
+                        {"status": "success", "return_data": rollback_raw}
+                        if isinstance(rollback_raw, str)
+                        else {"status": "reverted_or_unavailable", "error": rollback_raw.get("error")}
+                    )
                     delta_bps = None
                     if standard_round.get("available") and svr_round.get("available") and standard_round.get("answer", 0) > 0:
                         delta_bps = abs(svr_round["answer"] - standard_round["answer"]) * 10000 / standard_round["answer"]
@@ -140,7 +243,7 @@ def main():
                         "chain_id": chain_id, "block_number": block_number,
                         "block_timestamp": block_ts, "steward": steward,
                         "steward_owner": owner, "steward_guardian": guardian,
-                        "aave_oracle": oracle, **asset_meta,
+                        "aave_oracle": oracle, "aave_oracle_owner": oracle_owner, **asset_meta,
                         "svr_feed_expected": svr_feed,
                         "cached_standard_feed": cached,
                         "steward_configured_svr_feed": configured_svr,
@@ -150,6 +253,15 @@ def main():
                         "svr_proxy_aggregator": svr_aggregator,
                         "svr_aggregator_type_and_version": aggregator_version,
                         "svr_aggregator_owner": aggregator_owner,
+                        "standard_proxy_aggregator": standard_aggregator,
+                        "standard_proxy_aggregator_type_and_version": standard_aggregator_version,
+                        "standard_proxy_aggregator_matches_svr_aggregator": standard_aggregator == svr_aggregator and standard_aggregator != ZERO,
+                        "standard_proxy_address_embedded_in_dual_aggregator_code": standard_proxy_embedded,
+                        "svr_proxy_address_embedded_in_dual_aggregator_code": svr_proxy_embedded,
+                        "dual_aggregator_code_sha256": hashlib.sha256(bytes.fromhex(aggregator_code[2:])).hexdigest() if aggregator_code and aggregator_code != "0x" else None,
+                        "svr_round_as_svr_proxy_caller": svr_round_as_svr_caller,
+                        "svr_round_as_standard_proxy_caller": svr_round_as_standard_caller,
+                        "guardian_rollback_simulation": rollback_simulation,
                         "price_deviation_bps_vs_cached_standard": delta_bps,
                         "standard_round": standard_round,
                         "svr_round": svr_round,
@@ -170,13 +282,9 @@ def main():
             agg_map[(row["chain_id"], agg)] = row["block_number"]
     cutoff_events = []
     for chain_id, aggregator in sorted(agg_map):
-        rpc = RPC(RPCS[chain_id])
         try:
             block_number = agg_map[(chain_id, aggregator)]
-            logs = rpc.request("eth_getLogs", [{
-                "address": aggregator, "fromBlock": "0x0",
-                "toBlock": hex(block_number), "topics": [topic0],
-            }])
+            logs, scan_error, scan_from = scan_cutoff_events(chain_id, aggregator, block_number, topic0)
             for log in logs or []:
                 data = log.get("data", "0x")
                 cutoff_events.append({
@@ -184,7 +292,13 @@ def main():
                     "block_number": int(log["blockNumber"], 16),
                     "transaction_hash": log.get("transactionHash"),
                     "cutoff_time_seconds": int(data[2:66], 16) if len(data) >= 66 else None,
-                    "event_topic": topic0,
+                    "event_topic": topic0, "scan_from_block": scan_from,
+                })
+            if not logs:
+                cutoff_events.append({
+                    "chain_id": chain_id, "aggregator": aggregator,
+                    "cutoff_time_seconds": None, "event_scan_error": scan_error,
+                    "scan_from_block": scan_from, "event_topic": topic0,
                 })
         except Exception as e:
             cutoff_events.append({
@@ -215,6 +329,8 @@ def main():
             "chains": len(chain_rows), "asset_feed_rows": len(feed_rows),
             "current_source_matches_svr": sum(x["steward_config_matches_current_source"] for x in feed_rows),
             "expected_feed_matches_steward_config": sum(x["svr_feed_matches_expected"] for x in feed_rows),
+            "guardian_rollback_simulation_successes": sum(x.get("guardian_rollback_simulation", {}).get("status") == "success" for x in feed_rows),
+            "guardian_rollback_simulation_reverts": sum(x.get("guardian_rollback_simulation", {}).get("status") != "success" for x in feed_rows),
             "unique_svr_aggregators": len(agg_map),
             "cutoff_time_event_values_found": len(latest_cutoff),
             "errors": len(errors),
