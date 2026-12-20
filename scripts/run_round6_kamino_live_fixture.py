@@ -298,6 +298,9 @@ def main():
    raise RuntimeError("Pyth Lazer trusted signer registry contains a default signer")
   if signer["expires_at"]<=block_time:
    raise RuntimeError(f"Pyth Lazer trusted signer is expired at fixture block_time: {signer}")
+ for signer in trusted_ecdsa_signers:
+  if signer["address_hex"]=="00"*20 or signer["expires_at"]<=block_time:
+   raise RuntimeError(f"Pyth Lazer ECDSA signer is default or expired at fixture block_time: {signer}")
  pyth_signer_registry={
   "program_id":pyth_program,
   "storage":pyth_storage,
@@ -306,6 +309,8 @@ def main():
   "single_update_fee_lamports":u64(pyth_storage_raw,72),
   "trusted_signer_count":signer_count,
   "trusted_signers":trusted_signers,
+  "trusted_ecdsa_signer_count":ecdsa_count,
+  "trusted_ecdsa_signers":trusted_ecdsa_signers,
   "registry_layout":"Anchor Storage v0.11.0: top_authority, treasury, fee, signer count, 5 signer slots, ECDSA registry",
   "program_account_owner":pyth_program_record["owner"],
   "programdata_account":programdata_address,
