@@ -74,6 +74,9 @@ fn test_live_nopal_obligation_refresh_on_litesvm() {
     let before_stale = before.last_update.stale;
 
     let obligation_info = ObligationInfo::from_account_data(obligation, &obligation_account.data).unwrap();
+    let nopal_reserve = Pubkey::from_str("nusghtnbEsKDW9xKfj2sUwHRrkkot9k8khtsVncQHsH").unwrap();
+    assert!(obligation_info.deposit_reserves.contains(&nopal_reserve),
+        "selected live obligation must actually use NOPAL as collateral");
     let mut reserve_infos = Vec::new();
     for reserve in obligation_info.deposit_reserves.iter().chain(obligation_info.borrow_reserves.iter()) {
         if reserve_infos.iter().any(|r: &ReserveInfo| r.address == *reserve) {
