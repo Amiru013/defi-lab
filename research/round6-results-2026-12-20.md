@@ -377,3 +377,31 @@ These hashes do not match. This means the reviewed v0.46 source has **not** been
 The Kamino-side behavior is reproducibly tested against a KLend executable whose hash matches the deployed program. The zero-TWAP validation bypass and the economic sensitivity to an in-band price movement are confirmed. However, the external publisher path is not yet fully closed: deployed Scope binary identity is unresolved, and no permissionless attacker path to obtain an accepted Pyth Lazer update or positive attacker P&L has been demonstrated.
 
 No Mainnet transaction was sent. All mutation and economic tests ran in isolated LiteSVM.
+
+
+## 17. Final deployed Scope binary attestation — v0.45.0 MATCH
+
+The deployed Scope binary mismatch from the v0.46.0 attempt is now resolved. The mismatch was caused by testing the wrong release candidate: the live Mainnet program corresponds to official Scope release v0.45.0, not v0.46.0.
+
+### Reproducible verification
+Workflow [#50686251633](https://github.com/Amiru013/defi-lab/actions/runs/50686251633) completed successfully on branch `research/round6-deep-exploitability`, commit `7d24a6204e67691075aca9d8d79313406a084553`.
+
+The workflow reproduced the official `release/v0.45.0` build using the upstream-pinned `solana-verify 0.5.2` and the release's own build configuration (Solana v1.16.27):
+
+- Official Scope source release: `release/v0.45.0`
+- Local executable hash: `70546ed500d32b7f0e0b21c34fd94bf679cdd785250fbbc747c8c358235d1fe4`
+- Deployed Mainnet executable hash: `70546ed500d32b7f0e0b21c34fd94bf679cdd785250fbbc747c8c358235d1fe4`
+- Result: **EXACT MATCH**
+
+This confirms the reviewed Scope v0.45.0 source is the exact deployed Scope executable for program `HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ` at verification time. The prior v0.46.0 mismatch is therefore not evidence of an unknown deployed binary; v0.46.0 was simply not the live release candidate.
+
+### Consequence for the NOPAL oracle assessment
+The source-level review of the Pyth Lazer update handler, fixed-reference check, confidence validation, timestamp validation, and TWAP update ordering can now be treated as applicable to the deployed Scope binary, rather than provisional. In particular:
+- Pyth Lazer messages are authenticated through the configured Pyth program and trusted signer registry.
+- NOPAL's configured fixed-reference price and 500 bps tolerance are enforced on the deployed version.
+- The NOPAL Pyth Lazer entry has bid/ask spread validation disabled (factor 0), but native confidence validation enabled (factor 100).
+- The reference check is applied before the new Spot value is written. For this NOPAL entry, Scope TWAP bitmask is zero, so the TWAP-before-reference exception does not create an alternate price-write path.
+
+Combined with the successful Kamino run #37 (40/40 LiteSVM tests, including the live obligation refresh, zero-TWAP bypass, stale-Spot counter-test, and $1.045 reference-floor sensitivity test), the end-to-end conclusion is now stronger: both KLend and Scope source builds have been matched to their deployed Mainnet binaries. The zero-TWAP defense-in-depth weakness and the obligation's sensitivity to an in-band price change are confirmed against deployed program versions.
+
+**Final verdict for this NOPAL path:** confirmed reduced oracle defense-in-depth and measurable economic sensitivity; no demonstrated permissionless method for an external attacker to produce an accepted malicious Pyth Lazer price, and no positive attacker P&L. Publisher key custody and correctness of the signed market data remain operational trust assumptions outside what an on-chain binary match can prove. All tests remained read-only against Mainnet and state-mutating only in isolated LiteSVM; no Mainnet transaction was sent.
