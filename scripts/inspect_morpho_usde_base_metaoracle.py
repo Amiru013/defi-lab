@@ -174,7 +174,7 @@ def morpho_api_json(url):
     response.raise_for_status()
     return response.json()
 
-def inspect_market_collateral_history(market_id, collateral_token, collateral_decimals):
+def inspect_market_collateral_history(market_id, collateral_token, collateral_decimals, current_block_number):
     result={"market_state_history_url":
         f"https://api.morpho.org/v0/blue/markets/{CHAIN_ID}:{market_id}/state/history?lookback=one_day"}
     try:
@@ -186,6 +186,7 @@ def inspect_market_collateral_history(market_id, collateral_token, collateral_de
             result["history_error"]="No market state history points returned"
             return result
         latest=max(points,key=lambda x:int(x.get("timestamp",0)))
+        last_indexed_block=int(payload["last_indexed_block"]) if payload.get("last_indexed_block") is not None else None
         amount=Decimal(str(latest.get("total_collateral_assets","0")))
         price_url=f"https://api.morpho.org/v0/tokens/{CHAIN_ID}:{collateral_token}/price"
         price_payload=morpho_api_json(price_url)
@@ -194,6 +195,10 @@ def inspect_market_collateral_history(market_id, collateral_token, collateral_de
         human=amount/(Decimal(10)**collateral_decimals)
         result.update({
             "latest_history_point":latest,
+            "last_indexed_block":last_indexed_block,
+            "history_index_lag_blocks":(
+                current_block_number-last_indexed_block if last_indexed_block is not None else None
+            ),
             "collateral_token":collateral_token,
             "collateral_token_decimals":collateral_decimals,
             "collateral_token_price_url":price_url,
@@ -257,7 +262,7 @@ def main():
         try:
             collateral_decimals=uint(params["collateral_token"],"decimals")
             result["market_collateral_history"]=inspect_market_collateral_history(
-                MARKET_ID,params["collateral_token"],collateral_decimals
+                MARKET_ID,params["collateral_token"],collateral_decimals,int(block_hex,16)
             )
         except Exception as e:
             result["market_collateral_history"]={"error":f"{type(e).__name__}: {e}"}
