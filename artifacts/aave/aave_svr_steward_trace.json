@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-20T10:09:21.385311+00:00",
+  "generated_at": "2026-12-20T10:22:20.870323+00:00",
   "method": "read-only eth_call and eth_getLogs",
   "scope": "Aave SVR feeds identified in the exact-address override file; Ethereum, Arbitrum and Base",
   "chain_stewards": [
     {
       "chain_id": 1,
-      "block_number": 26670894,
-      "block_timestamp": 1797761303,
+      "block_number": 26670958,
+      "block_timestamp": 1797762083,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_code_present": true,
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
@@ -22,8 +22,8 @@
     },
     {
       "chain_id": 8453,
-      "block_number": 72854716,
-      "block_timestamp": 1797761318,
+      "block_number": 72858644,
+      "block_timestamp": 1797762104,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_code_present": true,
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
@@ -39,8 +39,8 @@
     },
     {
       "chain_id": 42161,
-      "block_number": 535035207,
-      "block_timestamp": 1797761325,
+      "block_number": 535037799,
+      "block_timestamp": 1797762110,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_code_present": true,
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
@@ -58,8 +58,8 @@
   "asset_feed_rows": [
     {
       "chain_id": 1,
-      "block_number": 26670894,
-      "block_timestamp": 1797761303,
+      "block_number": 26670958,
+      "block_timestamp": 1797762083,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -95,7 +95,7 @@
         "updated_at": 1797760223,
         "answered_in_round": 28054,
         "round_complete": true,
-        "age_seconds": 1080
+        "age_seconds": 1860
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0x7c7fdfca295a787ded12bb5c1a49a8d2cc20e3f8",
@@ -106,7 +106,7 @@
         "updated_at": 1797760223,
         "answered_in_round": 28054,
         "round_complete": true,
-        "age_seconds": 1080
+        "age_seconds": 1860
       },
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
@@ -123,7 +123,7 @@
         "updated_at": 1797760283,
         "answered_in_round": 129127208515966899141,
         "round_complete": true,
-        "age_seconds": 1020
+        "age_seconds": 1800
       },
       "svr_round": {
         "feed": "0x5424384b256154046e9667ddfaaa5e550145215e",
@@ -135,7 +135,7 @@
         "updated_at": 1797760223,
         "answered_in_round": 36893488147419131286,
         "round_complete": true,
-        "age_seconds": 1080
+        "age_seconds": 1860
       },
       "rpc": "https://ethereum-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -144,8 +144,8 @@
     },
     {
       "chain_id": 1,
-      "block_number": 26670894,
-      "block_timestamp": 1797761303,
+      "block_number": 26670958,
+      "block_timestamp": 1797762083,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -175,30 +175,30 @@
       "svr_round_as_svr_proxy_caller": {
         "feed": "0xdc715c751f1cc129a6b47fedc87d9918a4580502",
         "available": true,
-        "round_id": 21458,
-        "answer": 4639851000000,
-        "started_at": 1797758059,
-        "updated_at": 1797758087,
-        "answered_in_round": 21458,
+        "round_id": 21459,
+        "answer": 4636991505213,
+        "started_at": 1797761691,
+        "updated_at": 1797761711,
+        "answered_in_round": 21459,
         "round_complete": true,
-        "age_seconds": 3216
+        "age_seconds": 372
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0xdc715c751f1cc129a6b47fedc87d9918a4580502",
         "available": true,
-        "round_id": 21458,
-        "answer": 4639851000000,
-        "started_at": 1797758059,
-        "updated_at": 1797758087,
-        "answered_in_round": 21458,
+        "round_id": 21459,
+        "answer": 4636991505213,
+        "started_at": 1797761691,
+        "updated_at": 1797761711,
+        "answered_in_round": 21459,
         "round_complete": true,
-        "age_seconds": 3216
+        "age_seconds": 372
       },
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
       },
-      "price_deviation_bps_vs_cached_standard": 9.788533798913964,
+      "price_deviation_bps_vs_cached_standard": 15.945403407146994,
       "standard_round": {
         "feed": "0xf4030086522a5beea4988f8ca5b36dbc97bee88c",
         "available": true,
@@ -209,19 +209,19 @@
         "updated_at": 1797761219,
         "answered_in_round": 129127208515966889402,
         "round_complete": true,
-        "age_seconds": 84
+        "age_seconds": 864
       },
       "svr_round": {
         "feed": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
         "available": true,
-        "round_id": 36893488147419124690,
-        "answer": 4639851000000,
+        "round_id": 36893488147419124691,
+        "answer": 4636991505213,
         "decimals": 8,
-        "started_at": 1797758059,
-        "updated_at": 1797758087,
-        "answered_in_round": 36893488147419124690,
+        "started_at": 1797761691,
+        "updated_at": 1797761711,
+        "answered_in_round": 36893488147419124691,
         "round_complete": true,
-        "age_seconds": 3216
+        "age_seconds": 372
       },
       "rpc": "https://ethereum-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -230,8 +230,8 @@
     },
     {
       "chain_id": 1,
-      "block_number": 26670894,
-      "block_timestamp": 1797761303,
+      "block_number": 26670958,
+      "block_timestamp": 1797762083,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -261,13 +261,13 @@
       "svr_round_as_svr_proxy_caller": {
         "feed": "0xdc715c751f1cc129a6b47fedc87d9918a4580502",
         "available": true,
-        "round_id": 21458,
-        "answer": 4639851000000,
-        "started_at": 1797758059,
-        "updated_at": 1797758087,
-        "answered_in_round": 21458,
+        "round_id": 21459,
+        "answer": 4636991505213,
+        "started_at": 1797761691,
+        "updated_at": 1797761711,
+        "answered_in_round": 21459,
         "round_complete": true,
-        "age_seconds": 3216
+        "age_seconds": 372
       },
       "svr_round_as_standard_proxy_caller": {
         "available": false
@@ -284,14 +284,14 @@
       "svr_round": {
         "feed": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
         "available": true,
-        "round_id": 36893488147419124690,
-        "answer": 4639851000000,
+        "round_id": 36893488147419124691,
+        "answer": 4636991505213,
         "decimals": 8,
-        "started_at": 1797758059,
-        "updated_at": 1797758087,
-        "answered_in_round": 36893488147419124690,
+        "started_at": 1797761691,
+        "updated_at": 1797761711,
+        "answered_in_round": 36893488147419124691,
         "round_complete": true,
-        "age_seconds": 3216
+        "age_seconds": 372
       },
       "rpc": "https://ethereum-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -300,8 +300,8 @@
     },
     {
       "chain_id": 1,
-      "block_number": 26670894,
-      "block_timestamp": 1797761303,
+      "block_number": 26670958,
+      "block_timestamp": 1797762083,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -331,13 +331,13 @@
       "svr_round_as_svr_proxy_caller": {
         "feed": "0xdc715c751f1cc129a6b47fedc87d9918a4580502",
         "available": true,
-        "round_id": 21458,
-        "answer": 4639851000000,
-        "started_at": 1797758059,
-        "updated_at": 1797758087,
-        "answered_in_round": 21458,
+        "round_id": 21459,
+        "answer": 4636991505213,
+        "started_at": 1797761691,
+        "updated_at": 1797761711,
+        "answered_in_round": 21459,
         "round_complete": true,
-        "age_seconds": 3216
+        "age_seconds": 372
       },
       "svr_round_as_standard_proxy_caller": {
         "available": false
@@ -354,14 +354,14 @@
       "svr_round": {
         "feed": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
         "available": true,
-        "round_id": 36893488147419124690,
-        "answer": 4639851000000,
+        "round_id": 36893488147419124691,
+        "answer": 4636991505213,
         "decimals": 8,
-        "started_at": 1797758059,
-        "updated_at": 1797758087,
-        "answered_in_round": 36893488147419124690,
+        "started_at": 1797761691,
+        "updated_at": 1797761711,
+        "answered_in_round": 36893488147419124691,
         "round_complete": true,
-        "age_seconds": 3216
+        "age_seconds": 372
       },
       "rpc": "https://ethereum-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -370,8 +370,8 @@
     },
     {
       "chain_id": 1,
-      "block_number": 26670894,
-      "block_timestamp": 1797761303,
+      "block_number": 26670958,
+      "block_timestamp": 1797762083,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -401,13 +401,13 @@
       "svr_round_as_svr_proxy_caller": {
         "feed": "0xdc715c751f1cc129a6b47fedc87d9918a4580502",
         "available": true,
-        "round_id": 21458,
-        "answer": 4639851000000,
-        "started_at": 1797758059,
-        "updated_at": 1797758087,
-        "answered_in_round": 21458,
+        "round_id": 21459,
+        "answer": 4636991505213,
+        "started_at": 1797761691,
+        "updated_at": 1797761711,
+        "answered_in_round": 21459,
         "round_complete": true,
-        "age_seconds": 3216
+        "age_seconds": 372
       },
       "svr_round_as_standard_proxy_caller": {
         "available": false
@@ -424,14 +424,14 @@
       "svr_round": {
         "feed": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
         "available": true,
-        "round_id": 36893488147419124690,
-        "answer": 4639851000000,
+        "round_id": 36893488147419124691,
+        "answer": 4636991505213,
         "decimals": 8,
-        "started_at": 1797758059,
-        "updated_at": 1797758087,
-        "answered_in_round": 36893488147419124690,
+        "started_at": 1797761691,
+        "updated_at": 1797761711,
+        "answered_in_round": 36893488147419124691,
         "round_complete": true,
-        "age_seconds": 3216
+        "age_seconds": 372
       },
       "rpc": "https://ethereum-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -440,8 +440,8 @@
     },
     {
       "chain_id": 1,
-      "block_number": 26670894,
-      "block_timestamp": 1797761303,
+      "block_number": 26670958,
+      "block_timestamp": 1797762083,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -471,30 +471,30 @@
       "svr_round_as_svr_proxy_caller": {
         "feed": "0xdc715c751f1cc129a6b47fedc87d9918a4580502",
         "available": true,
-        "round_id": 21458,
-        "answer": 4639851000000,
-        "started_at": 1797758059,
-        "updated_at": 1797758087,
-        "answered_in_round": 21458,
+        "round_id": 21459,
+        "answer": 4636991505213,
+        "started_at": 1797761691,
+        "updated_at": 1797761711,
+        "answered_in_round": 21459,
         "round_complete": true,
-        "age_seconds": 3216
+        "age_seconds": 372
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0xdc715c751f1cc129a6b47fedc87d9918a4580502",
         "available": true,
-        "round_id": 21458,
-        "answer": 4639851000000,
-        "started_at": 1797758059,
-        "updated_at": 1797758087,
-        "answered_in_round": 21458,
+        "round_id": 21459,
+        "answer": 4636991505213,
+        "started_at": 1797761691,
+        "updated_at": 1797761711,
+        "answered_in_round": 21459,
         "round_complete": true,
-        "age_seconds": 3216
+        "age_seconds": 372
       },
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
       },
-      "price_deviation_bps_vs_cached_standard": 9.788533798913964,
+      "price_deviation_bps_vs_cached_standard": 15.945403407146994,
       "standard_round": {
         "feed": "0xf4030086522a5beea4988f8ca5b36dbc97bee88c",
         "available": true,
@@ -505,19 +505,19 @@
         "updated_at": 1797761219,
         "answered_in_round": 129127208515966889402,
         "round_complete": true,
-        "age_seconds": 84
+        "age_seconds": 864
       },
       "svr_round": {
         "feed": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
         "available": true,
-        "round_id": 36893488147419124690,
-        "answer": 4639851000000,
+        "round_id": 36893488147419124691,
+        "answer": 4636991505213,
         "decimals": 8,
-        "started_at": 1797758059,
-        "updated_at": 1797758087,
-        "answered_in_round": 36893488147419124690,
+        "started_at": 1797761691,
+        "updated_at": 1797761711,
+        "answered_in_round": 36893488147419124691,
         "round_complete": true,
-        "age_seconds": 3216
+        "age_seconds": 372
       },
       "rpc": "https://ethereum-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -526,8 +526,8 @@
     },
     {
       "chain_id": 1,
-      "block_number": 26670894,
-      "block_timestamp": 1797761303,
+      "block_number": 26670958,
+      "block_timestamp": 1797762083,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -563,7 +563,7 @@
         "updated_at": 1797759155,
         "answered_in_round": 19552,
         "round_complete": true,
-        "age_seconds": 2148
+        "age_seconds": 2928
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0x64c67984a458513c6bab23a815916b1b1075cf3a",
@@ -574,7 +574,7 @@
         "updated_at": 1797759155,
         "answered_in_round": 19552,
         "round_complete": true,
-        "age_seconds": 2148
+        "age_seconds": 2928
       },
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
@@ -591,7 +591,7 @@
         "updated_at": 1797759323,
         "answered_in_round": 129127208515966898972,
         "round_complete": true,
-        "age_seconds": 1980
+        "age_seconds": 2760
       },
       "svr_round": {
         "feed": "0xc7e9b623ed51f033b32ae7f1282b1ad62c28c183",
@@ -603,7 +603,7 @@
         "updated_at": 1797759155,
         "answered_in_round": 36893488147419122784,
         "round_complete": true,
-        "age_seconds": 2148
+        "age_seconds": 2928
       },
       "rpc": "https://ethereum-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -612,8 +612,8 @@
     },
     {
       "chain_id": 1,
-      "block_number": 26670894,
-      "block_timestamp": 1797761303,
+      "block_number": 26670958,
+      "block_timestamp": 1797762083,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -649,7 +649,7 @@
         "updated_at": 1797759143,
         "answered_in_round": 20886,
         "round_complete": true,
-        "age_seconds": 2160
+        "age_seconds": 2940
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0xcd07b31d85756098334eddc92de755deae8fe62f",
@@ -660,7 +660,7 @@
         "updated_at": 1797759143,
         "answered_in_round": 20886,
         "round_complete": true,
-        "age_seconds": 2160
+        "age_seconds": 2940
       },
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
@@ -677,7 +677,7 @@
         "updated_at": 1797759155,
         "answered_in_round": 92233720368547786100,
         "round_complete": true,
-        "age_seconds": 2148
+        "age_seconds": 2928
       },
       "svr_round": {
         "feed": "0xf02c1e2a3b77c1cacc72f72b44f7d0a4c62e4a85",
@@ -689,7 +689,7 @@
         "updated_at": 1797759143,
         "answered_in_round": 36893488147419124118,
         "round_complete": true,
-        "age_seconds": 2160
+        "age_seconds": 2940
       },
       "rpc": "https://ethereum-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -698,8 +698,8 @@
     },
     {
       "chain_id": 8453,
-      "block_number": 72854716,
-      "block_timestamp": 1797761318,
+      "block_number": 72858644,
+      "block_timestamp": 1797762104,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -729,53 +729,53 @@
       "svr_round_as_svr_proxy_caller": {
         "feed": "0x137233996b6586a110bb7a753248e26cc0307b1b",
         "available": true,
-        "round_id": 121919,
-        "answer": 4643650400000,
-        "started_at": 1797760728,
-        "updated_at": 1797760741,
-        "answered_in_round": 121919,
+        "round_id": 121923,
+        "answer": 4629182500000,
+        "started_at": 1797761869,
+        "updated_at": 1797761882,
+        "answered_in_round": 121923,
         "round_complete": true,
-        "age_seconds": 577
+        "age_seconds": 222
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0x137233996b6586a110bb7a753248e26cc0307b1b",
         "available": true,
-        "round_id": 121919,
-        "answer": 4643650400000,
-        "started_at": 1797760728,
-        "updated_at": 1797760741,
-        "answered_in_round": 121919,
+        "round_id": 121923,
+        "answer": 4629182500000,
+        "started_at": 1797761869,
+        "updated_at": 1797761882,
+        "answered_in_round": 121923,
         "round_complete": true,
-        "age_seconds": 577
+        "age_seconds": 222
       },
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
       },
-      "price_deviation_bps_vs_cached_standard": 2.9666858467725437,
+      "price_deviation_bps_vs_cached_standard": 0.9896752987689063,
       "standard_round": {
         "feed": "0x64c911996d3c6ac71f9b455b1e8e7266bcbd848f",
         "available": true,
-        "round_id": 55340232221128689601,
-        "answer": 4642273183385,
+        "round_id": 55340232221128689605,
+        "answer": 4628724406579,
         "decimals": 8,
-        "started_at": 1797760902,
-        "updated_at": 1797760915,
-        "answered_in_round": 55340232221128689601,
+        "started_at": 1797761863,
+        "updated_at": 1797761876,
+        "answered_in_round": 55340232221128689605,
         "round_complete": true,
-        "age_seconds": 403
+        "age_seconds": 228
       },
       "svr_round": {
         "feed": "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
         "available": true,
-        "round_id": 36893488147419225151,
-        "answer": 4643650400000,
+        "round_id": 36893488147419225155,
+        "answer": 4629182500000,
         "decimals": 8,
-        "started_at": 1797760728,
-        "updated_at": 1797760741,
-        "answered_in_round": 36893488147419225151,
+        "started_at": 1797761869,
+        "updated_at": 1797761882,
+        "answered_in_round": 36893488147419225155,
         "round_complete": true,
-        "age_seconds": 577
+        "age_seconds": 222
       },
       "rpc": "https://base-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -784,8 +784,8 @@
     },
     {
       "chain_id": 8453,
-      "block_number": 72854716,
-      "block_timestamp": 1797761318,
+      "block_number": 72858644,
+      "block_timestamp": 1797762104,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -815,53 +815,53 @@
       "svr_round_as_svr_proxy_caller": {
         "feed": "0x137233996b6586a110bb7a753248e26cc0307b1b",
         "available": true,
-        "round_id": 121919,
-        "answer": 4643650400000,
-        "started_at": 1797760728,
-        "updated_at": 1797760741,
-        "answered_in_round": 121919,
+        "round_id": 121923,
+        "answer": 4629182500000,
+        "started_at": 1797761869,
+        "updated_at": 1797761882,
+        "answered_in_round": 121923,
         "round_complete": true,
-        "age_seconds": 577
+        "age_seconds": 222
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0x137233996b6586a110bb7a753248e26cc0307b1b",
         "available": true,
-        "round_id": 121919,
-        "answer": 4643650400000,
-        "started_at": 1797760728,
-        "updated_at": 1797760741,
-        "answered_in_round": 121919,
+        "round_id": 121923,
+        "answer": 4629182500000,
+        "started_at": 1797761869,
+        "updated_at": 1797761882,
+        "answered_in_round": 121923,
         "round_complete": true,
-        "age_seconds": 577
+        "age_seconds": 222
       },
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
       },
-      "price_deviation_bps_vs_cached_standard": 2.9666858467725437,
+      "price_deviation_bps_vs_cached_standard": 0.9896752987689063,
       "standard_round": {
         "feed": "0x64c911996d3c6ac71f9b455b1e8e7266bcbd848f",
         "available": true,
-        "round_id": 55340232221128689601,
-        "answer": 4642273183385,
+        "round_id": 55340232221128689605,
+        "answer": 4628724406579,
         "decimals": 8,
-        "started_at": 1797760902,
-        "updated_at": 1797760915,
-        "answered_in_round": 55340232221128689601,
+        "started_at": 1797761863,
+        "updated_at": 1797761876,
+        "answered_in_round": 55340232221128689605,
         "round_complete": true,
-        "age_seconds": 403
+        "age_seconds": 228
       },
       "svr_round": {
         "feed": "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
         "available": true,
-        "round_id": 36893488147419225151,
-        "answer": 4643650400000,
+        "round_id": 36893488147419225155,
+        "answer": 4629182500000,
         "decimals": 8,
-        "started_at": 1797760728,
-        "updated_at": 1797760741,
-        "answered_in_round": 36893488147419225151,
+        "started_at": 1797761869,
+        "updated_at": 1797761882,
+        "answered_in_round": 36893488147419225155,
         "round_complete": true,
-        "age_seconds": 577
+        "age_seconds": 222
       },
       "rpc": "https://base-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -870,8 +870,8 @@
     },
     {
       "chain_id": 8453,
-      "block_number": 72854716,
-      "block_timestamp": 1797761318,
+      "block_number": 72858644,
+      "block_timestamp": 1797762104,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -907,7 +907,7 @@
         "updated_at": 1797761248,
         "answered_in_round": 102246,
         "round_complete": true,
-        "age_seconds": 70
+        "age_seconds": 856
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0xd772f6d9b7a35cb96fddfe569964ab1c05017bf9",
@@ -918,7 +918,7 @@
         "updated_at": 1797761248,
         "answered_in_round": 102246,
         "round_complete": true,
-        "age_seconds": 70
+        "age_seconds": 856
       },
       "guardian_rollback_simulation": {
         "status": "success",
@@ -935,7 +935,7 @@
         "updated_at": 1797761063,
         "answered_in_round": 55340232221128680582,
         "round_complete": true,
-        "age_seconds": 255
+        "age_seconds": 1041
       },
       "svr_round": {
         "feed": "0x9da00d23465282005db222a441a663ee7b9dfcc8",
@@ -947,7 +947,7 @@
         "updated_at": 1797761248,
         "answered_in_round": 36893488147419205478,
         "round_complete": true,
-        "age_seconds": 70
+        "age_seconds": 856
       },
       "rpc": "https://base-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -956,8 +956,8 @@
     },
     {
       "chain_id": 8453,
-      "block_number": 72854716,
-      "block_timestamp": 1797761318,
+      "block_number": 72858644,
+      "block_timestamp": 1797762104,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -993,7 +993,7 @@
         "updated_at": 1797757201,
         "answered_in_round": 24907,
         "round_complete": true,
-        "age_seconds": 4117
+        "age_seconds": 4903
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0x4b6f092e0e13b94ffaf2c59aabdeb85a5342e9c1",
@@ -1004,7 +1004,7 @@
         "updated_at": 1797757201,
         "answered_in_round": 24907,
         "round_complete": true,
-        "age_seconds": 4117
+        "age_seconds": 4903
       },
       "guardian_rollback_simulation": {
         "status": "success",
@@ -1021,7 +1021,7 @@
         "updated_at": 1797757299,
         "answered_in_round": 36893488147419118092,
         "round_complete": true,
-        "age_seconds": 4019
+        "age_seconds": 4805
       },
       "svr_round": {
         "feed": "0xaaebc0287ec3bf3fe56fca1e4bcc793b219de551",
@@ -1033,7 +1033,7 @@
         "updated_at": 1797757201,
         "answered_in_round": 36893488147419128139,
         "round_complete": true,
-        "age_seconds": 4117
+        "age_seconds": 4903
       },
       "rpc": "https://base-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -1042,8 +1042,8 @@
     },
     {
       "chain_id": 42161,
-      "block_number": 535035207,
-      "block_timestamp": 1797761325,
+      "block_number": 535037799,
+      "block_timestamp": 1797762110,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1073,13 +1073,13 @@
       "svr_round_as_svr_proxy_caller": {
         "feed": "0xcfb9691908d629f8de73076cf0faa310dc65db7e",
         "available": true,
-        "round_id": 4038,
-        "answer": 789300000,
-        "started_at": 1797761073,
-        "updated_at": 1797761085,
-        "answered_in_round": 4038,
+        "round_id": 4039,
+        "answer": 789241477,
+        "started_at": 1797761328,
+        "updated_at": 1797761332,
+        "answered_in_round": 4039,
         "round_complete": true,
-        "age_seconds": 240
+        "age_seconds": 778
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0xcfb9691908d629f8de73076cf0faa310dc65db7e",
@@ -1090,30 +1090,30 @@
         "status": "success",
         "return_data": "0x"
       },
-      "price_deviation_bps_vs_cached_standard": 16.06435862731953,
+      "price_deviation_bps_vs_cached_standard": 2.871996573815185,
       "standard_round": {
         "feed": "0x86e53cf1b870786351da77a57575e79cb55812cb",
         "available": true,
-        "round_id": 36893488147419117631,
-        "answer": 790570000,
+        "round_id": 36893488147419117632,
+        "answer": 789468212,
         "decimals": 8,
-        "started_at": 1797759576,
-        "updated_at": 1797759588,
-        "answered_in_round": 36893488147419117631,
+        "started_at": 1797761347,
+        "updated_at": 1797761359,
+        "answered_in_round": 36893488147419117632,
         "round_complete": true,
-        "age_seconds": 1737
+        "age_seconds": 751
       },
       "svr_round": {
         "feed": "0x2c1c5eab455a91cead280b12650faaa7bfdd59e6",
         "available": true,
-        "round_id": 55340232221128658886,
-        "answer": 789300000,
+        "round_id": 55340232221128658887,
+        "answer": 789241477,
         "decimals": 8,
-        "started_at": 1797761073,
-        "updated_at": 1797761085,
-        "answered_in_round": 55340232221128658886,
+        "started_at": 1797761328,
+        "updated_at": 1797761332,
+        "answered_in_round": 55340232221128658887,
         "round_complete": true,
-        "age_seconds": 240
+        "age_seconds": 778
       },
       "rpc": "https://arbitrum-one-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -1122,8 +1122,8 @@
     },
     {
       "chain_id": 42161,
-      "block_number": 535035207,
-      "block_timestamp": 1797761325,
+      "block_number": 535037799,
+      "block_timestamp": 1797762110,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1153,13 +1153,13 @@
       "svr_round_as_svr_proxy_caller": {
         "feed": "0xcfb9691908d629f8de73076cf0faa310dc65db7e",
         "available": true,
-        "round_id": 43294,
-        "answer": 11314392,
-        "started_at": 1797761269,
-        "updated_at": 1797761281,
-        "answered_in_round": 43294,
+        "round_id": 43305,
+        "answer": 11332878,
+        "started_at": 1797762019,
+        "updated_at": 1797762032,
+        "answered_in_round": 43305,
         "round_complete": true,
-        "age_seconds": 44
+        "age_seconds": 78
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0xcfb9691908d629f8de73076cf0faa310dc65db7e",
@@ -1170,30 +1170,30 @@
         "status": "success",
         "return_data": "0x"
       },
-      "price_deviation_bps_vs_cached_standard": 25.267447837896906,
+      "price_deviation_bps_vs_cached_standard": 2.7493955522282327,
       "standard_round": {
         "feed": "0xb2a824043730fe05f3da2efafa1cbbe83fa548d6",
         "available": true,
-        "round_id": 36893488147419443342,
-        "answer": 11343053,
+        "round_id": 36893488147419443355,
+        "answer": 11329763,
         "decimals": 8,
-        "started_at": 1797761286,
-        "updated_at": 1797761299,
-        "answered_in_round": 36893488147419443342,
+        "started_at": 1797762007,
+        "updated_at": 1797762019,
+        "answered_in_round": 36893488147419443355,
         "round_complete": true,
-        "age_seconds": 26
+        "age_seconds": 91
       },
       "svr_round": {
         "feed": "0x339a66699167d8bc7105c4b9772492d2576e5183",
         "available": true,
-        "round_id": 55340232221128698142,
-        "answer": 11314392,
+        "round_id": 55340232221128698153,
+        "answer": 11332878,
         "decimals": 8,
-        "started_at": 1797761269,
-        "updated_at": 1797761281,
-        "answered_in_round": 55340232221128698142,
+        "started_at": 1797762019,
+        "updated_at": 1797762032,
+        "answered_in_round": 55340232221128698153,
         "round_complete": true,
-        "age_seconds": 44
+        "age_seconds": 78
       },
       "rpc": "https://arbitrum-one-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -1202,8 +1202,8 @@
     },
     {
       "chain_id": 42161,
-      "block_number": 535035207,
-      "block_timestamp": 1797761325,
+      "block_number": 535037799,
+      "block_timestamp": 1797762110,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1233,53 +1233,53 @@
       "svr_round_as_svr_proxy_caller": {
         "feed": "0xa5e1a36938769cbd5a26f5e19d8fcb379f597c83",
         "available": true,
-        "round_id": 301811,
-        "answer": 154819306374,
-        "started_at": 1797761245,
-        "updated_at": 1797761257,
-        "answered_in_round": 301811,
+        "round_id": 301816,
+        "answer": 154687612882,
+        "started_at": 1797762055,
+        "updated_at": 1797762067,
+        "answered_in_round": 301816,
         "round_complete": true,
-        "age_seconds": 68
+        "age_seconds": 43
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0xa5e1a36938769cbd5a26f5e19d8fcb379f597c83",
         "available": true,
-        "round_id": 301811,
-        "answer": 154819306374,
-        "started_at": 1797761245,
-        "updated_at": 1797761257,
-        "answered_in_round": 301811,
+        "round_id": 301816,
+        "answer": 154687612882,
+        "started_at": 1797762055,
+        "updated_at": 1797762067,
+        "answered_in_round": 301816,
         "round_complete": true,
-        "age_seconds": 68
+        "age_seconds": 43
       },
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
       },
-      "price_deviation_bps_vs_cached_standard": 2.5223900769077523,
+      "price_deviation_bps_vs_cached_standard": 3.3156906659488894,
       "standard_round": {
         "feed": "0x639fe6ab55c921f74e7fac1ee960c0b6293ba612",
         "available": true,
-        "round_id": 36893488147419300855,
-        "answer": 154858367695,
+        "round_id": 36893488147419300859,
+        "answer": 154636340255,
         "decimals": 8,
-        "started_at": 1797761224,
-        "updated_at": 1797761236,
-        "answered_in_round": 36893488147419300855,
+        "started_at": 1797761884,
+        "updated_at": 1797761896,
+        "answered_in_round": 36893488147419300859,
         "round_complete": true,
-        "age_seconds": 89
+        "age_seconds": 214
       },
       "svr_round": {
         "feed": "0xbd41b1548a5a06544cbcf87c0c54864312842c00",
         "available": true,
-        "round_id": 36893488147419405043,
-        "answer": 154819306374,
+        "round_id": 36893488147419405048,
+        "answer": 154687612882,
         "decimals": 8,
-        "started_at": 1797761245,
-        "updated_at": 1797761257,
-        "answered_in_round": 36893488147419405043,
+        "started_at": 1797762055,
+        "updated_at": 1797762067,
+        "answered_in_round": 36893488147419405048,
         "round_complete": true,
-        "age_seconds": 68
+        "age_seconds": 43
       },
       "rpc": "https://arbitrum-one-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -1288,8 +1288,8 @@
     },
     {
       "chain_id": 42161,
-      "block_number": 535035207,
-      "block_timestamp": 1797761325,
+      "block_number": 535037799,
+      "block_timestamp": 1797762110,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1319,53 +1319,53 @@
       "svr_round_as_svr_proxy_caller": {
         "feed": "0xe7c522c60ba7f1b5e398d2312593713e2b19aeb0",
         "available": true,
-        "round_id": 226393,
-        "answer": 4640435160000,
-        "started_at": 1797761255,
-        "updated_at": 1797761268,
-        "answered_in_round": 226393,
+        "round_id": 226402,
+        "answer": 4629320000000,
+        "started_at": 1797762066,
+        "updated_at": 1797762078,
+        "answered_in_round": 226402,
         "round_complete": true,
-        "age_seconds": 57
+        "age_seconds": 32
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0xe7c522c60ba7f1b5e398d2312593713e2b19aeb0",
         "available": true,
-        "round_id": 226393,
-        "answer": 4640435160000,
-        "started_at": 1797761255,
-        "updated_at": 1797761268,
-        "answered_in_round": 226393,
+        "round_id": 226402,
+        "answer": 4629320000000,
+        "started_at": 1797762066,
+        "updated_at": 1797762078,
+        "answered_in_round": 226402,
         "round_complete": true,
-        "age_seconds": 57
+        "age_seconds": 32
       },
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
       },
-      "price_deviation_bps_vs_cached_standard": 0.04559937971051721,
+      "price_deviation_bps_vs_cached_standard": 0.09936565827804499,
       "standard_round": {
         "feed": "0x6ce185860a4963106506c203335a2910413708e9",
         "available": true,
-        "round_id": 36893488147419243002,
-        "answer": 4640414000000,
+        "round_id": 36893488147419243011,
+        "answer": 4629366000000,
         "decimals": 8,
-        "started_at": 1797761258,
-        "updated_at": 1797761271,
-        "answered_in_round": 36893488147419243002,
+        "started_at": 1797762068,
+        "updated_at": 1797762081,
+        "answered_in_round": 36893488147419243011,
         "round_complete": true,
-        "age_seconds": 54
+        "age_seconds": 29
       },
       "svr_round": {
         "feed": "0xde4af8b4747192ea29339d0feb36d9830d399134",
         "available": true,
-        "round_id": 36893488147419329625,
-        "answer": 4640435160000,
+        "round_id": 36893488147419329634,
+        "answer": 4629320000000,
         "decimals": 8,
-        "started_at": 1797761255,
-        "updated_at": 1797761268,
-        "answered_in_round": 36893488147419329625,
+        "started_at": 1797762066,
+        "updated_at": 1797762078,
+        "answered_in_round": 36893488147419329634,
         "round_complete": true,
-        "age_seconds": 57
+        "age_seconds": 32
       },
       "rpc": "https://arbitrum-one-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -1374,8 +1374,8 @@
     },
     {
       "chain_id": 42161,
-      "block_number": 535035207,
-      "block_timestamp": 1797761325,
+      "block_number": 535037799,
+      "block_timestamp": 1797762110,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1405,53 +1405,53 @@
       "svr_round_as_svr_proxy_caller": {
         "feed": "0xe7c522c60ba7f1b5e398d2312593713e2b19aeb0",
         "available": true,
-        "round_id": 226393,
-        "answer": 4640435160000,
-        "started_at": 1797761255,
-        "updated_at": 1797761268,
-        "answered_in_round": 226393,
+        "round_id": 226402,
+        "answer": 4629320000000,
+        "started_at": 1797762066,
+        "updated_at": 1797762078,
+        "answered_in_round": 226402,
         "round_complete": true,
-        "age_seconds": 57
+        "age_seconds": 32
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0xe7c522c60ba7f1b5e398d2312593713e2b19aeb0",
         "available": true,
-        "round_id": 226393,
-        "answer": 4640435160000,
-        "started_at": 1797761255,
-        "updated_at": 1797761268,
-        "answered_in_round": 226393,
+        "round_id": 226402,
+        "answer": 4629320000000,
+        "started_at": 1797762066,
+        "updated_at": 1797762078,
+        "answered_in_round": 226402,
         "round_complete": true,
-        "age_seconds": 57
+        "age_seconds": 32
       },
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
       },
-      "price_deviation_bps_vs_cached_standard": 0.04559937971051721,
+      "price_deviation_bps_vs_cached_standard": 0.09936565827804499,
       "standard_round": {
         "feed": "0x6ce185860a4963106506c203335a2910413708e9",
         "available": true,
-        "round_id": 36893488147419243002,
-        "answer": 4640414000000,
+        "round_id": 36893488147419243011,
+        "answer": 4629366000000,
         "decimals": 8,
-        "started_at": 1797761258,
-        "updated_at": 1797761271,
-        "answered_in_round": 36893488147419243002,
+        "started_at": 1797762068,
+        "updated_at": 1797762081,
+        "answered_in_round": 36893488147419243011,
         "round_complete": true,
-        "age_seconds": 54
+        "age_seconds": 29
       },
       "svr_round": {
         "feed": "0xde4af8b4747192ea29339d0feb36d9830d399134",
         "available": true,
-        "round_id": 36893488147419329625,
-        "answer": 4640435160000,
+        "round_id": 36893488147419329634,
+        "answer": 4629320000000,
         "decimals": 8,
-        "started_at": 1797761255,
-        "updated_at": 1797761268,
-        "answered_in_round": 36893488147419329625,
+        "started_at": 1797762066,
+        "updated_at": 1797762078,
+        "answered_in_round": 36893488147419329634,
         "round_complete": true,
-        "age_seconds": 57
+        "age_seconds": 32
       },
       "rpc": "https://arbitrum-one-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -1460,8 +1460,8 @@
     },
     {
       "chain_id": 42161,
-      "block_number": 535035207,
-      "block_timestamp": 1797761325,
+      "block_number": 535037799,
+      "block_timestamp": 1797762110,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1497,7 +1497,7 @@
         "updated_at": 1797757254,
         "answered_in_round": 20492,
         "round_complete": true,
-        "age_seconds": 4071
+        "age_seconds": 4856
       },
       "svr_round_as_standard_proxy_caller": {
         "feed": "0xc1720a8240dbd992d95d6c865a15e490901879b1",
@@ -1508,7 +1508,7 @@
         "updated_at": 1797757254,
         "answered_in_round": 20492,
         "round_complete": true,
-        "age_seconds": 4071
+        "age_seconds": 4856
       },
       "guardian_rollback_simulation": {
         "status": "success",
@@ -1525,7 +1525,7 @@
         "updated_at": 1797757267,
         "answered_in_round": 36893488147419117888,
         "round_complete": true,
-        "age_seconds": 4058
+        "age_seconds": 4843
       },
       "svr_round": {
         "feed": "0xf97eeaac36bdd096bb2445c7582f9095bfce04c7",
@@ -1537,7 +1537,7 @@
         "updated_at": 1797757254,
         "answered_in_round": 36893488147419123724,
         "round_complete": true,
-        "age_seconds": 4071
+        "age_seconds": 4856
       },
       "rpc": "https://arbitrum-one-rpc.publicnode.com",
       "cutoff_time_event_value_seconds": null,
@@ -1551,7 +1551,7 @@
       "aggregator": "0x64c67984a458513c6bab23a815916b1b1075cf3a",
       "cutoff_time_seconds": null,
       "event_scan_error": "https://eth-mainnet.public.blastapi.io: HTTPError: 400 Client Error: Bad Request for url: https://eth-mainnet.public.blastapi.io/",
-      "scan_from_block": 18670894,
+      "scan_from_block": 18670958,
       "event_topic": "0xb24a681ce3399a408a89fd0c2b59dfc24bdad592b1c7ec7671cf060596c1c4d1"
     },
     {
@@ -1559,7 +1559,7 @@
       "aggregator": "0x7c7fdfca295a787ded12bb5c1a49a8d2cc20e3f8",
       "cutoff_time_seconds": null,
       "event_scan_error": "https://eth-mainnet.public.blastapi.io: HTTPError: 400 Client Error: Bad Request for url: https://eth-mainnet.public.blastapi.io/",
-      "scan_from_block": 18670894,
+      "scan_from_block": 18670958,
       "event_topic": "0xb24a681ce3399a408a89fd0c2b59dfc24bdad592b1c7ec7671cf060596c1c4d1"
     },
     {
@@ -1567,15 +1567,15 @@
       "aggregator": "0xcd07b31d85756098334eddc92de755deae8fe62f",
       "cutoff_time_seconds": null,
       "event_scan_error": "https://eth-mainnet.public.blastapi.io: HTTPError: 400 Client Error: Bad Request for url: https://eth-mainnet.public.blastapi.io/",
-      "scan_from_block": 18670894,
+      "scan_from_block": 18670958,
       "event_topic": "0xb24a681ce3399a408a89fd0c2b59dfc24bdad592b1c7ec7671cf060596c1c4d1"
     },
     {
       "chain_id": 1,
       "aggregator": "0xdc715c751f1cc129a6b47fedc87d9918a4580502",
       "cutoff_time_seconds": null,
-      "event_scan_error": "https://eth-mainnet.public.blastapi.io: HTTPError: 400 Client Error: Bad Request for url: https://eth-mainnet.public.blastapi.io/",
-      "scan_from_block": 18670894,
+      "event_scan_error": "https://eth-mainnet.public.blastapi.io: HTTPError: 429 Client Error: Too Many Requests for url: https://eth-mainnet.public.blastapi.io/",
+      "scan_from_block": 18670958,
       "event_topic": "0xb24a681ce3399a408a89fd0c2b59dfc24bdad592b1c7ec7671cf060596c1c4d1"
     },
     {
@@ -1583,7 +1583,7 @@
       "aggregator": "0x137233996b6586a110bb7a753248e26cc0307b1b",
       "cutoff_time_seconds": null,
       "event_scan_error": "https://1rpc.io/base: RuntimeError: {'code': -32001, 'message': \"You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing\"}",
-      "scan_from_block": 22854716,
+      "scan_from_block": 22858644,
       "event_topic": "0xb24a681ce3399a408a89fd0c2b59dfc24bdad592b1c7ec7671cf060596c1c4d1"
     },
     {
@@ -1591,7 +1591,7 @@
       "aggregator": "0x4b6f092e0e13b94ffaf2c59aabdeb85a5342e9c1",
       "cutoff_time_seconds": null,
       "event_scan_error": "https://1rpc.io/base: RuntimeError: {'code': -32001, 'message': \"You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing\"}",
-      "scan_from_block": 22854716,
+      "scan_from_block": 22858644,
       "event_topic": "0xb24a681ce3399a408a89fd0c2b59dfc24bdad592b1c7ec7671cf060596c1c4d1"
     },
     {
@@ -1599,7 +1599,7 @@
       "aggregator": "0xd772f6d9b7a35cb96fddfe569964ab1c05017bf9",
       "cutoff_time_seconds": null,
       "event_scan_error": "https://1rpc.io/base: RuntimeError: {'code': -32001, 'message': \"You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing\"}",
-      "scan_from_block": 22854716,
+      "scan_from_block": 22858644,
       "event_topic": "0xb24a681ce3399a408a89fd0c2b59dfc24bdad592b1c7ec7671cf060596c1c4d1"
     },
     {
@@ -1607,7 +1607,7 @@
       "aggregator": "0xa5e1a36938769cbd5a26f5e19d8fcb379f597c83",
       "cutoff_time_seconds": null,
       "event_scan_error": "https://1rpc.io/arb: RuntimeError: {'code': -32001, 'message': \"You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing\"}",
-      "scan_from_block": 485035207,
+      "scan_from_block": 485037799,
       "event_topic": "0xb24a681ce3399a408a89fd0c2b59dfc24bdad592b1c7ec7671cf060596c1c4d1"
     },
     {
@@ -1615,7 +1615,7 @@
       "aggregator": "0xc1720a8240dbd992d95d6c865a15e490901879b1",
       "cutoff_time_seconds": null,
       "event_scan_error": "https://1rpc.io/arb: RuntimeError: {'code': -32001, 'message': \"You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing\"}",
-      "scan_from_block": 485035207,
+      "scan_from_block": 485037799,
       "event_topic": "0xb24a681ce3399a408a89fd0c2b59dfc24bdad592b1c7ec7671cf060596c1c4d1"
     },
     {
@@ -1623,7 +1623,7 @@
       "aggregator": "0xcfb9691908d629f8de73076cf0faa310dc65db7e",
       "cutoff_time_seconds": null,
       "event_scan_error": "https://1rpc.io/arb: RuntimeError: {'code': -32001, 'message': \"You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing\"}",
-      "scan_from_block": 485035207,
+      "scan_from_block": 485037799,
       "event_topic": "0xb24a681ce3399a408a89fd0c2b59dfc24bdad592b1c7ec7671cf060596c1c4d1"
     },
     {
@@ -1631,7 +1631,7 @@
       "aggregator": "0xe7c522c60ba7f1b5e398d2312593713e2b19aeb0",
       "cutoff_time_seconds": null,
       "event_scan_error": "https://1rpc.io/arb: RuntimeError: {'code': -32001, 'message': \"You've reached the usage limit for your current plan. To continue with higher limits and uninterrupted access, please upgrade here: https://www.1rpc.io/#pricing\"}",
-      "scan_from_block": 485035207,
+      "scan_from_block": 485037799,
       "event_topic": "0xb24a681ce3399a408a89fd0c2b59dfc24bdad592b1c7ec7671cf060596c1c4d1"
     }
   ],

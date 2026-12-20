@@ -12,7 +12,7 @@
           "asset": "0x514910771af9ca656af840dff83e8264ecf986ca",
           "cached_standard_feed": "0x2c1d072e956affc0d435cb7ac38ef18d24d9127c",
           "svr_feed_expected": "0xc7e9b623ed51f033b32ae7f1282b1ad62c28c183",
-          "svr_round_age_seconds": 2148
+          "svr_round_age_seconds": 2928
         }
       ],
       "standard_proxy_candidates": [
@@ -22,10 +22,10 @@
         "0xc7e9b623ed51f033b32ae7f1282b1ad62c28c183"
       ],
       "svr_round_ages_seconds": [
-        2148
+        2928
       ],
       "source_api": "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api",
-      "retrieved_at_unix": 1797761394,
+      "retrieved_at_unix": 1797762169,
       "status": "decoded",
       "contract_name": "DualAggregator",
       "compiler_version": "v0.8.24+commit.e11b9ed9",
@@ -43,8 +43,9 @@
         "secondary_proxy_matches_standard": false,
         "secondary_proxy_matches_svr": true,
         "secondary_proxy_match_classification": "aave_svr_feed_proxy",
-        "max_sampled_svr_round_age_seconds": 2148,
-        "max_sampled_age_exceeds_cutoff": true
+        "max_sampled_proxy_round_age_seconds": 2928,
+        "max_sampled_proxy_round_age_exceeds_cutoff": true,
+        "round_age_interpretation": "Age is from latestRoundData through the Aave SVR proxy; DualAggregator may select a primary or secondary round, so this is not a direct measurement of secondary-report age."
       }
     },
     {
@@ -57,7 +58,7 @@
           "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
           "cached_standard_feed": "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419",
           "svr_feed_expected": "0x5424384b256154046e9667ddfaaa5e550145215e",
-          "svr_round_age_seconds": 1080
+          "svr_round_age_seconds": 1860
         }
       ],
       "standard_proxy_candidates": [
@@ -67,10 +68,10 @@
         "0x5424384b256154046e9667ddfaaa5e550145215e"
       ],
       "svr_round_ages_seconds": [
-        1080
+        1860
       ],
       "source_api": "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api",
-      "retrieved_at_unix": 1797761395,
+      "retrieved_at_unix": 1797762169,
       "status": "decoded",
       "contract_name": "DualAggregator",
       "compiler_version": "v0.8.24+commit.e11b9ed9",
@@ -88,8 +89,9 @@
         "secondary_proxy_matches_standard": false,
         "secondary_proxy_matches_svr": true,
         "secondary_proxy_match_classification": "aave_svr_feed_proxy",
-        "max_sampled_svr_round_age_seconds": 1080,
-        "max_sampled_age_exceeds_cutoff": true
+        "max_sampled_proxy_round_age_seconds": 1860,
+        "max_sampled_proxy_round_age_exceeds_cutoff": true,
+        "round_age_interpretation": "Age is from latestRoundData through the Aave SVR proxy; DualAggregator may select a primary or secondary round, so this is not a direct measurement of secondary-report age."
       }
     },
     {
@@ -102,7 +104,7 @@
           "asset": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
           "cached_standard_feed": "0x547a514d5e3769680ce22b2361c10ea13619e8a9",
           "svr_feed_expected": "0xf02c1e2a3b77c1cacc72f72b44f7d0a4c62e4a85",
-          "svr_round_age_seconds": 2160
+          "svr_round_age_seconds": 2940
         }
       ],
       "standard_proxy_candidates": [
@@ -112,10 +114,10 @@
         "0xf02c1e2a3b77c1cacc72f72b44f7d0a4c62e4a85"
       ],
       "svr_round_ages_seconds": [
-        2160
+        2940
       ],
       "source_api": "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api",
-      "retrieved_at_unix": 1797761395,
+      "retrieved_at_unix": 1797762169,
       "status": "decoded",
       "contract_name": "DualAggregator",
       "compiler_version": "v0.8.24+commit.e11b9ed9",
@@ -133,8 +135,9 @@
         "secondary_proxy_matches_standard": false,
         "secondary_proxy_matches_svr": true,
         "secondary_proxy_match_classification": "aave_svr_feed_proxy",
-        "max_sampled_svr_round_age_seconds": 2160,
-        "max_sampled_age_exceeds_cutoff": true
+        "max_sampled_proxy_round_age_seconds": 2940,
+        "max_sampled_proxy_round_age_exceeds_cutoff": true,
+        "round_age_interpretation": "Age is from latestRoundData through the Aave SVR proxy; DualAggregator may select a primary or secondary round, so this is not a direct measurement of secondary-report age."
       }
     },
     {
@@ -147,35 +150,35 @@
           "asset": "0x18084fba666a33d37592fa2633fd49a74dd93a88",
           "cached_standard_feed": "0xf4030086522a5beea4988f8ca5b36dbc97bee88c",
           "svr_feed_expected": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
-          "svr_round_age_seconds": 3216
+          "svr_round_age_seconds": 372
         },
         {
           "symbol": "cirBTC",
           "asset": "0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e",
           "cached_standard_feed": "0x0000000000000000000000000000000000000000",
           "svr_feed_expected": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
-          "svr_round_age_seconds": 3216
+          "svr_round_age_seconds": 372
         },
         {
           "symbol": "BTC.b",
           "asset": "0xb0f70c0bd6fd87dbeb7c10dc692a2a6106817072",
           "cached_standard_feed": "0x0000000000000000000000000000000000000000",
           "svr_feed_expected": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
-          "svr_round_age_seconds": 3216
+          "svr_round_age_seconds": 372
         },
         {
           "symbol": "FBTC",
           "asset": "0xc96de26018a54d51c097160568752c4e3bd6c364",
           "cached_standard_feed": "0x0000000000000000000000000000000000000000",
           "svr_feed_expected": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
-          "svr_round_age_seconds": 3216
+          "svr_round_age_seconds": 372
         },
         {
           "symbol": "cbBTC",
           "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
           "cached_standard_feed": "0xf4030086522a5beea4988f8ca5b36dbc97bee88c",
           "svr_feed_expected": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
-          "svr_round_age_seconds": 3216
+          "svr_round_age_seconds": 372
         }
       ],
       "standard_proxy_candidates": [
@@ -185,14 +188,14 @@
         "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a"
       ],
       "svr_round_ages_seconds": [
-        3216,
-        3216,
-        3216,
-        3216,
-        3216
+        372,
+        372,
+        372,
+        372,
+        372
       ],
       "source_api": "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api",
-      "retrieved_at_unix": 1797761396,
+      "retrieved_at_unix": 1797762169,
       "status": "decoded",
       "contract_name": "DualAggregator",
       "compiler_version": "v0.8.24+commit.e11b9ed9",
@@ -210,8 +213,9 @@
         "secondary_proxy_matches_standard": false,
         "secondary_proxy_matches_svr": true,
         "secondary_proxy_match_classification": "aave_svr_feed_proxy",
-        "max_sampled_svr_round_age_seconds": 3216,
-        "max_sampled_age_exceeds_cutoff": true
+        "max_sampled_proxy_round_age_seconds": 372,
+        "max_sampled_proxy_round_age_exceeds_cutoff": true,
+        "round_age_interpretation": "Age is from latestRoundData through the Aave SVR proxy; DualAggregator may select a primary or secondary round, so this is not a direct measurement of secondary-report age."
       }
     },
     {
@@ -224,14 +228,14 @@
           "asset": "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b",
           "cached_standard_feed": "0x64c911996d3c6ac71f9b455b1e8e7266bcbd848f",
           "svr_feed_expected": "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
-          "svr_round_age_seconds": 577
+          "svr_round_age_seconds": 222
         },
         {
           "symbol": "cbBTC",
           "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
           "cached_standard_feed": "0x64c911996d3c6ac71f9b455b1e8e7266bcbd848f",
           "svr_feed_expected": "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
-          "svr_round_age_seconds": 577
+          "svr_round_age_seconds": 222
         }
       ],
       "standard_proxy_candidates": [
@@ -241,11 +245,11 @@
         "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446"
       ],
       "svr_round_ages_seconds": [
-        577,
-        577
+        222,
+        222
       ],
-      "source_api": "https://api.routescan.io/v2/network/mainnet/evm/8453/etherscan/api",
-      "retrieved_at_unix": 1797761397,
+      "source_api": "https://api.routescan.io/v2/network/base/evm/8453/etherscan/api",
+      "retrieved_at_unix": 1797762170,
       "status": "unresolved",
       "error": "Routescan response status=0 message=chain not supported"
     },
@@ -259,7 +263,7 @@
           "asset": "0x63706e401c06ac8513145b7687a14804d17f814b",
           "cached_standard_feed": "0x3d6774ef702a10b20fca8ed40fc022f7e4938e07",
           "svr_feed_expected": "0xaaebc0287ec3bf3fe56fca1e4bcc793b219de551",
-          "svr_round_age_seconds": 4117
+          "svr_round_age_seconds": 4903
         }
       ],
       "standard_proxy_candidates": [
@@ -269,10 +273,10 @@
         "0xaaebc0287ec3bf3fe56fca1e4bcc793b219de551"
       ],
       "svr_round_ages_seconds": [
-        4117
+        4903
       ],
-      "source_api": "https://api.routescan.io/v2/network/mainnet/evm/8453/etherscan/api",
-      "retrieved_at_unix": 1797761397,
+      "source_api": "https://api.routescan.io/v2/network/base/evm/8453/etherscan/api",
+      "retrieved_at_unix": 1797762170,
       "status": "unresolved",
       "error": "Routescan response status=0 message=chain not supported"
     },
@@ -286,7 +290,7 @@
           "asset": "0x4200000000000000000000000000000000000006",
           "cached_standard_feed": "0x71041dddad3595f9ced3dccfbe3d1f4b0a16bb70",
           "svr_feed_expected": "0x9da00d23465282005db222a441a663ee7b9dfcc8",
-          "svr_round_age_seconds": 70
+          "svr_round_age_seconds": 856
         }
       ],
       "standard_proxy_candidates": [
@@ -296,10 +300,10 @@
         "0x9da00d23465282005db222a441a663ee7b9dfcc8"
       ],
       "svr_round_ages_seconds": [
-        70
+        856
       ],
-      "source_api": "https://api.routescan.io/v2/network/mainnet/evm/8453/etherscan/api",
-      "retrieved_at_unix": 1797761397,
+      "source_api": "https://api.routescan.io/v2/network/base/evm/8453/etherscan/api",
+      "retrieved_at_unix": 1797762170,
       "status": "unresolved",
       "error": "Routescan response status=0 message=chain not supported"
     },
@@ -313,7 +317,7 @@
           "asset": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
           "cached_standard_feed": "0x639fe6ab55c921f74e7fac1ee960c0b6293ba612",
           "svr_feed_expected": "0xbd41b1548a5a06544cbcf87c0c54864312842c00",
-          "svr_round_age_seconds": 68
+          "svr_round_age_seconds": 43
         }
       ],
       "standard_proxy_candidates": [
@@ -323,10 +327,10 @@
         "0xbd41b1548a5a06544cbcf87c0c54864312842c00"
       ],
       "svr_round_ages_seconds": [
-        68
+        43
       ],
-      "source_api": "https://api.routescan.io/v2/network/mainnet/evm/42161/etherscan/api",
-      "retrieved_at_unix": 1797761397,
+      "source_api": "https://api.routescan.io/v2/network/arbitrum/evm/42161/etherscan/api",
+      "retrieved_at_unix": 1797762170,
       "status": "unresolved",
       "error": "Routescan response status=0 message=chain not supported"
     },
@@ -340,7 +344,7 @@
           "asset": "0xba5ddd1f9d7f570dc94a51479a000e3bce967196",
           "cached_standard_feed": "0xad1d5344aade45f43e596773bcc4c423eabdd034",
           "svr_feed_expected": "0xf97eeaac36bdd096bb2445c7582f9095bfce04c7",
-          "svr_round_age_seconds": 4071
+          "svr_round_age_seconds": 4856
         }
       ],
       "standard_proxy_candidates": [
@@ -350,10 +354,10 @@
         "0xf97eeaac36bdd096bb2445c7582f9095bfce04c7"
       ],
       "svr_round_ages_seconds": [
-        4071
+        4856
       ],
-      "source_api": "https://api.routescan.io/v2/network/mainnet/evm/42161/etherscan/api",
-      "retrieved_at_unix": 1797761398,
+      "source_api": "https://api.routescan.io/v2/network/arbitrum/evm/42161/etherscan/api",
+      "retrieved_at_unix": 1797762170,
       "status": "unresolved",
       "error": "Routescan response status=0 message=chain not supported"
     },
@@ -367,14 +371,14 @@
           "asset": "0x2f2a2543b76a4166549f7aab2e75bef0aefc5b0f",
           "cached_standard_feed": "0x6ce185860a4963106506c203335a2910413708e9",
           "svr_feed_expected": "0xde4af8b4747192ea29339d0feb36d9830d399134",
-          "svr_round_age_seconds": 57
+          "svr_round_age_seconds": 32
         },
         {
           "symbol": "tBTC",
           "asset": "0x6c84a8f1c29108f47a79964b5fe888d4f4d0de40",
           "cached_standard_feed": "0x6ce185860a4963106506c203335a2910413708e9",
           "svr_feed_expected": "0xde4af8b4747192ea29339d0feb36d9830d399134",
-          "svr_round_age_seconds": 57
+          "svr_round_age_seconds": 32
         }
       ],
       "standard_proxy_candidates": [
@@ -384,11 +388,11 @@
         "0xde4af8b4747192ea29339d0feb36d9830d399134"
       ],
       "svr_round_ages_seconds": [
-        57,
-        57
+        32,
+        32
       ],
-      "source_api": "https://api.routescan.io/v2/network/mainnet/evm/42161/etherscan/api",
-      "retrieved_at_unix": 1797761398,
+      "source_api": "https://api.routescan.io/v2/network/arbitrum/evm/42161/etherscan/api",
+      "retrieved_at_unix": 1797762170,
       "status": "unresolved",
       "error": "Routescan response status=0 message=chain not supported"
     }
