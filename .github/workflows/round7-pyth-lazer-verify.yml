@@ -1,0 +1,65 @@
+name: Round 7 Pyth Lazer deployed-binary verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/round6-deep-exploitability]
+    paths:
+      - .github/workflows/round7-pyth-lazer-verify.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: round7-pyth-lazer-verification
+  cancel-in-progress: false
+
+jobs:
+  verify-pyth-lazer:
+    name: Reproduce Pyth Lazer Solana binary and compare Mainnet
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native dependencies
+        run: sudo apt-get update && sudo apt-get install -y pkg-config build-essential libudev-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install solana-verify
+        env:
+          CARGO_HTTP_TIMEOUT: 60
+          CARGO_NET_RETRY: 3
+        run: timeout 20m cargo install --locked solana-verify --version 0.5.2
+      - name: Checkout Pyth source at the ECDSA-enabled Solana Lazer release commit
+        uses: actions/checkout@v4
+        with:
+          repository: pyth-network/pyth-crosschain
+          ref: 2efd5455ece38de57227108f27b20702574c2978
+          path: pyth-src
+      - name: Confirm audited signature-verification fix and ECDSA release source
+        working-directory: pyth-src
+        run: |
+          git show --stat --oneline eb7f460ab8d1c73c6c8b4942891c9fe74a589121
+          grep -R "InvalidMessageData" -n lazer/contracts/solana/programs/pyth-lazer-solana-contract/src
+          grep -R "message_offset" -n lazer/contracts/solana/programs/pyth-lazer-solana-contract/src/signature.rs
+          grep -q 'version = "0.3.0"' lazer/contracts/solana/programs/pyth-lazer-solana-contract/Cargo.toml
+      - name: Build Pyth Lazer Solana verifier from pinned source
+        working-directory: pyth-src/lazer
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          solana-verify build --library-name pyth_lazer_solana_contract
+          LOCAL_HASH=$(solana-verify get-executable-hash target/deploy/pyth_lazer_solana_contract.so | grep -Eo '[a-f0-9]{64}' | tail -n 1)
+          CHAIN_HASH=$(solana-verify get-program-hash -u https://api.mainnet-beta.solana.com pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt | grep -Eo '[a-f0-9]{64}' | tail -n 1)
+          echo "Pinned Pyth Lazer local executable hash: $LOCAL_HASH"
+          echo "Deployed Mainnet Pyth Lazer hash: $CHAIN_HASH"
+          test -n "$LOCAL_HASH" && test -n "$CHAIN_HASH"
+          if [ "$LOCAL_HASH" != "$CHAIN_HASH" ]; then
+            echo "Pinned source does not match deployed Pyth Lazer binary; source-level findings are not attributed to the deployed verifier."
+            exit 1
+          fi
+          echo "MATCH: Pyth Lazer ECDSA-enabled source reproduces deployed Mainnet binary."
+      - name: Run upstream Pyth Lazer Solana program tests
+        working-directory: pyth-src/lazer/contracts/solana
+        env:
+          RUSTUP_TOOLCHAIN: "1.81.0"
+        run: cargo test -p pyth-lazer-solana-contract
