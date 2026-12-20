@@ -203,14 +203,24 @@ def main():
                       "latest_round_data_error":chunk[4].get("error")}
                 snap_ratio_value=feed.get("snapshot_ratio");snap_ts_value=feed.get("snapshot_timestamp")
                 growth_scaled_value=feed.get("max_ratio_growth_per_second_scaled")
+                growth_per_second_value=feed.get("max_ratio_growth_per_second")
                 current_ratio_value=feed.get("current_ratio")
-                if snap_ratio_value is not None and snap_ts_value is not None and growth_scaled_value is not None:
+                if snap_ratio_value is not None and snap_ts_value is not None:
                     elapsed=max(0,block_ts-snap_ts_value)
-                    max_ratio_value=snap_ratio_value+(growth_scaled_value*elapsed)//1_000_000
-                    excess=(current_ratio_value-max_ratio_value) if current_ratio_value is not None else None
-                    feed.update({"cap_elapsed_seconds":elapsed,"max_ratio_allowed":max_ratio_value,
-                      "ratio_excess_raw":excess,"ratio_excess_bps":(excess*10_000//max_ratio_value) if excess is not None and max_ratio_value>0 else None,
-                      "cap_state_matches_formula":(bool(excess>0)==feed.get("is_capped")) if excess is not None and feed.get("is_capped") is not None else None})
+                    growth_rate=None; growth_source=None
+                    if growth_scaled_value is not None:
+                        scaled_rate=growth_scaled_value//1_000_000
+                        if growth_per_second_value is None or scaled_rate==growth_per_second_value:
+                            growth_rate=scaled_rate; growth_source="scaled_getter"
+                    elif growth_per_second_value is not None:
+                        growth_rate=growth_per_second_value; growth_source="per_second_getter"
+                    if growth_rate is not None:
+                        max_ratio_value=snap_ratio_value+growth_rate*elapsed
+                        excess=(current_ratio_value-max_ratio_value) if current_ratio_value is not None else None
+                        feed.update({"cap_elapsed_seconds":elapsed,"max_ratio_allowed":max_ratio_value,
+                          "cap_growth_source":growth_source,"ratio_excess_raw":excess,
+                          "ratio_excess_bps":(excess*10_000//max_ratio_value) if excess is not None and max_ratio_value>0 else None,
+                          "cap_state_matches_formula":(bool(excess>0)==feed.get("is_capped")) if excess is not None and feed.get("is_capped") is not None else None})
                 if rd and len(rd)>=2+5*64:
                     words=[decode_word(rd,k) for k in range(5)]
                     rid,ans,st,up,air=words
@@ -266,6 +276,7 @@ def main():
                   "max_ratio_growth_per_second":feed.get("max_ratio_growth_per_second"),
                   "max_ratio_growth_per_second_scaled":feed.get("max_ratio_growth_per_second_scaled"),
                   "cap_elapsed_seconds":feed.get("cap_elapsed_seconds"),"max_ratio_allowed":feed.get("max_ratio_allowed"),
+                  "cap_growth_source":feed.get("cap_growth_source"),
                   "ratio_excess_raw":feed.get("ratio_excess_raw"),"ratio_excess_bps":feed.get("ratio_excess_bps"),
                   "cap_state_matches_formula":feed.get("cap_state_matches_formula"),
                   "minimum_snapshot_delay":feed.get("minimum_snapshot_delay"),"ratio_decimals":feed.get("ratio_decimals"),
@@ -394,6 +405,10 @@ def main():
       "reserve_rows_with_authorization_check_supported":sum(x.get("is_authorized_asset_on_source") is not None for x in reserve_rows),
       "reserve_rows_with_asset_to_usd_aggregator":sum(bool(x.get("asset_to_usd_aggregator")) for x in reserve_rows),
       "reserve_rows_with_ratio_provider":sum(bool(x.get("ratio_provider")) for x in reserve_rows),
+      "ratio_provider_rows_with_reconstructed_cap":sum(x.get("max_ratio_allowed") is not None for x in reserve_rows),
+      "ratio_provider_rows_matching_cap_formula":sum(x.get("cap_state_matches_formula") is True for x in reserve_rows),
+      "ratio_provider_rows_mismatching_cap_formula":sum(x.get("cap_state_matches_formula") is False for x in reserve_rows),
+      "ratio_provider_rows_missing_cap_reconstruction":sum(bool(x.get("ratio_provider")) and x.get("max_ratio_allowed") is None for x in reserve_rows),
       "reserve_rows_with_base_to_usd_aggregator":sum(bool(x.get("base_to_usd_aggregator")) for x in reserve_rows),
       "unique_underlying_feed_addresses":len({x["address"] for x in underlying_rows}),
       "underlying_feed_rows":len(underlying_rows),
