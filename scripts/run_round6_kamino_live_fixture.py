@@ -457,7 +457,7 @@ def main():
   seen_messages=set()
   for signature_row in recent_signatures:
    signature=signature_row["signature"]
-   tx_result=rpc.call("getTransaction",[signature,{"encoding":"json","commitment":"finalized","maxSupportedTransactionVersion":0}])
+   tx_result=rpc.call("getTransaction",[signature,{"encoding":"json","commitment":"finalized","maxSupportedTransactionVersion":1}])
    if not tx_result or not tx_result.get("meta") or tx_result["meta"].get("err") is not None:
     continue
    message_obj=tx_result["transaction"]["message"]
