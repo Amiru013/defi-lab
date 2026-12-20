@@ -6,17 +6,26 @@
 
 ## Executive summary
 
-The latest successful cross-network workflow (GitHub Actions run 50593430035, run number 85) completed all discovery and evidence-persistence steps. The latest Compound V3 scan (run 50593430032, run number 8) also completed successfully. The resulting evidence materially refines three earlier research tracks:
+The latest completed cross-network run is **run102 (success)**; **run103 is currently running** with the corrected Base/Arbitrum Routescan network mapping for DualAggregator constructor metadata. The latest evidence now covers Morpho, Aave, Compound V3 and Kamino, with outputs persisted to the connected repository.
 
-1. **Morpho sUSDS/USDT:** the oracle price reconstructs exactly from the on-chain Vault conversion and feed answers. The current USDS/USD and USDT/USD inputs are within their published 24-hour heartbeat at the captured block. The sUSDS conversion is driven by the internal `chi` / `ssr` accounting path, not the raw underlying token balance; direct donation therefore does not change the share conversion by the reviewed source logic. The original direct-donation manipulation hypothesis is not supported.
-2. **Compound V3:** 20/20 Comet roots across five EVM networks were verified. The current CSV snapshot totals approximately $494.55M supply, $332.87M borrow and $17.67M reserves. The reviewed Comet price path does not enforce `updatedAt` freshness or `answeredInRound`, but no sampled underlying feed exceeded 24 hours in this snapshot. Feed-specific heartbeat/deviation validation remains necessary.
-3. **Aave V3:** 9/9 Pool deployments and reserve lists verified across six EVM networks. The oracle tracer recorded 174 reserve/source rows, 148 unique sources, and 51 rows with Chainlink-compatible round data. 11 observed round ages exceeded one hour, none exceeded 24 hours. One-hour screening is not a stale-price verdict. The CAPO reconstruction matched the live cap state for all 13 rows where the full formula inputs were available.
+1. **Aave SVR rollback coverage:** the all-asset sweep found 51 SVR-related reserve keys across Ethereum Core, Base and Arbitrum. Guardian rollback simulations succeeded for 29 and reverted for 22: 14 Ethereum ACL failures after governance revoked the steward role, four missing cached standard sources, and four source/config mismatches. The active no-cache collateral case is cirBTC, about $5.79M supplied with 73% max LTV. The separate DualAggregator primary/secondary mechanism has a 3,600-second window in four decoded Ethereum instances; the remaining six are being rechecked.
+2. **Kamino NOPAL / Plume:** the configured Pyth EMA/TWAP chain exists, but `max_twap_divergence_bps=0` disables the TWAP divergence guard. NOPAL supply was about $14.92M. All 39 stored active-debt obligations were stale, so the 19-position / ~$226K lower-bound sensitivity is explicitly a stale-snapshot scenario, not a current liquidation forecast.
+3. **Morpho Base USDe/USDC:** the market has about $214.09M debt, 91.5% LLTV and 88.06% utilization. Its fixed 1.0 primary and USDe/USD backup omit the USDC/USD denominator. The current primary/backup deviation is only 0.0025941% against a 0.5% threshold; no active challenge or exploit was observed. This is a structural USDC-peg assumption, not a demonstrated spot-manipulation path.
+4. **Feed configuration registry:** 87 unique feed records were reconciled from 88 per-protocol unique entries. Exact Chainlink directory matching resolved 52 proxies; 55 records have both heartbeat and deviation parameters. Twelve Aave SVR variants were identified, but only three have independently sourced parameters.
+5. **Broader scan:** 9/9 Aave Pool deployments and reserve lists were verified across six EVM networks; 20/20 Compound V3 Comet roots across five EVM networks were verified. Aave CAPO formula reconstruction matched 39/39 rows with complete inputs. No profitable exploit, attacker-controlled price path, or realized protocol loss has been established.
 
-No profitable exploit, attacker-controlled price path, or realized protocol loss was established.
+All work described here used read-only RPC/API inspection, local/offline calculations and `eth_call` simulations. No public-network transactions, borrows, liquidations or state-changing calls were submitted.
 
-## 1. Workflow evidence
+## Current automation status
 
-### Cross-network discovery
+- Latest completed cross-network workflow: [run102](https://github.com/Amiru013/defi-lab/actions/runs/50610861624), conclusion **success**.
+- Current cross-network workflow: [run103](https://github.com/Amiru013/defi-lab/actions/runs/50612388399), status **in progress**.
+- The report, scripts, CSV/JSON evidence and workflow definitions are committed in [Amiru013/defi-lab](https://github.com/Amiru013/defi-lab).
+- Run103 is rechecking constructor settings for all ten identified DualAggregator instances after correcting Routescan network slugs for Base and Arbitrum.
+
+## 1. Historical workflow baseline (run85)
+
+### Cross-network discovery (historical baseline)
 
 - Workflow run: https://github.com/Amiru013/defi-lab/actions/runs/50593430035
 - Run number: 85
