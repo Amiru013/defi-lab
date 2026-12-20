@@ -119,7 +119,8 @@ jobs:
         with:
           name: "round6-${{ matrix.target }}-${{ github.run_id }}"
           path: |
-            artifacts/round5/${{ matrix.target }}/\n            artifacts/round6/${{ matrix.target }}/
+            artifacts/round5/${{ matrix.target }}/
+            artifacts/round6/${{ matrix.target }}/
             anvil-${{ matrix.target }}.log
           if-no-files-found: warn
           retention-days: 90
