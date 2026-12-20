@@ -231,7 +231,23 @@ The latest paginated Morpho Blue discovery retrieved 7,463 market configuration 
 
 Dynamic state/liquidity enrichment was bounded to 75 deterministic sample markets (15 on each of the five networks with returned markets). Do not interpret unqueried liquidity as zero or the sample as a complete dynamic-state scan. The Morpho API coverage used here does not include Solana and does not return BNB markets for the queried chain filter.
 
-## 7. Corrections and data-quality notes
+## 7. Feed configuration registry — seed and automation
+
+A unified feed inventory seed is now committed at `artifacts/oracles/feed_configuration_registry_seed_2026-12-20.json`.
+
+- Compound V3: 46 unique underlying feed addresses across 67 observed dependency rows.
+- Aave V3: 42 unique source-contract addresses among 51 rows exposing Chainlink-compatible `latestRoundData()`; this is a source-contract count and is not interchangeable with the earlier 41 underlying-feed count.
+- Each entry preserves chain ID, address, bytecode presence/size/hash, decimals, description, aggregator address when available, answer/round metadata, observed age, block, and parent market references.
+- Heartbeat and deviation are intentionally left unresolved in the seed. Observed feed age is not a substitute for the configured heartbeat or deviation threshold.
+
+Automation was added in `scripts/enrich_chainlink_feed_registry.py`. It downloads the network-specific machine-readable feed directory, performs **exact proxy-address matches only**, and writes enriched JSON/CSV outputs. Adapter addresses and unmatched feeds remain unresolved rather than inheriting parameters from an underlying feed. The source is recorded as a Chainlink reference-directory mirror; official Chainlink documentation explains that heartbeat/deviation are feed-specific, network-specific, and available through the Data Feeds directory / contract-address tables:
+- https://docs.chain.link/docs/reference-contracts
+- https://docs.chain.link/data-feeds/overview
+- https://docs.chain.link/data-feeds/historical-data
+
+The cross-network workflow was updated to run this enrichment and upload `artifacts/oracles/`. Workflow run 87 (ID `50604266219`) is queued behind run 86 at the time of this report. Therefore, the feed-specific parameters have **not yet been fetched or verified**; the seed is the committed result so far.
+
+## 8. Corrections and data-quality notes
 
 - Compound network labels and recursive dependency reads were corrected in commit https://github.com/Amiru013/defi-lab/commit/17876b332448745f33a981697fc49bffe8061ff3. Recursive dependency reads are now pinned to the market's captured block.
 - The corrected Compound workflow completed successfully. Use its artifact and the current CSV outputs for future comparisons.
@@ -239,12 +255,12 @@ Dynamic state/liquidity enrichment was bounded to 75 deterministic sample market
 - The Morpho sUSDS snapshot has advanced from the earlier Phase-39 values; do not combine values from different blocks into one snapshot.
 - Aave's 123 rows without `latestRoundData()` are not automatically failures; custom adapters may use different interfaces.
 
-## 8. Next work queue
+## 9. Next work queue
 
 ### P0 — finish the highest-value oracle validation
 
-1. Build a feed configuration registry for Compound's 46 unique underlying feeds and Aave's 41 unique underlying feeds, including heartbeat, deviation threshold, aggregator proxy/implementation, and evidence URL.
-2. Classify each observed age against its own configuration; keep unknown configuration as **unclassified**, not stale.
+1. Run the new exact-proxy feed-directory enrichment; then resolve unmatched adapters and verify aggregator proxy/implementation provenance independently.
+2. Classify each observed age against the matched feed's own heartbeat; keep unknown or adapter-derived configuration as **unclassified**, not stale.
 3. Validate composite-feed legs and metadata selection, especially Compound MultiplicativePriceFeed instances.
 4. Confirm the new Aave tracer workflow completes and compare its emitted CSV/JSON with the independent 39/39 CAPO recomputation already performed from the captured snapshot.
 
