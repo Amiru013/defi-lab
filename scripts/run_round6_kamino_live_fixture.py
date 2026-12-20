@@ -159,7 +159,8 @@ def main():
   "treasury":b58(pyth_storage_raw[40:72]),
   "single_update_fee_lamports":u64(pyth_storage_raw,72),
   "trusted_signer_count":signer_count,
-  "trusted_signers":trusted_signers
+  "trusted_signers":trusted_signers,
+  "registry_layout":"Anchor Storage: top_authority, treasury, fee, count, 5 signer slots"
  }
  # Current Scope OracleMappings zero-copy layout, including the 8-byte discriminator.
  price_types_offset=8+512*32
