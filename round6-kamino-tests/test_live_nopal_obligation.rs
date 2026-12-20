@@ -203,3 +203,133 @@ fn test_nopal_refresh_ignores_configured_twap_when_divergence_limit_is_zero() {
         "spot price must load and pass the spot-age check");
     assert_eq!(reserve_after.config.token_info.max_twap_divergence_bps, 0);
 }
+
+
+#[test]
+fn test_synthetic_fresh_spot_move_changes_live_nopal_obligation_health() {
+    let fixture_path = env::var("KAMINO_FIXTURE").expect("KAMINO_FIXTURE must point to exported fixture");
+    let fixture: Value = serde_json::from_slice(&fs::read(fixture_path).unwrap()).unwrap();
+    let program_path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/deploy/kamino_lending.so");
+    let program_bytes = fs::read(&program_path).unwrap();
+
+    let mut svm = LiteSVM::new()
+        .with_transaction_history(0)
+        .with_lamports(100_000_000_000);
+    svm.add_program(KLEND_PROGRAM_ID, &program_bytes).unwrap();
+
+    for row in fixture["accounts"].as_array().unwrap() {
+        let address = Pubkey::from_str(row["pubkey"].as_str().unwrap()).unwrap();
+        let owner = Pubkey::from_str(row["owner"].as_str().unwrap()).unwrap();
+        svm.set_account(address, Account {
+            lamports: row["lamports"].as_u64().unwrap(),
+            data: decode_hex(row["data_hex"].as_str().unwrap()),
+            owner,
+            executable: row["executable"].as_bool().unwrap(),
+            rent_epoch: row["rent_epoch"].as_u64().unwrap(),
+        }).unwrap();
+    }
+
+    let slot = fixture["account_batch_slot"].as_u64().unwrap();
+    let unix_timestamp = fixture["block_time"].as_i64().unwrap_or(0);
+    let mut clock: Clock = svm.get_sysvar();
+    clock.slot = slot;
+    clock.epoch = fixture["epoch"].as_u64().unwrap();
+    clock.leader_schedule_epoch = clock.epoch;
+    clock.unix_timestamp = unix_timestamp;
+    svm.set_sysvar(&clock);
+
+    let market = Pubkey::from_str(fixture["market"].as_str().unwrap()).unwrap();
+    let obligation = Pubkey::from_str(fixture["obligations"]["selected"]["obligation"].as_str().unwrap()).unwrap();
+    let nopal_reserve = Pubkey::from_str(fixture["nopal_reserve"].as_str().unwrap()).unwrap();
+    let scope_prices = Pubkey::from_str(fixture["oracle_config"]["scope_prices"].as_str().unwrap()).unwrap();
+
+    let obligation_account = svm.get_account(&obligation).expect("selected obligation missing");
+    let obligation_before = from_account_data::<Obligation>(&obligation_account.data).unwrap();
+    let obligation_info = ObligationInfo::from_account_data(obligation, &obligation_account.data).unwrap();
+    assert!(obligation_info.deposit_reserves.contains(&nopal_reserve),
+        "selected obligation must use NOPAL as collateral");
+    let before_unhealthy = obligation_before.unhealthy_borrow_value();
+    let before_debt = obligation_before.borrow_factor_adjusted_debt_value();
+    assert!(before_debt > 0, "selected obligation must have active debt");
+
+    let reserve_account = svm.get_account(&nopal_reserve).expect("NOPAL reserve missing");
+    let reserve_before = from_account_data::<Reserve>(&reserve_account.data).unwrap();
+    assert_eq!(reserve_before.config.token_info.max_twap_divergence_bps, 0,
+        "test is scoped to the live zero-threshold NOPAL configuration");
+    let price_before = reserve_before.market_price();
+
+    // Local-only scenario: lower the fresh spot feed to 70% while leaving the TWAP
+    // entry untouched. With a zero threshold, the configured TWAP is not a guard.
+    let mut scope_account = svm.get_account(&scope_prices).expect("Scope OraclePrices missing");
+    let spot_offset = 40 + 505 * 56;
+    let spot_value = u64::from_le_bytes(scope_account.data[spot_offset..spot_offset + 8].try_into().unwrap());
+    assert!(spot_value > 0, "spot feed must contain a non-zero value");
+    let moved_spot = spot_value.saturating_mul(70) / 100;
+    scope_account.data[spot_offset..spot_offset + 8].copy_from_slice(&moved_spot.to_le_bytes());
+    scope_account.data[spot_offset + 16..spot_offset + 24]
+        .copy_from_slice(&(unix_timestamp as u64).to_le_bytes());
+    svm.set_account(scope_prices, scope_account).unwrap();
+
+    let reserve_info = ReserveInfo::from_account_data(nopal_reserve, &reserve_account.data).unwrap();
+    let refresh_ix = refresh_reserve(&reserve_info);
+    let payer = Keypair::new();
+    svm.airdrop(&payer.pubkey(), 10_000_000_000).unwrap();
+    let tx = Transaction::new_signed_with_payer(
+        &[refresh_ix],
+        Some(&payer.pubkey()),
+        &[&payer],
+        svm.latest_blockhash(),
+    );
+    svm.send_transaction(tx).expect("fresh synthetic spot price should pass refresh_reserve");
+
+    let refreshed_reserve_account = svm.get_account(&nopal_reserve).unwrap();
+    let reserve_after = from_account_data::<Reserve>(&refreshed_reserve_account.data).unwrap();
+    let price_after = reserve_after.market_price();
+    assert!(price_after < price_before,
+        "effective reserve market price must follow the changed spot feed");
+    assert_eq!(reserve_after.last_update.price_status & 0b0000_0011, 0b0000_0011,
+        "spot load and spot freshness checks must pass");
+    assert_eq!(reserve_after.last_update.price_status & 0b0000_1100, 0b0000_1100,
+        "TWAP flags are marked passed because the configured divergence threshold is zero");
+
+    // Revalue the same live obligation against the locally refreshed NOPAL reserve.
+    let mut reserve_infos = Vec::new();
+    for reserve in obligation_info.deposit_reserves.iter().chain(obligation_info.borrow_reserves.iter()) {
+        if reserve_infos.iter().any(|r: &ReserveInfo| r.address == *reserve) {
+            continue;
+        }
+        let account = svm.get_account(reserve).unwrap_or_else(|| panic!("missing reserve {reserve}"));
+        reserve_infos.push(ReserveInfo::from_account_data(*reserve, &account.data).unwrap());
+    }
+    let refresh_obligation_ix = refresh_obligation(&market, &obligation_info, &reserve_infos);
+    let tx = Transaction::new_signed_with_payer(
+        &[refresh_obligation_ix],
+        Some(&payer.pubkey()),
+        &[&payer],
+        svm.latest_blockhash(),
+    );
+    svm.send_transaction(tx).expect("obligation refresh after local spot move failed");
+
+    let obligation_after_account = svm.get_account(&obligation).unwrap();
+    let obligation_after = from_account_data::<Obligation>(&obligation_after_account.data).unwrap();
+    let after_unhealthy = obligation_after.unhealthy_borrow_value();
+    let after_debt = obligation_after.borrow_factor_adjusted_debt_value();
+    let before_hf = before_unhealthy as f64 / before_debt as f64;
+    let after_hf = after_unhealthy as f64 / after_debt as f64;
+    let price_change_pct = (price_after as f64 / price_before as f64 - 1.0) * 100.0;
+    let health_change_pct = (after_hf / before_hf - 1.0) * 100.0;
+
+    println!("local synthetic spot move: original_spot_raw={} moved_spot_raw={}", spot_value, moved_spot);
+    println!("reserve market price before={} after={} change_pct={:.4}", price_before, price_after, price_change_pct);
+    println!("obligation before: unhealthy_value_sf={} debt_sf={} hf={:.8} liquidatable={}",
+        before_unhealthy, before_debt, before_hf, obligation_before.is_liquidatable());
+    println!("obligation after: unhealthy_value_sf={} debt_sf={} hf={:.8} liquidatable={}",
+        after_unhealthy, after_debt, after_hf, obligation_after.is_liquidatable());
+    println!("obligation_health_change_pct={:.4}", health_change_pct);
+
+    assert!(after_unhealthy < before_unhealthy,
+        "a lower accepted NOPAL spot price should reduce collateral health value");
+    assert!(after_hf < before_hf,
+        "a lower accepted NOPAL spot price should reduce the obligation health factor");
+}
