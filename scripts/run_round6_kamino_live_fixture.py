@@ -406,6 +406,80 @@ def main():
  except Exception as exc:
   pyth_feed_metadata={"lookup_status":"error","error":str(exc)}
  pyth_config["feed_metadata"]=pyth_feed_metadata
+ # Inspect recent public on-chain Pyth Lazer VerifyMessage CPIs. Their signatures
+ # were accepted by the deployed verifier in successful Mainnet transactions.
+ stored_spot_ts_us=u64(scope_raw,spot_offset_bytes+32)
+ recent_signed_feed_updates=[]
+ signed_scan_status={"status":"not_started"}
+ try:
+  verify_discriminator=hashlib.sha256(b"global:verify_message").digest()[:8]
+  recent_signatures=rpc.call("getSignaturesForAddress",[pyth_program,{"limit":30,"commitment":"finalized"}])
+  seen_messages=set()
+  for signature_row in recent_signatures:
+   signature=signature_row["signature"]
+   tx_result=rpc.call("getTransaction",[signature,{"encoding":"json","commitment":"finalized","maxSupportedTransactionVersion":0}])
+   if not tx_result or not tx_result.get("meta") or tx_result["meta"].get("err") is not None:
+    continue
+   message_obj=tx_result["transaction"]["message"]
+   account_keys=[x if isinstance(x,str) else x.get("pubkey") for x in message_obj.get("accountKeys",[])]
+   instructions=list(message_obj.get("instructions",[]))
+   for group in tx_result["meta"].get("innerInstructions") or []:
+    instructions.extend(group.get("instructions",[]))
+   for instruction in instructions:
+    program_id=instruction.get("programId")
+    if program_id is None:
+     program_index=instruction.get("programIdIndex")
+     if program_index is None or int(program_index)>=len(account_keys):
+      continue
+     program_id=account_keys[int(program_index)]
+    if program_id!=pyth_program:
+     continue
+    try:
+     instruction_data=b58decode(instruction["data"])
+     if instruction_data[:8]!=verify_discriminator or len(instruction_data)<12:
+      continue
+     message_len=u32(instruction_data,8)
+     signed_message=instruction_data[12:12+message_len]
+     if len(signed_message)!=message_len or signed_message in seen_messages:
+      continue
+     seen_messages.add(signed_message)
+     for feed in parse_pyth_lazer_solana_message(signed_message):
+      feed_ts=feed.get("feed_update_timestamp_us")
+      price_value=feed.get("price")
+      exponent=feed.get("exponent")
+      if feed_ts is None or price_value is None or exponent is None or price_value<=0:
+       continue
+      feed_exp=-int(exponent)
+      common_exp=max(feed_exp,int(ref_price_record["price_exp"]))
+      price_scaled=int(price_value)*10**(common_exp-feed_exp)
+      reference_scaled=int(ref_price_record["price_value"])*10**(common_exp-int(ref_price_record["price_exp"]))
+      current_scaled=int(ref_price_record["current_spot_value"])*10**(common_exp-int(ref_price_record["current_spot_exp"]))
+      diff_bps=(abs(price_scaled-reference_scaled)*10000)//reference_scaled if reference_scaled else None
+      vs_current_bps=((price_scaled-current_scaled)*10000)//current_scaled if current_scaled else None
+      age_seconds=block_time-(int(feed_ts)//1_000_000)
+      newer_than_stored=int(feed_ts)>stored_spot_ts_us
+      within_guard=diff_bps is not None and diff_bps<=int(ref_price_record["ref_tolerance_bps"])
+      fresh_for_kamino=0<=age_seconds<=180
+      recent_signed_feed_updates.append({
+       "transaction_signature":signature,"transaction_slot":int(tx_result["slot"]),
+       "feed_id":int(feed["feed_id"]),"price_value":int(price_value),"price_exponent":int(exponent),
+       "confidence_value":feed.get("confidence"),"feed_update_timestamp_us":int(feed_ts),
+       "payload_timestamp_us":int(feed["payload_timestamp_us"]),"age_seconds":age_seconds,
+       "newer_than_stored_scope_timestamp":newer_than_stored,"within_scope_reference_guard":within_guard,
+       "fresh_for_kamino_180s":fresh_for_kamino,"diff_from_reference_bps":diff_bps,
+       "diff_from_live_spot_bps":vs_current_bps,"candidate_for_stale_selection":bool(newer_than_stored and within_guard and fresh_for_kamino),
+       "signer_pubkey":b58(signed_message[68:100]),"signed_message_hex":signed_message.hex()
+      })
+    except Exception:
+     continue
+  recent_signed_feed_updates.sort(key=lambda x:x["feed_update_timestamp_us"],reverse=True)
+  signed_scan_status={"status":"complete","pyth_program_transactions_scanned":len(recent_signatures),
+   "unique_verified_message_payloads":len(seen_messages),"matching_feed_updates":len(recent_signed_feed_updates),
+   "stored_spot_feed_update_timestamp_us":stored_spot_ts_us}
+ except Exception as exc:
+  signed_scan_status={"status":"error","error":str(exc),"stored_spot_feed_update_timestamp_us":stored_spot_ts_us}
+ pyth_config["recent_signed_feed_scan"]=signed_scan_status
+ pyth_config["recent_signed_feed_updates"]=recent_signed_feed_updates
  fixture_accounts.append(pyth_storage_record)
  fixture_accounts.append(mapping_record)
  nopal_raw=bytes.fromhex(next(x["data_hex"] for x in fixture_accounts if x["pubkey"]==NOPAL_RESERVE))
