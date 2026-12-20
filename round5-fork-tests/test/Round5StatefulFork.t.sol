@@ -171,9 +171,9 @@ contract Round5MorphoBaseStatefulTest {
             mids[0] = address(0x4200000000000000000000000000000000000006);
             midCount = 1;
         } else {
-            mids[0] = address(0xdc035D45d973E3EC169d2276DDab16f1e407384F);
+            mids[0] = address(0xdC035D45d973E3EC169d2276DDab16f1e407384F);
             mids[1] = address(0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2);
-            mids[2] = address(0xA0b86991c6218b36c1d19d4a2e9eb0ce3606eb48);
+            mids[2] = address(0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48);
             midCount = 3;
         }
         for(uint256 i=0;i<fees.length;i++) {
