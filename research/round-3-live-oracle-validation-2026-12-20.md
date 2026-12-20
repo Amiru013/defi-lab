@@ -1,0 +1,223 @@
+# Round 3 — Live Oracle Validation and Cross-Protocol Snapshot
+
+**Research date:** 2026-12-20  
+**Repository:** https://github.com/Amiru013/defi-lab  
+**Method:** read-only public RPC/API inspection and GitHub Actions automation. No public-network transactions, borrows, liquidations, or state-changing calls were submitted.
+
+## Executive summary
+
+The latest successful cross-network workflow (GitHub Actions run 50593430035, run number 85) completed all discovery and evidence-persistence steps. The latest Compound V3 scan (run 50593430032, run number 8) also completed successfully. The resulting evidence materially refines three earlier research tracks:
+
+1. **Morpho sUSDS/USDT:** the oracle price reconstructs exactly from the on-chain Vault conversion and feed answers. The current USDS/USD and USDT/USD inputs are within their published 24-hour heartbeat at the captured block. The sUSDS conversion is driven by the internal `chi` / `ssr` accounting path, not the raw underlying token balance; direct donation therefore does not change the share conversion by the reviewed source logic. The original direct-donation manipulation hypothesis is not supported.
+2. **Compound V3:** 20/20 Comet roots across five EVM networks were verified. The current CSV snapshot totals approximately $494.55M supply, $332.87M borrow and $17.67M reserves. The reviewed Comet price path does not enforce `updatedAt` freshness or `answeredInRound`, but no sampled underlying feed exceeded 24 hours in this snapshot. Feed-specific heartbeat/deviation validation remains necessary.
+3. **Aave V3:** 9/9 Pool deployments and reserve lists verified across six EVM networks. The oracle tracer recorded 174 reserve/source rows, 148 unique sources, and 51 rows with Chainlink-compatible round data. 11 observed round ages exceeded one hour, none exceeded 24 hours. One-hour screening is not a stale-price verdict. The CAPO reconstruction matched the live cap state for all 13 rows where the full formula inputs were available.
+
+No profitable exploit, attacker-controlled price path, or realized protocol loss was established.
+
+## 1. Workflow evidence
+
+### Cross-network discovery
+
+- Workflow run: https://github.com/Amiru013/defi-lab/actions/runs/50593430035
+- Run number: 85
+- Conclusion: success
+- All listed steps completed, including Morpho discovery, Morpho sUSDS inspection, Base USDe/USDC MetaOracle inspection, Aave discovery and oracle tracing, Compound V3 scan, Kamino enrichment, and evidence persistence.
+- Artifact: `defi-intelligence-discovery`
+- Artifact size: 49,209,697 bytes
+- SHA-256: `2f5f9554c320d27e3f56fc6d6e68cd65c7aa35be5508ec9a5c5f58942c009f44`
+
+### Compound V3 scan
+
+- Workflow run: https://github.com/Amiru013/defi-lab/actions/runs/50593430032
+- Run number: 8
+- Conclusion: success
+- Job `scan`: success; compile, read-only scan, and evidence upload all completed.
+- Artifact: `compound-v3-readonly`
+- Artifact size: 2,054,016 bytes
+- SHA-256: `430206d979a749f1bbff67d0a0d51b734f99ecbb9c2e9dacf449945a95887339`
+
+## 2. Morpho Blue — sUSDS / USDT
+
+**Market ID:** `0x26b178d49895f80ca3c39b2745efc4cd9adcddfcc73dae93e531e86977ec4d96`  
+**Chain:** Ethereum  
+**Snapshot:** block 26,669,923; 2026-12-20 06:53:59 UTC  
+**Oracle:** `0x1C7DBd66dF93594bA08af8e72c75Ba2004d92F9C`  
+**Base Vault / sUSDS:** `0xa3931d71877c0e7a3148cb7eb4463524fec27fbd`
+
+### Current market state
+
+- LLTV: 96.5%
+- Total supply: 29,392,079.797159 USDT
+- Total borrow: 22,934,775.422769 USDT
+- Available cash: 6,457,304.374390 USDT
+- Utilization: 78.03046%
+- Fee: 0
+
+These values supersede the earlier snapshot values in the prior report; they are time-specific observations, not current live values beyond the captured block.
+
+### Oracle reconstruction
+
+- The market parameters' oracle address matches the expected oracle.
+- The on-chain oracle price was reconstructed exactly from the sampled Vault conversion and feed answers.
+- Base feed: USDS/USD, answer 99,995,777 (8 decimals), observed age 56,508 seconds.
+- Quote feed: USDT/USD via a CappedOracleFeed wrapper, answer 99,929,757 (8 decimals), observed age 56,820 seconds.
+- Both underlying feeds report a published heartbeat of 86,400 seconds; both were within that published heartbeat at the snapshot.
+- The quote wrapper's cap was not binding; its returned answer matched the expected capped answer.
+- The base Vault's `convertToAssets(1e18)` sample was 1.120398613326118478.
+- The Vault reported `chi` = 1.120397086892619118766220776 and `ssr` corresponding to approximately 3.8% annualized.
+
+### Source-level conclusions
+
+The inspected MorphoChainlinkOracleV2 / Chainlink library path does not check `updatedAt` or `answeredInRound`; it does reject negative answers. This is a source-level validation gap, not proof that stale prices were accepted in the observed snapshot. The feed observations were within the published 24-hour heartbeat at the captured block.
+
+The inspected sUSDS conversion path uses `chi` / `ssr` accounting and does not use the raw underlying balance to determine the share conversion. Therefore, a direct underlying-token donation is not expected to move `convertToAssets` under the reviewed source logic. The earlier donation-based manipulation hypothesis should be marked **not supported / ruled out for the direct-balance mechanism**, not left as an active exploit claim.
+
+### Updated verdict
+
+**Confirmed:** exact oracle-price reconstruction; active nonzero Vault; correct implementation match; feed answers positive and rounds complete; both observed inputs within published heartbeat; direct donation does not drive the reviewed share conversion.
+
+**Still open:** independent review of governance/upgrade authority, exact feed heartbeat provenance and configuration history, oracle-source code/version provenance, and attacker reachability for any stale-input scenario.
+
+**Not confirmed:** stale-price acceptance beyond feed-specific heartbeat, price manipulation, profitable borrowing, liquidation profit, or bad debt caused by this path.
+
+## 3. Compound V3 — five-network snapshot
+
+The corrected read-only scan discovered and verified 20 Comet roots across Ethereum, Arbitrum, Base, Optimism and Polygon. Every market had deployed code, nonzero supply, nonzero borrow and positive reserves.
+
+### Aggregate snapshot (recomputed from `compound_v3_markets.csv`)
+
+| Metric | Value |
+|---|---:|
+| Verified markets | 20 |
+| Collateral asset rows | 145 |
+| Configured oracle-source rows | 165 |
+| Unique configured price feeds | 109 |
+| Dependency rows | 113 |
+| Unique underlying dependencies | 60 |
+| Underlying feed rows | 67 |
+| Unique underlying feeds | 46 |
+| Supply | ~$494.55M |
+| Borrow | ~$332.87M |
+| Reserves | ~$17.67M |
+| Derived base-token cash | ~$179.34M |
+
+Derived cash is calculated as supply minus borrow plus reserves; it is not a separately fetched ERC-20 balance.
+
+### Largest debt markets
+
+- Ethereum USDC: ~$210.08M borrow; ~$311.12M supply; ~67.53% utilization.
+- Ethereum USDT: ~$101.95M borrow; ~$148.84M supply; ~68.49% utilization.
+- Arbitrum USDC: ~$7.86M borrow; ~$14.46M supply; ~54.41% utilization.
+- Arbitrum USDT: ~$6.34M borrow; ~$9.93M supply; ~63.81% utilization.
+- Base USDC: ~$3.64M borrow; ~$4.51M supply; ~80.70% utilization.
+
+### Oracle observations
+
+- 165 configured oracle rows returned round data.
+- No non-positive answers or incomplete rounds were recorded.
+- 35 top-level oracle rows exceeded a one-hour screening threshold.
+- 34 of 67 underlying-feed rows exceeded one hour.
+- No underlying feed in the recorded CSV exceeded 24 hours; maximum observed underlying age was 67,013 seconds.
+- One hour is not a universal heartbeat. Do not label these rows stale without checking the feed-specific heartbeat and deviation policy.
+
+The reviewed Comet `getPrice(address)` path reads `latestRoundData()`, rejects non-positive answers, but does not check `updatedAt`, `answeredInRound`, or a maximum age. Composite price feeds may forward metadata from only one leg. For example, the generic MultiplicativePriceFeed forwards leg B metadata while calculating the price from both legs. This is a metadata-asymmetry risk requiring per-instance validation, not proof of stale-price exploitation.
+
+### Required follow-up
+
+1. Resolve the heartbeat and deviation configuration for each unique underlying feed.
+2. Confirm which leg is returned as metadata by each composite adapter and that it is the shortest-heartbeat leg where required.
+3. Reconcile market collateral factors, supply caps and liquidation factors with feed dependencies.
+4. Prioritize Ethereum USDC and USDT, then Base USDC and Arbitrum USDC/USDT.
+5. Keep all scenario modeling on a local fork and quantify account-level consequences before making any exploitability claim.
+
+## 4. Aave V3 — six-network oracle trace
+
+### Deployment verification
+
+- 9/9 Pool deployments verified.
+- 9/9 on-chain reserve lists matched the AaveKit snapshot.
+- 0 deployment mismatches.
+- 0 RPC verification failures.
+- Networks: Ethereum (4 markets), Arbitrum, Base, Optimism, BNB and Polygon.
+
+### Oracle trace
+
+- 174 reserve/source rows.
+- 148 unique source addresses.
+- 143 unique sources returned latest answers.
+- 169 reserve rows had latest answers matching the AaveOracle price.
+- 51 rows exposed Chainlink-compatible round data.
+- 41 unique underlying feed addresses; 48 underlying-feed rows.
+- 123 reserve rows did not expose `latestRoundData()`; these include custom/adaptor sources and must not be interpreted as missing price sources.
+- No fallback oracle was configured in the inspected markets.
+- The inspected sentinel addresses were zero.
+- No source exposed the generic max-price-deviation getter queried by this scanner.
+
+### Freshness observations
+
+Among the 51 rows with round data, 11 exceeded one hour; none exceeded 24 hours. Maximum observed age was 71,748 seconds. These are screening observations only. Custom price adapters and fixed-price sources require adapter-specific analysis.
+
+### CAPO reconstruction
+
+- 39 reserve/source rows exposed ratio-provider data.
+- 13 rows had all inputs required for independent maximum-ratio reconstruction.
+- All 13 reconstructed cap states matched the on-chain `isCapped` value.
+- No mismatch was observed in the reconstructed subset.
+- The remaining 26 ratio-provider rows lacked sufficient getter data for the same independent formula check.
+
+This is evidence that the tested formula reconstruction matches the live state for the 13 complete cases. It is not a proof that every CAPO configuration is safe or that every market has the same implementation.
+
+## 5. Morpho discovery coverage
+
+The latest paginated Morpho Blue discovery retrieved 7,463 market configuration records:
+
+| Network | Markets found |
+|---|---:|
+| Ethereum | 1,946 |
+| Arbitrum | 276 |
+| Base | 4,524 |
+| Optimism | 18 |
+| Polygon | 699 |
+| BNB Chain | 0 |
+| **Total** | **7,463** |
+
+Dynamic state/liquidity enrichment was bounded to 75 deterministic sample markets (15 on each of the five networks with returned markets). Do not interpret unqueried liquidity as zero or the sample as a complete dynamic-state scan. The Morpho API coverage used here does not include Solana and does not return BNB markets for the queried chain filter.
+
+## 6. Corrections and data-quality notes
+
+- Compound network labels and recursive dependency reads were corrected in commit https://github.com/Amiru013/defi-lab/commit/17876b332448745f33a981697fc49bffe8061ff3. Recursive dependency reads are now pinned to the market's captured block.
+- The corrected Compound workflow completed successfully. Use its artifact and the current CSV outputs for future comparisons.
+- Compound aggregate values in this note are recomputed from the current committed market CSV, and therefore differ slightly from the earlier preliminary report.
+- The Morpho sUSDS snapshot has advanced from the earlier Phase-39 values; do not combine values from different blocks into one snapshot.
+- Aave's 123 rows without `latestRoundData()` are not automatically failures; custom adapters may use different interfaces.
+
+## 7. Next work queue
+
+### P0 — finish the highest-value oracle validation
+
+1. Build a feed configuration registry for Compound's 46 unique underlying feeds and Aave's 41 unique underlying feeds, including heartbeat, deviation threshold, aggregator proxy/implementation, and evidence URL.
+2. Classify each observed age against its own configuration; keep unknown configuration as **unclassified**, not stale.
+3. Validate composite-feed legs and metadata selection, especially Compound MultiplicativePriceFeed instances.
+4. Expand Aave CAPO formula reconstruction from 13 complete rows to all 39 ratio-provider rows by identifying the missing getter/adapter variants.
+
+### P1 — complete economic reachability analysis
+
+1. For Compound Ethereum USDC/USDT and Base USDC, enumerate representative accounts and collateral compositions from read-only state.
+2. Model stale-high and stale-low price effects only in local fork simulations.
+3. Include collateral factors, liquidation factors, supply caps, borrow minimums, available liquidity, gas and slippage in any P&L calculation.
+4. For Morpho sUSDS/USDT, close the direct-donation hypothesis and focus remaining work on source provenance, upgrade authority and feed freshness configuration.
+
+### P2 — coverage and monitoring
+
+1. Expand Morpho dynamic-state enrichment beyond the 75-market sample in bounded batches.
+2. Keep Solana/Kamino as a separate adapter-specific workstream.
+3. Add snapshot-to-snapshot diffs for oracle address, feed implementation, heartbeat, cap configuration, LLTV, liquidity and debt concentration.
+4. Persist raw source data, code hashes, block numbers, workflow IDs and artifact digests with every finding.
+
+## Final verdict
+
+The latest automated research pass materially improved deployment verification and oracle dependency coverage. It also **reduced** confidence in the original direct-donation hypothesis for Morpho sUSDS/USDT: the reviewed conversion mechanism is based on `chi` / `ssr`, not raw underlying balance.
+
+The strongest cross-protocol issue to continue validating is the lack of generic freshness checks in some source-level price consumers, especially Compound Comet and the inspected Morpho oracle library. However, the current snapshots do not establish that the sampled feeds exceeded their own heartbeat limits, and no attacker-controlled or profitable exploit has been demonstrated.
+
+All work remains read-only against public networks; any stateful scenario testing must remain on local forks.
