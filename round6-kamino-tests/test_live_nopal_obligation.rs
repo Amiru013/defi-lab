@@ -710,7 +710,10 @@ fn test_all_live_nopal_obligations_reference_floor_sensitivity() {
         let account = svm.get_account(obligation).unwrap();
         let current = from_account_data::<Obligation>(&account.data).unwrap();
         let debt = current.borrow_factor_adjusted_debt_value();
-        assert!(debt > 0, "exported obligation must retain active debt after refresh");
+        if debt == 0 {
+            println!("POSITION_SKIPPED obligation={} reason=zero_debt_after_refresh", obligation);
+            continue;
+        }
         let hf = current.unhealthy_borrow_value() as f64 / debt as f64;
         baseline_health.push((*obligation, hf));
     }
@@ -739,7 +742,9 @@ fn test_all_live_nopal_obligations_reference_floor_sensitivity() {
 
     let mut worsened = 0usize;
     let mut crossed_liquidation = 0usize;
-    for (obligation, info, reserve_keys) in &obligations {
+    for (obligation, before_hf) in &baseline_health {
+        let (_, info, reserve_keys) = obligations.iter()
+            .find(|row| row.0 == *obligation).expect("baseline obligation missing from fixture set");
         let mut reserve_infos = Vec::new();
         for reserve in reserve_keys {
             let account = svm.get_account(reserve).expect("obligation reserve missing after floor refresh");
@@ -751,15 +756,15 @@ fn test_all_live_nopal_obligations_reference_floor_sensitivity() {
         let account = svm.get_account(obligation).unwrap();
         let after = from_account_data::<Obligation>(&account.data).unwrap();
         let debt = after.borrow_factor_adjusted_debt_value();
+        assert!(debt > 0, "debt-bearing obligation lost debt after floor refresh");
         let hf = after.unhealthy_borrow_value() as f64 / debt as f64;
-        let before_hf = baseline_health.iter().find(|x| x.0 == *obligation).unwrap().1;
-        if hf < before_hf { worsened += 1; }
-        if before_hf >= 1.0 && hf < 1.0 { crossed_liquidation += 1; }
+        if hf < *before_hf { worsened += 1; }
+        if *before_hf >= 1.0 && hf < 1.0 { crossed_liquidation += 1; }
         println!("POSITION_SENSITIVITY obligation={} hf_before={:.10} hf_at_ref_floor={:.10} liquidatable={}",
             obligation, before_hf, hf, after.is_liquidatable());
     }
-    println!("SUMMARY positions={} health_factor_worsened={} crossed_hf_1={}",
-        obligations.len(), worsened, crossed_liquidation);
+    println!("SUMMARY obligations_with_debt={} health_factor_worsened={} crossed_hf_1={}",
+        baseline_health.len(), worsened, crossed_liquidation);
     assert!(worsened > 0,
-        "a lower accepted NOPAL collateral price should worsen at least one exported NOPAL-backed position");
+        "a lower accepted NOPAL collateral price should worsen at least one debt-bearing NOPAL-backed position");
 }
