@@ -107,6 +107,9 @@ jobs:
       - name: Enumerate Plume Vaults obligations and test NOPAL collateral exposure (read-only)
         continue-on-error: true
         run: python scripts/analyze_kamino_obligations.py --market HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC --metadata artifacts/solana/kamino_markets_batch_metadata.json --stats artifacts/solana/kamino_reserves_batch_stats.json --pairs artifacts/solana/kamino_collateral_borrow_pairs_sample.csv --db database/defi_intelligence.sqlite --out-dir artifacts/solana/plume_vaults
+      - name: Model NOPAL collateral oracle sensitivity (offline, stale positions separated)
+        continue-on-error: true
+        run: python scripts/analyze_kamino_collateral_sensitivity.py --positions artifacts/solana/plume_vaults/kamino_obligation_positions.csv --deposits artifacts/solana/plume_vaults/kamino_obligation_deposits.csv --trace-csv artifacts/solana/kamino_scope_reserve_traces.csv --reserve nusghtnbEsKDW9xKfj2sUwHRrkkot9k8khtsVncQHsH --out artifacts/solana/plume_vaults/nopal_price_sensitivity.json
       - name: Persist snapshots and SQLite checkpoint
         if: always()
         run: |
