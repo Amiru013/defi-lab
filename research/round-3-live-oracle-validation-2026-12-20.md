@@ -6,7 +6,7 @@
 
 ## Executive summary
 
-The latest completed cross-network run is **run102 (success)**. **Run103 is still running** with the earlier Routescan-only metadata lookup; the corrected chain-specific explorer implementation is queued in run106. The latest evidence now covers Morpho, Aave, Compound V3 and Kamino, with outputs persisted to the connected repository.
+The latest completed cross-network run is **run103 (success)**; it reproduced the run102 findings and confirmed that Routescan does not support Base/Arbitrum in this API. **Run106 is now running** with BaseScan/Arbiscan metadata lookup and optional API-key secrets. The latest evidence now covers Morpho, Aave, Compound V3 and Kamino, with outputs persisted to the connected repository.
 
 1. **Aave SVR rollback coverage:** the all-asset sweep found 51 SVR-related reserve keys across Ethereum Core, Base and Arbitrum. Guardian rollback simulations succeeded for 29 and reverted for 22: 14 Ethereum ACL failures after governance revoked the steward role, four missing cached standard sources, and four source/config mismatches. The active no-cache collateral case is cirBTC, about $5.79M supplied with 73% max LTV. The separate DualAggregator primary/secondary mechanism has a 3,600-second window in four decoded Ethereum instances; the remaining six are being rechecked.
 2. **Kamino NOPAL / Plume:** the configured Pyth EMA/TWAP chain exists, but `max_twap_divergence_bps=0` disables the TWAP divergence guard. NOPAL supply was about $14.92M. All 39 stored active-debt obligations were stale, so the 19-position / ~$226K lower-bound sensitivity is explicitly a stale-snapshot scenario, not a current liquidation forecast.
@@ -18,11 +18,12 @@ All work described here used read-only RPC/API inspection, local/offline calcula
 
 ## Current automation status
 
-- Latest completed cross-network workflow: [run102](https://github.com/Amiru013/defi-lab/actions/runs/50610861624), conclusion **success**.
-- Current cross-network workflow: [run103](https://github.com/Amiru013/defi-lab/actions/runs/50612388399), status **in progress**.
-- Corrected explorer lookup workflow: [run106](https://github.com/Amiru013/defi-lab/actions/runs/50613096681), status **pending**.
+- Latest completed cross-network workflow: [run103](https://github.com/Amiru013/defi-lab/actions/runs/50612388399), conclusion **success**.
+- Previous completed cross-network workflow: [run102](https://github.com/Amiru013/defi-lab/actions/runs/50610861624), conclusion **success**.
+- Corrected explorer lookup workflow: [run106](https://github.com/Amiru013/defi-lab/actions/runs/50613096681), status **in progress**.
+- Aave rollback CSV enrichment workflow: [run108](https://github.com/Amiru013/defi-lab/actions/runs/50613537071), status **pending**.
 - The report, scripts, CSV/JSON evidence and workflow definitions are committed in [Amiru013/defi-lab](https://github.com/Amiru013/defi-lab).
-- Run106 uses Routescan for Ethereum and BaseScan/Arbiscan for Base/Arbitrum, with optional GitHub API-key secrets; Routescan's documented supported-chain list does not include Base or Arbitrum.
+- Run106 uses Routescan for Ethereum and BaseScan/Arbiscan for Base/Arbitrum, with optional GitHub API-key secrets; Routescan's documented supported-chain list does not include Base or Arbitrum. Run108 adds a CSV export with reserve-level supply, borrow, LTV and frozen-state metrics to the Aave rollback coverage artifact.
 
 ## 1. Historical workflow baseline (run85)
 
