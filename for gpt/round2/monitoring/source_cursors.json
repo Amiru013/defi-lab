@@ -1,0 +1,21 @@
+{
+ "updated_at": "2026-12-19T09:41:17Z",
+ "blocks": {
+  "ethereum": 26662493,
+  "arbitrum": 534691229,
+  "base": 72351428,
+  "optimism": 161030862,
+  "bsc": 140210221,
+  "polygon": 99303348,
+  "solana": 483303175
+ },
+ "defillama_protocols": "complete snapshot",
+ "defillama_yields_pools": "complete snapshot",
+ "defillama_hacks": "complete snapshot",
+ "morpho_graphql": "all pages fetched (complete)",
+ "aave_like": "per deployment block stored in analysis/evidence/aave_like_markets.json",
+ "aave_v2": "per deployment block stored in analysis/evidence/aave_v2_markets.json",
+ "compound_v3": "per network block stored in analysis/evidence/compound_v3_markets.json",
+ "venus_core": "block stored in analysis/evidence/venus_core_markets.json",
+ "solana": "reserve snapshots stored in analysis/evidence/*_markets.json"
+}

@@ -1,0 +1,28 @@
+{
+ "timestamp_utc": "2026-12-19T10:40:00Z",
+ "fork_blocks": {
+  "ethereum": 26663690,
+  "base": 72421369,
+  "bsc": 140237845
+ },
+ "total_tests": 11,
+ "passed": 11,
+ "failed": 0,
+ "new_tests": [
+  "testFork05_MorphoWstETH_FeedDrop_HF_BadDebt",
+  "testFork05b_MorphoWstETH_ZeroAnswerBehavior",
+  "testFork06_MorphoBaseCbBTC_FeedDrop_HF_BadDebt",
+  "testFork07_SparkComposite_TwoOfThreeFeedsDrop_HF",
+  "testFork08_SparkComposite_OneFeedDrop_MedianStable",
+  "testFork09_CompoundComet_WETHFeedDrop_HF_BadDebt",
+  "testFork10_VenusUSDT_ResilientOracle_MainDropThenAllDrop"
+ ],
+ "previous_aave_tests": 4,
+ "logs": [
+  "logs/forge_fork_eth_multi.log",
+  "logs/forge_fork_base_morpho.log",
+  "logs/forge_fork_bsc_venus.log",
+  "logs/forge_fork_aave.log"
+ ],
+ "test_file": "source_code/tests/fork_aave/test/ForkMulti.t.sol"
+}
