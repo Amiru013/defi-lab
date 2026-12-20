@@ -195,7 +195,7 @@ The latest workflow also completed a substantial read-only Kamino enrichment and
 
 The SOL/BTC market snapshot in this run reported approximately $564.24M supply, $246.39M borrow, $317.89M raw liquidity and $17.81M cap-aware borrowable liquidity. These values are tied to the latest enrichment snapshot and differ from the 19 December report.
 
-### Scope oracle trace (latest cross-network run 102)
+### Scope oracle trace (latest cross-network run 103)
 
 - 307 reserves had Scope configuration.
 - 306 prices and 306 mappings were independently verified.
@@ -203,13 +203,13 @@ The SOL/BTC market snapshot in this run reported approximately $564.24M supply, 
 - 84 unique mapping identifiers.
 - 1,953 entry-detail rows and 706 entry-tree rows.
 - 168 CappedFloored entries and 233 MostRecentOf entries.
-- 21 reserve stale flags.
-- 13 reserve age-check failures.
-- 38 reserves had price usage blocked in the cached Scope status; the run's cached-vs-live mismatch count was 42.
-- Across all 306 traced reserves, the live refresh model marked 296 as passing Borrow checks and 299 as passing Liquidation checks; the cached status checks passed for 256 Borrow and 259 Liquidation rows.
+- 23 reserve stale flags.
+- 19 reserve age-check failures.
+- 44 reserves had price usage blocked in the cached Scope status; the run's cached-vs-live mismatch count was 43.
+- Across all 306 traced reserves, the live refresh model marked 292 as passing Borrow checks and 295 as passing Liquidation checks; the cached status checks passed for 251 Borrow and 254 Liquidation rows.
 - Eight reserves had a configured TWAP chain but a zero divergence threshold, so the TWAP validation branch was disabled.
 
-The current per-reserve breakdown is persisted in `artifacts/solana/kamino_scope_cached_live_mismatches_2026-12-20.json`. The 42 mismatches comprise 38 rows with stored `price_status=0`, two with status 53 and two with status 61; five have the reserve stale flag set. All 42 pass both the live Borrow and Liquidation model checks. This is a cached-vs-live refresh-state discrepancy, not proof that an on-chain refresh transaction would succeed or that an attacker can control any price source. Snapshot counts have varied across successive runs (42 in run88, 44 in run96, 39 in run98, 40 in run100, 42 in run102); run102 is the latest committed snapshot.
+The current per-reserve breakdown is persisted in `artifacts/solana/kamino_scope_cached_live_mismatches_2026-12-20.json`. The 43 mismatches all had stored `price_status=0`; seven had the reserve stale flag set. All 43 pass both the live Borrow and Liquidation model checks. The separate cached price-usage-blocked count is 44. This is a cached-vs-live refresh-state discrepancy, not proof that an on-chain refresh transaction would succeed or that an attacker can control any price source. Snapshot counts have varied across successive runs (42 in run88, 44 in run96, 39 in run98, 40 in run100, 42 in run102, 43 in run103); run103 is the latest committed snapshot.
 
 The trace includes one decode failure for a feed account with a discriminator/size mismatch. This single failure is retained as a data-quality exception and does not invalidate the 306 independently verified reserve traces.
 
@@ -221,7 +221,7 @@ The depeg scenario output has no reconciled, fresh active-debt positions with el
 
 ### Updated Solana verdict
 
-**Confirmed:** the Scope dependency graphs and on-chain account ownership are largely verified; the sampled reserve graphs contain configured CappedFloored floors and MostRecentOf source composites; the latest run102 snapshot has 42 cached-vs-live status mismatches, all of which pass the live refresh model's Borrow and Liquidation checks.
+**Confirmed:** the Scope dependency graphs and on-chain account ownership are largely verified; the sampled reserve graphs contain configured CappedFloored floors and MostRecentOf source composites; the latest run103 snapshot has 43 cached-vs-live status mismatches, all of which pass the live refresh model's Borrow and Liquidation checks.
 
 **Not confirmed:** an attacker-controlled price path, an exploitable oracle bypass, a persistent depeg, a liquidation bypass, or realizable bad debt.
 
@@ -483,16 +483,16 @@ The highest-material active example is the **Plume Vaults Market NOPAL reserve**
 - NOPAL reserve `nusghtnbEsKDW9xKfj2sUwHRrkkot9k8khtsVncQHsH`; active, approximately **$14.92M supplied**, max LTV 75%, liquidation threshold 85%.
 - Price chain: Pyth Lazer `NOPAL/USD.RR`; TWAP chain: Pyth Lazer EMA `NOPAL/USD.RR`.
 - `max_twap_divergence_bps = 0`, so TWAP validation is disabled despite the configured EMA chain.
-- The latest run102 snapshot's live price was **1.126423**, live TWAP **1.12642069**, divergence **0.0205 bps**; both ages were 10 seconds. Price/TWAP age limits were 180 seconds and the heuristic range was **0.95–1.20**. No current divergence or stale-price condition was observed.
+- The latest run103 snapshot's live price was **1.126423**, live TWAP **1.12642069**, divergence **0.0205 bps**; both ages were 55 seconds. Price/TWAP age limits were 180 seconds and the heuristic range was **0.95–1.20**. No current divergence or stale-price condition was observed.
 - The same market's USDC reserve had approximately **$10.545M borrowed**, a $20M borrow limit and about **$999.9K available liquidity**.
 
 A read-only obligation enumeration returned 60 accounts, of which 39 had stored active debt. All 39 stored debt positions used NOPAL collateral and USDC debt. Their stored values sum to approximately **$15.76M collateral** and **$11.30M debt**. However, every one of the 39 obligation accounts had its protocol stale flag set; last-update ages ranged from 20,453 to 39,778,861 slots, and none passed the conservative 5,000-slot freshness gate. No stored position was marked liquidatable. These position totals and health factors therefore cannot be treated as current borrower state.
 
-The reusable offline sensitivity script now runs in the workflow and persists JSON/CSV. Run102 again found zero model-valid positions; holding debt and all other values constant while moving NOPAL to the protocol heuristic lower bound of $0.95 (about a 15.66% decline from the sampled price), 19 of the 39 stale stored positions fall below health factor 1 and the sum of stored-value deficits is **$226,065**. At the sampled price, none were below 1. The model-valid cohort remains zero. This is not a current liquidation forecast and does not establish that Pyth Lazer can be manipulated by an ordinary attacker.
+The reusable offline sensitivity script now runs in the workflow and persists JSON/CSV. Run103 again found zero model-valid positions; holding debt and all other values constant while moving NOPAL to the protocol heuristic lower bound of $0.95 (about a 15.66% decline from the sampled price), 19 of the 39 stale stored positions fall below health factor 1 and the sum of stored-value deficits is **$226,065**. At the sampled price, none were below 1. The model-valid cohort remains zero. This is not a current liquidation forecast and does not establish that Pyth Lazer can be manipulated by an ordinary attacker.
 
 **Assessment:** a meaningful oracle-hardening candidate because a configured TWAP source is not actually used as a divergence guard for a collateral reserve with material stored debt exposure. Current spot/TWAP values agree closely, all obligation accounts are stale, and no manipulation route or profitable exploit has been demonstrated. Keep this as `ECONOMIC_RISK_WITHOUT_CONFIRMED_EXPLOIT`, not a confirmed vulnerability.
 
-Evidence: run102 artifact files `artifacts/solana/kamino_scope_twap_validation_disabled_with_configured_chain.json`, `artifacts/solana/kamino_scope_reserve_traces.csv`, `artifacts/solana/plume_vaults/kamino_obligations_snapshot.json`, `kamino_obligation_positions.csv`, `kamino_obligation_deposits.csv`, and `kamino_obligation_borrows.csv`; the offline sensitivity outputs are now persisted at `artifacts/solana/plume_vaults/nopal_price_sensitivity.json` and `.csv` from `scripts/analyze_kamino_collateral_sensitivity.py`.
+Evidence: run103 artifact files `artifacts/solana/kamino_scope_twap_validation_disabled_with_configured_chain.json`, `artifacts/solana/kamino_scope_reserve_traces.csv`, `artifacts/solana/plume_vaults/kamino_obligations_snapshot.json`, `kamino_obligation_positions.csv`, `kamino_obligation_deposits.csv`, and `kamino_obligation_borrows.csv`; the offline sensitivity outputs are now persisted at `artifacts/solana/plume_vaults/nopal_price_sensitivity.json` and `.csv` from `scripts/analyze_kamino_collateral_sensitivity.py`.
 
 
 ### Feed configuration registry — first completed enrichment
@@ -555,7 +555,7 @@ A useful borrower-level interpretation is conditional: a 1% USDC premium makes t
 A separate Base USDC/USD proxy observed in the Compound V3 registry provides a limited current cross-check: `0x1401fd60f9ba4f718a2fe6149aadf3d1f0db1b0a` returned **0.9998995133** at its sampled round, age **36,886 seconds**. Its runtime code matches the known Chainlink proxy family, but the exact address is absent from the reference directory, so heartbeat/deviation remain unresolved. It is not an input to this Morpho MetaOracle. This sample shows no material USDC depeg at that observation, but it does not remove the MetaOracle's denominator blind spot.
 
 
-### 10.2 Full Aave Core steward-coverage sweep (run102)
+### 10.2 Full Aave Core steward-coverage sweep (run103)
 
 The follow-up sweep queried every reserve asset in the exact pool served by each identified steward, not just the 18 direct-feed rows. It found **51 SVR-related asset keys**: Ethereum Core 20, Base 14, Arbitrum 17. Of these, 47 had both a cached standard source and a configured SVR source. Guardian `disableSvrOracle` simulations succeeded for 29 and reverted for 22:
 
@@ -579,7 +579,7 @@ Evidence: `artifacts/aave/aave_svr_steward_asset_coverage.json`, `artifacts/aave
 
 ### 10.3 DualAggregator automatic secondary-report window
 
-Verified constructor metadata was successfully decoded for **4 of 10** unique `DualAggregator 1.0.0` instances in run102. All four Ethereum instances had `cutoffTime = 3,600 seconds` and `maxSyncIterations = 3`; their `secondaryProxy` matched the corresponding Aave SVR feed proxy. The other six (Base and Arbitrum) were unresolved because Routescan does not index those chains in its Etherscan-compatible API. The decoder has been changed to use BaseScan and Arbiscan endpoints, with optional `BASESCAN_API_KEY` / `ARBISCAN_API_KEY` or shared `ETHERSCAN_API_KEY` secrets; run106 will test this fallback.
+Verified constructor metadata was successfully decoded for **4 of 10** unique `DualAggregator 1.0.0` instances in run103. All four Ethereum instances had `cutoffTime = 3,600 seconds` and `maxSyncIterations = 3`; their `secondaryProxy` matched the corresponding Aave SVR feed proxy. The other six (Base and Arbitrum) were unresolved because Routescan does not index those chains in its Etherscan-compatible API. The decoder has been changed to use BaseScan and Arbiscan endpoints, with optional `BASESCAN_API_KEY` / `ARBISCAN_API_KEY` or shared `ETHERSCAN_API_KEY` secrets; run106 will test this fallback.
 
 The verified DualAggregator source describes `cutoffTime` as the validity window for a secondary report and `maxSyncIterations` as the maximum number of primary rounds that the secondary proxy may scan when syncing. `latestRoundData` can therefore select a primary round when the secondary report is outside its validity window, subject to the bounded sync logic. This is distinct from the steward's explicit guardian rollback to its cached standard source. The latest proxy-returned round ages for the four decoded Ethereum instances were below 3,600 seconds; this does not by itself identify whether each returned round was primary or secondary, and no `PrimaryFeedUnlocked` event history has yet been confirmed.
 
