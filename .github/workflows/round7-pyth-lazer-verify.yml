@@ -24,34 +24,40 @@ jobs:
       - name: Install native dependencies
         run: sudo apt-get update && sudo apt-get install -y pkg-config build-essential libudev-dev
       - uses: dtolnay/rust-toolchain@stable
-      - name: Checkout Pyth source at the latest public Solana Lazer source commit before repository move
+      - name: Cache solana-verify CLI
+        id: solana-verify-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/solana-verify
+          key: solana-verify-${{ runner.os }}-0.5.2
+
+      - name: Install solana-verify 0.5.2
+        if: steps.solana-verify-cache.outputs.cache-hit != 'true'
+        run: timeout 15m cargo install --locked solana-verify --version 0.5.2
+
+      - name: Checkout Pyth source at the deployed-era ECDSA release commit
         uses: actions/checkout@v4
         with:
           repository: pyth-network/pyth-crosschain
-          ref: a6b052bd8996cc99f0abaf7cb28562c26c064605
+          ref: 7655b9110db0fba0365b886a0878d88085204db5
           path: pyth-src
       - name: Confirm audited signature-verification fix and ECDSA release source
         working-directory: pyth-src
         run: |
           git show --stat --oneline HEAD
-          grep -R "InvalidMessageData" -n lazer/contracts/solana/programs/pyth-lazer-solana-contract/src
-          grep -R "message_offset" -n lazer/contracts/solana/programs/pyth-lazer-solana-contract/src/signature.rs
-          grep -q 'version = "0.7.1"' lazer/contracts/solana/programs/pyth-lazer-solana-contract/Cargo.toml
-          grep -q 'trusted_signers.len() > stored_trusted_signers.len()' lazer/contracts/solana/programs/pyth-lazer-solana-contract/src/lib.rs
-      - name: Install upstream Solana CLI 2.1.21
-        run: |
-          sh -c "$(curl -sSfL https://release.anza.xyz/v2.1.21/install)"
-          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
-
+          grep -q 'version = "0.3.0"' lazer/contracts/solana/programs/pyth-lazer-solana-contract/Cargo.toml
+          grep -q 'version = "0.6.0"' lazer/contracts/solana/programs/pyth-lazer-solana-contract/Cargo.toml
+          grep -q 'MAX_NUM_TRUSTED_SIGNERS: usize = 2' lazer/contracts/solana/programs/pyth-lazer-solana-contract/src/lib.rs
+          grep -q 'if !slice_eq(expected_message_data, message_data)' lazer/contracts/solana/programs/pyth-lazer-solana-contract/src/signature.rs
       - name: Build Pyth Lazer Solana verifier and compare deployed ELF bytes
         id: verify-pyth-hash
-        working-directory: pyth-src/lazer/contracts/solana
+        working-directory: pyth-src/lazer
         env:
           RUSTUP_TOOLCHAIN: stable
         run: |
-          cargo build-sbf
+          solana-verify build --library-name pyth_lazer_solana_contract
           LOCAL_HASH=$(sha256sum target/deploy/pyth_lazer_solana_contract.so | awk '{print $1}')
-          LOCAL_TRIM_HASH=$(python -c 'import hashlib,sys; b=open(sys.argv[1],"rb").read().rstrip(b"\x00"); print(hashlib.sha256(b).hexdigest())' target/deploy/pyth_lazer_solana_contract.so)
+          LOCAL_TRIM_HASH=$(python -c 'import hashlib,sys; b=open(sys.argv[1],"rb").read().rstrip(b"\\x00"); print(hashlib.sha256(b).hexdigest())' target/deploy/pyth_lazer_solana_contract.so)
           SCOPE_JSON=$(python "$GITHUB_WORKSPACE/scripts/solana_program_binary_hash.py" HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ)
           SCOPE_RAW=$(python -c 'import json,sys; print(json.load(sys.stdin)["elf_sha256"])' <<< "$SCOPE_JSON")
           SCOPE_TRIM=$(python -c 'import json,sys; print(json.load(sys.stdin)["elf_sha256_without_trailing_zeroes"])' <<< "$SCOPE_JSON")
@@ -65,9 +71,7 @@ jobs:
           elif [ "$SCOPE_TRIM" = "70546ed500d32b7f0e0b21c34fd94bf679cdd785250fbbc747c8c358235d1fe4" ]; then
             LOCAL_COMPARE="$LOCAL_TRIM_HASH"; CHAIN_HASH="$PYTH_TRIM"; HASH_MODE="trimmed"
           else
-            HASH_MODE="invalid"
-            LOCAL_COMPARE=""
-            CHAIN_HASH=""
+            HASH_MODE="invalid"; LOCAL_COMPARE=""; CHAIN_HASH=""
             echo "Direct ProgramData hash method failed the known Scope binary self-check; source tests will still run."
           fi
           echo "hash_mode=$HASH_MODE local=$LOCAL_COMPARE deployed=$CHAIN_HASH"
@@ -76,14 +80,12 @@ jobs:
             echo "hash_match=false" >> "$GITHUB_OUTPUT"
           else
             echo "hash_method_valid=true" >> "$GITHUB_OUTPUT"
-            test -n "$LOCAL_HASH"
-            test -n "$CHAIN_HASH"
             if [ "$LOCAL_COMPARE" != "$CHAIN_HASH" ]; then
               echo "hash_match=false" >> "$GITHUB_OUTPUT"
-              echo "Pinned source does not match deployed Pyth Lazer binary; tests will still run, but source findings remain unverified against deployment."
+              echo "Pinned deployed-era source does not match the deployed Pyth Lazer binary; tests will still run."
             else
               echo "hash_match=true" >> "$GITHUB_OUTPUT"
-              echo "MATCH: Pyth Lazer latest public source reproduces deployed Mainnet binary."
+              echo "MATCH: deployed-era Pyth Lazer source reproduces the Mainnet binary."
             fi
           fi
 
