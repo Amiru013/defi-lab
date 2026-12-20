@@ -52,7 +52,7 @@ contract MockPriceOracle {
 
 contract Round5MorphoBaseStatefulTest {
     Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
-    IMetaOracle constant META = IMetaOracle(0xf4b17c79492d68775e22e8dd0a2bb22854a39a47);
+    IMetaOracle constant META = IMetaOracle(0xF4b17C79492d68775e22e8Dd0a2Bb22854A39A47);
     uint256 constant UNIT = 1e36;
 
     function _setPrices(uint256 p, uint256 b) internal {
@@ -114,8 +114,8 @@ contract Round5MorphoBaseStatefulTest {
 
 contract Round5SusdsStatefulTest {
     Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
-    address constant SUSDS = 0xa3931d71877c0e7a3148cb7eb4463524fec27fbd;
-    address constant USDS = 0xdc035d45d973e3ec169d2276ddab16f1e407384f;
+    address constant SUSDS = 0xa3931d71877C0E7a3148CB7Eb4463524FEc27fbD;
+    address constant USDS = 0xdC035D45d973E3EC169d2276DDab16f1e407384F;
     bytes32 constant EIP1967_IMPLEMENTATION_SLOT =
         0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
 
