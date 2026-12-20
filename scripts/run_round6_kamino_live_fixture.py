@@ -468,11 +468,14 @@ def main():
       recent_signed_feed_updates.append({
        "transaction_signature":signature,"transaction_slot":int(tx_result["slot"]),
        "feed_id":int(feed["feed_id"]),"price_value":int(price_value),"price_exponent":int(exponent),
-       "confidence_value":feed.get("confidence"),"feed_update_timestamp_us":int(feed_ts),
+       "confidence_value":feed.get("confidence"),"ema_price_value":feed.get("ema_price"),
+       "ema_confidence_value":feed.get("ema_confidence"),"feed_update_timestamp_us":int(feed_ts),
        "payload_timestamp_us":int(feed["payload_timestamp_us"]),"age_seconds":age_seconds,
        "newer_than_stored_scope_timestamp":newer_than_stored,"within_scope_reference_guard":within_guard,
        "fresh_for_kamino_180s":fresh_for_kamino,"diff_from_reference_bps":diff_bps,
-       "diff_from_live_spot_bps":vs_current_bps,"candidate_for_stale_selection":bool(newer_than_stored and within_guard and fresh_for_kamino),
+       "diff_from_live_spot_bps":vs_current_bps,"adverse_to_live_spot":bool(price_scaled<current_scaled),
+       "candidate_for_stale_selection":bool(newer_than_stored and within_guard and fresh_for_kamino),
+       "candidate_for_downward_stale_selection":bool(newer_than_stored and within_guard and fresh_for_kamino and price_scaled<current_scaled),
        "signer_pubkey":b58(signed_message[68:100]),"signed_message_hex":signed_message.hex()
       })
     except Exception:
