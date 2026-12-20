@@ -1,5 +1,5 @@
 {
-  "source": "Routescan for Ethereum; BaseScan and Arbiscan for Base/Arbitrum; Etherscan V2 fallback for other chains",
+  "source": "Routescan for Ethereum; BaseScan/Arbiscan with Blockscout and Etherscan V2 fallbacks for Base/Arbitrum",
   "read_only": true,
   "dual_aggregators": [
     {
@@ -12,7 +12,7 @@
           "asset": "0x514910771af9ca656af840dff83e8264ecf986ca",
           "cached_standard_feed": "0x2c1d072e956affc0d435cb7ac38ef18d24d9127c",
           "svr_feed_expected": "0xc7e9b623ed51f033b32ae7f1282b1ad62c28c183",
-          "svr_round_age_seconds": 3552
+          "svr_round_age_seconds": 420
         }
       ],
       "standard_proxy_candidates": [
@@ -22,10 +22,11 @@
         "0xc7e9b623ed51f033b32ae7f1282b1ad62c28c183"
       ],
       "svr_round_ages_seconds": [
-        3552
+        420
       ],
       "source_api": "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api",
-      "retrieved_at_unix": 1797762790,
+      "retrieved_at_unix": 1797763242,
+      "constructor_arguments_hex_length": 770,
       "status": "decoded",
       "contract_name": "DualAggregator",
       "compiler_version": "v0.8.24+commit.e11b9ed9",
@@ -43,10 +44,11 @@
         "secondary_proxy_matches_standard": false,
         "secondary_proxy_matches_svr": true,
         "secondary_proxy_match_classification": "aave_svr_feed_proxy",
-        "max_sampled_proxy_round_age_seconds": 3552,
+        "max_sampled_proxy_round_age_seconds": 420,
         "max_sampled_proxy_round_age_exceeds_cutoff": true,
         "round_age_interpretation": "Age is from latestRoundData through the Aave SVR proxy; DualAggregator may select a primary or secondary round, so this is not a direct measurement of secondary-report age."
-      }
+      },
+      "explorer_attempts": []
     },
     {
       "chain_id": 1,
@@ -58,7 +60,7 @@
           "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
           "cached_standard_feed": "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419",
           "svr_feed_expected": "0x5424384b256154046e9667ddfaaa5e550145215e",
-          "svr_round_age_seconds": 2484
+          "svr_round_age_seconds": 2976
         }
       ],
       "standard_proxy_candidates": [
@@ -68,10 +70,11 @@
         "0x5424384b256154046e9667ddfaaa5e550145215e"
       ],
       "svr_round_ages_seconds": [
-        2484
+        2976
       ],
       "source_api": "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api",
-      "retrieved_at_unix": 1797762790,
+      "retrieved_at_unix": 1797763242,
+      "constructor_arguments_hex_length": 770,
       "status": "decoded",
       "contract_name": "DualAggregator",
       "compiler_version": "v0.8.24+commit.e11b9ed9",
@@ -89,10 +92,11 @@
         "secondary_proxy_matches_standard": false,
         "secondary_proxy_matches_svr": true,
         "secondary_proxy_match_classification": "aave_svr_feed_proxy",
-        "max_sampled_proxy_round_age_seconds": 2484,
+        "max_sampled_proxy_round_age_seconds": 2976,
         "max_sampled_proxy_round_age_exceeds_cutoff": true,
         "round_age_interpretation": "Age is from latestRoundData through the Aave SVR proxy; DualAggregator may select a primary or secondary round, so this is not a direct measurement of secondary-report age."
-      }
+      },
+      "explorer_attempts": []
     },
     {
       "chain_id": 1,
@@ -104,7 +108,7 @@
           "asset": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
           "cached_standard_feed": "0x547a514d5e3769680ce22b2361c10ea13619e8a9",
           "svr_feed_expected": "0xf02c1e2a3b77c1cacc72f72b44f7d0a4c62e4a85",
-          "svr_round_age_seconds": 3564
+          "svr_round_age_seconds": 432
         }
       ],
       "standard_proxy_candidates": [
@@ -114,10 +118,11 @@
         "0xf02c1e2a3b77c1cacc72f72b44f7d0a4c62e4a85"
       ],
       "svr_round_ages_seconds": [
-        3564
+        432
       ],
       "source_api": "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api",
-      "retrieved_at_unix": 1797762790,
+      "retrieved_at_unix": 1797763242,
+      "constructor_arguments_hex_length": 770,
       "status": "decoded",
       "contract_name": "DualAggregator",
       "compiler_version": "v0.8.24+commit.e11b9ed9",
@@ -135,10 +140,11 @@
         "secondary_proxy_matches_standard": false,
         "secondary_proxy_matches_svr": true,
         "secondary_proxy_match_classification": "aave_svr_feed_proxy",
-        "max_sampled_proxy_round_age_seconds": 3564,
+        "max_sampled_proxy_round_age_seconds": 432,
         "max_sampled_proxy_round_age_exceeds_cutoff": true,
         "round_age_interpretation": "Age is from latestRoundData through the Aave SVR proxy; DualAggregator may select a primary or secondary round, so this is not a direct measurement of secondary-report age."
-      }
+      },
+      "explorer_attempts": []
     },
     {
       "chain_id": 1,
@@ -150,35 +156,35 @@
           "asset": "0x18084fba666a33d37592fa2633fd49a74dd93a88",
           "cached_standard_feed": "0xf4030086522a5beea4988f8ca5b36dbc97bee88c",
           "svr_feed_expected": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
-          "svr_round_age_seconds": 996
+          "svr_round_age_seconds": 1488
         },
         {
           "symbol": "cirBTC",
           "asset": "0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e",
           "cached_standard_feed": "0x0000000000000000000000000000000000000000",
           "svr_feed_expected": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
-          "svr_round_age_seconds": 996
+          "svr_round_age_seconds": 1488
         },
         {
           "symbol": "BTC.b",
           "asset": "0xb0f70c0bd6fd87dbeb7c10dc692a2a6106817072",
           "cached_standard_feed": "0x0000000000000000000000000000000000000000",
           "svr_feed_expected": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
-          "svr_round_age_seconds": 996
+          "svr_round_age_seconds": 1488
         },
         {
           "symbol": "FBTC",
           "asset": "0xc96de26018a54d51c097160568752c4e3bd6c364",
           "cached_standard_feed": "0x0000000000000000000000000000000000000000",
           "svr_feed_expected": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
-          "svr_round_age_seconds": 996
+          "svr_round_age_seconds": 1488
         },
         {
           "symbol": "cbBTC",
           "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
           "cached_standard_feed": "0xf4030086522a5beea4988f8ca5b36dbc97bee88c",
           "svr_feed_expected": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
-          "svr_round_age_seconds": 996
+          "svr_round_age_seconds": 1488
         }
       ],
       "standard_proxy_candidates": [
@@ -188,14 +194,15 @@
         "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a"
       ],
       "svr_round_ages_seconds": [
-        996,
-        996,
-        996,
-        996,
-        996
+        1488,
+        1488,
+        1488,
+        1488,
+        1488
       ],
       "source_api": "https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api",
-      "retrieved_at_unix": 1797762790,
+      "retrieved_at_unix": 1797763242,
+      "constructor_arguments_hex_length": 770,
       "status": "decoded",
       "contract_name": "DualAggregator",
       "compiler_version": "v0.8.24+commit.e11b9ed9",
@@ -213,10 +220,11 @@
         "secondary_proxy_matches_standard": false,
         "secondary_proxy_matches_svr": true,
         "secondary_proxy_match_classification": "aave_svr_feed_proxy",
-        "max_sampled_proxy_round_age_seconds": 996,
+        "max_sampled_proxy_round_age_seconds": 1488,
         "max_sampled_proxy_round_age_exceeds_cutoff": true,
         "round_age_interpretation": "Age is from latestRoundData through the Aave SVR proxy; DualAggregator may select a primary or secondary round, so this is not a direct measurement of secondary-report age."
-      }
+      },
+      "explorer_attempts": []
     },
     {
       "chain_id": 8453,
@@ -228,14 +236,14 @@
           "asset": "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b",
           "cached_standard_feed": "0x64c911996d3c6ac71f9b455b1e8e7266bcbd848f",
           "svr_feed_expected": "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
-          "svr_round_age_seconds": 212
+          "svr_round_age_seconds": 700
         },
         {
           "symbol": "cbBTC",
           "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
           "cached_standard_feed": "0x64c911996d3c6ac71f9b455b1e8e7266bcbd848f",
           "svr_feed_expected": "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
-          "svr_round_age_seconds": 212
+          "svr_round_age_seconds": 700
         }
       ],
       "standard_proxy_candidates": [
@@ -245,13 +253,13 @@
         "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446"
       ],
       "svr_round_ages_seconds": [
-        212,
-        212
+        700,
+        700
       ],
-      "source_api": "https://api.basescan.org/api",
-      "retrieved_at_unix": 1797762790,
+      "source_api": null,
+      "retrieved_at_unix": 1797763242,
       "status": "unresolved",
-      "error": "403 Client Error: Forbidden for url: https://api.basescan.org/api?module=contract&action=getsourcecode&address=0x137233996b6586a110bb7a753248e26cc0307b1b"
+      "error": "https://api.basescan.org/api: HTTPError: 403 Client Error: Forbidden for url: https://api.basescan.org/api?module=contract&action=getsourcecode&address=0x137233996b6586a110bb7a753248e26cc0307b1b; https://base.blockscout.com/api: HTTPError: 403 Client Error: Forbidden for url: https://base.blockscout.com/api?module=contract&action=getsourcecode&address=0x137233996b6586a110bb7a753248e26cc0307b1b; https://api.etherscan.io/v2/api: status=0 message=NOTOK"
     },
     {
       "chain_id": 8453,
@@ -263,7 +271,7 @@
           "asset": "0x63706e401c06ac8513145b7687a14804d17f814b",
           "cached_standard_feed": "0x3d6774ef702a10b20fca8ed40fc022f7e4938e07",
           "svr_feed_expected": "0xaaebc0287ec3bf3fe56fca1e4bcc793b219de551",
-          "svr_round_age_seconds": 5523
+          "svr_round_age_seconds": 6011
         }
       ],
       "standard_proxy_candidates": [
@@ -273,12 +281,12 @@
         "0xaaebc0287ec3bf3fe56fca1e4bcc793b219de551"
       ],
       "svr_round_ages_seconds": [
-        5523
+        6011
       ],
-      "source_api": "https://api.basescan.org/api",
-      "retrieved_at_unix": 1797762790,
+      "source_api": null,
+      "retrieved_at_unix": 1797763243,
       "status": "unresolved",
-      "error": "403 Client Error: Forbidden for url: https://api.basescan.org/api?module=contract&action=getsourcecode&address=0x4b6f092e0e13b94ffaf2c59aabdeb85a5342e9c1"
+      "error": "https://api.basescan.org/api: HTTPError: 403 Client Error: Forbidden for url: https://api.basescan.org/api?module=contract&action=getsourcecode&address=0x4b6f092e0e13b94ffaf2c59aabdeb85a5342e9c1; https://base.blockscout.com/api: HTTPError: 403 Client Error: Forbidden for url: https://base.blockscout.com/api?module=contract&action=getsourcecode&address=0x4b6f092e0e13b94ffaf2c59aabdeb85a5342e9c1; https://api.etherscan.io/v2/api: status=0 message=NOTOK"
     },
     {
       "chain_id": 8453,
@@ -290,7 +298,7 @@
           "asset": "0x4200000000000000000000000000000000000006",
           "cached_standard_feed": "0x71041dddad3595f9ced3dccfbe3d1f4b0a16bb70",
           "svr_feed_expected": "0x9da00d23465282005db222a441a663ee7b9dfcc8",
-          "svr_round_age_seconds": 65
+          "svr_round_age_seconds": 553
         }
       ],
       "standard_proxy_candidates": [
@@ -300,12 +308,12 @@
         "0x9da00d23465282005db222a441a663ee7b9dfcc8"
       ],
       "svr_round_ages_seconds": [
-        65
+        553
       ],
-      "source_api": "https://api.basescan.org/api",
-      "retrieved_at_unix": 1797762791,
+      "source_api": null,
+      "retrieved_at_unix": 1797763243,
       "status": "unresolved",
-      "error": "403 Client Error: Forbidden for url: https://api.basescan.org/api?module=contract&action=getsourcecode&address=0xd772f6d9b7a35cb96fddfe569964ab1c05017bf9"
+      "error": "https://api.basescan.org/api: HTTPError: 403 Client Error: Forbidden for url: https://api.basescan.org/api?module=contract&action=getsourcecode&address=0xd772f6d9b7a35cb96fddfe569964ab1c05017bf9; https://base.blockscout.com/api: HTTPError: 403 Client Error: Forbidden for url: https://base.blockscout.com/api?module=contract&action=getsourcecode&address=0xd772f6d9b7a35cb96fddfe569964ab1c05017bf9; https://api.etherscan.io/v2/api: status=0 message=NOTOK"
     },
     {
       "chain_id": 42161,
@@ -317,7 +325,7 @@
           "asset": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
           "cached_standard_feed": "0x639fe6ab55c921f74e7fac1ee960c0b6293ba612",
           "svr_feed_expected": "0xbd41b1548a5a06544cbcf87c0c54864312842c00",
-          "svr_round_age_seconds": 93
+          "svr_round_age_seconds": 576
         }
       ],
       "standard_proxy_candidates": [
@@ -327,12 +335,12 @@
         "0xbd41b1548a5a06544cbcf87c0c54864312842c00"
       ],
       "svr_round_ages_seconds": [
-        93
+        576
       ],
-      "source_api": "https://api.arbiscan.io/api",
-      "retrieved_at_unix": 1797762791,
+      "source_api": null,
+      "retrieved_at_unix": 1797763243,
       "status": "unresolved",
-      "error": "Explorer API response status=0 message=NOTOK"
+      "error": "https://api.arbiscan.io/api: status=0 message=NOTOK; https://arbitrum.blockscout.com/api: HTTPError: 403 Client Error: Forbidden for url: https://arbitrum.blockscout.com/api?module=contract&action=getsourcecode&address=0xa5e1a36938769cbd5a26f5e19d8fcb379f597c83; https://api.etherscan.io/v2/api: status=0 message=NOTOK"
     },
     {
       "chain_id": 42161,
@@ -344,7 +352,7 @@
           "asset": "0xba5ddd1f9d7f570dc94a51479a000e3bce967196",
           "cached_standard_feed": "0xad1d5344aade45f43e596773bcc4c423eabdd034",
           "svr_feed_expected": "0xf97eeaac36bdd096bb2445c7582f9095bfce04c7",
-          "svr_round_age_seconds": 5476
+          "svr_round_age_seconds": 5959
         }
       ],
       "standard_proxy_candidates": [
@@ -354,12 +362,12 @@
         "0xf97eeaac36bdd096bb2445c7582f9095bfce04c7"
       ],
       "svr_round_ages_seconds": [
-        5476
+        5959
       ],
-      "source_api": "https://api.arbiscan.io/api",
-      "retrieved_at_unix": 1797762791,
+      "source_api": null,
+      "retrieved_at_unix": 1797763244,
       "status": "unresolved",
-      "error": "Explorer API response status=0 message=NOTOK"
+      "error": "https://api.arbiscan.io/api: status=0 message=NOTOK; https://arbitrum.blockscout.com/api: HTTPError: 403 Client Error: Forbidden for url: https://arbitrum.blockscout.com/api?module=contract&action=getsourcecode&address=0xc1720a8240dbd992d95d6c865a15e490901879b1; https://api.etherscan.io/v2/api: status=0 message=NOTOK"
     },
     {
       "chain_id": 42161,
@@ -371,14 +379,14 @@
           "asset": "0x2f2a2543b76a4166549f7aab2e75bef0aefc5b0f",
           "cached_standard_feed": "0x6ce185860a4963106506c203335a2910413708e9",
           "svr_feed_expected": "0xde4af8b4747192ea29339d0feb36d9830d399134",
-          "svr_round_age_seconds": 112
+          "svr_round_age_seconds": 325
         },
         {
           "symbol": "tBTC",
           "asset": "0x6c84a8f1c29108f47a79964b5fe888d4f4d0de40",
           "cached_standard_feed": "0x6ce185860a4963106506c203335a2910413708e9",
           "svr_feed_expected": "0xde4af8b4747192ea29339d0feb36d9830d399134",
-          "svr_round_age_seconds": 112
+          "svr_round_age_seconds": 325
         }
       ],
       "standard_proxy_candidates": [
@@ -388,13 +396,13 @@
         "0xde4af8b4747192ea29339d0feb36d9830d399134"
       ],
       "svr_round_ages_seconds": [
-        112,
-        112
+        325,
+        325
       ],
-      "source_api": "https://api.arbiscan.io/api",
-      "retrieved_at_unix": 1797762791,
+      "source_api": null,
+      "retrieved_at_unix": 1797763244,
       "status": "unresolved",
-      "error": "Explorer API response status=0 message=NOTOK"
+      "error": "https://api.arbiscan.io/api: status=0 message=NOTOK; https://arbitrum.blockscout.com/api: HTTPError: 403 Client Error: Forbidden for url: https://arbitrum.blockscout.com/api?module=contract&action=getsourcecode&address=0xe7c522c60ba7f1b5e398d2312593713e2b19aeb0; https://api.etherscan.io/v2/api: status=0 message=NOTOK"
     }
   ],
   "summary": {

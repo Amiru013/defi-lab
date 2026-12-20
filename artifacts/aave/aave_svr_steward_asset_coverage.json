@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-20T10:33:10.215401+00:00",
+  "generated_at": "2026-12-20T10:40:42.540035+00:00",
   "method": "Read-only getOracleConfig/getSourceOfAsset/ACL reads and eth_call simulation of disableSvrOracle from the on-chain guardian address.",
   "scope": "All unique Aave reserve assets on chains with an identified SVR steward; included rows are those with steward config, direct SVR source, or a matching underlying SVR feed dependency.",
   "chain_summaries": [
     {
       "chain_id": 1,
-      "block_number": 26671014,
+      "block_number": 26671052,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -27,7 +27,7 @@
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
+      "block_number": 72864279,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -49,7 +49,7 @@
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
+      "block_number": 535041642,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -63,9 +63,9 @@
       "svr_related_assets": 17,
       "configured_assets": 17,
       "cached_assets": 17,
-      "current_source_matches_config": 15,
-      "rollback_successes": 15,
-      "rollback_reverts": 2,
+      "current_source_matches_config": 14,
+      "rollback_successes": 13,
+      "rollback_reverts": 4,
       "no_cache_reverts": 0,
       "acl_permission_reverts": 0
     }
@@ -73,8 +73,8 @@
   "asset_rows": [
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -107,12 +107,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      },
+      "rollback_failure_class": "ACL_PERMISSION",
+      "reserve_metrics": {
+        "supplied_usd": "36462869.930770074452851287249",
+        "borrow_usd": "16619.713443880560827852919226",
+        "available_liquidity_usd": "36446248.940972730230274193671",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.78",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -145,12 +156,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      },
+      "rollback_failure_class": "ACL_PERMISSION",
+      "reserve_metrics": {
+        "supplied_usd": "1724611524.9090061011259131",
+        "borrow_usd": "35908524.7509001998184024",
+        "available_liquidity_usd": "1688702932.2277707905985002",
+        "max_ltv": "0.81",
+        "liquidation_threshold": "0.85",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -183,12 +205,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      },
+      "rollback_failure_class": "ACL_PERMISSION",
+      "reserve_metrics": {
+        "supplied_usd": "55342827.863665380145092743553",
+        "borrow_usd": "2040173.0207846136979926056059",
+        "available_liquidity_usd": "53302629.185694578396781362073",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.71",
+        "can_be_collateral": "False",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -227,12 +260,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x9444a6da'}"
+      },
+      "rollback_failure_class": "UnknownOracle",
+      "reserve_metrics": {
+        "supplied_usd": "528278.2217400224296104",
+        "borrow_usd": "0",
+        "available_liquidity_usd": "528278.2217400224296104",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.72",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -265,12 +309,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x701a49b3'}"
+      },
+      "rollback_failure_class": "NoCachedOracle",
+      "reserve_metrics": {
+        "supplied_usd": "5790399.7593696092782146",
+        "borrow_usd": "435.9509296549548867",
+        "available_liquidity_usd": "5789963.8084399543233279",
+        "max_ltv": "0.73",
+        "liquidation_threshold": "0.78",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -309,12 +364,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      },
+      "rollback_failure_class": "ACL_PERMISSION",
+      "reserve_metrics": {
+        "supplied_usd": "2171831803.5980916808477918245",
+        "borrow_usd": "3738946.0159575339675772392302",
+        "available_liquidity_usd": "2168092844.1269584552503360863",
+        "max_ltv": "0.79",
+        "liquidation_threshold": "0.82",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -347,12 +413,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      },
+      "rollback_failure_class": "ACL_PERMISSION",
+      "reserve_metrics": {
+        "supplied_usd": "92575882.44539851221796826211",
+        "borrow_usd": "",
+        "available_liquidity_usd": "",
+        "max_ltv": "0.69",
+        "liquidation_threshold": "0.76",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -391,12 +468,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x9444a6da'}"
+      },
+      "rollback_failure_class": "UnknownOracle",
+      "reserve_metrics": {
+        "supplied_usd": "54108516.838194546853954",
+        "borrow_usd": "792.597604069992308",
+        "available_liquidity_usd": "54107724.240590476861646",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.745",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -431,12 +519,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      },
+      "rollback_failure_class": "ACL_PERMISSION",
+      "reserve_metrics": {
+        "supplied_usd": "2908689623.86111408106152",
+        "borrow_usd": "2386139037.84607721996090",
+        "available_liquidity_usd": "522550584.09241295905776",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.78",
+        "can_be_collateral": "False",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -475,12 +574,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      },
+      "rollback_failure_class": "ACL_PERMISSION",
+      "reserve_metrics": {
+        "supplied_usd": "346284505.53983401182224124514",
+        "borrow_usd": "1811.7518402701722688081441326",
+        "available_liquidity_usd": "346282693.78799374164997243700",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.75",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -519,12 +629,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      },
+      "rollback_failure_class": "ACL_PERMISSION",
+      "reserve_metrics": {
+        "supplied_usd": "72467.826784880004375683589542",
+        "borrow_usd": "267.63959738768163127691209782",
+        "available_liquidity_usd": "72200.187187492322744406677444",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.77",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -563,12 +684,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      },
+      "rollback_failure_class": "ACL_PERMISSION",
+      "reserve_metrics": {
+        "supplied_usd": "33602469.394785326206870782142",
+        "borrow_usd": "73766.409022949478013339117390",
+        "available_liquidity_usd": "33528702.880729822406662374824",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.785",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -601,12 +733,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x701a49b3'}"
+      },
+      "rollback_failure_class": "NoCachedOracle",
+      "reserve_metrics": {
+        "supplied_usd": "296161.1947340795284002",
+        "borrow_usd": "0",
+        "available_liquidity_usd": "296161.1947340795284002",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.78",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -645,12 +788,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      },
+      "rollback_failure_class": "ACL_PERMISSION",
+      "reserve_metrics": {
+        "supplied_usd": "8258418.347577684953561251275",
+        "borrow_usd": "28009.387586980552420430738417",
+        "available_liquidity_usd": "8230408.959988451619138985657",
+        "max_ltv": "0.75",
+        "liquidation_threshold": "0.79",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -689,12 +843,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x701a49b3'}"
+      },
+      "rollback_failure_class": "NoCachedOracle",
+      "reserve_metrics": {
+        "supplied_usd": "15924.259381300274484187597898",
+        "borrow_usd": "0",
+        "available_liquidity_usd": "15924.259381300274484187597898",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.001",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -727,12 +892,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      },
+      "rollback_failure_class": "ACL_PERMISSION",
+      "reserve_metrics": {
+        "supplied_usd": "3476962012.6145753092064549208",
+        "borrow_usd": "2919079661.8224487774803407531",
+        "available_liquidity_usd": "475798261.30588951529656477581",
+        "max_ltv": "0.81",
+        "liquidation_threshold": "0.84",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -765,12 +941,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x701a49b3'}"
+      },
+      "rollback_failure_class": "NoCachedOracle",
+      "reserve_metrics": {
+        "supplied_usd": "7132998.0663562444551504",
+        "borrow_usd": "46465.8214837331699577",
+        "available_liquidity_usd": "7086532.2448725112851927",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.78",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -803,12 +990,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      },
+      "rollback_failure_class": "ACL_PERMISSION",
+      "reserve_metrics": {
+        "supplied_usd": "1308793623.3753968332470960",
+        "borrow_usd": "4655889.2214188233462593",
+        "available_liquidity_usd": "1304137734.1535143107503154",
+        "max_ltv": "0.81",
+        "liquidation_threshold": "0.85",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -847,12 +1045,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      },
+      "rollback_failure_class": "ACL_PERMISSION",
+      "reserve_metrics": {
+        "supplied_usd": "2175823482.2682595636423412370",
+        "borrow_usd": "72277.609513496848825211452536",
+        "available_liquidity_usd": "2175751204.6587460667935160256",
+        "max_ltv": "0.78",
+        "liquidation_threshold": "0.81",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 1,
-      "block_number": 26671014,
-      "block_timestamp": 1797762755,
+      "block_number": 26671052,
+      "block_timestamp": 1797763223,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
       "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
@@ -891,12 +1100,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      },
+      "rollback_failure_class": "ACL_PERMISSION",
+      "reserve_metrics": {
+        "supplied_usd": "176780097.89785178125992840160",
+        "borrow_usd": "12.53082712999858100245844766",
+        "available_liquidity_usd": "176780085.36702465126134739914",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.75",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
-      "block_timestamp": 1797762778,
+      "block_number": 72864279,
+      "block_timestamp": 1797763231,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -935,12 +1155,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "21501784.837913519498594481630",
+        "borrow_usd": "4504.4441698210769757009168633",
+        "available_liquidity_usd": "21497280.345819846187678729111",
+        "max_ltv": "0.75",
+        "liquidation_threshold": "0.77",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
-      "block_timestamp": 1797762778,
+      "block_number": 72864279,
+      "block_timestamp": 1797763231,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -973,12 +1204,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "75224.041290465262870197282",
+        "borrow_usd": "4380.944340523774367942088",
+        "available_liquidity_usd": "70843.096811824652556693954",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.78",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
-      "block_timestamp": 1797762778,
+      "block_number": 72864279,
+      "block_timestamp": 1797763231,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -1017,12 +1259,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "5884.3825096296243806635247916",
+        "borrow_usd": "0",
+        "available_liquidity_usd": "5884.3825096296243806635247916",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.001",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
-      "block_timestamp": 1797762778,
+      "block_number": 72864279,
+      "block_timestamp": 1797763231,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -1061,12 +1314,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "104852797.99295020075773332088",
+        "borrow_usd": "48149.063243795950135476604302",
+        "available_liquidity_usd": "104804648.83421560264226344253",
+        "max_ltv": "0.75",
+        "liquidation_threshold": "0.79",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
-      "block_timestamp": 1797762778,
+      "block_number": 72864279,
+      "block_timestamp": 1797763231,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -1099,12 +1363,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "160329607.04331370494340357831",
+        "borrow_usd": "130105670.84296764734015869556",
+        "available_liquidity_usd": "30223934.27973152696147841723",
+        "max_ltv": "0.81",
+        "liquidation_threshold": "0.84",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
-      "block_timestamp": 1797762778,
+      "block_number": 72864279,
+      "block_timestamp": 1797763231,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -1141,12 +1416,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "12716053.14219513642634",
+        "borrow_usd": "5305791.53463952174122",
+        "available_liquidity_usd": "7410261.50054816878358",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.78",
+        "can_be_collateral": "False",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
-      "block_timestamp": 1797762778,
+      "block_number": 72864279,
+      "block_timestamp": 1797763231,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -1179,12 +1465,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "961331.8390372863673506117861",
+        "borrow_usd": "0",
+        "available_liquidity_usd": "961331.8390372863673506117861",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.65",
+        "can_be_collateral": "False",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
-      "block_timestamp": 1797762778,
+      "block_number": 72864279,
+      "block_timestamp": 1797763231,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -1221,12 +1518,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "50450.67145544058915",
+        "borrow_usd": "0",
+        "available_liquidity_usd": "50450.67145544058915",
+        "max_ltv": "0",
+        "liquidation_threshold": "0",
+        "can_be_collateral": "False",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
-      "block_timestamp": 1797762778,
+      "block_number": 72864279,
+      "block_timestamp": 1797763231,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -1261,12 +1569,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "156559110.72094431573546",
+        "borrow_usd": "131696558.64491842487814",
+        "available_liquidity_usd": "24862521.18762751290642",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.78",
+        "can_be_collateral": "False",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
-      "block_timestamp": 1797762778,
+      "block_number": 72864279,
+      "block_timestamp": 1797763231,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -1305,12 +1624,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "16925569.756060362367736257587",
+        "borrow_usd": "152724.85085848810794672659175",
+        "available_liquidity_usd": "16772844.799707612916109132745",
+        "max_ltv": "0.75",
+        "liquidation_threshold": "0.79",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
-      "block_timestamp": 1797762778,
+      "block_number": 72864279,
+      "block_timestamp": 1797763231,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -1343,12 +1673,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "161525640.17171362788",
+        "borrow_usd": "7264945.47675486816",
+        "available_liquidity_usd": "154260694.33858848750",
+        "max_ltv": "0.81",
+        "liquidation_threshold": "0.84",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
-      "block_timestamp": 1797762778,
+      "block_number": 72864279,
+      "block_timestamp": 1797763231,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -1383,12 +1724,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "114208.54745884754682",
+        "borrow_usd": "60078.54767976323718",
+        "available_liquidity_usd": "54117.42176193699978",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.78",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
-      "block_timestamp": 1797762778,
+      "block_number": 72864279,
+      "block_timestamp": 1797763231,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -1427,12 +1779,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "1166323.1848383388704399",
+        "borrow_usd": "0",
+        "available_liquidity_usd": "1166323.1848383388704399",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.73",
+        "can_be_collateral": "False",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 8453,
-      "block_number": 72862013,
-      "block_timestamp": 1797762778,
+      "block_number": 72864279,
+      "block_timestamp": 1797763231,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
       "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
@@ -1471,12 +1834,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "19128419.972380089370495158618",
+        "borrow_usd": "0",
+        "available_liquidity_usd": "19128419.972380089370495158618",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.001",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1509,12 +1883,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://arbitrum-one-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x9444a6da'}"
+      },
+      "rollback_failure_class": "UnknownOracle",
+      "reserve_metrics": {
+        "supplied_usd": "24029.497954117435831826",
+        "borrow_usd": "9815.446994260297619415",
+        "available_liquidity_usd": "14213.800451896433089375",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.72",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1553,12 +1938,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "102193.15575260584371312908451",
+        "borrow_usd": "0",
+        "available_liquidity_usd": "102193.15575260584371312908451",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.001",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1591,12 +1987,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "175114305.4471047048",
+        "borrow_usd": "5259204.0968056709",
+        "available_liquidity_usd": "169855089.4055611337",
+        "max_ltv": "0.78",
+        "liquidation_threshold": "0.82",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1635,12 +2042,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "57947738.289880857557177327662",
+        "borrow_usd": "3143.7419821461049309079791191",
+        "available_liquidity_usd": "57944594.547659047030604469995",
+        "max_ltv": "0.75",
+        "liquidation_threshold": "0.77",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1655,7 +2073,7 @@
       "markets": [
         "AaveV3Arbitrum"
       ],
-      "current_aave_oracle_source": "0x9f54122b14daf2211989446868b9aa1cf207292b",
+      "current_aave_oracle_source": "0x0000000000000000000000000000000000000000",
       "source_candidates": [
         "0x9f54122b14daf2211989446868b9aa1cf207292b"
       ],
@@ -1675,16 +2093,27 @@
       "cached_standard_source": "0xb4b0cbca864c2eb0c0342608d92490c034ac1089",
       "steward_configured_svr_source": "0x9f54122b14daf2211989446868b9aa1cf207292b",
       "steward_cache_present": true,
-      "steward_config_matches_current_source": true,
+      "steward_config_matches_current_source": false,
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "27753245.251436663539005117171",
+        "borrow_usd": "0",
+        "available_liquidity_usd": "27753245.251436663539005117171",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.001",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1723,12 +2152,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "42597119.168020891622340270754",
+        "borrow_usd": "121756.55480904033144396450608",
+        "available_liquidity_usd": "40880425.735250061778083113276",
+        "max_ltv": "0.75",
+        "liquidation_threshold": "0.785",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1761,12 +2201,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "198547.75113485307762893049",
+        "borrow_usd": "0",
+        "available_liquidity_usd": "198547.75113485307762893049",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.78",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1799,12 +2250,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "155917724.40567717767661834566",
+        "borrow_usd": "87853013.77882110335239802988",
+        "available_liquidity_usd": "21804246.788870630339518477665",
+        "max_ltv": "0.81",
+        "liquidation_threshold": "0.84",
+        "can_be_collateral": "True",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1835,14 +2297,25 @@
       "steward_cache_present": true,
       "steward_config_matches_current_source": true,
       "guardian_rollback_simulation": {
-        "status": "success",
-        "return_data": "0x"
+        "status": "reverted_or_unavailable",
+        "error": "https://arbitrum-one-rpc.publicnode.com: HTTPError: 429 Client Error: Too Many Requests for url: https://arbitrum-one-rpc.publicnode.com/"
+      },
+      "rollback_failure_class": "OTHER_OR_UNCLASSIFIED",
+      "reserve_metrics": {
+        "supplied_usd": "2121873.8420956804129431097648",
+        "borrow_usd": "170771.15305917559326618995380",
+        "available_liquidity_usd": "1950799.5964724731649821336781",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.63",
+        "can_be_collateral": "False",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1875,12 +2348,23 @@
       "guardian_rollback_simulation": {
         "status": "reverted_or_unavailable",
         "error": "https://arbitrum-one-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x9444a6da'}"
+      },
+      "rollback_failure_class": "UnknownOracle",
+      "reserve_metrics": {
+        "supplied_usd": "45136.692031187984898333",
+        "borrow_usd": "44859.878759828537923683",
+        "available_liquidity_usd": "276.647797849183379251",
+        "max_ltv": "0",
+        "liquidation_threshold": "0",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1915,12 +2399,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "157639881.91486748192",
+        "borrow_usd": "126377970.46440508936",
+        "available_liquidity_usd": "31261444.42765685516",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.78",
+        "can_be_collateral": "False",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1953,12 +2448,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "1049708.5796473027548383968534",
+        "borrow_usd": "",
+        "available_liquidity_usd": "",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.73",
+        "can_be_collateral": "False",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -1991,14 +2497,25 @@
       "steward_cache_present": true,
       "steward_config_matches_current_source": true,
       "guardian_rollback_simulation": {
-        "status": "success",
-        "return_data": "0x"
+        "status": "reverted_or_unavailable",
+        "error": "https://arbitrum-one-rpc.publicnode.com: HTTPError: 429 Client Error: Too Many Requests for url: https://arbitrum-one-rpc.publicnode.com/"
+      },
+      "rollback_failure_class": "OTHER_OR_UNCLASSIFIED",
+      "reserve_metrics": {
+        "supplied_usd": "2162316.1705373638688542499610",
+        "borrow_usd": "1696147.2148353170869291367274",
+        "available_liquidity_usd": "465925.6073546561849635541754",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.77",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -2037,12 +2554,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "1177511.1892892726689016109045",
+        "borrow_usd": "23518.190312282467405736769731",
+        "available_liquidity_usd": "1153992.9746482118596608469829",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.74",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -2075,12 +2603,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "1922841.9522357365426745514234",
+        "borrow_usd": "49117.643425984005869502783993",
+        "available_liquidity_usd": "1873722.3403346261724289741091",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.75",
+        "can_be_collateral": "False",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -2115,12 +2654,23 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "41746700.45480551254500",
+        "borrow_usd": "31802502.09176842365615",
+        "available_liquidity_usd": "9917447.89496791340990",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.78",
+        "can_be_collateral": "False",
+        "is_frozen": "False",
+        "is_paused": "False"
       }
     },
     {
       "chain_id": 42161,
-      "block_number": 535040058,
-      "block_timestamp": 1797762783,
+      "block_number": 535041642,
+      "block_timestamp": 1797763231,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
       "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
@@ -2155,6 +2705,17 @@
       "guardian_rollback_simulation": {
         "status": "success",
         "return_data": "0x"
+      },
+      "rollback_failure_class": "NONE",
+      "reserve_metrics": {
+        "supplied_usd": "840528.10284760100",
+        "borrow_usd": "355971.10237311616",
+        "available_liquidity_usd": "484173.97255635128",
+        "max_ltv": "0",
+        "liquidation_threshold": "0.78",
+        "can_be_collateral": "False",
+        "is_frozen": "True",
+        "is_paused": "False"
       }
     }
   ],
@@ -2164,8 +2725,8 @@
     "svr_related_assets": 51,
     "configured_assets": 47,
     "cached_assets": 47,
-    "rollback_successes": 29,
-    "rollback_reverts": 22,
+    "rollback_successes": 27,
+    "rollback_reverts": 24,
     "errors": 0
   }
 }
