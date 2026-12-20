@@ -71,9 +71,9 @@ jobs:
                       leader_schedule_epoch: 0,
                       unix_timestamp: now_s as i64,
                   };
-                  let prior_ts_us = (now_s - 200) * 1_000_000;
-                  let report_ts_us = (now_s - 179) * 1_000_000;
-                  let payload_ts_us = (now_s - 178) * 1_000_000;
+                  let prior_ts_us = (now_s - 58) * 1_000_000;
+                  let report_ts_us = (now_s - 57) * 1_000_000;
+                  let payload_ts_us = (now_s - 56) * 1_000_000;
                   let price = PythLazerPrice::from_mantissa(104_500_000).unwrap();
                   let confidence = PythLazerPrice::from_mantissa(100_000).unwrap();
                   let payload = PayloadData {
@@ -104,7 +104,7 @@ jobs:
                   let mut dated_price = DatedPrice {
                       price: Price { value: 112_669_400, exp: 8 },
                       last_updated_slot: 900,
-                      unix_timestamp: now_s - 200,
+                      unix_timestamp: now_s - 58,
                       generic_data: PythLazerStoredData {
                           spot_feed_update_timestamp_us: prior_ts_us,
                           ema_price_value: 112_669_400,
@@ -113,8 +113,8 @@ jobs:
                   };
 
                   // A valid signed report can be newer than the stored report while still
-                  // being 179 seconds behind wall-clock time. Scope accepts it; KLend's
-                  // 180-second reserve freshness check is the final liveness boundary.
+                  // being 57 seconds behind wall-clock time, matching the observed live NOPAL feed age of about 58 seconds. Scope accepts it; KLend's
+                  // 180-second reserve freshness check remains the final liveness boundary.
                   assert!(update_price(
                       &mut dated_price,
                       &payload,
@@ -123,7 +123,7 @@ jobs:
                       &clock,
                   ).is_ok());
                   assert_eq!(dated_price.price.value, 104_500_000);
-                  assert_eq!(dated_price.unix_timestamp, now_s - 179);
+                  assert_eq!(dated_price.unix_timestamp, now_s - 57);
 
                   // Once this timestamp is stored, the exact same signed report is rejected.
                   assert!(matches!(
