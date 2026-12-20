@@ -78,20 +78,37 @@ def main():
  nopal_index=addresses.index(NOPAL_RESERVE)
  nopal_raw=base64.b64decode(values[nopal_index]["data"][0])
  scope_prices=b58(nopal_raw[5112:5144])
- if scope_prices not in addresses:
-  addresses.append(scope_prices)
-  accounts=rpc.call("getMultipleAccounts",[addresses,{"encoding":"base64","commitment":"finalized"}])
-  values=accounts["value"]
- if len(values)!=len(addresses): raise RuntimeError("getMultipleAccounts returned unexpected result length after Scope account")
+ # A live obligation can borrow against reserves whose oracle accounts differ
+ # from NOPAL's Scope account. Export every configured oracle dependency for
+ # every collateral/debt reserve so LiteSVM can perform genuine refreshes.
+ null_key=bytes(Pubkey.from_string("nu11111111111111111111111111111111111111111"))
+ oracle_addresses=set()
+ for reserve in chosen["reserves"]:
+  reserve_raw=base64.b64decode(values[addresses.index(reserve)]["data"][0])
+  for offset in (5112,5168,5200,5232):  # Scope, Switchboard price/TWAP, Pyth
+   key=reserve_raw[offset:offset+32]
+   if key not in (bytes(32),null_key):
+    oracle_addresses.add(b58(key))
+ for oracle in sorted(oracle_addresses):
+  if oracle not in addresses: addresses.append(oracle)
+ accounts=rpc.call("getMultipleAccounts",[addresses,{"encoding":"base64","commitment":"finalized"}])
+ values=accounts["value"]
+ if len(values)!=len(addresses): raise RuntimeError("getMultipleAccounts returned unexpected result length after oracle dependency expansion")
  referrer_set=set(referrer_token_states)
  fixture_accounts=[]
  for k,v in zip(addresses,values):
   if v is None and k in referrer_set:
    continue
   fixture_accounts.append(account_record(k,v))
+ core_accounts={MARKET,chosen["obligation"],*chosen["reserves"],*referrer_set}
  for arow in fixture_accounts:
-  expected_owner=SCOPE if arow["pubkey"]==scope_prices else KLEND
-  if arow["owner"]!=expected_owner: raise RuntimeError(f"unexpected owner for {arow['pubkey']}: {arow['owner']} expected {expected_owner}")
+  if arow["pubkey"] in core_accounts and arow["owner"]!=KLEND:
+   raise RuntimeError(f"unexpected KLend owner for core account {arow['pubkey']}: {arow['owner']}")
+  if arow["pubkey"]==scope_prices and arow["owner"]!=SCOPE:
+   raise RuntimeError(f"unexpected Scope owner for NOPAL oracle account {scope_prices}: {arow['owner']}")
+ oracle_set=oracle_addresses
+ missing=[x for x in oracle_set if x not in {row["pubkey"] for row in fixture_accounts}]
+ if missing: raise RuntimeError(f"oracle dependency accounts missing from fixture: {missing}")
  nopal_raw=bytes.fromhex(next(x["data_hex"] for x in fixture_accounts if x["pubkey"]==NOPAL_RESERVE))
  price_chain=list(struct.unpack_from("<4H",nopal_raw,5144))
  twap_chain=list(struct.unpack_from("<4H",nopal_raw,5152))
