@@ -688,7 +688,7 @@ fn test_all_live_nopal_obligations_reference_floor_sensitivity() {
     }
 
     let payer = Keypair::new();
-    svm.airdrop(&payer.pubkey(), 100_000_000_000).unwrap();
+    svm.airdrop(&payer.pubkey(), 10_000_000_000).unwrap();
     // Refresh all unique collateral/debt reserves at the pinned live account slot.
     for reserve in &all_reserve_addresses {
         let account = svm.get_account(reserve).expect("reserve account missing");
