@@ -51,7 +51,7 @@ jobs:
         run: |
           cargo build-sbf
           LOCAL_HASH=$(sha256sum target/deploy/pyth_lazer_solana_contract.so | awk '{print $1}')
-          LOCAL_TRIM_HASH=$(python -c 'import hashlib,sys; b=open(sys.argv[1],"rb").read().rstrip(b"\\x00"); print(hashlib.sha256(b).hexdigest())' target/deploy/pyth_lazer_solana_contract.so)
+          LOCAL_TRIM_HASH=$(python -c 'import hashlib,sys; b=open(sys.argv[1],"rb").read().rstrip(b"\x00"); print(hashlib.sha256(b).hexdigest())' target/deploy/pyth_lazer_solana_contract.so)
           SCOPE_JSON=$(python "$GITHUB_WORKSPACE/scripts/solana_program_binary_hash.py" HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ)
           SCOPE_RAW=$(python -c 'import json,sys; print(json.load(sys.stdin)["elf_sha256"])' <<< "$SCOPE_JSON")
           SCOPE_TRIM=$(python -c 'import json,sys; print(json.load(sys.stdin)["elf_sha256_without_trailing_zeroes"])' <<< "$SCOPE_JSON")
