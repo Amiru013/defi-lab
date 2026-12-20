@@ -497,7 +497,7 @@ def main():
   "program_accounts_slot":slot,"account_batch_slot":int(accounts["context"]["slot"]),"block_time":block_time,"epoch":int(epoch_info["epoch"]),
   "obligations":{"active_debt_total":len(rows),"nopal_collateral_eligible":len(eligible),"selected":chosen,"referrer_token_states":referrer_token_states,"all":eligible_with_referrers,"all_referrer_token_states":sorted(set(all_referrer_token_states)),
    "selected_age_slots":slot-int(chosen["last_update_slot"]),"selected_was_stale":bool(chosen["stale_flag"])},
-  "accounts":fixture_accounts,"safety":{"rpc_methods":["getSlot","getEpochInfo","getBlockTime","getProgramAccounts","getMultipleAccounts"],
+  "accounts":fixture_accounts,"safety":{"rpc_methods":["getSlot","getEpochInfo","getBlockTime","getProgramAccounts","getMultipleAccounts","getSignaturesForAddress","getTransaction"],
    "transactions_submitted":0,"signers_used":0,"state_mutations":0}}
  os.makedirs(os.path.dirname(a.out) or ".",exist_ok=True)
  with open(a.out,"w") as f: json.dump(fixture,f,indent=2)
