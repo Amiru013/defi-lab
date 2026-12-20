@@ -6,6 +6,7 @@ No transaction is signed or submitted. The fixture is consumed only by a local L
 import argparse, base64, json, os, struct, sys, time
 from datetime import datetime, timezone
 import requests
+from solders.pubkey import Pubkey
 
 KLEND="KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"
 SCOPE="HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ"
@@ -31,8 +32,11 @@ class Rpc:
     self.endpoint=endpoint; return j["result"]
    except Exception as e: errors.append({"rpc":endpoint,"error":str(e)})
   raise RuntimeError(json.dumps({"method":method,"errors":errors}))
-def account_record(pubkey,value):
- if value is None: raise RuntimeError(f"required account missing: {pubkey}")
+def account_record(pubkey,value,allow_missing=False):
+ if value is None:
+  if not allow_missing: raise RuntimeError(f"required account missing: {pubkey}")
+  return {"pubkey":pubkey,"lamports":0,"owner":"11111111111111111111111111111111",
+   "executable":False,"rent_epoch":0,"data_hex":""}
  return {"pubkey":pubkey,"lamports":int(value["lamports"]),"owner":value["owner"],
   "executable":bool(value["executable"]),"rent_epoch":int(value.get("rentEpoch",0)),
   "data_hex":base64.b64decode(value["data"][0]).hex()}
@@ -58,13 +62,22 @@ def main():
    o=1208+i*200; key=raw[o:o+32]
    if key!=b"\\0"*32: borrow_reserves.append(b58(key))
   reserves=sorted(set(deposit_reserves+borrow_reserves))
+  referrer_present=referrer!=b"\\0"*32
   rows.append({"obligation":item["pubkey"],"debt_value_sf":str(debt),"last_update_slot":u64(raw,16),
-   "stale_flag":raw[24],"referrer_present":referrer!=b"\\0"*32,"deposit_reserves":deposit_reserves,
-   "borrow_reserves":borrow_reserves,"reserves":reserves})
- eligible=[x for x in rows if not x["referrer_present"] and NOPAL_RESERVE in x["deposit_reserves"] and x["reserves"]]
- if not eligible: raise RuntimeError("no active-debt no-referrer obligation found for refresh test")
+   "stale_flag":raw[24],"referrer_present":referrer_present,"referrer":b58(referrer) if referrer_present else None,
+   "deposit_reserves":deposit_reserves,"borrow_reserves":borrow_reserves,"reserves":reserves})
+ eligible=[x for x in rows if NOPAL_RESERVE in x["deposit_reserves"] and x["reserves"]]
+ if not eligible: raise RuntimeError("no active-debt obligation using NOPAL collateral found")
  chosen=max(eligible,key=lambda x:int(x["debt_value_sf"]))
- addresses=[MARKET,chosen["obligation"]]+chosen["reserves"]
+ referrer_token_states=[]
+ if chosen["referrer_present"]:
+  referrer_pk=Pubkey.from_string(chosen["referrer"])
+  program_pk=Pubkey.from_string(KLEND)
+  for reserve in chosen["borrow_reserves"]:
+   reserve_pk=Pubkey.from_string(reserve)
+   state_pk,_=Pubkey.find_program_address([b"referrer_acc",bytes(referrer_pk),bytes(reserve_pk)],program_pk)
+   referrer_token_states.append(str(state_pk))
+ addresses=[MARKET,chosen["obligation"]]+chosen["reserves"]+referrer_token_states
  accounts=rpc.call("getMultipleAccounts",[addresses,{"encoding":"base64","commitment":"finalized"}])
  values=accounts["value"]
  if len(values)!=len(addresses): raise RuntimeError("getMultipleAccounts returned unexpected result length")
@@ -76,9 +89,12 @@ def main():
   accounts=rpc.call("getMultipleAccounts",[addresses,{"encoding":"base64","commitment":"finalized"}])
   values=accounts["value"]
  if len(values)!=len(addresses): raise RuntimeError("getMultipleAccounts returned unexpected result length after Scope account")
- fixture_accounts=[account_record(k,v) for k,v in zip(addresses,values)]
+ referrer_set=set(referrer_token_states)
+ fixture_accounts=[account_record(k,v,allow_missing=(k in referrer_set)) for k,v in zip(addresses,values)]
  for arow in fixture_accounts:
-  expected_owner=SCOPE if arow["pubkey"]==scope_prices else KLEND
+  if arow["pubkey"]==scope_prices: expected_owner=SCOPE
+  elif arow["pubkey"] in referrer_set and not arow["data_hex"]: expected_owner="11111111111111111111111111111111"
+  else: expected_owner=KLEND
   if arow["owner"]!=expected_owner: raise RuntimeError(f"unexpected owner for {arow['pubkey']}: {arow['owner']} expected {expected_owner}")
  nopal_raw=bytes.fromhex(next(x["data_hex"] for x in fixture_accounts if x["pubkey"]==NOPAL_RESERVE))
  price_chain=list(struct.unpack_from("<4H",nopal_raw,5144))
@@ -92,7 +108,7 @@ def main():
   "market":MARKET,"nopal_reserve":NOPAL_RESERVE,"scope_program":SCOPE,"oracle_config":oracle_config,
   "klend_program":KLEND,"program_source_commit":"c3258aaab68c1820fb0e34cab33d0d5e09ebf118",
   "program_accounts_slot":slot,"account_batch_slot":int(accounts["context"]["slot"]),"block_time":block_time,"epoch":int(epoch_info["epoch"]),
-  "obligations":{"active_debt_total":len(rows),"no_referrer_nopal_collateral_eligible":len(eligible),"selected":chosen,
+  "obligations":{"active_debt_total":len(rows),"nopal_collateral_eligible":len(eligible),"selected":chosen,"referrer_token_states":referrer_token_states,
    "selected_age_slots":slot-int(chosen["last_update_slot"]),"selected_was_stale":bool(chosen["stale_flag"])},
   "accounts":fixture_accounts,"safety":{"rpc_methods":["getSlot","getEpochInfo","getBlockTime","getProgramAccounts","getMultipleAccounts"],
    "transactions_submitted":0,"signers_used":0,"state_mutations":0}}
