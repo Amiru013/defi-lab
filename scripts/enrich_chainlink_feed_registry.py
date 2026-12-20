@@ -124,6 +124,15 @@ def main():
                 "error": f"{type(exc).__name__}: {exc}", "retrieved_at": utcnow(),
             }
 
+    # Runtime bytecode equality is a triage signal only. It can identify
+    # standard Chainlink proxy-shaped contracts omitted from the directory,
+    # but does not prove feed identity or resolve their heartbeat/deviation.
+    known_proxy_code_hashes = {
+        feed.get("code_sha256") for feed in feeds
+        if feed.get("code_sha256") and
+        index.get(int(feed["chain_id"]), {}).get(norm_address(feed.get("address")))
+    }
+
     matched = 0
     for feed in feeds:
         chain_id = int(feed["chain_id"])
@@ -152,6 +161,11 @@ def main():
             feed.setdefault("heartbeat_seconds", None)
             feed.setdefault("deviation_threshold_pct", None)
             feed["configuration_status"] = "unresolved_no_exact_proxy_match"
+            feed["directory_resolution_reason"] = (
+                "runtime_code_matches_known_directory_proxy_but_address_not_listed"
+                if feed.get("code_sha256") in known_proxy_code_hashes
+                else "no_exact_directory_proxy_match; adapter_or_custom_feed_review_required"
+            )
     data["registry_enriched_at"] = utcnow()
     data["directory_provenance"] = {
         "provider": "Chainlink Reference Data Directory mirror",
