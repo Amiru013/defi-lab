@@ -117,7 +117,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: "round5-${{ matrix.target }}-${{ github.run_id }}"
+          name: "round6-${{ matrix.target }}-${{ github.run_id }}"
           path: |
             artifacts/round5/${{ matrix.target }}/\n            artifacts/round6/${{ matrix.target }}/
             anvil-${{ matrix.target }}.log
