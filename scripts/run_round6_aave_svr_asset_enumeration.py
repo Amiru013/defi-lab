@@ -3,6 +3,7 @@
 import argparse,json,os,sys
 from datetime import datetime,timezone
 import requests
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from Crypto.Hash import keccak
 STEWARD="0x8b493f416f5f7933cc146b1899c069f2361cad60"
 PROVIDER="0x2f39d218133afabf2b819b1066c7e434ad94e9e"
@@ -31,19 +32,37 @@ class RPC:
   try: return words(self.call("eth_call",[{"to":to,"data":data},"latest"]))
   except Exception as e: raise RuntimeError(f"eth_call failed target={to} signature={sig} args={args} calldata={data}: {e}") from e
 def main():
- ap=argparse.ArgumentParser(); ap.add_argument("--rpc",required=True); ap.add_argument("--out",required=True); ap.add_argument("--chunk",type=int,default=100000); a=ap.parse_args()
+ ap=argparse.ArgumentParser(); ap.add_argument("--rpc",required=True); ap.add_argument("--out",required=True); ap.add_argument("--chunk",type=int,default=250000); a=ap.parse_args()
  r=RPC(a.rpc); cid=int(r.call("eth_chainId",[]),16); bh=r.call("eth_blockNumber",[]); block=int(bh,16); b=r.call("eth_getBlockByNumber",[bh,False])
  if cid!=1: raise RuntimeError("expected Ethereum mainnet fork")
  topic="0x"+h("SvrOracleConfigChanged(address,address,address)")
- logs=[]; start=DEPLOY_BLOCK; chunk=a.chunk; failed_ranges=[]
- while start<=block:
-  end=min(block,start+chunk-1)
-  try:
-   batch=r.call("eth_getLogs",[{"address":STEWARD,"fromBlock":hex(start),"toBlock":hex(end),"topics":[topic]}])
-   logs.extend(batch); start=end+1
-  except Exception as e:
-   if chunk>1000: chunk=max(1000,chunk//2); continue
-   failed_ranges.append({"from":start,"to":end,"error":str(e)}); start=end+1
+ logs=[]; failed_ranges=[]
+ pending=[(start,min(block,start+a.chunk-1)) for start in range(DEPLOY_BLOCK,block+1,a.chunk)]
+ completed_ranges=0
+ def fetch_log_range(bounds):
+  lo,hi=bounds
+  payload={"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{"address":STEWARD,"fromBlock":hex(lo),"toBlock":hex(hi),"topics":[topic]}]}
+  response=requests.post(a.rpc,json=payload,timeout=120)
+  response.raise_for_status()
+  body=response.json()
+  if body.get("error"): raise RuntimeError(str(body["error"]))
+  return body["result"]
+ with ThreadPoolExecutor(max_workers=4) as executor:
+  while pending:
+   batch_ranges=pending[:4]; pending=pending[4:]
+   futures={executor.submit(fetch_log_range,bounds):bounds for bounds in batch_ranges}
+   for future in as_completed(futures):
+    lo,hi=futures[future].result if False else futures[future]
+    try:
+     logs.extend(future.result()); completed_ranges+=1
+    except Exception as e:
+     span=hi-lo+1
+     if span>1000:
+      mid=(lo+hi)//2
+      pending.extend([(lo,mid),(mid+1,hi)])
+     else:
+      failed_ranges.append({"from":lo,"to":hi,"error":str(e)})
+   print(json.dumps({"stage":"event_scan_progress","completed_ranges":completed_ranges,"pending_ranges":len(pending),"logs":len(logs)}),flush=True)
  latest={}
  for log in sorted(logs,key=lambda x:(int(x["blockNumber"],16),int(x["logIndex"],16))):
   asset=addr(int(log["topics"][1],16)).lower(); data=words(log["data"])
