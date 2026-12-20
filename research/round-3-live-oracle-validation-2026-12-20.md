@@ -538,3 +538,6 @@ Run100's reserve-level snapshot also shows why the obligation totals must remain
 
 
 A useful borrower-level interpretation is conditional: a 1% USDC premium makes the correct USDe/USDC price about 1% lower than the installed 1.0 oracle, so any borrower whose displayed health factor is below roughly **1.0101** could cross below 1.0 after repricing; a 2% premium raises that boundary to roughly **1.0204**. The dated external map only reports the broader `HF <= 1.10` cohort, so the exact number and deficit inside these narrower bands remain unknown. No borrower-level loss estimate is asserted.
+
+
+A separate Base USDC/USD proxy observed in the Compound V3 registry provides a limited current cross-check: `0x1401fd60f9ba4f718a2fe6149aadf3d1f0db1b0a` returned **0.9998995133** at its sampled round, age **36,886 seconds**. Its runtime code matches the known Chainlink proxy family, but the exact address is absent from the reference directory, so heartbeat/deviation remain unresolved. It is not an input to this Morpho MetaOracle. This sample shows no material USDC depeg at that observation, but it does not remove the MetaOracle's denominator blind spot.
