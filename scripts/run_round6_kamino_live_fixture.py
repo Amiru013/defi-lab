@@ -9,6 +9,7 @@ import requests
 
 KLEND="KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"
 MARKET="HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC"
+NOPAL_RESERVE="nusghtnbEsKDW9xKfj2sUwHRrkkot9k8khtsVncQHsH"
 OBLIGATION_SIZE=3344
 RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"]
 def u64(b,o): return struct.unpack_from("<Q",b,o)[0]
@@ -47,16 +48,18 @@ def main():
   if raw[2287]!=1: continue
   debt=u128(raw,2208)
   referrer=raw[2288:2320]
-  reserves=[]
+  deposit_reserves=[]; borrow_reserves=[]
   for i in range(8):
    o=96+i*136; key=raw[o:o+32]
-   if key!=b"\\0"*32: reserves.append(b58(key))
+   if key!=b"\\0"*32: deposit_reserves.append(b58(key))
   for i in range(5):
    o=1208+i*200; key=raw[o:o+32]
-   if key!=b"\\0"*32: reserves.append(b58(key))
+   if key!=b"\\0"*32: borrow_reserves.append(b58(key))
+  reserves=sorted(set(deposit_reserves+borrow_reserves))
   rows.append({"obligation":item["pubkey"],"debt_value_sf":str(debt),"last_update_slot":u64(raw,16),
-   "stale_flag":raw[24],"referrer_present":referrer!=b"\\0"*32,"reserves":sorted(set(reserves))})
- eligible=[x for x in rows if not x["referrer_present"] and x["reserves"]]
+   "stale_flag":raw[24],"referrer_present":referrer!=b"\\0"*32,"deposit_reserves":deposit_reserves,
+   "borrow_reserves":borrow_reserves,"reserves":reserves})
+ eligible=[x for x in rows if not x["referrer_present"] and NOPAL_RESERVE in x["deposit_reserves"] and x["reserves"]]
  if not eligible: raise RuntimeError("no active-debt no-referrer obligation found for refresh test")
  chosen=max(eligible,key=lambda x:int(x["debt_value_sf"]))
  addresses=[MARKET,chosen["obligation"]]+chosen["reserves"]
