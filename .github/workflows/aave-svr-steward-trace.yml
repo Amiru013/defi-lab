@@ -1,0 +1,49 @@
+name: Aave SVR steward read-only trace
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/discover_aave_v3_markets.py"
+      - "scripts/verify_aave_v3_markets_onchain.py"
+      - "scripts/trace_aave_v3_oracles.py"
+      - "scripts/trace_aave_svr_stewards.py"
+      - "artifacts/oracles/feed_variant_overrides_2026-12-20.json"
+      - ".github/workflows/aave-svr-steward-trace.yml"
+  workflow_dispatch:
+concurrency:
+  group: aave-svr-steward-readonly
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install read-only RPC dependencies
+        run: python -m pip install requests pycryptodome
+      - name: Compile Aave oracle and steward tracers
+        run: python -m py_compile scripts/trace_aave_v3_oracles.py scripts/trace_aave_svr_stewards.py
+      - name: Discover Aave V3 markets and reserves
+        run: python scripts/discover_aave_v3_markets.py --db /tmp/aave_svr_trace.sqlite --out-dir artifacts/aave
+      - name: Verify Aave Pool deployments and reserve lists
+        continue-on-error: true
+        run: python scripts/verify_aave_v3_markets_onchain.py --db /tmp/aave_svr_trace.sqlite --market-csv artifacts/aave/aave_v3_markets.csv --reserve-csv artifacts/aave/aave_v3_reserves.csv --out-dir artifacts/aave
+      - name: Trace Aave V3 oracle sources and feed rounds
+        run: python scripts/trace_aave_v3_oracles.py --db /tmp/aave_svr_trace.sqlite --market-csv artifacts/aave/aave_v3_markets.csv --reserve-csv artifacts/aave/aave_v3_reserves.csv --out-dir artifacts/aave
+      - name: Trace SVR steward state, cached standard feeds and fallback events
+        continue-on-error: true
+        run: python scripts/trace_aave_svr_stewards.py --reserve-csv artifacts/aave/aave_oracle_reserve_sources.csv --overrides artifacts/oracles/feed_variant_overrides_2026-12-20.json --out-dir artifacts/aave
+      - name: Upload Aave SVR evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aave-svr-steward-readonly
+          path: artifacts/aave/
+          if-no-files-found: warn
+          retention-days: 90
