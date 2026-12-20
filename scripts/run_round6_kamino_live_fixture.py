@@ -167,11 +167,11 @@ def main():
   raise RuntimeError(f"invalid ProgramData upgrade authority option: {authority_option}")
  upgrade_authority=b58(programdata_raw[13:45]) if authority_option==1 else None
  pyth_storage_raw=bytes.fromhex(pyth_storage_record["data_hex"])
- if len(pyth_storage_raw)<281:
-  raise RuntimeError(f"Pyth Lazer signer registry is unexpectedly short: {len(pyth_storage_raw)}")
+ if len(pyth_storage_raw)!=381:
+  raise RuntimeError(f"Pyth Lazer Storage layout mismatch for v0.11.0: expected 381 bytes, got {len(pyth_storage_raw)}")
  signer_count=pyth_storage_raw[80]
- if signer_count>5:
-  raise RuntimeError(f"Pyth Lazer signer registry has invalid signer count: {signer_count}")
+ if signer_count==0 or signer_count>2:
+  raise RuntimeError(f"Pyth Lazer Ed25519 trusted signer count is outside contract limits: {signer_count}")
  trusted_signers=[]
  for signer_idx in range(signer_count):
   signer_offset=81+signer_idx*40
