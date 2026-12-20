@@ -677,6 +677,15 @@ fn test_all_live_nopal_obligations_reference_floor_sensitivity() {
         "multi-position test requires at least two active NOPAL obligations");
     println!("multi-position campaign: obligations={} unique_reserves={}",
         obligations.len(), all_reserve_addresses.len());
+    for reserve in &all_reserve_addresses {
+        let account = svm.get_account(reserve).expect("market reserve account missing");
+        let state = from_account_data::<Reserve>(&account.data).unwrap();
+        println!("MARKET_RESERVE address={} mint={} decimals={} available_amount={} borrowed_amount_sf={} borrow_limit={} deposit_limit={} ltv_pct={} liquidation_threshold_pct={}",
+            reserve, state.liquidity.mint_pubkey, state.liquidity.mint_decimals,
+            state.liquidity.available_amount, state.liquidity.borrowed_amount_sf,
+            state.config.borrow_limit, state.config.deposit_limit,
+            state.config.loan_to_value_pct, state.config.liquidation_threshold_pct);
+    }
 
     let payer = Keypair::new();
     svm.airdrop(&payer.pubkey(), 100_000_000_000).unwrap();
