@@ -532,3 +532,6 @@ Evidence and references:
 - Base Chainlink USDe/USD address: https://governance.aave.com/t/arfc-sentora-externally-curated-hub-spoke-on-aave-v4-base-rlusd-instance/26509
 - MetaOracle challenge/healing design: https://www.steakhouse.financial/docs/products/metaoracle
 - Dated collateral exposure map: https://aspern.org/credit-map?focus=lending%3Amorpho-blue-base-usdc-54cf9be5
+
+
+Run100's reserve-level snapshot also shows why the obligation totals must remain labelled stale: the NOPAL reserve supply was about **$14.92M**, while the 39 stored obligation rows sum to **$15.76M** collateral; the USDC reserve had **$10.54M** current borrow and about **$999.8K** available liquidity, while the stored obligation rows sum to **$11.30M** debt. The roughly 5.6% collateral and 7.2% debt differences are not reconciled by the stale accounts and prevent treating the position sums as current market exposure.
