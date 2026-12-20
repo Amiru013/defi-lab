@@ -94,7 +94,7 @@ jobs:
         run: python scripts/run_round6_compound_oracle_inventory.py --rpc "http://127.0.0.1:$PORT" --out "artifacts/round6/compound-v3-usdc/oracle-inventory.json"
       - name: Run Morpho Base stateful oracle lifecycle tests
         if: steps.selection.outputs.run == 'true' && matrix.target == 'morpho-base-usde-usdc'
-        run: forge test --root round5-fork-tests --fork-url "http://127.0.0.1:$PORT" --match-contract Round5MorphoBaseStatefulTest -vvv
+        run: forge test --root round5-fork-tests --fork-url "http://127.0.0.1:$PORT" --match-contract Round5MorphoBaseStatefulTest -vvvv
         env:
           PORT: "${{ matrix.port }}"
           BORROWER: "${{ steps.scenario.outputs.borrower }}"
