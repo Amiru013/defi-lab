@@ -293,7 +293,7 @@ fn test_synthetic_fresh_spot_move_changes_live_nopal_obligation_health() {
         .copy_from_slice(&(unix_timestamp as u64).to_le_bytes());
     svm.set_account(scope_prices, scope_account).unwrap();
 
-    let reserve_info = ReserveInfo::from_account_data(nopal_reserve, &reserve_account.data).unwrap();
+    let reserve_info = normalized_reserve_info(nopal_reserve, &reserve_account.data);
     let refresh_ix = refresh_reserve(&reserve_info);
     let payer = Keypair::new();
     svm.airdrop(&payer.pubkey(), 10_000_000_000).unwrap();
@@ -322,7 +322,7 @@ fn test_synthetic_fresh_spot_move_changes_live_nopal_obligation_health() {
             continue;
         }
         let account = svm.get_account(reserve).unwrap_or_else(|| panic!("missing reserve {reserve}"));
-        reserve_infos.push(ReserveInfo::from_account_data(*reserve, &account.data).unwrap());
+        reserve_infos.push(normalized_reserve_info(*reserve, &account.data));
     }
     // Refresh all collateral and debt reserves in this same local slot before
     // refreshing the obligation. This mirrors Kamino's required instruction order.
