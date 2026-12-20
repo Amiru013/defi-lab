@@ -579,7 +579,7 @@ Evidence: `artifacts/aave/aave_svr_steward_asset_coverage.json`, `artifacts/aave
 
 ### 10.3 DualAggregator automatic secondary-report window
 
-Verified constructor metadata was successfully decoded for **4 of 10** unique `DualAggregator 1.0.0` instances in run103. All four Ethereum instances had `cutoffTime = 3,600 seconds` and `maxSyncIterations = 3`; their `secondaryProxy` matched the corresponding Aave SVR feed proxy. The other six (Base and Arbitrum) were unresolved because Routescan does not index those chains in its Etherscan-compatible API. The decoder has been changed to use BaseScan and Arbiscan endpoints, with optional `BASESCAN_API_KEY` / `ARBISCAN_API_KEY` or shared `ETHERSCAN_API_KEY` secrets; run106 will test this fallback.
+Verified constructor metadata was successfully decoded for **4 of 10** unique `DualAggregator 1.0.0` instances in run103. All four Ethereum instances had `cutoffTime = 3,600 seconds` and `maxSyncIterations = 3`; their `secondaryProxy` matched the corresponding Aave SVR feed proxy. The other six (Base and Arbitrum) were unresolved because Routescan does not index those chains in its Etherscan-compatible API. The decoder has been changed to use BaseScan and Arbiscan endpoints, with optional `BASESCAN_API_KEY` / `ARBISCAN_API_KEY` or shared `ETHERSCAN_API_KEY` secrets; run106 tests the BaseScan/Arbiscan endpoints; run110 adds a Blockscout fallback if those APIs require keys.
 
 The verified DualAggregator source describes `cutoffTime` as the validity window for a secondary report and `maxSyncIterations` as the maximum number of primary rounds that the secondary proxy may scan when syncing. `latestRoundData` can therefore select a primary round when the secondary report is outside its validity window, subject to the bounded sync logic. This is distinct from the steward's explicit guardian rollback to its cached standard source. The latest proxy-returned round ages for the four decoded Ethereum instances were below 3,600 seconds; this does not by itself identify whether each returned round was primary or secondary, and no `PrimaryFeedUnlocked` event history has yet been confirmed.
 
@@ -589,7 +589,7 @@ Source reference: verified DualAggregator source and constructor comments at htt
 The source's bounded-sync detail is important: when the secondary proxy calls `latestRoundData`, the aggregator checks whether the latest secondary transmission is older than `cutoffTime`. If so, it searches at most `maxSyncIterations` primary rounds for a candidate satisfying the cutoff condition; if none is found, it returns the latest secondary round ID. Therefore this is a bounded primary/secondary selection mechanism, not an unconditional guarantee that every stale secondary report is replaced. The source comments and implementation are visible in the verified DualAggregator source (`_getSyncPrimaryRound` and `_getLatestRound`).
 
 
-## Current consolidated verdict (after run102)
+## Current consolidated verdict (after run103)
 
 **No confirmed exploitable vulnerability or profitable attacker path has been demonstrated.** The current evidence supports three prioritized economic/operational risk tracks:
 
@@ -599,4 +599,4 @@ The source's bounded-sync detail is important: when the secondary proxy calls `l
 
 The completed feed registry has 87 unique records, 52 exact proxy matches and 55 heartbeat/deviation pairs. Aave CAPO formula reconstruction matched 39/39 rows with complete inputs. The broader Compound and Aave market discovery checks completed without deployment mismatches.
 
-**Next validation queue:** (a) complete run103 constructor decoding for Base and Arbitrum; (b) inspect DualAggregator live primary/secondary round selection and `PrimaryFeedUnlocked` history, especially for cirBTC and the AAVE feeds whose returned round ages exceed one hour; (c) quantify current borrower-level exposure in the Base USDe/USDC market; and (d) refresh Kamino obligation state before treating any NOPAL sensitivity as current. Continue to keep all testing read-only or on local forks.
+**Next validation queue:** (a) complete Base/Arbitrum constructor decoding through run106/run110; (b) inspect DualAggregator live primary/secondary round selection and `PrimaryFeedUnlocked` history, especially for cirBTC and the AAVE feeds whose returned round ages exceed one hour; (c) quantify current borrower-level exposure in the Base USDe/USDC market; and (d) refresh Kamino obligation state before treating any NOPAL sensitivity as current. Continue to keep all testing read-only or on local forks.
