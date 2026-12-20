@@ -172,3 +172,8 @@ Pinned source references:
 - [TokenInfo::is_twap_enabled](https://github.com/Kamino-Finance/klend/blob/c3258aaab68c1820fb0e34cab33d0d5e09ebf118/programs/klend/src/state/token_info.rs)
 - [Price/TWAP status checks](https://github.com/Kamino-Finance/klend/blob/c3258aaab68c1820fb0e34cab33d0d5e09ebf118/programs/klend/src/utils/prices/checks.rs)
 - [Scope price and TWAP loading](https://github.com/Kamino-Finance/klend/blob/c3258aaab68c1820fb0e34cab33d0d5e09ebf118/programs/klend/src/utils/prices/scope.rs)
+
+
+### Kamino LiteSVM fixture exporter correction
+
+The first Kamino workflow successfully built the pinned KLend program, but the live-fixture export failed because its initial selection rule required a NOPAL-collateral obligation with no referrer. The exporter now accepts referrer-backed positions and derives each borrow reserve's referrer-token-state PDA using the KLend seed scheme, fetching existing PDA accounts and leaving absent padding accounts absent in LiteSVM. A rerun is queued; no live-account refresh result is claimed yet.
