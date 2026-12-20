@@ -6,7 +6,7 @@
     "base_feed_1": "0x790181e93e9f4eedb5b864860c12e4d2cfffe73b",
     "base_feed_1_data": {
       "address": "0x790181e93e9f4eedb5b864860c12e4d2cfffe73b",
-      "age_seconds": 693,
+      "age_seconds": 1120,
       "answer_positive": true,
       "answer_raw": "99997658",
       "answered_in_round": "36893488147419104657",
@@ -43,15 +43,15 @@
     "full_match_http_status": 404,
     "partial_match_http_status": 404
   },
-  "block_number": 72865797,
-  "block_time_utc": "2026-12-20T10:45:35+00:00",
-  "block_timestamp": 1797763535,
+  "block_number": 72867934,
+  "block_time_utc": "2026-12-20T10:52:42+00:00",
+  "block_timestamp": 1797763962,
   "canAcceptChallenge": false,
   "canAcceptHealing": false,
   "chain_id": 8453,
   "challengeExpiresAt": "0",
   "challengeTimelockDuration": "57600",
-  "completed_at": "2026-12-20T10:46:12.066928+00:00",
+  "completed_at": "2026-12-20T10:54:10.054732+00:00",
   "currentOracle": "0xf243538bc89634b0abb5686a5b72e21282a54695",
   "deviationThreshold": "5000000000000000",
   "deviation_reconstruction": {
@@ -67,7 +67,7 @@
     "challenge_or_healing_event_count": 0,
     "events": [],
     "from_block": 51477448,
-    "to_block": 72865797
+    "to_block": 72867934
   },
   "expected_oracle": "0xf4b17c79492d68775e22e8dd0a2bb22854a39a47",
   "failures": [
@@ -1353,7 +1353,7 @@
       "component": "event_logs",
       "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
       "from_block": 72777448,
-      "to_block": 72865797
+      "to_block": 72867934
     }
   ],
   "getDeviation": "23420548509246",
@@ -1381,23 +1381,23 @@
   "market_collateral_history": {
     "collateral_token": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
     "collateral_token_decimals": 18,
-    "collateral_token_price": "0.9999049805000001",
+    "collateral_token_price": "0.9998944365",
     "collateral_token_price_provider": "defillama",
-    "collateral_token_price_timestamp": "1797763497",
+    "collateral_token_price_timestamp": "1797763786",
     "collateral_token_price_url": "https://api.morpho.org/v0/tokens/8453:0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34/price",
-    "history_index_lag_blocks": -1,
-    "last_indexed_block": 72865798,
+    "history_index_lag_blocks": -2,
+    "last_indexed_block": 72867936,
     "latest_history_point": {
-      "timestamp": 1797763508,
-      "total_borrow_assets": "214087268385605",
+      "timestamp": 1797763876,
+      "total_borrow_assets": "214087367324544",
       "total_borrow_shares": "209089531948885579970",
       "total_collateral_assets": "254673365563278662320785821",
-      "total_supply_assets": "243069975257721",
-      "total_supply_shares": "238022942140370138323"
+      "total_supply_assets": "243069972999982",
+      "total_supply_shares": "238022843044917051470"
     },
     "market_state_history_url": "https://api.morpho.org/v0/blue/markets/8453:0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354/state/history?lookback=one_day",
     "total_collateral_assets_human": "254673365.563278662320785821",
-    "total_collateral_usd_estimate": "254649166.6274195478312679874195477225785821",
+    "total_collateral_usd_estimate": "254646481.3514530231537159207259848665",
     "valuation_note": "Latest sampled market-history collateral amount multiplied by the current token price; not a block-atomic historical USD value. The latest history point may lag current state."
   },
   "market_id": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
@@ -1411,17 +1411,17 @@
     "oracle": "0xf4b17c79492d68775e22e8dd0a2bb22854a39a47"
   },
   "market_state_onchain": {
-    "available_cash": "28982706.872116",
+    "available_cash": "28982605.675438",
     "fee_raw": "0",
-    "last_update": 1797763507,
+    "last_update": 1797763813,
     "loan_token_decimals": 6,
-    "total_borrow_assets": "214087268.116748",
-    "total_borrow_assets_raw": "214087268116748",
+    "total_borrow_assets": "214087350.386711",
+    "total_borrow_assets_raw": "214087350386711",
     "total_borrow_shares_raw": "209089531948885579970",
-    "total_supply_assets": "243069974.988864",
-    "total_supply_assets_raw": "243069974988864",
-    "total_supply_shares_raw": "238022942140370138323",
-    "utilization_pct": "88.07639369138709427253319412164719089529121446534053810753891850429307"
+    "total_supply_assets": "243069956.062149",
+    "total_supply_assets_raw": "243069956062149",
+    "total_supply_shares_raw": "238022843044917051470",
+    "utilization_pct": "88.07643439568992919364442798740701810556398517535134570615995510242272"
   },
   "morpho_blue": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
   "oracle_code": {
@@ -1476,6 +1476,6 @@
     "pre_audit_commit": "b14f2c689ecb4497271c9b1d87112997feb609b5",
     "pre_audit_formula": "abs(primary-backup)*1e18/backupPrice"
   },
-  "started_at": "2026-12-20T10:45:34.983245+00:00",
+  "started_at": "2026-12-20T10:52:42.087611+00:00",
   "status": "completed_with_warnings"
 }
