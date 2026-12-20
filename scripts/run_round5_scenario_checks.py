@@ -203,7 +203,7 @@ def main():
     if os.environ.get("GITHUB_OUTPUT") and args.target=="morpho-base-usde-usdc":
         borrower=result["scenario"].get("borrower_risk_snapshot",{}).get("min_health_factor_borrower") or ""
         with open(os.environ["GITHUB_OUTPUT"],"a") as output_file:
-            output_file.write(f"borrower={borrower}\\n")
+            output_file.write(f"borrower={borrower}\n")
     os.makedirs(os.path.dirname(args.out) or ".",exist_ok=True)
     with open(args.out,"w") as f: json.dump(result,f,indent=2)
     print(json.dumps(result,indent=2))
