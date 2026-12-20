@@ -229,7 +229,9 @@ fn test_nopal_refresh_ignores_configured_twap_when_divergence_limit_is_zero() {
     // 180-second Spot freshness gate. Make only the local Spot timestamp stale.
     let mut stale_scope = svm.get_account(&scope_prices).expect("Scope account missing for stale-Spot counter-test");
     let stale_timestamp = unix_timestamp.saturating_sub(181) as u64;
-    stale_scope.data[twap_offset - 56 + 16..twap_offset - 56 + 24]
+    // DatedPrice layout: value(0), exp(8), last_updated_slot(16), unix_timestamp(24).
+    // Change the timestamp, not last_updated_slot.
+    stale_scope.data[twap_offset - 56 + 24..twap_offset - 56 + 32]
         .copy_from_slice(&stale_timestamp.to_le_bytes());
     svm.set_account(scope_prices, stale_scope).unwrap();
     let stale_ix = refresh_reserve(&normalized_reserve_info(nopal_reserve, &reserve_account.data));
@@ -311,7 +313,8 @@ fn test_synthetic_fresh_spot_move_changes_live_nopal_obligation_health() {
     assert!(spot_value > 0, "spot feed must contain a non-zero value");
     let moved_spot = spot_value.saturating_mul(70) / 100;
     scope_account.data[spot_offset..spot_offset + 8].copy_from_slice(&moved_spot.to_le_bytes());
-    scope_account.data[spot_offset + 16..spot_offset + 24]
+    // DatedPrice.unix_timestamp is at byte offset 24 (offset 16 is last_updated_slot).
+    scope_account.data[spot_offset + 24..spot_offset + 32]
         .copy_from_slice(&(unix_timestamp as u64).to_le_bytes());
     svm.set_account(scope_prices, scope_account).unwrap();
 
