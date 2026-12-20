@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: round7-scope-reference-boundaries
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   scope-reference-boundaries:
@@ -51,6 +51,32 @@ jobs:
                   assert!(check_ref_price_difference(above_upper, reference, Some(500)).is_err());
                   assert!(check_ref_price_difference(lower_edge, reference, None).is_ok());
                   assert!(check_ref_price_difference(below_lower, reference, None).is_err());
+              }
+          }
+          RUST
+          cat >> programs/scope/src/utils/math.rs <<'RUST'
+
+          #[cfg(test)]
+          mod round7_confidence_factor_tests {
+              use super::*;
+
+              #[test]
+              fn factor_100_accepts_live_confidence_and_rejects_at_or_above_one_percent() {
+                  // Live NOPAL Spot: price 1.126694, confidence 0.001.
+                  assert!(check_confidence_interval(
+                      112_669_400, 8, 100_000, 8, 100
+                  ).is_ok());
+
+                  // A factor of 100 means confidence must be strictly below 1% of price.
+                  assert!(check_confidence_interval(
+                      112_669_400, 8, 1_126_693, 8, 100
+                  ).is_ok());
+                  assert!(check_confidence_interval(
+                      112_669_400, 8, 1_126_694, 8, 100
+                  ).is_err());
+                  assert!(check_confidence_interval(
+                      112_669_400, 8, 1_126_695, 8, 100
+                  ).is_err());
               }
           }
           RUST
