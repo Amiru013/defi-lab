@@ -6,7 +6,7 @@
 
 ## Executive summary
 
-The latest completed cross-network run is **run102 (success)**; **run103 is currently running** with the corrected Base/Arbitrum Routescan network mapping for DualAggregator constructor metadata. The latest evidence now covers Morpho, Aave, Compound V3 and Kamino, with outputs persisted to the connected repository.
+The latest completed cross-network run is **run102 (success)**. **Run103 is still running** with the earlier Routescan-only metadata lookup; the corrected chain-specific explorer implementation is queued in run106. The latest evidence now covers Morpho, Aave, Compound V3 and Kamino, with outputs persisted to the connected repository.
 
 1. **Aave SVR rollback coverage:** the all-asset sweep found 51 SVR-related reserve keys across Ethereum Core, Base and Arbitrum. Guardian rollback simulations succeeded for 29 and reverted for 22: 14 Ethereum ACL failures after governance revoked the steward role, four missing cached standard sources, and four source/config mismatches. The active no-cache collateral case is cirBTC, about $5.79M supplied with 73% max LTV. The separate DualAggregator primary/secondary mechanism has a 3,600-second window in four decoded Ethereum instances; the remaining six are being rechecked.
 2. **Kamino NOPAL / Plume:** the configured Pyth EMA/TWAP chain exists, but `max_twap_divergence_bps=0` disables the TWAP divergence guard. NOPAL supply was about $14.92M. All 39 stored active-debt obligations were stale, so the 19-position / ~$226K lower-bound sensitivity is explicitly a stale-snapshot scenario, not a current liquidation forecast.
@@ -20,8 +20,9 @@ All work described here used read-only RPC/API inspection, local/offline calcula
 
 - Latest completed cross-network workflow: [run102](https://github.com/Amiru013/defi-lab/actions/runs/50610861624), conclusion **success**.
 - Current cross-network workflow: [run103](https://github.com/Amiru013/defi-lab/actions/runs/50612388399), status **in progress**.
+- Corrected explorer lookup workflow: [run106](https://github.com/Amiru013/defi-lab/actions/runs/50613096681), status **pending**.
 - The report, scripts, CSV/JSON evidence and workflow definitions are committed in [Amiru013/defi-lab](https://github.com/Amiru013/defi-lab).
-- Run103 is rechecking constructor settings for all ten identified DualAggregator instances after correcting Routescan network slugs for Base and Arbitrum.
+- Run106 uses Routescan for Ethereum and BaseScan/Arbiscan for Base/Arbitrum, with optional GitHub API-key secrets; Routescan's documented supported-chain list does not include Base or Arbitrum.
 
 ## 1. Historical workflow baseline (run85)
 
@@ -576,7 +577,7 @@ Evidence: `artifacts/aave/aave_svr_steward_asset_coverage.json`, `artifacts/aave
 
 ### 10.3 DualAggregator automatic secondary-report window
 
-Verified constructor metadata was successfully decoded for **4 of 10** unique `DualAggregator 1.0.0` instances in run102. All four Ethereum instances had `cutoffTime = 3,600 seconds` and `maxSyncIterations = 3`; their `secondaryProxy` matched the corresponding Aave SVR feed proxy. The other six (Base and Arbitrum) were unresolved because the Routescan request used the wrong network slug; the script has been corrected to use `base` and `arbitrum` and will rerun.
+Verified constructor metadata was successfully decoded for **4 of 10** unique `DualAggregator 1.0.0` instances in run102. All four Ethereum instances had `cutoffTime = 3,600 seconds` and `maxSyncIterations = 3`; their `secondaryProxy` matched the corresponding Aave SVR feed proxy. The other six (Base and Arbitrum) were unresolved because Routescan does not index those chains in its Etherscan-compatible API. The decoder has been changed to use BaseScan and Arbiscan endpoints, with optional `BASESCAN_API_KEY` / `ARBISCAN_API_KEY` or shared `ETHERSCAN_API_KEY` secrets; run106 will test this fallback.
 
 The verified DualAggregator source describes `cutoffTime` as the validity window for a secondary report and `maxSyncIterations` as the maximum number of primary rounds that the secondary proxy may scan when syncing. `latestRoundData` can therefore select a primary round when the secondary report is outside its validity window, subject to the bounded sync logic. This is distinct from the steward's explicit guardian rollback to its cached standard source. The latest proxy-returned round ages for the four decoded Ethereum instances were below 3,600 seconds; this does not by itself identify whether each returned round was primary or secondary, and no `PrimaryFeedUnlocked` event history has yet been confirmed.
 
