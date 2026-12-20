@@ -94,6 +94,12 @@ jobs:
           KAMINO_FIXTURE: ${{ github.workspace }}/artifacts/round6/kamino-nopal-live-obligation-fixture.json
         run: cargo test --test litesvm_integration test_synthetic_spot_at_reference_guard_floor_changes_live_nopal_health -- --nocapture
 
+      - name: Run NOPAL reference-band multi-point economic sensitivity matrix
+        working-directory: kamino-src/libs/klend-interface
+        env:
+          KAMINO_FIXTURE: ${{ github.workspace }}/artifacts/round6/kamino-nopal-live-obligation-fixture.json
+        run: cargo test --test litesvm_integration test_nopal_reference_band_economic_sensitivity_matrix -- --nocapture
+
       - name: Run NOPAL synthetic spot-price economic impact regression
         working-directory: kamino-src/libs/klend-interface
         env:
