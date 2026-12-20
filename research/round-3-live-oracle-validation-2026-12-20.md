@@ -389,3 +389,14 @@ Code and workflow:
 - Chainlink DualAggregator contract ABI/source evidence: https://www.codeslaw.app/contracts/ethereum/0x458138fc0d67027e9a6778ef40a6ffc318c69061
 
 **No security finding is assigned yet.** The next decision depends on the on-chain result: whether the steward cache matches the live AaveOracle source, whether price divergence is within expected bounds, who controls the aggregator cutoff, and whether the fallback event history supports the documented delay.
+
+
+### Steward source/test consistency check
+
+The public BGD Labs steward source defines `MAX_DEVIATION_BPS = 1_00`, i.e. 100 basis points (1%), while nearby comments describe a deviation of `<0.1%`. The Foundry test explicitly expects reverts at 1.01% above and below the current price (`101_01 / 100_00` and `98_99 / 100_00`), confirming that the implemented/tested bound is 1%. This is a tenfold source-comment discrepancy, not a confirmed vulnerability if 1% is the intended bound. Current snapshot divergences between cached standard and SVR feeds include values above 0.1% but below 1%; they therefore remain within the tested 1% activation bound, and the check is only performed when enabling the SVR source.
+
+The same test suite explicitly verifies that `disableSvrOracle()` reverts with `NoCachedOracle` when no per-asset cache exists. This directly supports the rollback-coverage concern for the three Ethereum BTC-derivative assets whose AaveOracle source is the shared BTC SVR feed but whose steward `getOracleConfig(asset)` returns zero.
+
+Sources:
+- Steward constant and comments: https://github.com/bgd-labs/aave-stewards/blob/main/src/risk/SvrOracleSteward.sol
+- 1.01% deviation boundary tests and NoCachedOracle rollback test: https://github.com/bgd-labs/aave-stewards/blob/main/tests/risk/SvrOracleSteward.t.sol
