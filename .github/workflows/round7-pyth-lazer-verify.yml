@@ -51,6 +51,15 @@ jobs:
           grep -R "message_offset" -n lazer/contracts/solana/programs/pyth-lazer-solana-contract/src/signature.rs
           grep -q 'version = "0.7.1"' lazer/contracts/solana/programs/pyth-lazer-solana-contract/Cargo.toml
           grep -q 'trusted_signers.len() > stored_trusted_signers.len()' lazer/contracts/solana/programs/pyth-lazer-solana-contract/src/lib.rs
+      - name: Stage SDK submodule inside isolated build workspace
+        working-directory: pyth-src/lazer/contracts/solana
+        run: |
+          test -f ../../sdk/rust/protocol/Cargo.toml
+          cp -a ../../sdk ./sdk
+          grep -R -n '../../../../sdk/rust/protocol' programs --include='Cargo.toml'
+          find programs -name Cargo.toml -exec sed -i 's|../../../../sdk/rust/protocol|../../sdk/rust/protocol|g' {} +
+          test -f sdk/rust/protocol/Cargo.toml
+
       - name: Build Pyth Lazer Solana verifier from pinned source
         id: verify-pyth-hash
         working-directory: pyth-src/lazer/contracts/solana
