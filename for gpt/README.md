@@ -24,7 +24,11 @@ Raw data files from the original round 2 ZIP that are too large for a GitHub fil
 
 ### Round 4 exploitability assessment (15 round 3 candidates)
 
-Pending: the dedicated review of the 15 round 3 Morpho vault-rate candidates is still running. Its output (`reports/round4_exploitability_assessment.md`) will be added to this folder as `round4/round4_exploitability_assessment.md` when finished.
+Finished 2026-12-20 (Ethereum block 26,670,288). File: `round4/round4_exploitability_assessment.md` (42,441 bytes, exactly as produced by the research run).
+
+Verdict: **no ordinary attacker can profitably exploit any of the 15 Morpho vault-rate markets** (Yes 0, No 15, Unclear 0). Every LLTV is below 100% (max 96.5%), so a vault-donation / exchange-rate inflation attack loses money by construction. Closest market: #10 sUSDv/msUSD (LLTV 96.5%), stopped by the 3.5% LLTV shortfall, ~$110k borrowable liquidity and a 7-day cooldown. sUSDS/USDT at 96.5% (#2, #4) have no donation channel at all (chi-based accounting, 0 bps in fork tests). All 5 local anvil fork tests passed; no mainnet transaction was sent.
+
+Not copied here (they stay in the Phase 39 chat workspace and the delivery archives): `analysis/evidence/exploitability_round4_onchain.json`, `exploitability_round4_model.json`, `exploitability_round4_fork.json`, `reports/round4_market_metrics.csv`, `logs/forge_fork_eth_round4.log`, `logs/anvil_eth_round4.log`, `test/ForkMorphoRound4.t.sol`. Ask if you want any of them added.
 
 ## Key round 2 numbers
 
