@@ -55,7 +55,7 @@ jobs:
         env:
           RUSTUP_TOOLCHAIN: stable
         run: |
-          solana-verify build --library-name pyth_lazer_solana_contract
+          solana-verify build --library-name pyth_lazer_solana_contract --base-image solanafoundation/solana-verifiable-build:2.3.6
           LOCAL_HASH=$(solana-verify get-executable-hash target/deploy/pyth_lazer_solana_contract.so | grep -Eo '[a-f0-9]{64}' | tail -n 1)
           CHAIN_HASH=$(solana-verify get-program-hash -u https://api.mainnet-beta.solana.com pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt | grep -Eo '[a-f0-9]{64}' | tail -n 1)
           echo "Pinned Pyth Lazer local executable hash: $LOCAL_HASH"
