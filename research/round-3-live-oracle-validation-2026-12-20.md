@@ -481,3 +481,17 @@ A deliberately conservative *stale-snapshot sensitivity only* was calculated by 
 **Assessment:** a meaningful oracle-hardening candidate because a configured TWAP source is not actually used as a divergence guard for a collateral reserve with material stored debt exposure. Current spot/TWAP values agree closely, all obligation accounts are stale, and no manipulation route or profitable exploit has been demonstrated. Keep this as `ECONOMIC_RISK_WITHOUT_CONFIRMED_EXPLOIT`, not a confirmed vulnerability.
 
 Evidence: run96 artifact files `kamino_scope_twap_validation_disabled_with_configured_chain.json`, `kamino_scope_reserve_traces.csv`, and `plume_vaults/kamino_obligations_snapshot.json`, `kamino_obligation_positions.csv`, `kamino_obligation_deposits.csv`, and `kamino_obligation_borrows.csv`. A reusable offline sensitivity script has been added at `scripts/analyze_kamino_collateral_sensitivity.py`; the next cross-network workflow run will persist its JSON/CSV output.
+
+
+### Feed configuration registry — first completed enrichment
+
+The first automated registry enrichment produced **87 deduplicated feed records** from 88 observations (51 Aave rows and 67 Compound V3 rows, with one duplicate merged). It found:
+- 52 exact proxy-address matches against the Chainlink Reference Data Directory.
+- 55 records with both heartbeat and deviation parameters resolved.
+- 12 official Aave SVR variants identified by exact override mapping; only 3 currently have independently sourced heartbeat/deviation parameters.
+- 35 records without an exact directory proxy match: 12 are the identified Aave SVR variants and 23 are adapters, constant feeds or other wrappers. These are unresolved mappings, not proof that the feeds are missing or unsafe.
+- Zero exact proxy matches with incomplete heartbeat/deviation metadata.
+
+This confirms the registry's key safety rule: thresholds are not copied from a standard feed onto an SVR variant merely because both have the same pair description. For example, the standard BTC/USD proxy and the Aave BTC SVR proxy remain separate records; the latter's heartbeat/deviation are still unresolved. The 3 resolved SVR variants are Ethereum AAVE/USD (3,600s / 1%), Ethereum ETH/USD (3,600s / 0.5%) and Base AAVE/USD (86,400s / 0.5%).
+
+Current registry files: `artifacts/oracles/feed_configuration_registry.json` and `.csv`; enrichment script: `scripts/enrich_chainlink_feed_registry.py`. The next pass will add the DualAggregator constructor cutoff metadata and continue resolving the remaining SVR variants and adapter dependencies.
