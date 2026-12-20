@@ -367,10 +367,44 @@ def main():
     con.execute("VACUUM")
     con.close()
     model_valid_positions=[x for x in positions if x["scenario_model_valid"]]
+    active_debt_ids={x["obligation"] for x in positions if x["has_debt"]}
+    def exposure_by_reserve(rows, value_key, collateral=False):
+        grouped={}
+        for row in rows:
+            if row["obligation"] not in active_debt_ids:
+                continue
+            item=grouped.setdefault(row["reserve"], {
+                "reserve":row["reserve"],"obligations":set(),"market_value_usd":Decimal(0),
+                "weighted_liquidation_value_usd":Decimal(0),"liq_ltv_values":set(),
+                "floor_asset":bool(row.get("floor_asset",False)),"elevation_groups":set()
+            })
+            item["obligations"].add(row["obligation"])
+            value=Decimal(str(row.get(value_key) or 0))
+            item["market_value_usd"]+=value
+            if collateral:
+                ltv=Decimal(str(row.get("liq_ltv") or 0))
+                item["weighted_liquidation_value_usd"]+=value*ltv
+                item["liq_ltv_values"].add(str(ltv))
+            if row.get("elevation_group") not in (None,"",0,"0"):
+                item["elevation_groups"].add(str(row["elevation_group"]))
+        output=[]
+        for item in grouped.values():
+            output.append({
+                "reserve":item["reserve"],"active_debt_obligations":len(item["obligations"]),
+                "market_value_usd":str(item["market_value_usd"]),
+                "weighted_liquidation_value_usd":str(item["weighted_liquidation_value_usd"]) if collateral else None,
+                "liq_ltv_values":sorted(item["liq_ltv_values"]),
+                "floor_asset":item["floor_asset"],"elevation_groups":sorted(item["elevation_groups"])
+            })
+        return sorted(output,key=lambda x:Decimal(x["market_value_usd"]),reverse=True)
+    active_debt_collateral_exposure=exposure_by_reserve(deposits,"market_value_usd",True)
+    active_debt_borrow_exposure=exposure_by_reserve(borrows,"borrow_factor_adjusted_market_value_usd",False)
     summary={
       "started_at":started,"completed_at":now(),"market":a.market,"market_name":market_meta.get("name"),
       "rpc_endpoint":endpoint,"rpc_slot":slot,"obligation_accounts_returned":len(accounts),
       "decoded_obligations":len(obligations),"active_debt_obligations":len(positions),
+      "active_debt_collateral_exposure":active_debt_collateral_exposure,
+      "active_debt_borrow_exposure":active_debt_borrow_exposure,
       "account_owner_mismatch":account_owner_mismatch,"decode_failures":invalid,
       "obligations_with_eligible_floor_collateral":sum(Decimal(x["stable_collateral_value_usd"])>0 for x in positions),
       "reconciled_fresh_obligations_with_eligible_floor_collateral":sum(x["scenario_model_valid"] and Decimal(x["stable_collateral_value_usd"])>0 for x in positions),
