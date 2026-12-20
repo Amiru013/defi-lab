@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Enumerate Aave assets with SVR dependencies and test steward rollback coverage.
+
+This is read-only: getOracleConfig/getSourceOfAsset/ACL reads and eth_call
+simulations only. It expands beyond direct Chainlink proxy rows to include
+adapter assets whose underlying feed dependency is an identified Aave SVR feed.
+"""
+import argparse
+import csv
+import json
+from pathlib import Path
+
+from trace_aave_svr_stewards import (
+    STEWARD_BY_CHAIN, RPCS, RPC, select_rpc, safe_call, safe_call_from,
+    address_result, word_addr, decode_word, ZERO
+)
+
+
+def norm(value):
+    value = str(value or "").strip().lower()
+    return value if value.startswith("0x") and len(value) == 42 else ZERO
+
+
+def parse_config(raw):
+    if not raw or len(raw) < 130:
+        return ZERO, ZERO
+    return address_result("0x" + raw[2:66]), address_result("0x" + raw[66:130])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--reserve-csv", required=True)
+    ap.add_argument("--overrides", default="artifacts/oracles/feed_variant_overrides_2026-12-20.json")
+    ap.add_argument("--out", default="artifacts/aave/aave_svr_steward_asset_coverage.json")
+    args = ap.parse_args()
+
+    overrides = json.loads(Path(args.overrides).read_text(encoding="utf-8"))["entries"]
+    direct_svr_by_chain = {}
+    for item in overrides:
+        if item.get("variant") == "Aave SVR":
+            direct_svr_by_chain.setdefault(int(item["chain_id"]), set()).add(item["address"].lower())
+
+    assets_by_chain = {}
+    with open(args.reserve_csv, encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            chain_id = int(row["chain_id"])
+            if chain_id not in STEWARD_BY_CHAIN:
+                continue
+            asset = norm(row.get("asset"))
+            if asset == ZERO:
+                continue
+            meta = assets_by_chain.setdefault(chain_id, {}).setdefault(asset, {
+                "asset": asset,
+                "symbol": row.get("symbol"),
+                "markets": set(),
+                "source_candidates": set(),
+                "asset_to_usd_aggregators": set(),
+                "base_to_usd_aggregators": set(),
+                "ratio_providers": set(),
+            })
+            if row.get("market_name"):
+                meta["markets"].add(row["market_name"])
+            for field, key in [
+                ("source", "source_candidates"),
+                ("asset_to_usd_aggregator", "asset_to_usd_aggregators"),
+                ("base_to_usd_aggregator", "base_to_usd_aggregators"),
+                ("ratio_provider", "ratio_providers"),
+            ]:
+                address = norm(row.get(field))
+                if address != ZERO:
+                    meta[key].add(address)
+
+    output_rows = []
+    chain_summaries = []
+    errors = []
+    for chain_id in sorted(assets_by_chain):
+        steward = STEWARD_BY_CHAIN[chain_id]
+        rpc = RPC(RPCS[chain_id])
+        try:
+            rpc, block, _ = select_rpc(chain_id, steward)
+            block_number = int(block["number"], 16)
+            block_ts = int(block["timestamp"], 16)
+            rpc.block_tag = hex(block_number)
+            owner = address_result(safe_call(rpc, steward, "owner()"))
+            guardian = address_result(safe_call(rpc, steward, "guardian()"))
+            provider = address_result(safe_call(rpc, steward, "POOL_ADDRESSES_PROVIDER()"))
+            oracle = address_result(safe_call(rpc, provider, "getPriceOracle()")) if provider != ZERO else ZERO
+            acl = address_result(safe_call(rpc, provider, "getACLManager()")) if provider != ZERO else ZERO
+            is_listing = bool(decode_word(safe_call(rpc, acl, "isAssetListingAdmin(address)", word_addr(steward)))) if acl != ZERO else False
+            is_pool_admin = bool(decode_word(safe_call(rpc, acl, "isPoolAdmin(address)", word_addr(steward)))) if acl != ZERO else False
+            fallback = address_result(safe_call(rpc, oracle, "getFallbackOracle()")) if oracle != ZERO else ZERO
+            chain_rows = []
+            direct_svr = direct_svr_by_chain.get(chain_id, set())
+
+            for asset, meta in sorted(assets_by_chain[chain_id].items()):
+                cfg = safe_call(rpc, steward, "getOracleConfig(address)", word_addr(asset))
+                cached, configured = parse_config(cfg)
+                current = address_result(safe_call(rpc, oracle, "getSourceOfAsset(address)", word_addr(asset))) if oracle != ZERO else ZERO
+                deps = sorted((meta["asset_to_usd_aggregators"] | meta["base_to_usd_aggregators"]) & direct_svr)
+                current_is_direct_svr = current in direct_svr
+                configured_is_direct_svr = configured in direct_svr
+                source_csv_direct = bool(meta["source_candidates"] & direct_svr)
+                related = (
+                    configured != ZERO or current_is_direct_svr or configured_is_direct_svr
+                    or source_csv_direct or bool(deps)
+                )
+                if not related:
+                    continue
+
+                rollback_raw = safe_call_from(rpc, steward, guardian, "disableSvrOracle(address)", word_addr(asset))
+                rollback = (
+                    {"status": "success", "return_data": rollback_raw}
+                    if isinstance(rollback_raw, str)
+                    else {"status": "reverted_or_unavailable", "error": rollback_raw.get("error")}
+                )
+                row = {
+                    "chain_id": chain_id,
+                    "block_number": block_number,
+                    "block_timestamp": block_ts,
+                    "steward": steward,
+                    "steward_owner": owner,
+                    "steward_guardian": guardian,
+                    "acl_manager": acl,
+                    "steward_is_asset_listing_admin": is_listing,
+                    "steward_is_pool_admin": is_pool_admin,
+                    "aave_oracle": oracle,
+                    "aave_oracle_fallback": fallback,
+                    "asset": asset,
+                    "symbol": meta["symbol"],
+                    "markets": sorted(meta["markets"]),
+                    "current_aave_oracle_source": current,
+                    "source_candidates": sorted(meta["source_candidates"]),
+                    "asset_to_usd_aggregators": sorted(meta["asset_to_usd_aggregators"]),
+                    "base_to_usd_aggregators": sorted(meta["base_to_usd_aggregators"]),
+                    "ratio_providers": sorted(meta["ratio_providers"]),
+                    "svr_dependency_matches": deps,
+                    "current_source_is_direct_svr": current_is_direct_svr,
+                    "configured_svr_is_direct_svr": configured_is_direct_svr,
+                    "source_csv_is_direct_svr": source_csv_direct,
+                    "cached_standard_source": cached,
+                    "steward_configured_svr_source": configured,
+                    "steward_cache_present": cached != ZERO and configured != ZERO,
+                    "steward_config_matches_current_source": configured == current and configured != ZERO,
+                    "guardian_rollback_simulation": rollback,
+                }
+                output_rows.append(row)
+                chain_rows.append(row)
+
+            chain_summaries.append({
+                "chain_id": chain_id,
+                "block_number": block_number,
+                "steward": steward,
+                "owner": owner,
+                "guardian": guardian,
+                "acl_manager": acl,
+                "steward_is_asset_listing_admin": is_listing,
+                "steward_is_pool_admin": is_pool_admin,
+                "aave_oracle": oracle,
+                "aave_oracle_fallback": fallback,
+                "reserve_assets_checked": len(assets_by_chain[chain_id]),
+                "svr_related_assets": len(chain_rows),
+                "configured_assets": sum(x["steward_configured_svr_source"] != ZERO for x in chain_rows),
+                "cached_assets": sum(x["steward_cache_present"] for x in chain_rows),
+                "current_source_matches_config": sum(x["steward_config_matches_current_source"] for x in chain_rows),
+                "rollback_successes": sum(x["guardian_rollback_simulation"]["status"] == "success" for x in chain_rows),
+                "rollback_reverts": sum(x["guardian_rollback_simulation"]["status"] != "success" for x in chain_rows),
+                "no_cache_reverts": sum("0x701a49b3" in str(x["guardian_rollback_simulation"].get("error")) for x in chain_rows),
+                "acl_permission_reverts": sum("execution reverted: 5" in str(x["guardian_rollback_simulation"].get("error")) for x in chain_rows),
+            })
+        except Exception as e:
+            errors.append({"chain_id": chain_id, "steward": steward, "error": str(e), "rpc": rpc.url})
+
+    output = {
+        "generated_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+        "method": "Read-only getOracleConfig/getSourceOfAsset/ACL reads and eth_call simulation of disableSvrOracle from the on-chain guardian address.",
+        "scope": "All unique Aave reserve assets on chains with an identified SVR steward; included rows are those with steward config, direct SVR source, or a matching underlying SVR feed dependency.",
+        "chain_summaries": chain_summaries,
+        "asset_rows": output_rows,
+        "errors": errors,
+        "summary": {
+            "chains": len(chain_summaries),
+            "svr_related_assets": len(output_rows),
+            "configured_assets": sum(x["steward_configured_svr_source"] != ZERO for x in output_rows),
+            "cached_assets": sum(x["steward_cache_present"] for x in output_rows),
+            "rollback_successes": sum(x["guardian_rollback_simulation"]["status"] == "success" for x in output_rows),
+            "rollback_reverts": sum(x["guardian_rollback_simulation"]["status"] != "success" for x in output_rows),
+            "errors": len(errors),
+        },
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(output, indent=2), encoding="utf-8")
+    print(json.dumps({"summary": output["summary"], "chain_summaries": chain_summaries}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
