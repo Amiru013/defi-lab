@@ -147,7 +147,7 @@ def main():
                     "action": "getsourcecode",
                     "address": aggregator,
                 }
-                api_key = (os.getenv(key_env) if key_env else None) or os.getenv("ETHERSCAN_API_KEY")
+                api_key = (os.getenv(key_env) or os.getenv("ETHERSCAN_API_KEY")) if key_env else None
                 if api_key:
                     params["apikey"] = api_key
                 if network == "https://api.etherscan.io/v2/api":
