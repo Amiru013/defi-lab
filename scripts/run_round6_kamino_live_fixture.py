@@ -14,6 +14,7 @@ MARKET="HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC"
 NOPAL_RESERVE="nusghtnbEsKDW9xKfj2sUwHRrkkot9k8khtsVncQHsH"
 OBLIGATION_SIZE=3344
 RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"]
+def u32(b,o): return struct.unpack_from("<I",b,o)[0]
 def u64(b,o): return struct.unpack_from("<Q",b,o)[0]
 def u128(b,o): return int.from_bytes(b[o:o+16],"little")
 def b58(b):
