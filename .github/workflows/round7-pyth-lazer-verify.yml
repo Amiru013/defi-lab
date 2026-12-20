@@ -42,6 +42,7 @@ jobs:
           repository: pyth-network/pyth-crosschain
           ref: a6b052bd8996cc99f0abaf7cb28562c26c064605
           path: pyth-src
+          submodules: recursive
       - name: Confirm audited signature-verification fix and ECDSA release source
         working-directory: pyth-src
         run: |
