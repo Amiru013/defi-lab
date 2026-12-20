@@ -14,14 +14,22 @@ def words(raw):
  x=raw[2:] if raw.startswith("0x") else raw
  return [int(x[i:i+64],16) for i in range(0,len(x),64) if len(x[i:i+64])==64]
 def addr(n): return "0x"+f"{n:064x}"[-40:]
-def aw(a): return a.lower().replace("0x","").rjust(64,"0")
+def aw(a):
+ x=a.lower().removeprefix("0x")
+ if len(x)!=40: raise ValueError(f"invalid address argument: {a!r} ({len(x)} hex chars)")
+ return x.rjust(64,"0")
 class RPC:
  def __init__(self,u): self.u=u; self.i=0
  def call(self,m,p):
   self.i+=1; q=requests.post(self.u,json={"jsonrpc":"2.0","id":self.i,"method":m,"params":p},timeout=60); q.raise_for_status(); j=q.json()
   if j.get("error"): raise RuntimeError(f"{m}: {j['error']}")
   return j["result"]
- def read(self,to,sig,args=""): return words(self.call("eth_call",[{"to":to,"data":"0x"+sel(sig)+args},"latest"]))
+ def read(self,to,sig,args=""):
+  data="0x"+sel(sig)+args
+  if len(data[2:])%2: raise ValueError(f"odd calldata hex length for {sig}: {data}")
+  if len(to.removeprefix("0x"))!=40: raise ValueError(f"invalid eth_call target for {sig}: {to!r}")
+  try: return words(self.call("eth_call",[{"to":to,"data":data},"latest"]))
+  except Exception as e: raise RuntimeError(f"eth_call failed target={to} signature={sig} args={args} calldata={data}: {e}") from e
 def main():
  ap=argparse.ArgumentParser(); ap.add_argument("--rpc",required=True); ap.add_argument("--out",required=True); ap.add_argument("--chunk",type=int,default=100000); a=ap.parse_args()
  r=RPC(a.rpc); cid=int(r.call("eth_chainId",[]),16); bh=r.call("eth_blockNumber",[]); block=int(bh,16); b=r.call("eth_getBlockByNumber",[bh,False])
@@ -40,7 +48,9 @@ def main():
  for log in sorted(logs,key=lambda x:(int(x["blockNumber"],16),int(x["logIndex"],16))):
   asset=addr(int(log["topics"][1],16)).lower(); data=words(log["data"])
   latest[asset]={"asset":asset,"event_block":int(log["blockNumber"],16),"current_oracle_event":addr(data[0]),"svr_oracle_event":addr(data[1]),"tx_hash":log["transactionHash"]}
+ print(json.dumps({"stage":"event_scan_complete","logs":len(logs),"unique_assets":len(latest),"failed_ranges":len(failed_ranges)}),flush=True)
  acl=addr(r.read(PROVIDER,"getACLManager()")[0]); oracle=addr(r.read(PROVIDER,"getPriceOracle()")[0])
+ print(json.dumps({"stage":"core_addresses","acl":acl,"oracle":oracle}),flush=True)
  guardian=addr(r.read(STEWARD,"guardian()")[0]); owner=addr(r.read(STEWARD,"owner()")[0])
  listing=bool(r.read(acl,"isAssetListingAdmin(address)",aw(STEWARD))[0]); pool=bool(r.read(acl,"isPoolAdmin(address)",aw(STEWARD))[0])
  assets=[]
