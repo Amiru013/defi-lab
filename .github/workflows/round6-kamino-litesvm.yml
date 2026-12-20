@@ -59,7 +59,7 @@ jobs:
 
       - name: Export latest NOPAL market obligation and reserve accounts (read-only)
         run: |
-          python -m pip install requests
+          python -m pip install requests solders
           python scripts/run_round6_kamino_live_fixture.py --out artifacts/round6/kamino-nopal-live-obligation-fixture.json
 
       - name: Install live-account LiteSVM test
