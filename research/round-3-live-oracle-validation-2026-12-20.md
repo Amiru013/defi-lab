@@ -400,3 +400,33 @@ The same test suite explicitly verifies that `disableSvrOracle()` reverts with `
 Sources:
 - Steward constant and comments: https://github.com/bgd-labs/aave-stewards/blob/main/src/risk/SvrOracleSteward.sol
 - 1.01% deviation boundary tests and NoCachedOracle rollback test: https://github.com/bgd-labs/aave-stewards/blob/main/tests/risk/SvrOracleSteward.t.sol
+
+
+## 10. On-chain Aave SVR rollback simulation — Ethereum permission failure
+
+A read-only `eth_call` simulation of `SvrOracleSteward.disableSvrOracle(asset)` was executed with the steward's own `guardian()` address as `from`, at Ethereum block **26,670,767** and Base block **72,847,066**. No transaction was broadcast.
+
+Results:
+- **Base:** all 4 sampled configured assets (tBTC, cbBTC, WETH, AAVE) passed the guardian rollback simulation.
+- **Ethereum:** none of the 8 sampled assets passed. For the 5 assets with a cached standard/SVR pair (WETH, tBTC, cbBTC, LINK, AAVE), the call reached `AaveOracle.setAssetSources` and reverted with `Error("5")`. Aave V3's `Errors.sol` defines code `5` as `CALLER_NOT_ASSET_LISTING_OR_POOL_ADMIN`. For cirBTC, BTC.b and FBTC, the call reverted earlier because the steward has no cached oracle configuration for those assets.
+
+This means the Ethereum steward's emergency rollback path is nonfunctional at the sampled state, even where the cache exists. The immediate cause is the steward contract not satisfying the AaveOracle ACL requirement (neither AssetListingAdmin nor PoolAdmin), subject to direct role-state confirmation in the next trace. Base passes the same simulation, showing that the test is network-specific rather than a flaw in the simulation method.
+
+The three Ethereum assets without cache still have their AaveOracle source set to the shared BTC SVR feed `0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a`. Their current reserve states are:
+- cirBTC: active collateral, approximately $5.8M supplied and $436K borrowed.
+- FBTC: frozen, approximately $7.1M supplied and $46K borrowed.
+- BTC.b: frozen, approximately $296K supplied and no borrow.
+
+The `SvrOracleSteward` tests explicitly expect `NoCachedOracle` for an asset without a cache. Thus these are not merely CSV omissions: the guardian rollback function cannot restore a prior source for those asset keys. The active cirBTC reserve is the most relevant of the three.
+
+Aave V3 `AaveOracle` source confirms that `setAssetSources()` is restricted to AssetListingAdmin or PoolAdmin, and that its global fallback oracle is used only when the source is zero or returns a non-positive answer. It does not check `updatedAt` freshness. The cross-chain reserve inventory currently reports a zero global fallback oracle for all 174 Aave reserve-source rows. This does not rule out Chainlink's internal DualAggregator fallback; that separate path is still being decoded.
+
+The SVR proxy's DualAggregator is distinct from the cached standard proxy's aggregator in the sampled Ethereum/Base pairs. At the sampled block, some SVR `latestRoundData()` timestamps lagged the cached standard feed by tens of minutes (e.g. BTC about 28 minutes versus standard feed about 12 seconds). This is a freshness asymmetry, not yet a stale-feed finding: the DualAggregator's `CutoffTimeSet` value and secondary-proxy selection must be confirmed before judging it against the configured window.
+
+Evidence and source:
+- On-chain trace artifact: `aave_svr_steward_trace.json` and `aave_svr_steward_trace.csv` from workflow run 2.
+- AaveOracle ACL and fallback behavior: https://github.com/aave/aave-v3-origin/blob/main/src/contracts/misc/AaveOracle.sol
+- Aave error code `5`: https://github.com/aave/aave-v3-core/blob/master/contracts/protocol/libraries/helpers/Errors.sol
+- Steward rollback behavior and tests: https://github.com/bgd-labs/aave-stewards/blob/main/src/risk/SvrOracleSteward.sol and https://github.com/bgd-labs/aave-stewards/blob/main/tests/risk/SvrOracleSteward.t.sol
+
+**Assessment:** confirmed emergency-control/rollback failure on Ethereum at the snapshot; no permissionless exploit or profitable manipulation has been demonstrated. Immediate next checks are live ACL role reads on all three chains, corrected Arbitrum steward trace, and DualAggregator cutoff reconstruction.
