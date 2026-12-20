@@ -107,7 +107,8 @@ def main():
 
     results = []
     for (chain_id, aggregator), item in sorted(grouped.items()):
-        network = f"https://api.routescan.io/v2/network/mainnet/evm/{chain_id}/etherscan/api"
+        network_name = {1: "mainnet", 8453: "base", 42161: "arbitrum"}.get(chain_id, "mainnet")
+        network = f"https://api.routescan.io/v2/network/{network_name}/evm/{chain_id}/etherscan/api"
         params = {
             "module": "contract",
             "action": "getsourcecode",
@@ -142,9 +143,12 @@ def main():
                 else "not_matched_to_aave_cached_or_svr_proxy"
             )
             ages = item["svr_round_ages_seconds"]
-            decoded["max_sampled_svr_round_age_seconds"] = max(ages) if ages else None
-            decoded["max_sampled_age_exceeds_cutoff"] = (
+            decoded["max_sampled_proxy_round_age_seconds"] = max(ages) if ages else None
+            decoded["max_sampled_proxy_round_age_exceeds_cutoff"] = (
                 max(ages) > decoded["cutoff_time_seconds"] if ages else None
+            )
+            decoded["round_age_interpretation"] = (
+                "Age is from latestRoundData through the Aave SVR proxy; DualAggregator may select a primary or secondary round, so this is not a direct measurement of secondary-report age."
             )
             record.update({
                 "status": "decoded",
