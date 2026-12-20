@@ -214,3 +214,32 @@ The exporter now discovers and fetches configured Scope, Switchboard price/TWAP,
 - Run #21: https://github.com/Amiru013/defi-lab/actions/runs/50669606885
 
 These runs are not yet evidence of a passing economic test. No Mainnet transaction has been submitted.
+
+## 12. Follow-up — Scope binary layout correction and Pyth Lazer verification review
+
+### Test harness correction
+The failed run [#50672237387](https://github.com/Amiru013/defi-lab/actions/runs/50672237387) exposed a test-harness bug, not a Kamino failure. Scope's pinned DatedPrice layout is:
+- price.value: byte offset 0
+- price.exp: byte offset 8
+- last_updated_slot: byte offset 16
+- unix_timestamp: byte offset 24
+
+The stale-Spot counter-test had modified last_updated_slot at offset 16 instead of unix_timestamp at offset 24. The synthetic fresh-Spot regression also wrote the Clock timestamp into the slot field. Both writes were corrected in commit 0fa7308ef1d255250aeaafc04abcf19f8639a07c. This is confirmed against the pinned Scope DatedPrice structure in Scope commit 0c8f7925aad9f5cf30b6715f2bef0ece9235d87a.
+
+- Corrected timestamp regression: [workflow #50677671663](https://github.com/Amiru013/defi-lab/actions/runs/50677671663), run 26; status was in progress at report update.
+- Scope mapping export: commit ffc949cf21c1c2630bb4041d638bc48e0a4b2882.
+- Mapping inspection workflow: [#50677945716](https://github.com/Amiru013/defi-lab/actions/runs/50677945716), run 27; queued behind run 26.
+
+### Pyth Lazer signature-verification dependency
+Zellic reported a historical critical signature-binding flaw in Pyth Lazer's Solana verify_message implementation. The issue depended on caller control over a message offset that could make the verifier inspect different bytes from those referenced by the Ed25519 precompile. Pyth fixed this in [PR #2250](https://github.com/pyth-network/pyth-crosschain/pull/2250), removing the caller-supplied message_offset and requiring the verifier's message bytes to match the instruction data selected by the signature offsets.
+
+Current Scope source constructs the fixed VerifyMessage instruction without a message-offset argument, and the current published pyth-lazer-solana-contract crate is version 0.11.0. This supports that the source integration uses the patched API. The deployed Pyth verifier binary has not yet been independently hash-compared with a reproducible build in this campaign, so this is not recorded as a separately verified on-chain binary attestation. The old finding is not treated as an exploitable Kamino issue absent evidence of an unpatched deployed verifier or attacker-controlled offset path.
+
+### Scope OracleMappings inspection
+The fixture exporter now derives the OracleMappings account from the Scope OraclePrices account and exports the live mapping. It records NOPAL Pyth Lazer entry 505's feed ID, exponent, bid/ask spread factor, EMA settings, confidence factor, reference-price index and tolerance. This is needed to determine whether Scope itself applies a second reference-price guard before accepting a new Pyth Lazer price. Results remain pending in workflow #50677945716.
+
+### Current interpretation
+- The zero TWAP divergence threshold remains a confirmed Kamino-side defense-in-depth/configuration weakness: TWAP divergence and age flags are marked passed without checking the configured TWAP.
+- A fresh Spot price still has a separate 180-second age check; the corrected counter-test must pass before this is called regression-tested.
+- The local 70% Spot scenario is synthetic and cannot establish that an external attacker can publish that value through Pyth Lazer.
+- No permissionless oracle write, arbitrary price injection, positive attacker P&L, or confirmed theft has been demonstrated.
