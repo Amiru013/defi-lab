@@ -243,3 +243,23 @@ The fixture exporter now derives the OracleMappings account from the Scope Oracl
 - A fresh Spot price still has a separate 180-second age check; the corrected counter-test must pass before this is called regression-tested.
 - The local 70% Spot scenario is synthetic and cannot establish that an external attacker can publish that value through Pyth Lazer.
 - No permissionless oracle write, arbitrary price injection, positive attacker P&L, or confirmed theft has been demonstrated.
+
+## 13. Follow-up — Live Scope reference-price guard materially narrows the NOPAL scenario
+
+### Evidence from successful run 27
+Workflow [#50677945716](https://github.com/Amiru013/defi-lab/actions/runs/50677945716) completed successfully. Its exported live Scope state establishes:
+- NOPAL Pyth Lazer entry 505 uses feed ID 3273, exponent 8, EMA enabled, EMA confidence factor 100, price confidence factor 100.
+- Entry 505 has reference entry 252 with a 500 bps (5%) tolerance.
+- Entry 252's live OracleMappings type is 23 (FixedPrice). Its generic configuration encodes 1,100,000,000,000 at exponent 12, i.e. $1.10. The live Scope OraclePrices value for entry 252 also equals $1.10.
+- At the same account-batch snapshot, entry 252's timestamp was 58 seconds old. NOPAL Spot entry 505 was $1.126694, about 242 bps above the $1.10 reference and therefore within the 500 bps guard.
+- The allowed reference interval is $1.045 to $1.155. A synthetic -30% Spot value from $1.126694 is about $0.7886858, around 2,830 bps below the reference and therefore outside the guard.
+
+### Why the local -30% KLend test is not a permissionless exploit
+Scope's Pyth Lazer refresh handler calls update_price (including feed ID and confidence checks), then checks the configured reference price before writing the new price into OraclePrices. For a single-token refresh, a failed reference check reverts the instruction when TWAP is not enabled; for a multi-token refresh, that entry is skipped. Either way, an out-of-band -30% price does not become the accepted Scope Spot price through the ordinary Pyth Lazer refresh path.
+
+The mapping update handler requires an admin signer and validates the configuration with has_one = admin. The fixed reference entry and 500 bps tolerance therefore cannot be changed by an ordinary external user through that instruction.
+
+Consequently, the LiteSVM -30% scenario remains a valid KLend sensitivity test only: it shows how an already-written Spot value would affect obligation health, not that an external attacker can publish that value through the real Scope/Pyth Lazer path. The earlier conclusion that no permissionless arbitrary price write or positive attacker P&L has been demonstrated is strengthened.
+
+### Remaining question
+The 5% fixed-reference band is still a configuration boundary and the zero-threshold TWAP setting still removes an independent TWAP divergence/age gate. A smaller in-band deviation could pass the reference check, but no external actor's ability to force Pyth Lazer to sign or publish such a deviation has been demonstrated. Further work should focus on feed publisher controls, Pyth Lazer signer authorization, source freshness/confidence checks, and whether the 1.10 reference is intentionally calibrated to NOPAL's economic value.
