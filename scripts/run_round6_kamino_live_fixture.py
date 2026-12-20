@@ -151,11 +151,29 @@ def main():
   "ref_price_index":struct.unpack_from("<H",mapping_raw,ref_price_offset+ref_idx*2)[0],
   "twap_enabled_bitmask":mapping_raw[twap_enabled_offset+ref_idx],
   "generic_hex":mapping_raw[ref_generic:ref_generic+20].hex(),
+  "fixed_price_value":u64(mapping_raw,ref_generic),
+  "fixed_price_exp":u64(mapping_raw,ref_generic+8),
   "price_value":u64(scope_raw,ref_price_offset_bytes),
   "price_exp":u64(scope_raw,ref_price_offset_bytes+8),
   "last_updated_slot":u64(scope_raw,ref_price_offset_bytes+16),
   "unix_timestamp":u64(scope_raw,ref_price_offset_bytes+24)
  }
+ spot_offset_bytes=oracle_prices_offset+entry*dated_price_size
+ spot_value=u64(scope_raw,spot_offset_bytes)
+ spot_exp=u64(scope_raw,spot_offset_bytes+8)
+ ref_value=ref_price_record["price_value"]
+ ref_exp=ref_price_record["price_exp"]
+ # Compare normalized integer prices without floating-point rounding.
+ common_exp=max(spot_exp,ref_exp)
+ spot_scaled=spot_value*10**(common_exp-spot_exp)
+ ref_scaled=ref_value*10**(common_exp-ref_exp)
+ diff_bps=(abs(spot_scaled-ref_scaled)*10000)//ref_scaled if ref_scaled else None
+ tolerance_bps=struct.unpack_from("<H",mapping_raw,tolerance_offset+entry*2)[0]
+ ref_price_record["current_spot_value"]=spot_value
+ ref_price_record["current_spot_exp"]=spot_exp
+ ref_price_record["current_spot_diff_bps"]=diff_bps
+ ref_price_record["ref_tolerance_bps"]=tolerance_bps
+ ref_price_record["current_spot_within_ref_guard"]=(diff_bps is not None and diff_bps<=tolerance_bps)
  pyth_config={
   "oracle_mappings":scope_mappings,
   "entry":entry,
