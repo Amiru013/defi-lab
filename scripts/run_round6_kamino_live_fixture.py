@@ -131,6 +131,36 @@ def main():
  if mapping_record["owner"]!=SCOPE:
   raise RuntimeError(f"unexpected Scope owner for OracleMappings {scope_mappings}: {mapping_record['owner']}")
  mapping_raw=bytes.fromhex(mapping_record["data_hex"])
+ # Export Pyth Lazer's on-chain trusted-signer registry. Scope verifies the
+ # Ed25519 signer against this registry before accepting a Lazer payload.
+ pyth_program="pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt"
+ pyth_storage="3rdJbqfnagQ4yx9HXJViD4zc4xpiSqmFsKpPuSCQVyQL"
+ pyth_result=rpc.call("getMultipleAccounts",[[pyth_storage],{"encoding":"base64","commitment":"finalized"}])
+ pyth_storage_record=account_record(pyth_storage,pyth_result["value"][0])
+ if pyth_storage_record["owner"]!=pyth_program:
+  raise RuntimeError(f"unexpected owner for Pyth Lazer signer registry {pyth_storage}: {pyth_storage_record['owner']}")
+ pyth_storage_raw=bytes.fromhex(pyth_storage_record["data_hex"])
+ if len(pyth_storage_raw)<281:
+  raise RuntimeError(f"Pyth Lazer signer registry is unexpectedly short: {len(pyth_storage_raw)}")
+ signer_count=pyth_storage_raw[80]
+ if signer_count>5:
+  raise RuntimeError(f"Pyth Lazer signer registry has invalid signer count: {signer_count}")
+ trusted_signers=[]
+ for signer_idx in range(signer_count):
+  signer_offset=81+signer_idx*40
+  trusted_signers.append({
+   "pubkey":b58(pyth_storage_raw[signer_offset:signer_offset+32]),
+   "expires_at":int.from_bytes(pyth_storage_raw[signer_offset+32:signer_offset+40],"little",signed=True)
+  })
+ pyth_signer_registry={
+  "program_id":pyth_program,
+  "storage":pyth_storage,
+  "top_authority":b58(pyth_storage_raw[8:40]),
+  "treasury":b58(pyth_storage_raw[40:72]),
+  "single_update_fee_lamports":u64(pyth_storage_raw,72),
+  "trusted_signer_count":signer_count,
+  "trusted_signers":trusted_signers
+ }
  # Current Scope OracleMappings zero-copy layout, including the 8-byte discriminator.
  price_types_offset=8+512*32
  tolerance_offset=price_types_offset+512
@@ -204,8 +234,10 @@ def main():
   "ema_enabled":bool(mapping_raw[generic_entry+7]),
   "ema_confidence_factor":struct.unpack_from("<I",mapping_raw,generic_entry+8)[0],
   "price_confidence_factor":struct.unpack_from("<I",mapping_raw,generic_entry+12)[0],
-  "ref_price":ref_price_record
+  "ref_price":ref_price_record,
+  "trusted_signer_registry":pyth_signer_registry
  }
+ fixture_accounts.append(pyth_storage_record)
  fixture_accounts.append(mapping_record)
  nopal_raw=bytes.fromhex(next(x["data_hex"] for x in fixture_accounts if x["pubkey"]==NOPAL_RESERVE))
  price_chain=list(struct.unpack_from("<4H",nopal_raw,5144))
