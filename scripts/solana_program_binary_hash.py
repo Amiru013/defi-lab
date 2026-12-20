@@ -17,7 +17,7 @@ ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 
 def b58encode(raw: bytes) -> str:
-    zeros = len(raw) - len(raw.lstrip(b"\\x00"))
+    zeros = len(raw) - len(raw.lstrip(b"\x00"))
     n = int.from_bytes(raw, "big")
     chars = []
     while n:
@@ -77,7 +77,7 @@ def program_hash(program_id: str):
         "programdata_data_len": len(pd),
         "elf_len": len(elf),
         "elf_sha256": hashlib.sha256(elf).hexdigest(),
-        "elf_sha256_without_trailing_zeroes": hashlib.sha256(elf.rstrip(b"\\x00")).hexdigest(),
+        "elf_sha256_without_trailing_zeroes": hashlib.sha256(elf.rstrip(b"\x00")).hexdigest(),
     }
 
 
