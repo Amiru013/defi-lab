@@ -58,6 +58,8 @@ fn test_live_nopal_obligation_refresh_on_litesvm() {
     let unix_timestamp = fixture["block_time"].as_i64().unwrap_or(0);
     let mut clock: Clock = svm.get_sysvar();
     clock.slot = slot;
+    clock.epoch = fixture["epoch"].as_u64().unwrap();
+    clock.leader_schedule_epoch = clock.epoch;
     clock.unix_timestamp = unix_timestamp;
     svm.set_sysvar(&clock);
 
@@ -143,6 +145,8 @@ fn test_nopal_refresh_ignores_configured_twap_when_divergence_limit_is_zero() {
     let unix_timestamp = fixture["block_time"].as_i64().unwrap_or(0);
     let mut clock: Clock = svm.get_sysvar();
     clock.slot = slot;
+    clock.epoch = fixture["epoch"].as_u64().unwrap();
+    clock.leader_schedule_epoch = clock.epoch;
     clock.unix_timestamp = unix_timestamp;
     svm.set_sysvar(&clock);
 
