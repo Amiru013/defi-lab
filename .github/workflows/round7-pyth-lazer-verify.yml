@@ -51,6 +51,7 @@ jobs:
           grep -q 'version = "0.7.1"' lazer/contracts/solana/programs/pyth-lazer-solana-contract/Cargo.toml
           grep -q 'trusted_signers.len() > stored_trusted_signers.len()' lazer/contracts/solana/programs/pyth-lazer-solana-contract/src/lib.rs
       - name: Build Pyth Lazer Solana verifier from pinned source
+        id: verify-pyth-hash
         working-directory: pyth-src/lazer/contracts/solana
         env:
           RUSTUP_TOOLCHAIN: stable
@@ -62,10 +63,23 @@ jobs:
           echo "Deployed Mainnet Pyth Lazer hash: $CHAIN_HASH"
           test -n "$LOCAL_HASH" && test -n "$CHAIN_HASH"
           if [ "$LOCAL_HASH" != "$CHAIN_HASH" ]; then
-            echo "Pinned source does not match deployed Pyth Lazer binary; source-level findings are not attributed to the deployed verifier."
+            echo "hash_match=false" >> "$GITHUB_OUTPUT"
+            echo "Pinned source does not match deployed Pyth Lazer binary; tests will still run, but source findings remain unverified against deployment."
+          else
+            echo "hash_match=true" >> "$GITHUB_OUTPUT"
+            echo "MATCH: Pyth Lazer latest public source reproduces deployed Mainnet binary."
+          fi
+      - name: Enforce deployed-binary source match
+        if: always()
+        working-directory: pyth-src/lazer/contracts/solana
+        env:
+          HASH_MATCH: ${{ steps.verify-pyth-hash.outputs.hash_match }}
+        run: |
+          if [ "$HASH_MATCH" != "true" ]; then
+            echo "No exact source-to-deployed-binary match was established for Pyth Lazer."
             exit 1
           fi
-          echo "MATCH: Pyth Lazer latest public source reproduces deployed Mainnet binary."
+
       - name: Run upstream Pyth Lazer Solana program tests
         working-directory: pyth-src/lazer/contracts/solana
         env:
