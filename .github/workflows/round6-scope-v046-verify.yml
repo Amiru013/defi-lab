@@ -1,0 +1,50 @@
+name: Round 6 Scope v0.46 deployed binary verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/round6-deep-exploitability]
+    paths:
+      - .github/workflows/round6-scope-v046-verify.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: round6-scope-v046-verification
+  cancel-in-progress: false
+
+jobs:
+  verify-scope:
+    name: Reproducible Scope v0.46 build and Mainnet hash comparison
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native build dependencies
+        run: sudo apt-get update && sudo apt-get install -y pkg-config build-essential libudev-dev
+      - name: Install pinned solana-verify
+        env:
+          CARGO_HTTP_TIMEOUT: 60
+          CARGO_NET_RETRY: 3
+        run: timeout 20m cargo install --locked solana-verify --version 0.6.1
+      - name: Checkout official Scope release v0.46.0
+        uses: actions/checkout@v4
+        with:
+          repository: Kamino-Finance/scope
+          ref: release/v0.46.0
+          path: scope-src
+      - name: Build Scope v0.46.0 reproducibly
+        working-directory: scope-src
+        run: |
+          solana-verify build --library-name scope --base-image solanafoundation/solana-verifiable-build@sha256:c4af3f46594d74759cf6bb0cc0565ec46a1b6abd66272a5bc969601947df4a3a
+          LOCAL_HASH=$(solana-verify get-executable-hash target/deploy/scope.so | grep -Eo '[a-f0-9]{64}' | tail -n 1)
+          CHAIN_HASH=$(solana-verify get-program-hash -u https://api.mainnet-beta.solana.com HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ | grep -Eo '[a-f0-9]{64}' | tail -n 1)
+          echo "Scope v0.46.0 local executable hash: $LOCAL_HASH"
+          echo "Deployed Mainnet Scope program hash: $CHAIN_HASH"
+          test -n "$LOCAL_HASH" && test -n "$CHAIN_HASH"
+          if [ "$LOCAL_HASH" != "$CHAIN_HASH" ]; then
+            echo "Scope v0.46.0 source does not match deployed Mainnet binary."
+            exit 1
+          fi
+          echo "Scope v0.46.0 reproducible build MATCHES deployed Mainnet binary."
