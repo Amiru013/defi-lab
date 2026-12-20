@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-20T07:04:47.233415+00:00",
-  "completed_at": "2026-12-20T07:05:20.964143+00:00",
+  "started_at": "2026-12-20T08:54:47.528767+00:00",
+  "completed_at": "2026-12-20T08:55:07.346961+00:00",
   "markets_from_config": 53,
   "market_accounts_checked": 53,
   "owner_matches": 53,
@@ -13,182 +13,182 @@
     {
       "source": "solana_rpc",
       "market": "5wJeMrUYECGq41fxRESKALVcHnNX26TAWy4W98yULsua",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:49.115465+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:49.226918+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "47tfyEG9SsdEnUm9cw5kY9BXngQGqu3LBoop9j5uTAv8",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:49.400918+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:49.448726+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "J21qWrb66pvEYhk24P98JYNHamxGFDcGZB4pYuSuMCBr",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:49.660471+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:49.627936+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "9Y7uwXgQ68mGqRtZfuFaP4hc4fxeJ7cE9zTtqTxVhfGU",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:49.904865+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:49.811715+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "CF32kn7AY8X1bW7ZkGcHc4X9ZWTxqKGCJk6QwrQkDcdw",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:50.147886+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:49.969085+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "CqAoLuqWtavaVE8deBjMKe8ZfSt9ghR6Vb8nfsyabyHA",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:50.394614+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:50.111370+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "B7a2Dmdnfg8zfZX2814d6Xo6ctxs22jnTuCcjTq5KcPD",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:50.642440+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:50.266216+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "8gRpXAAW9Acjdafzbpq5yp3f1fEsSwwkWhGyMfwFQPL7",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:50.904174+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:50.421105+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "Btu8835QDYgdTnMJJBSidbfQhrZzryZbMhCpty6h6Xdk",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:51.149252+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:50.582783+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "4pEmnimmqXkx9dRbQdLCGuYu9ZhhATjhTkC9wu9ezKUc",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:51.477551+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:50.745518+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "eNLm5e5KVDX2vEcCkt75PpZ2GMfXcZES3QrFshgpVzp",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:51.870754+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:50.895427+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "C7h9YnjPrDvNhe2cWWDhCu4CZEB1XTTH4RzjmsHuengV",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:52.109762+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:51.052048+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "CTthJu49dgPkCgu9TKQProuaQnkHsRPQV33sSJ96vxpG",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:52.348627+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:51.237438+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "EyV4jxSMd6vpuRgrxMFem7CKRhcB4Vv6WMRDtxPQNP4",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:52.591966+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:51.379883+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "E6UUxGzgDwL44yHySozsJM1dhdnNgVXK1RtwprdwPcjV",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:52.832883+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:51.535383+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "FteaGMVCLDF4eonrTiQkRQ5kby5ohwCfaMD2mNiPkZL7",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:53.080249+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:51.680726+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "GBJ3bzUiMfwC9ugaF3MM68EXMDyTUb5UryRRAcVjEowd",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:53.348364+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:51.848615+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "7G9hUEyKbxLdRmvNwpe5V1D23gXdcXoSuwoFRCBa2c2j",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:53.725390+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:52.003405+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "3hd61ZpG35tBwrmDvdmYVJoazC2mjJxHb6rEYEWs4QhH",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:53.968722+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:52.162205+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "45MBhfB6SNw2rRSWzUwBqG3e9JJnS6UWvDDdQvBsUnds",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:54.217345+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:52.307542+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "9tN8sAJfHU4FppipfRdByfxH9xtWSjzDBor1nwemM6FZ",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:54.459275+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:52.552553+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:54.705731+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:52.702153+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:54.987991+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:52.878291+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "2jhQAxCiHhP4kdG5YzgF6m8ZvrXVofTyMaLjzW6MH5WW",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:55.230407+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:53.028973+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "GZVi6AnNEwRQ4Xh3whTds5DkThp3tEs61ErAca9KLX3W",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:55.472821+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:53.177146+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "BVJ1FvFfYuLbGX4qDNezqU6z2N3p8M2XNeGzabm86BzE",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:55.723845+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:53.391979+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "3aUnPBJLWVy62i9jPt8WpVRm6KWuo2qBaWJmEJVdYywS",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:55.979369+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:53.595637+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "JEHjKcf2JhU6sZTsGSAZ31XCMRcQqDkZ5rTB2cFYz7XZ",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:56.243464+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:53.741707+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "AYninZeX272BYiEVZNa7wnebFVN49ncEMfNK1M1rAg4X",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:56.503583+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:53.888083+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "2XqjBVY1hQNqoihSVawnY1iXF57pp9KY9nwuh3FbFf3o",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:56.745951+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:54.070609+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "256n4wx62jJM5p3CU7eZHdCTaNUubwv8wshn1GfYCQEq",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:56.985671+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:54.221339+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "4iRHKGsTq3e4uut6e4PfyV9AEbNuXaMu9JaSP378p9qy",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:57.245937+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:54.367392+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "CyyFApdfEzHM5dVowALutPiL3fZepMrThtQUed77A1KN",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:57.491741+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:54.543842+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "B8zJcFyc6qH5BeVthzaptq1hZP4BN9XkS16hym4iG7w5",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:57.739439+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:54.689661+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "BGMWvDxeo3p4VQMSBmAgP1iDE6jNXEWWS7wDEM1fRH6c",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:57.979953+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:54.829123+00:00\"}"
     },
     {
       "source": "solana_rpc",
       "market": "B75uBWgHd9iEwWt4wbs3LS7bqP43ef2cBeyfKCf8m3SD",
-      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T07:04:58.223398+00:00\"}"
+      "error": "{\"rpc\": \"https://api.mainnet-beta.solana.com\", \"error\": \"429 Client Error: Too Many Requests for url: https://api.mainnet-beta.solana.com/\", \"time\": \"2026-12-20T08:54:55.008314+00:00\"}"
     }
   ],
   "expected_market_owner": "KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD",

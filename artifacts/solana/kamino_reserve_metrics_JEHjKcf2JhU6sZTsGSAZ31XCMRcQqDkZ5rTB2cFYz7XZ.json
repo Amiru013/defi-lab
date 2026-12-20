@@ -9,7 +9,7 @@
     "totalSupply": "0.1",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "0.099982451"
+    "totalSupplyUsd": "0.099981598"
   },
   {
     "reserve": "BjYjt425msuKSNtf6kMT9dvUWdieXnnYHANYLHKsW77D",
@@ -17,11 +17,11 @@
     "liquidityTokenMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
     "maxLtv": "0",
     "borrowApy": "0.08004207659231888",
-    "supplyApy": "0.040381893194879614",
-    "totalSupply": "9.1665085473330359162",
-    "totalBorrow": "5.23638814496866112431200206145387454626",
-    "totalBorrowUsd": "5.235469211213100573971296548212110005816",
-    "totalSupplyUsd": "9.1648999167480644417"
+    "supplyApy": "0.040382213742354844",
+    "totalSupply": "9.1665949649680397307",
+    "totalBorrow": "5.236484164563109807059325569167373970458",
+    "totalBorrowUsd": "5.2355205467471469035926305120761357903",
+    "totalSupplyUsd": "9.164908128162586312"
   },
   {
     "reserve": "CZVzoUE7gcroadLu5nqB59sBEEJkxSnCVWFugDLTvMCC",
@@ -30,21 +30,21 @@
     "maxLtv": "0.65",
     "borrowApy": "0.01005016656266422",
     "supplyApy": "0",
-    "totalSupply": "6641.477022196",
+    "totalSupply": "7847.159604272",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "6544.8137976304198285"
+    "totalSupplyUsd": "7733.3621673409829838"
   },
   {
     "reserve": "FmSEWWt4ZhCvaHdoyziAk9G2WpmBRNs642n49KbttfxK",
     "liquidityToken": "USDC",
     "liquidityTokenMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
     "maxLtv": "0",
-    "borrowApy": "0.03987212915992355",
-    "supplyApy": "0.01429730342358515",
-    "totalSupply": "5148.7313965280833285",
-    "totalBorrow": "2077.177653593508430263444601224231966796",
-    "totalBorrowUsd": "2076.813129687079305469017669331163126328",
-    "totalSupplyUsd": "5147.8278456553066152"
+    "borrowApy": "0.04799836454442752",
+    "supplyApy": "0.02181078926651847",
+    "totalSupply": "5148.7508480825077729",
+    "totalBorrow": "2632.877013431257707289130955835565472967",
+    "totalBorrowUsd": "2632.392511403246087245835609957072612209",
+    "totalSupplyUsd": "5147.8033749514436298"
   }
 ]
