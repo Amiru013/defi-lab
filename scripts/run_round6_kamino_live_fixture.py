@@ -28,9 +28,9 @@ def b58decode(value):
  zeros=len(value)-len(value.lstrip("1"))
  return bytes(zeros)+raw
 def parse_pyth_lazer_payload(payload):
- # Deployed Pyth Lazer protocol 0.6.0 PayloadData layout:
+ # Scope v0.45 uses Kamino's Pyth Lazer protocol 0.32.0 tagged-property layout:
  # magic:u32, timestamp_us:u64, channel_id:u8, feeds_len:u8,
- # then feed_id:u32, properties_len:u8, followed by tagged properties.
+ # then feed_id:u32, properties_len:u8, followed by PriceFeedProperty tags.
  if len(payload)<14 or u32(payload,0)!=2479346549: return []
  payload_ts=u64(payload,4)
  channel=payload[12]
@@ -41,36 +41,40 @@ def parse_pyth_lazer_payload(payload):
   if pos+5>len(payload): return []
   feed_id=struct.unpack_from("<I",payload,pos)[0]; pos+=4
   prop_count=payload[pos]; pos+=1
-  row={"feed_id":feed_id,"payload_timestamp_us":payload_ts,"feed_update_timestamp_us":payload_ts,"channel_id":channel}
+  row={"feed_id":feed_id,"payload_timestamp_us":payload_ts,"channel_id":channel}
   for _ in range(prop_count):
    if pos>=len(payload): return []
    prop=payload[pos]; pos+=1
-   if prop in (0,1,2,5):
+   if prop in (0,1,2,5,10,11):
     if pos+8>len(payload): return []
     value=struct.unpack_from("<q",payload,pos)[0]; pos+=8
-    row[{0:"price",1:"best_bid",2:"best_ask",5:"confidence"}[prop]]=value
+    key={0:"price",1:"best_bid",2:"best_ask",5:"confidence",10:"ema_price",11:"ema_confidence"}[prop]
+    row[key]=value if value!=0 else None
    elif prop==3:
     if pos+2>len(payload): return []
     row["publisher_count"]=struct.unpack_from("<H",payload,pos)[0]; pos+=2
    elif prop==4:
     if pos+2>len(payload): return []
     row["exponent"]=struct.unpack_from("<h",payload,pos)[0]; pos+=2
-   elif prop==6:
+   elif prop in (6,7,8,12):
     if pos+1>len(payload): return []
     present=payload[pos]; pos+=1
     if present:
-     if pos+8>len(payload): return []
-     value=struct.unpack_from("<q",payload,pos)[0]; pos+=8
-    else: value=None
-    row["funding_rate"]=value
-   elif prop==7:
-    if pos+1>len(payload): return []
-    present=payload[pos]; pos+=1
-    if present:
-     if pos+8>len(payload): return []
-     value=struct.unpack_from("<Q",payload,pos)[0]; pos+=8
-    else: value=None
-    row["funding_timestamp_us"]=value
+     if prop==6:
+      if pos+8>len(payload): return []
+      value=struct.unpack_from("<q",payload,pos)[0]; pos+=8
+      row["funding_rate"]=value
+     else:
+      if pos+8>len(payload): return []
+      value=struct.unpack_from("<Q",payload,pos)[0]; pos+=8
+      key={7:"funding_timestamp_us",8:"funding_rate_interval_us",12:"feed_update_timestamp_us"}[prop]
+      row[key]=value
+    else:
+     key={6:"funding_rate",7:"funding_timestamp_us",8:"funding_rate_interval_us",12:"feed_update_timestamp_us"}[prop]
+     row[key]=None
+   elif prop==9:
+    if pos+2>len(payload): return []
+    row["market_session"]=struct.unpack_from("<h",payload,pos)[0]; pos+=2
    else:
     # Unknown property tags are not silently reinterpreted.
     return []
