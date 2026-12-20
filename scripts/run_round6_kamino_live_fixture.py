@@ -3,7 +3,7 @@
 
 No transaction is signed or submitted. The fixture is consumed only by a local LiteSVM test.
 """
-import argparse, base64, json, os, struct, sys, time
+import argparse, base64, hashlib, json, os, struct, sys, time
 from datetime import datetime, timezone
 import requests
 from solders.pubkey import Pubkey
@@ -18,6 +18,66 @@ def u64(b,o): return struct.unpack_from("<Q",b,o)[0]
 def u128(b,o): return int.from_bytes(b[o:o+16],"little")
 def b58(b):
  return str(Pubkey.from_bytes(bytes(b)))
+def b58decode(value):
+ alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+ n=0
+ for char in value:
+  n=n*58+alphabet.index(char)
+ raw=n.to_bytes((n.bit_length()+7)//8,"big") if n else b""
+ zeros=len(value)-len(value.lstrip("1"))
+ return bytes(zeros)+raw
+def parse_pyth_lazer_payload(payload):
+ if len(payload)<14 or u32(payload,0)!=2479346549: return []
+ payload_ts=u64(payload,4)
+ channel=payload[12]
+ feed_count=payload[13]
+ pos=14
+ out=[]
+ for _ in range(feed_count):
+  if pos+5>len(payload): return []
+  feed_id=struct.unpack_from("<I",payload,pos)[0]; pos+=4
+  prop_count=payload[pos]; pos+=1
+  row={"feed_id":feed_id,"payload_timestamp_us":payload_ts,"channel_id":channel}
+  for _ in range(prop_count):
+   if pos>=len(payload): return []
+   prop=payload[pos]; pos+=1
+   if prop in (0,1,2,5,10,11):
+    if pos+8>len(payload): return []
+    value=struct.unpack_from("<q",payload,pos)[0]; pos+=8
+    row[{0:"price",1:"best_bid",2:"best_ask",5:"confidence",10:"ema_price",11:"ema_confidence"}[prop]]=value
+   elif prop==3:
+    if pos+2>len(payload): return []
+    row["publisher_count"]=struct.unpack_from("<H",payload,pos)[0]; pos+=2
+   elif prop==4:
+    if pos+2>len(payload): return []
+    row["exponent"]=struct.unpack_from("<h",payload,pos)[0]; pos+=2
+   elif prop in (6,7,8):
+    if pos+1>len(payload): return []
+    present=payload[pos]; pos+=1
+    if present:
+     if pos+8>len(payload): return []
+     value=struct.unpack_from("<q" if prop==6 else "<Q",payload,pos)[0]; pos+=8
+    else: value=None
+    row[{6:"funding_rate",7:"funding_timestamp_us",8:"funding_interval_us"}[prop]]=value
+   elif prop==9:
+    if pos+2>len(payload): return []
+    row["market_session"]=struct.unpack_from("<h",payload,pos)[0]; pos+=2
+   elif prop==12:
+    if pos+1>len(payload): return []
+    present=payload[pos]; pos+=1
+    if present:
+     if pos+8>len(payload): return []
+     row["feed_update_timestamp_us"]=u64(payload,pos); pos+=8
+    else: row["feed_update_timestamp_us"]=None
+   else:
+    return []
+  if feed_id==3273: out.append(row)
+ return out
+def parse_pyth_lazer_solana_message(message):
+ if len(message)<102 or u32(message,0)!=2182742457: return []
+ payload_len=struct.unpack_from("<H",message,100)[0]
+ if len(message)<102+payload_len: return []
+ return parse_pyth_lazer_payload(message[102:102+payload_len])
 class Rpc:
  def __init__(self): self.s=requests.Session(); self.endpoint=None; self.i=0
  def call(self,method,params):
