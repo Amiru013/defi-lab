@@ -32,11 +32,8 @@ class Rpc:
     self.endpoint=endpoint; return j["result"]
    except Exception as e: errors.append({"rpc":endpoint,"error":str(e)})
   raise RuntimeError(json.dumps({"method":method,"errors":errors}))
-def account_record(pubkey,value,allow_missing=False):
- if value is None:
-  if not allow_missing: raise RuntimeError(f"required account missing: {pubkey}")
-  return {"pubkey":pubkey,"lamports":0,"owner":"11111111111111111111111111111111",
-   "executable":False,"rent_epoch":0,"data_hex":""}
+def account_record(pubkey,value):
+ if value is None: raise RuntimeError(f"required account missing: {pubkey}")
  return {"pubkey":pubkey,"lamports":int(value["lamports"]),"owner":value["owner"],
   "executable":bool(value["executable"]),"rent_epoch":int(value.get("rentEpoch",0)),
   "data_hex":base64.b64decode(value["data"][0]).hex()}
@@ -90,11 +87,13 @@ def main():
   values=accounts["value"]
  if len(values)!=len(addresses): raise RuntimeError("getMultipleAccounts returned unexpected result length after Scope account")
  referrer_set=set(referrer_token_states)
- fixture_accounts=[account_record(k,v,allow_missing=(k in referrer_set)) for k,v in zip(addresses,values)]
+ fixture_accounts=[]
+ for k,v in zip(addresses,values):
+  if v is None and k in referrer_set:
+   continue
+  fixture_accounts.append(account_record(k,v))
  for arow in fixture_accounts:
-  if arow["pubkey"]==scope_prices: expected_owner=SCOPE
-  elif arow["pubkey"] in referrer_set and not arow["data_hex"]: expected_owner="11111111111111111111111111111111"
-  else: expected_owner=KLEND
+  expected_owner=SCOPE if arow["pubkey"]==scope_prices else KLEND
   if arow["owner"]!=expected_owner: raise RuntimeError(f"unexpected owner for {arow['pubkey']}: {arow['owner']} expected {expected_owner}")
  nopal_raw=bytes.fromhex(next(x["data_hex"] for x in fixture_accounts if x["pubkey"]==NOPAL_RESERVE))
  price_chain=list(struct.unpack_from("<4H",nopal_raw,5144))
