@@ -89,11 +89,37 @@ jobs:
             fi
           fi
 
-      - name: Run upstream Pyth Lazer Solana program tests
+      - name: Setup Node for upstream Pyth contract tests
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: pyth-src/package.json
+
+      - name: Install pnpm and Pyth workspace dependencies
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: true
+
+      - name: Install upstream Solana CLI
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+
+      - name: Set upstream Solana CLI version
+        run: agave-install init 1.18.26
+
+      - name: Create Solana test key
+        run: solana-keygen new --no-bip39-passphrase
+
+      - name: Install upstream Anchor CLI 0.30.1
+        run: |
+          rustup install 1.79.0
+          RUSTFLAGS= cargo +1.79.0 install --git https://github.com/coral-xyz/anchor --tag v0.30.1 --locked anchor-cli
+
+      - name: Run upstream Pyth Lazer Anchor integration tests
         working-directory: pyth-src/lazer/contracts/solana
         env:
-          RUSTUP_TOOLCHAIN: stable
-        run: cargo test -p pyth-lazer-solana-contract
+          RUSTUP_TOOLCHAIN: 1.81.0
+        run: pnpm run test:anchor
 
       - name: Enforce deployed-binary source match
         if: always()
