@@ -9,10 +9,10 @@ on:
       - ".github/workflows/oracle-feed-registry.yml"
   workflow_dispatch:
 concurrency:
-  group: defi-intelligence-discovery-main
+  group: oracle-feed-registry
   cancel-in-progress: false
 permissions:
-  contents: write
+  contents: read
   actions: read
 jobs:
   enrich-feed-registry:
@@ -27,16 +27,6 @@ jobs:
         run: python -m pip install requests
       - name: Enrich exact proxy matches from the Chainlink feed directory
         run: python scripts/enrich_chainlink_feed_registry.py --input artifacts/oracles/feed_configuration_registry_seed_2026-12-20.json --out-dir artifacts/oracles
-      - name: Persist registry outputs
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add artifacts/oracles/feed_configuration_registry.json artifacts/oracles/feed_configuration_registry.csv
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: update oracle feed configuration registry"
-            git pull --rebase origin main
-            git push
-          fi
       - name: Upload registry evidence
         if: always()
         uses: actions/upload-artifact@v4
