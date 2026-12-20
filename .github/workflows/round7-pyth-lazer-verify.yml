@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: round7-pyth-lazer-verification
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   verify-pyth-lazer:
