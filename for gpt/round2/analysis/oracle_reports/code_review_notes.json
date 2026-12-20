@@ -1,0 +1,36 @@
+{
+ "fetched_at_utc": "2026-12-19T07:25:00Z",
+ "source_review": [
+  {
+   "contract": "AaveOracle (Aave V3 origin)",
+   "url": "https://raw.githubusercontent.com/aave-dao/aave-v3-origin/main/src/contracts/misc/AaveOracle.sol",
+   "github_repo": "aave-dao/aave-v3-origin",
+   "commit": "86f4239f036fc63919038e353bdbc8d8121f8b4f",
+   "commit_date": "2026-12-17T08:58:59Z",
+   "local_file": "source_code/oracle_contracts/aave-v3-origin/AaveOracle.sol",
+   "lines": "101-117",
+   "finding": "getAssetPrice() reads assetsSources[asset].latestAnswer(); if price > 0 it returns uint256(price), otherwise it calls _fallbackOracle.getAssetPrice(asset). If the source is the zero address, it also calls the fallback oracle. There is no timestamp/staleness check in this function; staleness handling depends on the source/wrapper. On Aave V3 Core Ethereum the fallback oracle is 0x0, so a zero/negative answer causes a revert (confirmed by local fork test 03).",
+   "used_by": ["aave-v3", "sparklend (Aave V3 fork)"]
+  }
+ ],
+ "sourcify_attempts": {
+  "contracts_attempted": 4,
+  "result": "all returned HTTP 404 for full_match and partial_match (metadata not available at repo.sourcify.dev for these deployed addresses at the time of the run)",
+  "note": "No source code was fabricated; bytecode selector scans and on-chain getters are used where verified source was unavailable."
+ },
+ "bytecode_selector_evidence": {
+  "method": "PUSH4 selectors extracted from eth_getCode bytecode; mapped only for known 4-byte selectors",
+  "key_selectors": {
+   "0xfeaf968c": "latestRoundData()",
+   "0x50d25bcd": "latestAnswer()",
+   "0x245a7bfc": "aggregator()",
+   "0x3850c7bd": "slot0() [Uniswap V3 spot]",
+   "0x883bdbfd": "observe(uint32[]) [Uniswap V3 TWAP]",
+   "0x0902f1ac": "getReserves() [Uniswap V2 spot reserves]",
+   "0x07a2d13a": "convertToAssets(uint256) [ERC4626]",
+   "0x01e1d114": "totalAssets() [ERC4626/vault]",
+   "0x77c7b8fc / 0x679aefce": "getRate()-style exchange-rate selectors"
+  },
+  "caution": "Selector presence is a dependency indicator, not proof of exploitable behavior; full source-level review is still required for flagged Morpho custom oracles."
+ }
+}

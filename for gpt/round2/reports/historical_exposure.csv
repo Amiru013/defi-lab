@@ -1,0 +1,10 @@
+protocol,relevant_incidents,oracle_price_incidents,total_incident_amount_usd,latest_incident_date,oracle_incident_examples,source
+aave-v3,13,4,333276030,2026-09-16,2026-09-16 Flamincome ($595000) [Spot Price Manipulation]; 2026-03-12 Aave V3 ($862000) [Oracle Misconfiguration]; 2021-10-27 CREAM Lending ($130000000) [Spot Price Manipulation]; 2020-09-28 Eminence ($15000000) [Spot Price Manipulation],https://api.llama.fi/hacks
+aave-v2,13,4,333276030,2026-09-16,2026-09-16 Flamincome ($595000) [Spot Price Manipulation]; 2026-03-12 Aave V3 ($862000) [Oracle Misconfiguration]; 2021-10-27 CREAM Lending ($130000000) [Spot Price Manipulation]; 2020-09-28 Eminence ($15000000) [Spot Price Manipulation],https://api.llama.fi/hacks
+compound-v3,10,6,141649800,2026-08-30,2026-08-30 Tectonic ($124470000) [Donation Attack]; 2026-01-20 Makina ($4200000) [Spot Price Manipulation]; 2024-12-10 LABUBU Token ($12000) [Donation Attack]; 2023-11-01 Onyx Protocol ($2100000) [Donation Attack]; 2023-03-17 ParaSpace Lending V1 ($5000000) [Spot Price Manipulation],https://api.llama.fi/hacks
+venus-core-pool,8,7,116283950,2026-06-19,2026-06-19 JB ($50000) [Spot Price Manipulation]; 2026-05-12 IEXCBP ($97000) [Spot Price Manipulation]; 2026-03-15 Venus Core Pool ($3700000) [Donation Attack]; 2025-03-29 Venus Core Pool ($902000) [Donation Attack]; 2023-12-11 Venus Protocol ($274000) [Oracle Misconfiguration],https://api.llama.fi/hacks
+morpho-blue,7,5,4432000,2026-09-16,2026-09-16 Flamincome ($595000) [Spot Price Manipulation]; 2026-05-12 BoostHook ($187000) [Spot Price Manipulation]; 2026-03-02 Curve LlamaLend ($240000) [Donation Attack]; 2025-11-10 DRLVaultV3 ($100000) [Spot Price Manipulation]; 2024-10-14 LeadBlock's Morpho Blue Market ($250000) [Oracle Misconfiguration],https://api.llama.fi/hacks
+sparklend,0,0,0,,,https://api.llama.fi/hacks
+kamino-lend,1,0,1650000,2026-07-19,,https://api.llama.fi/hacks
+jupiter-lend,0,0,0,,,https://api.llama.fi/hacks
+save,5,2,14602000,2022-11-02,2022-11-02 Save ($1260000) [Spot Price Manipulation]; 2022-07-28 Nirvana V1 ($3500000) [Spot Price Manipulation],https://api.llama.fi/hacks
