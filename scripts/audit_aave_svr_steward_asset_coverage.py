@@ -51,24 +51,9 @@ def main():
                 continue
             meta = assets_by_chain.setdefault(chain_id, {}).setdefault(asset, {
                 "asset": asset,
-                "symbol": row.get("symbol"),
-                "markets": set(),
-                "source_candidates": set(),
-                "asset_to_usd_aggregators": set(),
-                "base_to_usd_aggregators": set(),
-                "ratio_providers": set(),
+                "rows": [],
             })
-            if row.get("market_name"):
-                meta["markets"].add(row["market_name"])
-            for field, key in [
-                ("source", "source_candidates"),
-                ("asset_to_usd_aggregator", "asset_to_usd_aggregators"),
-                ("base_to_usd_aggregator", "base_to_usd_aggregators"),
-                ("ratio_provider", "ratio_providers"),
-            ]:
-                address = norm(row.get(field))
-                if address != ZERO:
-                    meta[key].add(address)
+            meta["rows"].append(row)
 
     output_rows = []
     chain_summaries = []
@@ -84,6 +69,7 @@ def main():
             owner = address_result(safe_call(rpc, steward, "owner()"))
             guardian = address_result(safe_call(rpc, steward, "guardian()"))
             provider = address_result(safe_call(rpc, steward, "POOL_ADDRESSES_PROVIDER()"))
+            pool = address_result(safe_call(rpc, provider, "getPool()")) if provider != ZERO else ZERO
             oracle = address_result(safe_call(rpc, provider, "getPriceOracle()")) if provider != ZERO else ZERO
             acl = address_result(safe_call(rpc, provider, "getACLManager()")) if provider != ZERO else ZERO
             is_listing = bool(decode_word(safe_call(rpc, acl, "isAssetListingAdmin(address)", word_addr(steward)))) if acl != ZERO else False
@@ -93,13 +79,22 @@ def main():
             direct_svr = direct_svr_by_chain.get(chain_id, set())
 
             for asset, meta in sorted(assets_by_chain[chain_id].items()):
+                relevant_rows = [r for r in meta["rows"] if norm(r.get("market_address")) == pool]
+                if not relevant_rows:
+                    continue
+                markets = sorted({r.get("market_name") for r in relevant_rows if r.get("market_name")})
+                source_candidates = sorted({norm(r.get("source")) for r in relevant_rows if norm(r.get("source")) != ZERO})
+                asset_to_usd_aggregators = sorted({norm(r.get("asset_to_usd_aggregator")) for r in relevant_rows if norm(r.get("asset_to_usd_aggregator")) != ZERO})
+                base_to_usd_aggregators = sorted({norm(r.get("base_to_usd_aggregator")) for r in relevant_rows if norm(r.get("base_to_usd_aggregator")) != ZERO})
+                ratio_providers = sorted({norm(r.get("ratio_provider")) for r in relevant_rows if norm(r.get("ratio_provider")) != ZERO})
+                symbol = next((r.get("symbol") for r in relevant_rows if r.get("symbol")), None)
                 cfg = safe_call(rpc, steward, "getOracleConfig(address)", word_addr(asset))
                 cached, configured = parse_config(cfg)
                 current = address_result(safe_call(rpc, oracle, "getSourceOfAsset(address)", word_addr(asset))) if oracle != ZERO else ZERO
-                deps = sorted((meta["asset_to_usd_aggregators"] | meta["base_to_usd_aggregators"]) & direct_svr)
+                deps = sorted((set(asset_to_usd_aggregators) | set(base_to_usd_aggregators)) & direct_svr)
                 current_is_direct_svr = current in direct_svr
                 configured_is_direct_svr = configured in direct_svr
-                source_csv_direct = bool(meta["source_candidates"] & direct_svr)
+                source_csv_direct = bool(set(source_candidates) & direct_svr)
                 related = (
                     configured != ZERO or current_is_direct_svr or configured_is_direct_svr
                     or source_csv_direct or bool(deps)
@@ -123,16 +118,17 @@ def main():
                     "acl_manager": acl,
                     "steward_is_asset_listing_admin": is_listing,
                     "steward_is_pool_admin": is_pool_admin,
+                    "pool": pool,
                     "aave_oracle": oracle,
                     "aave_oracle_fallback": fallback,
                     "asset": asset,
-                    "symbol": meta["symbol"],
-                    "markets": sorted(meta["markets"]),
+                    "symbol": symbol,
+                    "markets": markets,
                     "current_aave_oracle_source": current,
-                    "source_candidates": sorted(meta["source_candidates"]),
-                    "asset_to_usd_aggregators": sorted(meta["asset_to_usd_aggregators"]),
-                    "base_to_usd_aggregators": sorted(meta["base_to_usd_aggregators"]),
-                    "ratio_providers": sorted(meta["ratio_providers"]),
+                    "source_candidates": source_candidates,
+                    "asset_to_usd_aggregators": asset_to_usd_aggregators,
+                    "base_to_usd_aggregators": base_to_usd_aggregators,
+                    "ratio_providers": ratio_providers,
                     "svr_dependency_matches": deps,
                     "current_source_is_direct_svr": current_is_direct_svr,
                     "configured_svr_is_direct_svr": configured_is_direct_svr,
@@ -155,9 +151,10 @@ def main():
                 "acl_manager": acl,
                 "steward_is_asset_listing_admin": is_listing,
                 "steward_is_pool_admin": is_pool_admin,
+                "pool": pool,
                 "aave_oracle": oracle,
                 "aave_oracle_fallback": fallback,
-                "reserve_assets_checked": len(assets_by_chain[chain_id]),
+                "reserve_assets_checked": sum(1 for meta in assets_by_chain[chain_id].values() if any(norm(r.get("market_address")) == pool for r in meta["rows"])),
                 "svr_related_assets": len(chain_rows),
                 "configured_assets": sum(x["steward_configured_svr_source"] != ZERO for x in chain_rows),
                 "cached_assets": sum(x["steward_cache_present"] for x in chain_rows),
