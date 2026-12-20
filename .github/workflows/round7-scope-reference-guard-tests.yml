@@ -54,8 +54,93 @@ jobs:
               }
           }
           RUST
+          cat >> programs/scope/src/oracles/pyth_lazer.rs <<'RUST'
+
+          #[cfg(test)]
+          mod round7_stale_message_selection_tests {
+              use super::*;
+              use pyth_lazer_protocol::{payload::PayloadFeedData, ChannelId, PriceFeedId};
+
+              #[test]
+              fn accepts_unseen_signed_price_179_seconds_old_then_rejects_replay() {
+                  let now_s = 1_797_800_514u64;
+                  let clock = Clock {
+                      slot: 1_000,
+                      epoch_start_timestamp: 0,
+                      epoch: 0,
+                      leader_schedule_epoch: 0,
+                      unix_timestamp: now_s as i64,
+                  };
+                  let prior_ts_us = (now_s - 200) * 1_000_000;
+                  let report_ts_us = (now_s - 179) * 1_000_000;
+                  let payload_ts_us = (now_s - 178) * 1_000_000;
+                  let price = PythLazerPrice::from_mantissa(104_500_000).unwrap();
+                  let confidence = PythLazerPrice::from_mantissa(100_000).unwrap();
+                  let payload = PayloadData {
+                      timestamp_us: TimestampUs::from_micros(payload_ts_us),
+                      channel_id: ChannelId(0),
+                      feeds: vec![PayloadFeedData {
+                          feed_id: PriceFeedId(3273),
+                          properties: vec![
+                              PayloadPropertyValue::Price(Some(price)),
+                              PayloadPropertyValue::Exponent(-8),
+                              PayloadPropertyValue::Confidence(Some(confidence)),
+                              PayloadPropertyValue::EmaPrice(Some(price)),
+                              PayloadPropertyValue::EmaConfidence(Some(confidence)),
+                              PayloadPropertyValue::FeedUpdateTimestamp(Some(
+                                  TimestampUs::from_micros(report_ts_us),
+                              )),
+                          ],
+                      }],
+                  };
+                  let config = PythLazerData {
+                      feed_id: 3273,
+                      exponent: 8,
+                      bid_ask_spread_factor: 0,
+                      ema_enabled: true,
+                      ema_confidence_factor: 100,
+                      price_confidence_factor: 100,
+                  };
+                  let mut dated_price = DatedPrice {
+                      price: Price { value: 112_669_400, exp: 8 },
+                      last_updated_slot: 900,
+                      unix_timestamp: now_s - 200,
+                      generic_data: PythLazerStoredData {
+                          spot_feed_update_timestamp_us: prior_ts_us,
+                          ema_price_value: 112_669_400,
+                          ema_feed_update_timestamp_us: prior_ts_us,
+                      }.to_generic_data(),
+                  };
+
+                  // A valid signed report can be newer than the stored report while still
+                  // being 179 seconds behind wall-clock time. Scope accepts it; KLend's
+                  // 180-second reserve freshness check is the final liveness boundary.
+                  assert!(update_price(
+                      &mut dated_price,
+                      &payload,
+                      0,
+                      &config.to_generic_data(),
+                      &clock,
+                  ).is_ok());
+                  assert_eq!(dated_price.price.value, 104_500_000);
+                  assert_eq!(dated_price.unix_timestamp, now_s - 179);
+
+                  // Once this timestamp is stored, the exact same signed report is rejected.
+                  assert!(matches!(
+                      update_price(
+                          &mut dated_price,
+                          &payload,
+                          0,
+                          &config.to_generic_data(),
+                          &clock,
+                      ),
+                      Err(ScopeError::BadTimestamp)
+                  ));
+              }
+          }
+          RUST
       - name: Run exact-release reference-band boundary regression
         working-directory: scope-src
         env:
           RUSTUP_TOOLCHAIN: "1.74.1"
-        run: cargo test --manifest-path programs/scope/Cargo.toml reference_guard_accepts_exact_500_bps_edges_and_rejects_one_unit_outside -- --nocapture
+        run: cargo test --manifest-path programs/scope/Cargo.toml round7_ -- --nocapture
