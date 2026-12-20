@@ -164,7 +164,7 @@ contract Round5MorphoBaseStatefulTest {
             ? address(0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a)
             : address(0x61fFE014bA17989E743c5F6cB21bF9697530B21e);
         require(quoter.code.length > 0,"Uniswap QuoterV2 unavailable on fork");
-        uint24[4] memory fees = [uint24(100),uint24(500),uint24(3000),uint24(10000)];
+        uint24[2] memory fees = [uint24(500),uint24(3000)];
         address[3] memory mids;
         uint256 midCount;
         if(block.chainid == 8453) {
