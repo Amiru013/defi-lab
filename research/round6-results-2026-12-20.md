@@ -157,3 +157,18 @@ The project now exports a fresh read-only NOPAL obligation/reserve fixture and r
 - Aave: privileged rollback path reproduced; full all-asset enumeration still pending a diagnostic rerun.
 - Kamino NOPAL: historical stale-snapshot sensitivity is not a current exploit; live-account refresh is being tested in LiteSVM.
 - Overall: **no confirmed permissionless theft/exploit or positive attacker P&L**.
+
+
+### NOPAL Scope TWAP configuration finding
+
+Source review of the pinned Kamino KLend commit shows:
+- `TokenInfo::is_twap_enabled()` returns `max_twap_divergence_bps > 0`.
+- When false, the price-check path sets `TWAP_CHECKED` and `TWAP_AGE_CHECKED` to true without comparing the configured TWAP value or checking its timestamp.
+- The NOPAL reserve snapshot has a live Scope price chain rooted at entry 505 and a configured TWAP chain rooted at entry 506; both configured age limits are 180 seconds, but `max_twap_divergence_bps = 0`.
+
+A new LiteSVM regression test now loads the real NOPAL reserve and Scope OraclePrices account, changes only the local test copy of TWAP entry 506 to 0.70 with timestamp 1, leaves the spot price fresh, and attempts the real KLend `refresh_reserve` instruction. This is a local synthetic oracle-state test designed to confirm the zero-threshold behavior; it does not show that an attacker can modify Scope account data. Result pending in the Kamino workflow.
+
+Pinned source references:
+- [TokenInfo::is_twap_enabled](https://github.com/Kamino-Finance/klend/blob/c3258aaab68c1820fb0e34cab33d0d5e09ebf118/programs/klend/src/state/token_info.rs)
+- [Price/TWAP status checks](https://github.com/Kamino-Finance/klend/blob/c3258aaab68c1820fb0e34cab33d0d5e09ebf118/programs/klend/src/utils/prices/checks.rs)
+- [Scope price and TWAP loading](https://github.com/Kamino-Finance/klend/blob/c3258aaab68c1820fb0e34cab33d0d5e09ebf118/programs/klend/src/utils/prices/scope.rs)
