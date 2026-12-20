@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import requests
 
 KLEND="KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"
+SCOPE="HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ"
 MARKET="HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC"
 NOPAL_RESERVE="nusghtnbEsKDW9xKfj2sUwHRrkkot9k8khtsVncQHsH"
 OBLIGATION_SIZE=3344
@@ -66,13 +67,31 @@ def main():
  accounts=rpc.call("getMultipleAccounts",[addresses,{"encoding":"base64","commitment":"finalized"}])
  values=accounts["value"]
  if len(values)!=len(addresses): raise RuntimeError("getMultipleAccounts returned unexpected result length")
+ nopal_index=addresses.index(NOPAL_RESERVE)
+ nopal_raw=base64.b64decode(values[nopal_index]["data"][0])
+ scope_prices=b58(nopal_raw[5112:5144])
+ if scope_prices not in addresses:
+  addresses.append(scope_prices)
+  accounts=rpc.call("getMultipleAccounts",[addresses,{"encoding":"base64","commitment":"finalized"}])
+  values=accounts["value"]
+ if len(values)!=len(addresses): raise RuntimeError("getMultipleAccounts returned unexpected result length after Scope account")
  fixture_accounts=[account_record(k,v) for k,v in zip(addresses,values)]
  for arow in fixture_accounts:
-  if arow["owner"]!=KLEND: raise RuntimeError(f"unexpected owner for {arow['pubkey']}: {arow['owner']}")
+  expected_owner=SCOPE if arow["pubkey"]==scope_prices else KLEND
+  if arow["owner"]!=expected_owner: raise RuntimeError(f"unexpected owner for {arow['pubkey']}: {arow['owner']} expected {expected_owner}")
+ nopal_raw=bytes.fromhex(next(x["data_hex"] for x in fixture_accounts if x["pubkey"]==NOPAL_RESERVE))
+ price_chain=list(struct.unpack_from("<4H",nopal_raw,5144))
+ twap_chain=list(struct.unpack_from("<4H",nopal_raw,5152))
+ token_info_start=5112-80
+ oracle_config={"scope_prices":scope_prices,"price_chain":price_chain,"twap_chain":twap_chain,
+  "max_twap_divergence_bps":u64(nopal_raw,token_info_start+56),
+  "max_age_price_seconds":u64(nopal_raw,token_info_start+64),
+  "max_age_twap_seconds":u64(nopal_raw,token_info_start+72)}
  fixture={"schema":"round6-kamino-litesvm-obligation-fixture-v1","collected_at_utc":datetime.now(timezone.utc).isoformat(),
-  "market":MARKET,"klend_program":KLEND,"program_source_commit":"c3258aaab68c1820fb0e34cab33d0d5e09ebf118",
+  "market":MARKET,"nopal_reserve":NOPAL_RESERVE,"scope_program":SCOPE,"oracle_config":oracle_config,
+  "klend_program":KLEND,"program_source_commit":"c3258aaab68c1820fb0e34cab33d0d5e09ebf118",
   "program_accounts_slot":slot,"account_batch_slot":int(accounts["context"]["slot"]),"block_time":block_time,
-  "obligations":{"active_debt_total":len(rows),"no_referrer_eligible":len(eligible),"selected":chosen,
+  "obligations":{"active_debt_total":len(rows),"no_referrer_nopal_collateral_eligible":len(eligible),"selected":chosen,
    "selected_age_slots":slot-int(chosen["last_update_slot"]),"selected_was_stale":bool(chosen["stale_flag"])},
   "accounts":fixture_accounts,"safety":{"rpc_methods":["getSlot","getBlockTime","getProgramAccounts","getMultipleAccounts"],
    "transactions_submitted":0,"signers_used":0,"state_mutations":0}}
