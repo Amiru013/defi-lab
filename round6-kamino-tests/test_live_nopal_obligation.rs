@@ -23,6 +23,25 @@ fn decode_hex(s: &str) -> Vec<u8> {
         .collect()
 }
 
+fn normalized_reserve_info(address: Pubkey, data: &[u8]) -> ReserveInfo {
+    let mut info = ReserveInfo::from_account_data(address, data).unwrap();
+    // Kamino uses the non-zero "nu11..." sentinel for disabled oracle accounts.
+    // The interface helper currently filters only Pubkey::default(), so normalize
+    // this sentinel to None before building Anchor optional-account metas.
+    let null_oracle = Pubkey::from_str("nu11111111111111111111111111111111111111111").unwrap();
+    for oracle in [
+        &mut info.pyth_oracle,
+        &mut info.switchboard_price_oracle,
+        &mut info.switchboard_twap_oracle,
+        &mut info.scope_prices,
+    ] {
+        if *oracle == Some(null_oracle) {
+            *oracle = None;
+        }
+    }
+    info
+}
+
 #[test]
 fn test_live_nopal_obligation_refresh_on_litesvm() {
     let fixture_path = env::var("KAMINO_FIXTURE").expect("KAMINO_FIXTURE must point to exported fixture");
@@ -83,7 +102,7 @@ fn test_live_nopal_obligation_refresh_on_litesvm() {
             continue;
         }
         let account = svm.get_account(reserve).unwrap_or_else(|| panic!("missing reserve fixture {reserve}"));
-        reserve_infos.push(ReserveInfo::from_account_data(*reserve, &account.data).unwrap());
+        reserve_infos.push(normalized_reserve_info(*reserve, &account.data));
     }
 
     // Kamino requires every deposit and borrow reserve to be refreshed in the
@@ -177,7 +196,7 @@ fn test_nopal_refresh_ignores_configured_twap_when_divergence_limit_is_zero() {
     scope_account.data[twap_offset + 24..twap_offset + 32].copy_from_slice(&1u64.to_le_bytes());
     svm.set_account(scope_prices, scope_account).unwrap();
 
-    let reserve_info = ReserveInfo::from_account_data(nopal_reserve, &reserve_account.data).unwrap();
+    let reserve_info = normalized_reserve_info(nopal_reserve, &reserve_account.data);
     let ix = refresh_reserve(&reserve_info);
     let payer = Keypair::new();
     svm.airdrop(&payer.pubkey(), 10_000_000_000).unwrap();
