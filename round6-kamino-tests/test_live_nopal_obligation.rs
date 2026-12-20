@@ -599,7 +599,7 @@ fn test_nopal_reference_band_economic_sensitivity_matrix() {
         let price = refreshed_reserve.market_price();
         println!("REFERENCE_MATRIX bps={} spot_raw={} reserve_price={} hf_before={:.10} hf_after={:.10} liquidatable={}",
             bps, synthetic_spot, price, before_hf, after_hf, after.is_liquidatable());
-        results.push((bps, price, after_hf));
+        results.push((bps, price as f64, after_hf));
     }
 
     assert!(results[0].1 < results[1].1 && results[1].1 < results[2].1
