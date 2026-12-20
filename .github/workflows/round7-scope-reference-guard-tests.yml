@@ -62,7 +62,7 @@ jobs:
               use pyth_lazer_protocol::{payload::PayloadFeedData, ChannelId, PriceFeedId};
 
               #[test]
-              fn accepts_newer_signed_message_within_9s_live_window_and_rejects_replay() {
+              fn accepts_newer_signed_message_within_58s_live_window_and_rejects_replay() {
                   let now_s = 1_797_800_514u64;
                   let clock = Clock {
                       slot: 1_000,
