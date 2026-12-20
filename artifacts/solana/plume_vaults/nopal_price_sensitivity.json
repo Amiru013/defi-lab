@@ -10,8 +10,8 @@
     "live_price": "1.126423",
     "live_twap": "1.12642069",
     "live_twap_divergence_bps": "0.02050739375882772280040446617",
-    "live_price_age_seconds": "55",
-    "live_twap_age_seconds": "55",
+    "live_price_age_seconds": "23",
+    "live_twap_age_seconds": "23",
     "heuristic_lower": "0.95",
     "heuristic_upper": "1.2",
     "max_age_price_seconds": "180",
@@ -94,7 +94,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37988015,
+      "last_update_slot_age": 37990769,
       "stored_health_factor": "1.196944744993555440543773470",
       "debt_usd": "910.755465901304698991"
     },
@@ -107,7 +107,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 39783494,
+      "last_update_slot_age": 39786248,
       "stored_health_factor": "1.322973541256008339390918209",
       "debt_usd": "3.703343482952293503"
     },
@@ -120,7 +120,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 9855039,
+      "last_update_slot_age": 9857793,
       "stored_health_factor": "1.136162722454533018936292723",
       "debt_usd": "218381.956029893068658307"
     },
@@ -133,7 +133,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2905535,
+      "last_update_slot_age": 2908289,
       "stored_health_factor": "1.133786879041996770447394406",
       "debt_usd": "1764524.309238259638443383"
     },
@@ -146,7 +146,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2153421,
+      "last_update_slot_age": 2156175,
       "stored_health_factor": "1.292887072916118106059993328",
       "debt_usd": "123938.640270090006300187"
     },
@@ -159,7 +159,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 18603451,
+      "last_update_slot_age": 18606205,
       "stored_health_factor": "1.133779166164060784929858982",
       "debt_usd": "1011.669795453031922468"
     },
@@ -172,7 +172,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 13359936,
+      "last_update_slot_age": 13362690,
       "stored_health_factor": "1.257235177254679818514820132",
       "debt_usd": "749817.177506174892804586"
     },
@@ -185,7 +185,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 30119704,
+      "last_update_slot_age": 30122458,
       "stored_health_factor": "1.174202331429375478639234437",
       "debt_usd": "6.110020825415871287"
     },
@@ -198,7 +198,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 1102591,
+      "last_update_slot_age": 1105345,
       "stored_health_factor": "1.472315716832954837290798730",
       "debt_usd": "7885.578613368752136695"
     },
@@ -211,7 +211,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 219667,
+      "last_update_slot_age": 222421,
       "stored_health_factor": "1.134583996267364015241899797",
       "debt_usd": "239663.94451840172589455"
     },
@@ -224,7 +224,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 48032,
+      "last_update_slot_age": 50786,
       "stored_health_factor": "2.009529661996355830170534659",
       "debt_usd": "1167.25204650905557818"
     },
@@ -237,7 +237,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25636689,
+      "last_update_slot_age": 25639443,
       "stored_health_factor": "1.673067320416545280788878852",
       "debt_usd": "42.471518804243980066"
     },
@@ -250,7 +250,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 13147558,
+      "last_update_slot_age": 13150312,
       "stored_health_factor": "1.147979127208701136465728756",
       "debt_usd": "37793.101498280141670185"
     },
@@ -263,7 +263,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 10352604,
+      "last_update_slot_age": 10355358,
       "stored_health_factor": "1.185334775427051337407214293",
       "debt_usd": "1849726.354471154123131715"
     },
@@ -276,7 +276,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 153565,
+      "last_update_slot_age": 156319,
       "stored_health_factor": "1.174836834770141142143590324",
       "debt_usd": "359067.354186934290104729"
     },
@@ -289,7 +289,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25991801,
+      "last_update_slot_age": 25994555,
       "stored_health_factor": "1.264092368626915228755523478",
       "debt_usd": "491.857505401517196158"
     },
@@ -302,7 +302,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 36177903,
+      "last_update_slot_age": 36180657,
       "stored_health_factor": "1.146480222716444883754040141",
       "debt_usd": "6.24390672536624285"
     },
@@ -315,7 +315,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6589822,
+      "last_update_slot_age": 6592576,
       "stored_health_factor": "1.135461836460259602879472814",
       "debt_usd": "2972.365955051235262341"
     },
@@ -328,7 +328,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6521325,
+      "last_update_slot_age": 6524079,
       "stored_health_factor": "1.163389061968376706918945595",
       "debt_usd": "75255.869444968860386767"
     },
@@ -341,7 +341,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 22144402,
+      "last_update_slot_age": 22147156,
       "stored_health_factor": "1.147924210507556740969304531",
       "debt_usd": "390421.559144080859004214"
     },
@@ -354,7 +354,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37323090,
+      "last_update_slot_age": 37325844,
       "stored_health_factor": "1.229874122216088257635813967",
       "debt_usd": "6204.364071190844164308"
     },
@@ -367,7 +367,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 29948628,
+      "last_update_slot_age": 29951382,
       "stored_health_factor": "1.133333797677115308851012168",
       "debt_usd": "427558.310793988343206918"
     },
@@ -380,7 +380,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25317249,
+      "last_update_slot_age": 25320003,
       "stored_health_factor": "1.184692829799518314123681220",
       "debt_usd": "143.576994116544564218"
     },
@@ -393,7 +393,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25086,
+      "last_update_slot_age": 27840,
       "stored_health_factor": "1.154497994634646203872837037",
       "debt_usd": "260.10813274141085164"
     },
@@ -406,7 +406,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 5693280,
+      "last_update_slot_age": 5696034,
       "stored_health_factor": "2.478845024339927867623260487",
       "debt_usd": "0.773812758768590852"
     },
@@ -419,7 +419,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 24168844,
+      "last_update_slot_age": 24171598,
       "stored_health_factor": "1.972609166049380531914742269",
       "debt_usd": "59.261875871767769788"
     },
@@ -432,7 +432,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 781867,
+      "last_update_slot_age": 784621,
       "stored_health_factor": "1.619273850498328225157545904",
       "debt_usd": "50913.375994874016440889"
     },
@@ -445,7 +445,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2274580,
+      "last_update_slot_age": 2277334,
       "stored_health_factor": "1.133796780668814135145204084",
       "debt_usd": "455128.343393239434010909"
     },
@@ -458,7 +458,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 23265481,
+      "last_update_slot_age": 23268235,
       "stored_health_factor": "2.002295744404780140431669307",
       "debt_usd": "1082.739732757558493215"
     },
@@ -471,7 +471,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 29502895,
+      "last_update_slot_age": 29505649,
       "stored_health_factor": "1.523654185354219794201951378",
       "debt_usd": "4618.836699921587128149"
     },
@@ -484,7 +484,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37830756,
+      "last_update_slot_age": 37833510,
       "stored_health_factor": "1.303156779503990495175710966",
       "debt_usd": "34588.841319942342844262"
     },
@@ -497,7 +497,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 18797619,
+      "last_update_slot_age": 18800373,
       "stored_health_factor": "1.221221421600456043554590336",
       "debt_usd": "1258402.526803002467019773"
     },
@@ -510,7 +510,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37839861,
+      "last_update_slot_age": 37842615,
       "stored_health_factor": "1.133413900879515638708085296",
       "debt_usd": "654355.772187336728953836"
     },
@@ -523,7 +523,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 401584,
+      "last_update_slot_age": 404338,
       "stored_health_factor": "1.136696870766985390042289618",
       "debt_usd": "360815.479520446395092921"
     },
@@ -536,7 +536,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2153533,
+      "last_update_slot_age": 2156287,
       "stored_health_factor": "1.259290980527562585897581366",
       "debt_usd": "746359.967922327972108408"
     },
@@ -549,7 +549,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 35955035,
+      "last_update_slot_age": 35957789,
       "stored_health_factor": "1.494469329299799342268950924",
       "debt_usd": "3011.198698568389324627"
     },
@@ -562,7 +562,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 7931187,
+      "last_update_slot_age": 7933941,
       "stored_health_factor": "1.136653288866025594868197407",
       "debt_usd": "668075.41989725947330087"
     },
@@ -575,7 +575,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 16365348,
+      "last_update_slot_age": 16368102,
       "stored_health_factor": "2.846963806419091312016819140",
       "debt_usd": "17380.283934031562321637"
     },
@@ -588,7 +588,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6677033,
+      "last_update_slot_age": 6679787,
       "stored_health_factor": "1.225786666016158893252862398",
       "debt_usd": "789083.207380886058177842"
     },
@@ -601,7 +601,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37988015,
+      "last_update_slot_age": 37990769,
       "stored_health_factor": "1.196944744993555440543773470",
       "debt_usd": "910.755465901304698991"
     },
@@ -614,7 +614,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 39783494,
+      "last_update_slot_age": 39786248,
       "stored_health_factor": "1.322973541256008339390918209",
       "debt_usd": "3.703343482952293503"
     },
@@ -627,7 +627,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 9855039,
+      "last_update_slot_age": 9857793,
       "stored_health_factor": "1.136162722454533018936292723",
       "debt_usd": "218381.956029893068658307"
     },
@@ -640,7 +640,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2905535,
+      "last_update_slot_age": 2908289,
       "stored_health_factor": "1.133786879041996770447394406",
       "debt_usd": "1764524.309238259638443383"
     },
@@ -653,7 +653,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2153421,
+      "last_update_slot_age": 2156175,
       "stored_health_factor": "1.292887072916118106059993328",
       "debt_usd": "123938.640270090006300187"
     },
@@ -666,7 +666,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 18603451,
+      "last_update_slot_age": 18606205,
       "stored_health_factor": "1.133779166164060784929858982",
       "debt_usd": "1011.669795453031922468"
     },
@@ -679,7 +679,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 13359936,
+      "last_update_slot_age": 13362690,
       "stored_health_factor": "1.257235177254679818514820132",
       "debt_usd": "749817.177506174892804586"
     },
@@ -692,7 +692,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 30119704,
+      "last_update_slot_age": 30122458,
       "stored_health_factor": "1.174202331429375478639234437",
       "debt_usd": "6.110020825415871287"
     },
@@ -705,7 +705,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 1102591,
+      "last_update_slot_age": 1105345,
       "stored_health_factor": "1.472315716832954837290798730",
       "debt_usd": "7885.578613368752136695"
     },
@@ -718,7 +718,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 219667,
+      "last_update_slot_age": 222421,
       "stored_health_factor": "1.134583996267364015241899797",
       "debt_usd": "239663.94451840172589455"
     },
@@ -731,7 +731,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 48032,
+      "last_update_slot_age": 50786,
       "stored_health_factor": "2.009529661996355830170534659",
       "debt_usd": "1167.25204650905557818"
     },
@@ -744,7 +744,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25636689,
+      "last_update_slot_age": 25639443,
       "stored_health_factor": "1.673067320416545280788878852",
       "debt_usd": "42.471518804243980066"
     },
@@ -757,7 +757,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 13147558,
+      "last_update_slot_age": 13150312,
       "stored_health_factor": "1.147979127208701136465728756",
       "debt_usd": "37793.101498280141670185"
     },
@@ -770,7 +770,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 10352604,
+      "last_update_slot_age": 10355358,
       "stored_health_factor": "1.185334775427051337407214293",
       "debt_usd": "1849726.354471154123131715"
     },
@@ -783,7 +783,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 153565,
+      "last_update_slot_age": 156319,
       "stored_health_factor": "1.174836834770141142143590324",
       "debt_usd": "359067.354186934290104729"
     },
@@ -796,7 +796,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25991801,
+      "last_update_slot_age": 25994555,
       "stored_health_factor": "1.264092368626915228755523478",
       "debt_usd": "491.857505401517196158"
     },
@@ -809,7 +809,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 36177903,
+      "last_update_slot_age": 36180657,
       "stored_health_factor": "1.146480222716444883754040141",
       "debt_usd": "6.24390672536624285"
     },
@@ -822,7 +822,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6589822,
+      "last_update_slot_age": 6592576,
       "stored_health_factor": "1.135461836460259602879472814",
       "debt_usd": "2972.365955051235262341"
     },
@@ -835,7 +835,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6521325,
+      "last_update_slot_age": 6524079,
       "stored_health_factor": "1.163389061968376706918945595",
       "debt_usd": "75255.869444968860386767"
     },
@@ -848,7 +848,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 22144402,
+      "last_update_slot_age": 22147156,
       "stored_health_factor": "1.147924210507556740969304531",
       "debt_usd": "390421.559144080859004214"
     },
@@ -861,7 +861,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37323090,
+      "last_update_slot_age": 37325844,
       "stored_health_factor": "1.229874122216088257635813967",
       "debt_usd": "6204.364071190844164308"
     },
@@ -874,7 +874,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 29948628,
+      "last_update_slot_age": 29951382,
       "stored_health_factor": "1.133333797677115308851012168",
       "debt_usd": "427558.310793988343206918"
     },
@@ -887,7 +887,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25317249,
+      "last_update_slot_age": 25320003,
       "stored_health_factor": "1.184692829799518314123681220",
       "debt_usd": "143.576994116544564218"
     },
@@ -900,7 +900,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25086,
+      "last_update_slot_age": 27840,
       "stored_health_factor": "1.154497994634646203872837037",
       "debt_usd": "260.10813274141085164"
     },
@@ -913,7 +913,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 5693280,
+      "last_update_slot_age": 5696034,
       "stored_health_factor": "2.478845024339927867623260487",
       "debt_usd": "0.773812758768590852"
     },
@@ -926,7 +926,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 24168844,
+      "last_update_slot_age": 24171598,
       "stored_health_factor": "1.972609166049380531914742269",
       "debt_usd": "59.261875871767769788"
     },
@@ -939,7 +939,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 781867,
+      "last_update_slot_age": 784621,
       "stored_health_factor": "1.619273850498328225157545904",
       "debt_usd": "50913.375994874016440889"
     },
@@ -952,7 +952,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2274580,
+      "last_update_slot_age": 2277334,
       "stored_health_factor": "1.133796780668814135145204084",
       "debt_usd": "455128.343393239434010909"
     },
@@ -965,7 +965,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 23265481,
+      "last_update_slot_age": 23268235,
       "stored_health_factor": "2.002295744404780140431669307",
       "debt_usd": "1082.739732757558493215"
     },
@@ -978,7 +978,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 29502895,
+      "last_update_slot_age": 29505649,
       "stored_health_factor": "1.523654185354219794201951378",
       "debt_usd": "4618.836699921587128149"
     },
@@ -991,7 +991,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37830756,
+      "last_update_slot_age": 37833510,
       "stored_health_factor": "1.303156779503990495175710966",
       "debt_usd": "34588.841319942342844262"
     },
@@ -1004,7 +1004,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 18797619,
+      "last_update_slot_age": 18800373,
       "stored_health_factor": "1.221221421600456043554590336",
       "debt_usd": "1258402.526803002467019773"
     },
@@ -1017,7 +1017,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37839861,
+      "last_update_slot_age": 37842615,
       "stored_health_factor": "1.133413900879515638708085296",
       "debt_usd": "654355.772187336728953836"
     },
@@ -1030,7 +1030,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 401584,
+      "last_update_slot_age": 404338,
       "stored_health_factor": "1.136696870766985390042289618",
       "debt_usd": "360815.479520446395092921"
     },
@@ -1043,7 +1043,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2153533,
+      "last_update_slot_age": 2156287,
       "stored_health_factor": "1.259290980527562585897581366",
       "debt_usd": "746359.967922327972108408"
     },
@@ -1056,7 +1056,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 35955035,
+      "last_update_slot_age": 35957789,
       "stored_health_factor": "1.494469329299799342268950924",
       "debt_usd": "3011.198698568389324627"
     },
@@ -1069,7 +1069,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 7931187,
+      "last_update_slot_age": 7933941,
       "stored_health_factor": "1.136653288866025594868197407",
       "debt_usd": "668075.41989725947330087"
     },
@@ -1082,7 +1082,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 16365348,
+      "last_update_slot_age": 16368102,
       "stored_health_factor": "2.846963806419091312016819140",
       "debt_usd": "17380.283934031562321637"
     },
@@ -1095,7 +1095,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6677033,
+      "last_update_slot_age": 6679787,
       "stored_health_factor": "1.225786666016158893252862398",
       "debt_usd": "789083.207380886058177842"
     },
@@ -1108,7 +1108,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37988015,
+      "last_update_slot_age": 37990769,
       "stored_health_factor": "1.196944744993555440543773470",
       "debt_usd": "910.755465901304698991"
     },
@@ -1121,7 +1121,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 39783494,
+      "last_update_slot_age": 39786248,
       "stored_health_factor": "1.322973541256008339390918209",
       "debt_usd": "3.703343482952293503"
     },
@@ -1134,7 +1134,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 9855039,
+      "last_update_slot_age": 9857793,
       "stored_health_factor": "1.136162722454533018936292723",
       "debt_usd": "218381.956029893068658307"
     },
@@ -1147,7 +1147,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2905535,
+      "last_update_slot_age": 2908289,
       "stored_health_factor": "1.133786879041996770447394406",
       "debt_usd": "1764524.309238259638443383"
     },
@@ -1160,7 +1160,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2153421,
+      "last_update_slot_age": 2156175,
       "stored_health_factor": "1.292887072916118106059993328",
       "debt_usd": "123938.640270090006300187"
     },
@@ -1173,7 +1173,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 18603451,
+      "last_update_slot_age": 18606205,
       "stored_health_factor": "1.133779166164060784929858982",
       "debt_usd": "1011.669795453031922468"
     },
@@ -1186,7 +1186,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 13359936,
+      "last_update_slot_age": 13362690,
       "stored_health_factor": "1.257235177254679818514820132",
       "debt_usd": "749817.177506174892804586"
     },
@@ -1199,7 +1199,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 30119704,
+      "last_update_slot_age": 30122458,
       "stored_health_factor": "1.174202331429375478639234437",
       "debt_usd": "6.110020825415871287"
     },
@@ -1212,7 +1212,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 1102591,
+      "last_update_slot_age": 1105345,
       "stored_health_factor": "1.472315716832954837290798730",
       "debt_usd": "7885.578613368752136695"
     },
@@ -1225,7 +1225,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 219667,
+      "last_update_slot_age": 222421,
       "stored_health_factor": "1.134583996267364015241899797",
       "debt_usd": "239663.94451840172589455"
     },
@@ -1238,7 +1238,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 48032,
+      "last_update_slot_age": 50786,
       "stored_health_factor": "2.009529661996355830170534659",
       "debt_usd": "1167.25204650905557818"
     },
@@ -1251,7 +1251,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25636689,
+      "last_update_slot_age": 25639443,
       "stored_health_factor": "1.673067320416545280788878852",
       "debt_usd": "42.471518804243980066"
     },
@@ -1264,7 +1264,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 13147558,
+      "last_update_slot_age": 13150312,
       "stored_health_factor": "1.147979127208701136465728756",
       "debt_usd": "37793.101498280141670185"
     },
@@ -1277,7 +1277,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 10352604,
+      "last_update_slot_age": 10355358,
       "stored_health_factor": "1.185334775427051337407214293",
       "debt_usd": "1849726.354471154123131715"
     },
@@ -1290,7 +1290,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 153565,
+      "last_update_slot_age": 156319,
       "stored_health_factor": "1.174836834770141142143590324",
       "debt_usd": "359067.354186934290104729"
     },
@@ -1303,7 +1303,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25991801,
+      "last_update_slot_age": 25994555,
       "stored_health_factor": "1.264092368626915228755523478",
       "debt_usd": "491.857505401517196158"
     },
@@ -1316,7 +1316,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 36177903,
+      "last_update_slot_age": 36180657,
       "stored_health_factor": "1.146480222716444883754040141",
       "debt_usd": "6.24390672536624285"
     },
@@ -1329,7 +1329,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6589822,
+      "last_update_slot_age": 6592576,
       "stored_health_factor": "1.135461836460259602879472814",
       "debt_usd": "2972.365955051235262341"
     },
@@ -1342,7 +1342,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6521325,
+      "last_update_slot_age": 6524079,
       "stored_health_factor": "1.163389061968376706918945595",
       "debt_usd": "75255.869444968860386767"
     },
@@ -1355,7 +1355,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 22144402,
+      "last_update_slot_age": 22147156,
       "stored_health_factor": "1.147924210507556740969304531",
       "debt_usd": "390421.559144080859004214"
     },
@@ -1368,7 +1368,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37323090,
+      "last_update_slot_age": 37325844,
       "stored_health_factor": "1.229874122216088257635813967",
       "debt_usd": "6204.364071190844164308"
     },
@@ -1381,7 +1381,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 29948628,
+      "last_update_slot_age": 29951382,
       "stored_health_factor": "1.133333797677115308851012168",
       "debt_usd": "427558.310793988343206918"
     },
@@ -1394,7 +1394,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25317249,
+      "last_update_slot_age": 25320003,
       "stored_health_factor": "1.184692829799518314123681220",
       "debt_usd": "143.576994116544564218"
     },
@@ -1407,7 +1407,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25086,
+      "last_update_slot_age": 27840,
       "stored_health_factor": "1.154497994634646203872837037",
       "debt_usd": "260.10813274141085164"
     },
@@ -1420,7 +1420,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 5693280,
+      "last_update_slot_age": 5696034,
       "stored_health_factor": "2.478845024339927867623260487",
       "debt_usd": "0.773812758768590852"
     },
@@ -1433,7 +1433,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 24168844,
+      "last_update_slot_age": 24171598,
       "stored_health_factor": "1.972609166049380531914742269",
       "debt_usd": "59.261875871767769788"
     },
@@ -1446,7 +1446,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 781867,
+      "last_update_slot_age": 784621,
       "stored_health_factor": "1.619273850498328225157545904",
       "debt_usd": "50913.375994874016440889"
     },
@@ -1459,7 +1459,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2274580,
+      "last_update_slot_age": 2277334,
       "stored_health_factor": "1.133796780668814135145204084",
       "debt_usd": "455128.343393239434010909"
     },
@@ -1472,7 +1472,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 23265481,
+      "last_update_slot_age": 23268235,
       "stored_health_factor": "2.002295744404780140431669307",
       "debt_usd": "1082.739732757558493215"
     },
@@ -1485,7 +1485,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 29502895,
+      "last_update_slot_age": 29505649,
       "stored_health_factor": "1.523654185354219794201951378",
       "debt_usd": "4618.836699921587128149"
     },
@@ -1498,7 +1498,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37830756,
+      "last_update_slot_age": 37833510,
       "stored_health_factor": "1.303156779503990495175710966",
       "debt_usd": "34588.841319942342844262"
     },
@@ -1511,7 +1511,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 18797619,
+      "last_update_slot_age": 18800373,
       "stored_health_factor": "1.221221421600456043554590336",
       "debt_usd": "1258402.526803002467019773"
     },
@@ -1524,7 +1524,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37839861,
+      "last_update_slot_age": 37842615,
       "stored_health_factor": "1.133413900879515638708085296",
       "debt_usd": "654355.772187336728953836"
     },
@@ -1537,7 +1537,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 401584,
+      "last_update_slot_age": 404338,
       "stored_health_factor": "1.136696870766985390042289618",
       "debt_usd": "360815.479520446395092921"
     },
@@ -1550,7 +1550,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2153533,
+      "last_update_slot_age": 2156287,
       "stored_health_factor": "1.259290980527562585897581366",
       "debt_usd": "746359.967922327972108408"
     },
@@ -1563,7 +1563,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 35955035,
+      "last_update_slot_age": 35957789,
       "stored_health_factor": "1.494469329299799342268950924",
       "debt_usd": "3011.198698568389324627"
     },
@@ -1576,7 +1576,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 7931187,
+      "last_update_slot_age": 7933941,
       "stored_health_factor": "1.136653288866025594868197407",
       "debt_usd": "668075.41989725947330087"
     },
@@ -1589,7 +1589,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 16365348,
+      "last_update_slot_age": 16368102,
       "stored_health_factor": "2.846963806419091312016819140",
       "debt_usd": "17380.283934031562321637"
     },
@@ -1602,7 +1602,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6677033,
+      "last_update_slot_age": 6679787,
       "stored_health_factor": "1.225786666016158893252862398",
       "debt_usd": "789083.207380886058177842"
     },
@@ -1615,7 +1615,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37988015,
+      "last_update_slot_age": 37990769,
       "stored_health_factor": "1.196944744993555440543773470",
       "debt_usd": "910.755465901304698991"
     },
@@ -1628,7 +1628,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 39783494,
+      "last_update_slot_age": 39786248,
       "stored_health_factor": "1.322973541256008339390918209",
       "debt_usd": "3.703343482952293503"
     },
@@ -1641,7 +1641,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 9855039,
+      "last_update_slot_age": 9857793,
       "stored_health_factor": "1.136162722454533018936292723",
       "debt_usd": "218381.956029893068658307"
     },
@@ -1654,7 +1654,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2905535,
+      "last_update_slot_age": 2908289,
       "stored_health_factor": "1.133786879041996770447394406",
       "debt_usd": "1764524.309238259638443383"
     },
@@ -1667,7 +1667,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2153421,
+      "last_update_slot_age": 2156175,
       "stored_health_factor": "1.292887072916118106059993328",
       "debt_usd": "123938.640270090006300187"
     },
@@ -1680,7 +1680,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 18603451,
+      "last_update_slot_age": 18606205,
       "stored_health_factor": "1.133779166164060784929858982",
       "debt_usd": "1011.669795453031922468"
     },
@@ -1693,7 +1693,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 13359936,
+      "last_update_slot_age": 13362690,
       "stored_health_factor": "1.257235177254679818514820132",
       "debt_usd": "749817.177506174892804586"
     },
@@ -1706,7 +1706,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 30119704,
+      "last_update_slot_age": 30122458,
       "stored_health_factor": "1.174202331429375478639234437",
       "debt_usd": "6.110020825415871287"
     },
@@ -1719,7 +1719,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 1102591,
+      "last_update_slot_age": 1105345,
       "stored_health_factor": "1.472315716832954837290798730",
       "debt_usd": "7885.578613368752136695"
     },
@@ -1732,7 +1732,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 219667,
+      "last_update_slot_age": 222421,
       "stored_health_factor": "1.134583996267364015241899797",
       "debt_usd": "239663.94451840172589455"
     },
@@ -1745,7 +1745,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 48032,
+      "last_update_slot_age": 50786,
       "stored_health_factor": "2.009529661996355830170534659",
       "debt_usd": "1167.25204650905557818"
     },
@@ -1758,7 +1758,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25636689,
+      "last_update_slot_age": 25639443,
       "stored_health_factor": "1.673067320416545280788878852",
       "debt_usd": "42.471518804243980066"
     },
@@ -1771,7 +1771,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 13147558,
+      "last_update_slot_age": 13150312,
       "stored_health_factor": "1.147979127208701136465728756",
       "debt_usd": "37793.101498280141670185"
     },
@@ -1784,7 +1784,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 10352604,
+      "last_update_slot_age": 10355358,
       "stored_health_factor": "1.185334775427051337407214293",
       "debt_usd": "1849726.354471154123131715"
     },
@@ -1797,7 +1797,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 153565,
+      "last_update_slot_age": 156319,
       "stored_health_factor": "1.174836834770141142143590324",
       "debt_usd": "359067.354186934290104729"
     },
@@ -1810,7 +1810,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25991801,
+      "last_update_slot_age": 25994555,
       "stored_health_factor": "1.264092368626915228755523478",
       "debt_usd": "491.857505401517196158"
     },
@@ -1823,7 +1823,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 36177903,
+      "last_update_slot_age": 36180657,
       "stored_health_factor": "1.146480222716444883754040141",
       "debt_usd": "6.24390672536624285"
     },
@@ -1836,7 +1836,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6589822,
+      "last_update_slot_age": 6592576,
       "stored_health_factor": "1.135461836460259602879472814",
       "debt_usd": "2972.365955051235262341"
     },
@@ -1849,7 +1849,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6521325,
+      "last_update_slot_age": 6524079,
       "stored_health_factor": "1.163389061968376706918945595",
       "debt_usd": "75255.869444968860386767"
     },
@@ -1862,7 +1862,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 22144402,
+      "last_update_slot_age": 22147156,
       "stored_health_factor": "1.147924210507556740969304531",
       "debt_usd": "390421.559144080859004214"
     },
@@ -1875,7 +1875,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37323090,
+      "last_update_slot_age": 37325844,
       "stored_health_factor": "1.229874122216088257635813967",
       "debt_usd": "6204.364071190844164308"
     },
@@ -1888,7 +1888,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 29948628,
+      "last_update_slot_age": 29951382,
       "stored_health_factor": "1.133333797677115308851012168",
       "debt_usd": "427558.310793988343206918"
     },
@@ -1901,7 +1901,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25317249,
+      "last_update_slot_age": 25320003,
       "stored_health_factor": "1.184692829799518314123681220",
       "debt_usd": "143.576994116544564218"
     },
@@ -1914,7 +1914,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25086,
+      "last_update_slot_age": 27840,
       "stored_health_factor": "1.154497994634646203872837037",
       "debt_usd": "260.10813274141085164"
     },
@@ -1927,7 +1927,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 5693280,
+      "last_update_slot_age": 5696034,
       "stored_health_factor": "2.478845024339927867623260487",
       "debt_usd": "0.773812758768590852"
     },
@@ -1940,7 +1940,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 24168844,
+      "last_update_slot_age": 24171598,
       "stored_health_factor": "1.972609166049380531914742269",
       "debt_usd": "59.261875871767769788"
     },
@@ -1953,7 +1953,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 781867,
+      "last_update_slot_age": 784621,
       "stored_health_factor": "1.619273850498328225157545904",
       "debt_usd": "50913.375994874016440889"
     },
@@ -1966,7 +1966,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2274580,
+      "last_update_slot_age": 2277334,
       "stored_health_factor": "1.133796780668814135145204084",
       "debt_usd": "455128.343393239434010909"
     },
@@ -1979,7 +1979,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 23265481,
+      "last_update_slot_age": 23268235,
       "stored_health_factor": "2.002295744404780140431669307",
       "debt_usd": "1082.739732757558493215"
     },
@@ -1992,7 +1992,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 29502895,
+      "last_update_slot_age": 29505649,
       "stored_health_factor": "1.523654185354219794201951378",
       "debt_usd": "4618.836699921587128149"
     },
@@ -2005,7 +2005,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37830756,
+      "last_update_slot_age": 37833510,
       "stored_health_factor": "1.303156779503990495175710966",
       "debt_usd": "34588.841319942342844262"
     },
@@ -2018,7 +2018,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 18797619,
+      "last_update_slot_age": 18800373,
       "stored_health_factor": "1.221221421600456043554590336",
       "debt_usd": "1258402.526803002467019773"
     },
@@ -2031,7 +2031,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37839861,
+      "last_update_slot_age": 37842615,
       "stored_health_factor": "1.133413900879515638708085296",
       "debt_usd": "654355.772187336728953836"
     },
@@ -2044,7 +2044,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 401584,
+      "last_update_slot_age": 404338,
       "stored_health_factor": "1.136696870766985390042289618",
       "debt_usd": "360815.479520446395092921"
     },
@@ -2057,7 +2057,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2153533,
+      "last_update_slot_age": 2156287,
       "stored_health_factor": "1.259290980527562585897581366",
       "debt_usd": "746359.967922327972108408"
     },
@@ -2070,7 +2070,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 35955035,
+      "last_update_slot_age": 35957789,
       "stored_health_factor": "1.494469329299799342268950924",
       "debt_usd": "3011.198698568389324627"
     },
@@ -2083,7 +2083,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 7931187,
+      "last_update_slot_age": 7933941,
       "stored_health_factor": "1.136653288866025594868197407",
       "debt_usd": "668075.41989725947330087"
     },
@@ -2096,7 +2096,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 16365348,
+      "last_update_slot_age": 16368102,
       "stored_health_factor": "2.846963806419091312016819140",
       "debt_usd": "17380.283934031562321637"
     },
@@ -2109,7 +2109,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6677033,
+      "last_update_slot_age": 6679787,
       "stored_health_factor": "1.225786666016158893252862398",
       "debt_usd": "789083.207380886058177842"
     },
@@ -2122,7 +2122,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37988015,
+      "last_update_slot_age": 37990769,
       "stored_health_factor": "1.196944744993555440543773470",
       "debt_usd": "910.755465901304698991"
     },
@@ -2135,7 +2135,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 39783494,
+      "last_update_slot_age": 39786248,
       "stored_health_factor": "1.322973541256008339390918209",
       "debt_usd": "3.703343482952293503"
     },
@@ -2148,7 +2148,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 9855039,
+      "last_update_slot_age": 9857793,
       "stored_health_factor": "1.136162722454533018936292723",
       "debt_usd": "218381.956029893068658307"
     },
@@ -2161,7 +2161,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2905535,
+      "last_update_slot_age": 2908289,
       "stored_health_factor": "1.133786879041996770447394406",
       "debt_usd": "1764524.309238259638443383"
     },
@@ -2174,7 +2174,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2153421,
+      "last_update_slot_age": 2156175,
       "stored_health_factor": "1.292887072916118106059993328",
       "debt_usd": "123938.640270090006300187"
     },
@@ -2187,7 +2187,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 18603451,
+      "last_update_slot_age": 18606205,
       "stored_health_factor": "1.133779166164060784929858982",
       "debt_usd": "1011.669795453031922468"
     },
@@ -2200,7 +2200,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 13359936,
+      "last_update_slot_age": 13362690,
       "stored_health_factor": "1.257235177254679818514820132",
       "debt_usd": "749817.177506174892804586"
     },
@@ -2213,7 +2213,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 30119704,
+      "last_update_slot_age": 30122458,
       "stored_health_factor": "1.174202331429375478639234437",
       "debt_usd": "6.110020825415871287"
     },
@@ -2226,7 +2226,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 1102591,
+      "last_update_slot_age": 1105345,
       "stored_health_factor": "1.472315716832954837290798730",
       "debt_usd": "7885.578613368752136695"
     },
@@ -2239,7 +2239,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 219667,
+      "last_update_slot_age": 222421,
       "stored_health_factor": "1.134583996267364015241899797",
       "debt_usd": "239663.94451840172589455"
     },
@@ -2252,7 +2252,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 48032,
+      "last_update_slot_age": 50786,
       "stored_health_factor": "2.009529661996355830170534659",
       "debt_usd": "1167.25204650905557818"
     },
@@ -2265,7 +2265,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25636689,
+      "last_update_slot_age": 25639443,
       "stored_health_factor": "1.673067320416545280788878852",
       "debt_usd": "42.471518804243980066"
     },
@@ -2278,7 +2278,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 13147558,
+      "last_update_slot_age": 13150312,
       "stored_health_factor": "1.147979127208701136465728756",
       "debt_usd": "37793.101498280141670185"
     },
@@ -2291,7 +2291,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 10352604,
+      "last_update_slot_age": 10355358,
       "stored_health_factor": "1.185334775427051337407214293",
       "debt_usd": "1849726.354471154123131715"
     },
@@ -2304,7 +2304,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 153565,
+      "last_update_slot_age": 156319,
       "stored_health_factor": "1.174836834770141142143590324",
       "debt_usd": "359067.354186934290104729"
     },
@@ -2317,7 +2317,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25991801,
+      "last_update_slot_age": 25994555,
       "stored_health_factor": "1.264092368626915228755523478",
       "debt_usd": "491.857505401517196158"
     },
@@ -2330,7 +2330,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 36177903,
+      "last_update_slot_age": 36180657,
       "stored_health_factor": "1.146480222716444883754040141",
       "debt_usd": "6.24390672536624285"
     },
@@ -2343,7 +2343,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6589822,
+      "last_update_slot_age": 6592576,
       "stored_health_factor": "1.135461836460259602879472814",
       "debt_usd": "2972.365955051235262341"
     },
@@ -2356,7 +2356,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6521325,
+      "last_update_slot_age": 6524079,
       "stored_health_factor": "1.163389061968376706918945595",
       "debt_usd": "75255.869444968860386767"
     },
@@ -2369,7 +2369,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 22144402,
+      "last_update_slot_age": 22147156,
       "stored_health_factor": "1.147924210507556740969304531",
       "debt_usd": "390421.559144080859004214"
     },
@@ -2382,7 +2382,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37323090,
+      "last_update_slot_age": 37325844,
       "stored_health_factor": "1.229874122216088257635813967",
       "debt_usd": "6204.364071190844164308"
     },
@@ -2395,7 +2395,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 29948628,
+      "last_update_slot_age": 29951382,
       "stored_health_factor": "1.133333797677115308851012168",
       "debt_usd": "427558.310793988343206918"
     },
@@ -2408,7 +2408,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25317249,
+      "last_update_slot_age": 25320003,
       "stored_health_factor": "1.184692829799518314123681220",
       "debt_usd": "143.576994116544564218"
     },
@@ -2421,7 +2421,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 25086,
+      "last_update_slot_age": 27840,
       "stored_health_factor": "1.154497994634646203872837037",
       "debt_usd": "260.10813274141085164"
     },
@@ -2434,7 +2434,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 5693280,
+      "last_update_slot_age": 5696034,
       "stored_health_factor": "2.478845024339927867623260487",
       "debt_usd": "0.773812758768590852"
     },
@@ -2447,7 +2447,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 24168844,
+      "last_update_slot_age": 24171598,
       "stored_health_factor": "1.972609166049380531914742269",
       "debt_usd": "59.261875871767769788"
     },
@@ -2460,7 +2460,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 781867,
+      "last_update_slot_age": 784621,
       "stored_health_factor": "1.619273850498328225157545904",
       "debt_usd": "50913.375994874016440889"
     },
@@ -2473,7 +2473,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2274580,
+      "last_update_slot_age": 2277334,
       "stored_health_factor": "1.133796780668814135145204084",
       "debt_usd": "455128.343393239434010909"
     },
@@ -2486,7 +2486,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 23265481,
+      "last_update_slot_age": 23268235,
       "stored_health_factor": "2.002295744404780140431669307",
       "debt_usd": "1082.739732757558493215"
     },
@@ -2499,7 +2499,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 29502895,
+      "last_update_slot_age": 29505649,
       "stored_health_factor": "1.523654185354219794201951378",
       "debt_usd": "4618.836699921587128149"
     },
@@ -2512,7 +2512,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37830756,
+      "last_update_slot_age": 37833510,
       "stored_health_factor": "1.303156779503990495175710966",
       "debt_usd": "34588.841319942342844262"
     },
@@ -2525,7 +2525,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 18797619,
+      "last_update_slot_age": 18800373,
       "stored_health_factor": "1.221221421600456043554590336",
       "debt_usd": "1258402.526803002467019773"
     },
@@ -2538,7 +2538,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 37839861,
+      "last_update_slot_age": 37842615,
       "stored_health_factor": "1.133413900879515638708085296",
       "debt_usd": "654355.772187336728953836"
     },
@@ -2551,7 +2551,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 401584,
+      "last_update_slot_age": 404338,
       "stored_health_factor": "1.136696870766985390042289618",
       "debt_usd": "360815.479520446395092921"
     },
@@ -2564,7 +2564,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 2153533,
+      "last_update_slot_age": 2156287,
       "stored_health_factor": "1.259290980527562585897581366",
       "debt_usd": "746359.967922327972108408"
     },
@@ -2577,7 +2577,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 35955035,
+      "last_update_slot_age": 35957789,
       "stored_health_factor": "1.494469329299799342268950924",
       "debt_usd": "3011.198698568389324627"
     },
@@ -2590,7 +2590,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 7931187,
+      "last_update_slot_age": 7933941,
       "stored_health_factor": "1.136653288866025594868197407",
       "debt_usd": "668075.41989725947330087"
     },
@@ -2603,7 +2603,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 16365348,
+      "last_update_slot_age": 16368102,
       "stored_health_factor": "2.846963806419091312016819140",
       "debt_usd": "17380.283934031562321637"
     },
@@ -2616,7 +2616,7 @@
       "model_valid": false,
       "stale_flag": true,
       "fresh_by_slot": false,
-      "last_update_slot_age": 6677033,
+      "last_update_slot_age": 6679787,
       "stored_health_factor": "1.225786666016158893252862398",
       "debt_usd": "789083.207380886058177842"
     }

@@ -6,7 +6,7 @@
     "base_feed_1": "0x790181e93e9f4eedb5b864860c12e4d2cfffe73b",
     "base_feed_1_data": {
       "address": "0x790181e93e9f4eedb5b864860c12e4d2cfffe73b",
-      "age_seconds": 2696,
+      "age_seconds": 3326,
       "answer_positive": true,
       "answer_raw": "99997406",
       "answered_in_round": "36893488147419104656",
@@ -43,15 +43,15 @@
     "full_match_http_status": 404,
     "partial_match_http_status": 404
   },
-  "block_number": 72857804,
-  "block_time_utc": "2026-12-20T10:18:56+00:00",
-  "block_timestamp": 1797761936,
+  "block_number": 72860953,
+  "block_time_utc": "2026-12-20T10:29:26+00:00",
+  "block_timestamp": 1797762566,
   "canAcceptChallenge": false,
   "canAcceptHealing": false,
   "chain_id": 8453,
   "challengeExpiresAt": "0",
   "challengeTimelockDuration": "57600",
-  "completed_at": "2026-12-20T10:20:29.909193+00:00",
+  "completed_at": "2026-12-20T10:30:52.303488+00:00",
   "currentOracle": "0xf243538bc89634b0abb5686a5b72e21282a54695",
   "deviationThreshold": "5000000000000000",
   "deviation_reconstruction": {
@@ -67,7 +67,7 @@
     "challenge_or_healing_event_count": 0,
     "events": [],
     "from_block": 51477448,
-    "to_block": 72857804
+    "to_block": 72860953
   },
   "expected_oracle": "0xf4b17c79492d68775e22e8dd0a2bb22854a39a47",
   "failures": [
@@ -295,7 +295,7 @@
     },
     {
       "component": "event_logs",
-      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "error": "https://mainnet.base.org: HTTPError: 413 Client Error: Payload Too Large for url: https://mainnet.base.org/",
       "from_block": 55177448,
       "to_block": 55277447
     },
@@ -1353,7 +1353,7 @@
       "component": "event_logs",
       "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
       "from_block": 72777448,
-      "to_block": 72857804
+      "to_block": 72860953
     }
   ],
   "getDeviation": "25940672901055",
@@ -1389,17 +1389,17 @@
     "oracle": "0xf4b17c79492d68775e22e8dd0a2bb22854a39a47"
   },
   "market_state_onchain": {
-    "available_cash": "28993181.258710",
+    "available_cash": "28993312.422739",
     "fee_raw": "0",
-    "last_update": 1797761766,
+    "last_update": 1797762351,
     "loan_token_decimals": 6,
-    "total_borrow_assets": "214086799.951563",
-    "total_borrow_assets_raw": "214086799951563",
+    "total_borrow_assets": "214086957.235368",
+    "total_borrow_assets_raw": "214086957235368",
     "total_borrow_shares_raw": "209089531948885579970",
-    "total_supply_assets": "243079981.210273",
-    "total_supply_assets_raw": "243079981210273",
-    "total_supply_shares_raw": "238033199153963266844",
-    "utilization_pct": "88.07257548961637994398187376869631834073131284940903732099688413009224"
+    "total_supply_assets": "243080269.658107",
+    "total_supply_assets_raw": "243080269658107",
+    "total_supply_shares_raw": "238033327594727216007",
+    "utilization_pct": "88.07253568398695394984278916085456345170280279099997031689718318790303"
   },
   "morpho_blue": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
   "oracle_code": {
@@ -1454,6 +1454,6 @@
     "pre_audit_commit": "b14f2c689ecb4497271c9b1d87112997feb609b5",
     "pre_audit_formula": "abs(primary-backup)*1e18/backupPrice"
   },
-  "started_at": "2026-12-20T10:18:56.231878+00:00",
+  "started_at": "2026-12-20T10:29:26.004633+00:00",
   "status": "completed_with_warnings"
 }
