@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-20T10:40:44.765232+00:00",
-  "completed_at": "2026-12-20T10:43:24.285709+00:00",
+  "started_at": "2026-12-20T10:47:26.761550+00:00",
+  "completed_at": "2026-12-20T10:50:03.118234+00:00",
   "official_source": "https://github.com/compound-finance/comet/tree/main/deployments",
   "networks_scanned": [
     "arbitrum",
@@ -13,11 +13,11 @@
   "markets_onchain_verified": 20,
   "markets_failed": 0,
   "latest_block_by_network": {
-    "arbitrum": 535041850,
-    "base": 72864548,
-    "mainnet": 26671056,
-    "optimism": 161082251,
-    "polygon": 99371837
+    "arbitrum": 535043233,
+    "base": 72866568,
+    "mainnet": 26671089,
+    "optimism": 161082453,
+    "polygon": 99372107
   },
   "unique_comet_code_hashes": 1,
   "markets_with_nonzero_supply": 20,
@@ -30,7 +30,7 @@
   "oracle_rows_with_nonpositive_answer": 0,
   "oracle_rows_with_incomplete_round": 0,
   "oracle_rows_older_than_1h": 35,
-  "oracle_dependency_rows": 113,
+  "oracle_dependency_rows": 111,
   "unique_underlying_dependencies": 60,
   "underlying_feed_rows": 66,
   "unique_underlying_feeds": 46,

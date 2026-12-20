@@ -6,7 +6,7 @@
     "base_feed_1": "0x790181e93e9f4eedb5b864860c12e4d2cfffe73b",
     "base_feed_1_data": {
       "address": "0x790181e93e9f4eedb5b864860c12e4d2cfffe73b",
-      "age_seconds": 296,
+      "age_seconds": 693,
       "answer_positive": true,
       "answer_raw": "99997658",
       "answered_in_round": "36893488147419104657",
@@ -43,15 +43,15 @@
     "full_match_http_status": 404,
     "partial_match_http_status": 404
   },
-  "block_number": 72863814,
-  "block_time_utc": "2026-12-20T10:38:58+00:00",
-  "block_timestamp": 1797763138,
+  "block_number": 72865797,
+  "block_time_utc": "2026-12-20T10:45:35+00:00",
+  "block_timestamp": 1797763535,
   "canAcceptChallenge": false,
   "canAcceptHealing": false,
   "chain_id": 8453,
   "challengeExpiresAt": "0",
   "challengeTimelockDuration": "57600",
-  "completed_at": "2026-12-20T10:39:30.257949+00:00",
+  "completed_at": "2026-12-20T10:46:12.066928+00:00",
   "currentOracle": "0xf243538bc89634b0abb5686a5b72e21282a54695",
   "deviationThreshold": "5000000000000000",
   "deviation_reconstruction": {
@@ -67,7 +67,7 @@
     "challenge_or_healing_event_count": 0,
     "events": [],
     "from_block": 51477448,
-    "to_block": 72863814
+    "to_block": 72865797
   },
   "expected_oracle": "0xf4b17c79492d68775e22e8dd0a2bb22854a39a47",
   "failures": [
@@ -1321,7 +1321,7 @@
     },
     {
       "component": "event_logs",
-      "error": "https://mainnet.base.org: HTTPError: 413 Client Error: Payload Too Large for url: https://mainnet.base.org/",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
       "from_block": 72277448,
       "to_block": 72377447
     },
@@ -1353,7 +1353,7 @@
       "component": "event_logs",
       "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
       "from_block": 72777448,
-      "to_block": 72863814
+      "to_block": 72865797
     }
   ],
   "getDeviation": "23420548509246",
@@ -1381,21 +1381,23 @@
   "market_collateral_history": {
     "collateral_token": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
     "collateral_token_decimals": 18,
-    "collateral_token_price": "0.9997995199999999",
+    "collateral_token_price": "0.9999049805000001",
     "collateral_token_price_provider": "defillama",
-    "collateral_token_price_timestamp": "1797762884",
+    "collateral_token_price_timestamp": "1797763497",
     "collateral_token_price_url": "https://api.morpho.org/v0/tokens/8453:0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34/price",
+    "history_index_lag_blocks": -1,
+    "last_indexed_block": 72865798,
     "latest_history_point": {
-      "timestamp": 1797763001,
-      "total_borrow_assets": "214087132057498",
+      "timestamp": 1797763508,
+      "total_borrow_assets": "214087268385605",
       "total_borrow_shares": "209089531948885579970",
       "total_collateral_assets": "254673365563278662320785821",
-      "total_supply_assets": "243063244711160",
-      "total_supply_shares": "238016484860194254220"
+      "total_supply_assets": "243069975257721",
+      "total_supply_shares": "238022942140370138323"
     },
     "market_state_history_url": "https://api.morpho.org/v0/blue/markets/8453:0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354/state/history?lookback=one_day",
     "total_collateral_assets_human": "254673365.563278662320785821",
-    "total_collateral_usd_estimate": "254622308.6469505107472271935307396879214179",
+    "total_collateral_usd_estimate": "254649166.6274195478312679874195477225785821",
     "valuation_note": "Latest sampled market-history collateral amount multiplied by the current token price; not a block-atomic historical USD value. The latest history point may lag current state."
   },
   "market_id": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
@@ -1409,17 +1411,17 @@
     "oracle": "0xf4b17c79492d68775e22e8dd0a2bb22854a39a47"
   },
   "market_state_onchain": {
-    "available_cash": "28976145.653662",
+    "available_cash": "28982706.872116",
     "fee_raw": "0",
-    "last_update": 1797763138,
+    "last_update": 1797763507,
     "loan_token_decimals": 6,
-    "total_borrow_assets": "214087168.892222",
-    "total_borrow_assets_raw": "214087168892222",
+    "total_borrow_assets": "214087268.116748",
+    "total_borrow_assets_raw": "214087268116748",
     "total_borrow_shares_raw": "209089531948885579970",
-    "total_supply_assets": "243063314.545884",
-    "total_supply_assets_raw": "243063314545884",
-    "total_supply_shares_raw": "238016517175005238550",
-    "utilization_pct": "88.07876634620973986994039898936560717710425396295560024202560291546957"
+    "total_supply_assets": "243069974.988864",
+    "total_supply_assets_raw": "243069974988864",
+    "total_supply_shares_raw": "238022942140370138323",
+    "utilization_pct": "88.07639369138709427253319412164719089529121446534053810753891850429307"
   },
   "morpho_blue": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
   "oracle_code": {
@@ -1465,7 +1467,7 @@
     "clone_expected_implementation_matches_eip1167": true,
     "no_state_changes": "All operations are read-only.",
     "pre_audit_vs_post_audit_formula_resolved_by_live_getDeviation": true,
-    "primary_backup_denomination_warning": "The published research identifies a USDe/USD backup without a USDC/USD denominator. The backup oracle getter graph above must be checked before treating this as fully verified."
+    "primary_backup_denomination_warning": "The live backup getter graph identifies a USDe/USD feed and no USDC/USD feed; the primary is fixed at 1.0. Both installed legs therefore omit the USDC/USD denominator."
   },
   "source_history": {
     "note": "The source-history distinction is tested against the live getDeviation() output below; source similarity alone is not treated as bytecode proof.",
@@ -1474,6 +1476,6 @@
     "pre_audit_commit": "b14f2c689ecb4497271c9b1d87112997feb609b5",
     "pre_audit_formula": "abs(primary-backup)*1e18/backupPrice"
   },
-  "started_at": "2026-12-20T10:38:58.390756+00:00",
+  "started_at": "2026-12-20T10:45:34.983245+00:00",
   "status": "completed_with_warnings"
 }
