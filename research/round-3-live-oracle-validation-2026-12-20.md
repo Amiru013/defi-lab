@@ -245,7 +245,9 @@ Automation was added in `scripts/enrich_chainlink_feed_registry.py`. It download
 - https://docs.chain.link/data-feeds/overview
 - https://docs.chain.link/data-feeds/historical-data
 
-The cross-network workflow was updated to run this enrichment and upload `artifacts/oracles/`. Workflow run 87 (ID `50604266219`) is queued behind run 86 at the time of this report. Therefore, the feed-specific parameters have **not yet been fetched or verified**; the seed is the committed result so far.
+The cross-network workflow was updated to run this enrichment and upload `artifacts/oracles/`. A dedicated workflow was also added at `.github/workflows/oracle-feed-registry.yml` to run the registry independently and persist its JSON/CSV outputs. At the time of this report, cross-network run 87 (ID `50604266219`) and dedicated registry run 1 (ID `50604310177`) are queued behind currently active GitHub Actions work. Therefore, the feed-specific parameters have **not yet been fetched or verified**; the seed is the committed result so far.
+
+The full 42-reserve Kamino discrepancy breakdown is available at `artifacts/solana/kamino_scope_cached_live_mismatches_2026-12-20.json`.
 
 ## 8. Corrections and data-quality notes
 
