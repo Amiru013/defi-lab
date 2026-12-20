@@ -52,7 +52,7 @@ def main():
    batch_ranges=pending[:4]; pending=pending[4:]
    futures={executor.submit(fetch_log_range,bounds):bounds for bounds in batch_ranges}
    for future in as_completed(futures):
-    lo,hi=futures[future].result if False else futures[future]
+    lo,hi=futures[future]
     try:
      logs.extend(future.result()); completed_ranges+=1
     except Exception as e:
@@ -86,7 +86,7 @@ def main():
   except Exception as e: row["feed_metadata_error"]=str(e)
   assets.append(row)
  assets.sort(key=lambda x:x["asset"])
- out={"schema":"round6-aave-svr-asset-enumeration-v1","checked_at_utc":datetime.now(timezone.utc).isoformat(),"chain_id":cid,"fork_block":block,"fork_block_hash":b.get("hash"),"steward":STEWARD,"deployment_block":DEPLOY_BLOCK,"event_topic":topic,"event_scan":{"from_block":DEPLOY_BLOCK,"to_block":block,"logs_found":len(logs),"unique_assets":len(latest),"failed_ranges":failed_ranges,"chunk_size_final":chunk},"roles":{"guardian":guardian,"owner":owner,"acl_manager":acl,"aave_oracle":oracle,"steward_is_asset_listing_admin":listing,"steward_is_pool_admin":pool,"rollback_acl_available":listing or pool},"assets":assets,"summary":{"configured_assets":sum(1 for x in assets if x["configuration_present"]),"svr_active_assets":sum(1 for x in assets if x["svr_active"]),"svr_inactive_or_removed_assets":sum(1 for x in assets if not x["svr_active"]),"assets_with_current_svr_source":sum(1 for x in assets if x["svr_active"])},"safety":{"methods":["eth_chainId","eth_blockNumber","eth_getBlockByNumber","eth_getLogs","eth_call"],"transactions_submitted":0,"signers_used":0,"state_mutations":0},"verdict":"EVENT_ENUMERATION_COMPLETE" if not failed_ranges else "PARTIAL_EVENT_ENUMERATION"}
+ out={"schema":"round6-aave-svr-asset-enumeration-v1","checked_at_utc":datetime.now(timezone.utc).isoformat(),"chain_id":cid,"fork_block":block,"fork_block_hash":b.get("hash"),"steward":STEWARD,"deployment_block":DEPLOY_BLOCK,"event_topic":topic,"event_scan":{"from_block":DEPLOY_BLOCK,"to_block":block,"logs_found":len(logs),"unique_assets":len(latest),"failed_ranges":failed_ranges,"chunk_size_initial":a.chunk,"parallel_workers":4},"roles":{"guardian":guardian,"owner":owner,"acl_manager":acl,"aave_oracle":oracle,"steward_is_asset_listing_admin":listing,"steward_is_pool_admin":pool,"rollback_acl_available":listing or pool},"assets":assets,"summary":{"configured_assets":sum(1 for x in assets if x["configuration_present"]),"svr_active_assets":sum(1 for x in assets if x["svr_active"]),"svr_inactive_or_removed_assets":sum(1 for x in assets if not x["svr_active"]),"assets_with_current_svr_source":sum(1 for x in assets if x["svr_active"])},"safety":{"methods":["eth_chainId","eth_blockNumber","eth_getBlockByNumber","eth_getLogs","eth_call"],"transactions_submitted":0,"signers_used":0,"state_mutations":0},"verdict":"EVENT_ENUMERATION_COMPLETE" if not failed_ranges else "PARTIAL_EVENT_ENUMERATION"}
  os.makedirs(os.path.dirname(a.out) or ".",exist_ok=True)
  with open(a.out,"w") as f: json.dump(out,f,indent=2)
  print(json.dumps({k:v for k,v in out.items() if k!="assets"},indent=2))
