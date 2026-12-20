@@ -55,7 +55,8 @@ contract MorphoFlashReceiver {
     function onMorphoFlashLoan(uint256 assets, bytes calldata data) external {
         require(msg.sender == morpho, "callback caller is not Morpho");
         address token = abi.decode(data, (address));
-        require(IERC20Ops(token).approve(morpho, assets), "approval failed");
+        (bool ok, bytes memory ret) = token.call(abi.encodeWithSignature("approve(address,uint256)", morpho, assets));
+        require(ok && (ret.length == 0 || abi.decode(ret, (bool))), "approval failed");
     }
 }
 interface ISusds {
