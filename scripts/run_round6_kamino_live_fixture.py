@@ -198,9 +198,9 @@ def main():
   nopal_decimals=int(supply_result["value"]["decimals"])
   quote_rows=[]
   quote_requests=[]
-  for usd_amount in (100,1000,10000):
+  for usd_amount in (100,1000,5000,10000):
    quote_requests.append(("USDC_to_NOPAL",str(usd_amount*1_000_000),usdc_mint,nopal_mint))
-  for nopal_amount in (1,100,1000):
+  for nopal_amount in (1,100,1000,5000,10000):
    quote_requests.append(("NOPAL_to_USDC",str(nopal_amount*(10**nopal_decimals)),nopal_mint,usdc_mint))
   for direction,amount,input_mint,output_mint in quote_requests:
    try:
