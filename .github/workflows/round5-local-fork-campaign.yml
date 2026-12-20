@@ -1,0 +1,79 @@
+name: Round 5 isolated EVM local-fork campaign
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Candidate to fork and smoke-check
+        required: true
+        type: choice
+        options: [all-evm, morpho-base-usde-usdc, morpho-susds-usdt, aave-v3-svr, compound-v3-usdc]
+        default: all-evm
+  push:
+    branches: [research/round5-local-fork-campaign]
+    paths: [.github/workflows/round5-local-fork-campaign.yml, scripts/run_round5_fork_smoke.py]
+permissions:
+  contents: read
+concurrency:
+  group: round5-local-fork-campaign
+  cancel-in-progress: false
+jobs:
+  evm-local-fork:
+    name: "${ matrix.target } local fork"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {target: morpho-base-usde-usdc, rpc: https://base-rpc.publicnode.com, block: "72421369", port: 8545}
+          - {target: morpho-susds-usdt, rpc: https://ethereum-rpc.publicnode.com, block: "26670288", port: 8546}
+          - {target: aave-v3-svr, rpc: https://ethereum-rpc.publicnode.com, block: "26670288", port: 8547}
+          - {target: compound-v3-usdc, rpc: https://ethereum-rpc.publicnode.com, block: "26670288", port: 8548}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with: {version: stable}
+      - name: Validate target selection
+        id: selection
+        shell: bash
+        env:
+          REQUESTED_TARGET: "${ inputs.target || 'all-evm' }"
+          MATRIX_TARGET: "${ matrix.target }"
+        run: |
+          if [ "$REQUESTED_TARGET" = "all-evm" ] || [ "$REQUESTED_TARGET" = "$MATRIX_TARGET" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Start isolated Anvil fork at pinned block
+        if: steps.selection.outputs.run == 'true'
+        env:
+          UPSTREAM_RPC: "${ matrix.rpc }"
+          FORK_BLOCK: "${ matrix.block }"
+          PORT: "${ matrix.port }"
+        shell: bash
+        run: |
+          anvil --host 127.0.0.1 --port "$PORT" --fork-url "$UPSTREAM_RPC" --fork-block-number "$FORK_BLOCK" --no-mining > "anvil-${ matrix.target }.log" 2>&1 &
+          echo $! > "anvil-${ matrix.target }.pid"
+          for i in $(seq 1 90); do
+            if cast chain-id --rpc-url "http://127.0.0.1:$PORT" >/dev/null 2>&1; then echo "Anvil fork is responding."; break; fi
+            if [ "$i" -eq 90 ]; then cat "anvil-${ matrix.target }.log"; exit 1; fi
+            sleep 2
+          done
+          ACTUAL_BLOCK=$(cast block-number --rpc-url "http://127.0.0.1:$PORT")
+          if [ "$ACTUAL_BLOCK" != "$FORK_BLOCK" ]; then echo "Pinned block mismatch: expected $FORK_BLOCK, got $ACTUAL_BLOCK"; exit 1; fi
+      - name: Verify target contracts on local fork and save evidence
+        if: steps.selection.outputs.run == 'true'
+        env:
+          TARGET: "${ matrix.target }"
+          PORT: "${ matrix.port }"
+        run: python scripts/run_round5_fork_smoke.py --rpc "http://127.0.0.1:$PORT" --target "$TARGET" --out "artifacts/round5/$TARGET/fork-smoke.json"
+      - name: Stop local fork
+        if: always()
+        run: if [ -f "anvil-${ matrix.target }.pid" ]; then kill "$(cat "anvil-${ matrix.target }.pid")" 2>/dev/null || true; fi
+      - name: Upload fork evidence and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: "round5-${ matrix.target }-${ github.run_id }"
+          path: |
+            artifacts/round5/${ matrix.target }/
+            anvil-${ matrix.target }.log
+          if-no-files-found: warn
+          retention-days: 90
