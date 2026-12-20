@@ -7,6 +7,9 @@ on:
       - "artifacts/oracles/feed_configuration_registry_seed_2026-12-20.json"
       - ".github/workflows/oracle-feed-registry.yml"
   workflow_dispatch:
+concurrency:
+  group: oracle-feed-registry
+  cancel-in-progress: false
 permissions:
   contents: write
   actions: read
