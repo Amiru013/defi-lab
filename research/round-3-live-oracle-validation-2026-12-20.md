@@ -498,3 +498,37 @@ Current registry files: `artifacts/oracles/feed_configuration_registry.json` and
 
 
 **Coverage caveat:** the 18-row SVR trace above covers direct SVR proxy sources identified in the override registry. Adapter-wrapped SVR sources and every asset key in each steward's pool were not yet fully enumerated in that trace. A separate read-only all-reserve-asset coverage sweep has now been added to the cross-network workflow; its output will determine whether additional no-cache adapter assets exist.
+
+
+## 12. Base Morpho USDe/USDC — large market with a USDC-denominator blind spot
+
+The live Base market binding was re-read at block **72,849,056** (20 December 2026, 09:49:46 UTC):
+- Market ID `0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354`.
+- Loan token USDC `0x833589fcd6edb6e08f4c7c32d4f71b54bda02913`; collateral USDe `0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34`.
+- Oracle `0xf4b17c79492d68775e22e8dd0a2bb22854a39a47`; LLTV **91.5%**.
+- Market state: **$243.11M** USDC supplied, **$214.09M** borrowed, **$29.02M** available cash, **88.06%** utilization.
+
+The deployed MetaOracle currently selects a fixed-price primary `0xf243538bc89634b0abb5686a5b72e21282a54695` at 1.0 USDe/USDC. Its backup `0x995aed0fa3dbe02fa1efa50f65ea57dc0b3dcf6a` uses Chainlink **USDe/USD** feed `0x790181e93e9f4eedb5b864860c12e4d2cfffe73b`; the Base Aave governance feed list independently identifies that address as USDe/USD. Neither observed leg includes a USDC/USD denominator. Consequently, both legs assume USDC remains exactly $1, and the deviation monitor cannot detect a USDC-only move.
+
+Current state is not actively challenged: primary price 1.0, backup price 0.99997406, live deviation **0.2594067%** against a **0.5%** threshold; `isPrimary=true`, `isDeviant=false`, `isChallenged=false`, `isHealing=false`. Challenge timelock is **57,600 seconds (16h)** and healing timelock **86,400 seconds (24h)**. The `getDeviation()` result reconstructs with the backup-price denominator, not the average denominator used by a later candidate source revision. The clone implementation is not Sourcify-verified (404), so the source-version difference remains unresolved rather than being labelled a confirmed implementation bug. Event-history retrieval was rate-limited (HTTP 429); the empty returned event list is not proof that no historical challenge/healing occurred.
+
+The denominator effect is directional. If USDC alone moves while USDe/USD remains near $1, the correct USDe/USDC price is `1 / USDC_USD`, while both installed oracle legs remain near 1.0:
+
+| Hypothetical USDC/USD | Correct USDe/USDC | Oracle 1.0 error |
+|---:|---:|---:|
+| 0.99 | 1.01010 | 0.99% collateral undervaluation |
+| 1.01 | 0.99010 | 1.00% collateral overvaluation |
+| 1.02 | 0.98039 | 2.00% collateral overvaluation |
+
+A USDC discount therefore makes collateral valuation conservative; a USDC premium can overvalue USDe collateral and permit excess borrowing. Since neither leg observes USDC/USD, the 0.5% MetaOracle deviation monitor would not see that independent denominator move. This is a structural assumption, not a permissionless spot-price manipulation path.
+
+As a separate, dated external exposure cross-check, Aspern's 15 December 2026 credit map reported about **$217M collateral posted**, with 23 positions carrying **$198.2M debt at health factor 1.10 or below**; it reported no liquidation events at that read. Treat this as an independently indexed dated snapshot, not an atomic current on-chain position enumeration. The current direct market-state read above is newer.
+
+**Assessment:** high-priority economic/oracle assumption for a large, 91.5% LLTV market. No current USDC depeg, active challenge, or profitable exploit was observed. The main follow-up is to quantify live borrower exposure and test whether the curator intentionally accepts the USDC=USD assumption, rather than treating the missing denominator as a confirmed vulnerability.
+
+Evidence and references:
+- Current on-chain trace: `artifacts/morpho/usde_usdc_base_metaoracle_inspection.json` and `.csv`.
+- Independent source analysis of the same market and denominator issue: https://shaduf.ai/p/usde/research/2026-09-18-whole-system-audit/ and https://shaduf.ai/p/usde/integrations/
+- Base Chainlink USDe/USD address: https://governance.aave.com/t/arfc-sentora-externally-curated-hub-spoke-on-aave-v4-base-rlusd-instance/26509
+- MetaOracle challenge/healing design: https://www.steakhouse.financial/docs/products/metaoracle
+- Dated collateral exposure map: https://aspern.org/credit-map?focus=lending%3Amorpho-blue-base-usdc-54cf9be5
