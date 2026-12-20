@@ -169,6 +169,45 @@ def sourcify_status(addr):
             result[match+"_error"]=str(e)
     return result
 
+def morpho_api_json(url):
+    response=requests.get(url,timeout=25)
+    response.raise_for_status()
+    return response.json()
+
+def inspect_market_collateral_history(market_id, collateral_token, collateral_decimals):
+    result={"market_state_history_url":
+        f"https://api.morpho.org/v0/blue/markets/{CHAIN_ID}:{market_id}/state/history?lookback=one_day"}
+    try:
+        payload=morpho_api_json(result["market_state_history_url"])
+        points=payload.get("data",[])
+        if isinstance(points,dict):
+            points=points.get("data",[])
+        if not isinstance(points,list) or not points:
+            result["history_error"]="No market state history points returned"
+            return result
+        latest=max(points,key=lambda x:int(x.get("timestamp",0)))
+        amount=Decimal(str(latest.get("total_collateral_assets","0")))
+        price_url=f"https://api.morpho.org/v0/tokens/{CHAIN_ID}:{collateral_token}/price"
+        price_payload=morpho_api_json(price_url)
+        price_data=price_payload.get("data") or {}
+        price=Decimal(str(price_data["price"])) if price_data.get("price") is not None else None
+        human=amount/(Decimal(10)**collateral_decimals)
+        result.update({
+            "latest_history_point":latest,
+            "collateral_token":collateral_token,
+            "collateral_token_decimals":collateral_decimals,
+            "collateral_token_price_url":price_url,
+            "collateral_token_price":str(price) if price is not None else None,
+            "collateral_token_price_timestamp":price_data.get("timestamp"),
+            "collateral_token_price_provider":price_data.get("provider"),
+            "total_collateral_assets_human":str(human),
+            "total_collateral_usd_estimate":str(human*price) if price is not None else None,
+            "valuation_note":"Latest sampled market-history collateral amount multiplied by the current token price; not a block-atomic historical USD value. The latest history point may lag current state."
+        })
+    except Exception as e:
+        result["api_error"]=f"{type(e).__name__}: {e}"
+    return result
+
 def main():
     global BLOCK_TAG,BLOCK_TIMESTAMP
     started=datetime.now(timezone.utc).isoformat()
@@ -214,6 +253,14 @@ def main():
               "total_supply_shares_raw":str(shares),"total_borrow_shares_raw":str(borrow_shares),
               "last_update":last_update,"fee_raw":str(fee),"loan_token_decimals":ld}
         else: result["market_state_error"]="market(bytes32) returned fewer than six words"
+
+        try:
+            collateral_decimals=uint(params["collateral_token"],"decimals")
+            result["market_collateral_history"]=inspect_market_collateral_history(
+                MARKET_ID,params["collateral_token"],collateral_decimals
+            )
+        except Exception as e:
+            result["market_collateral_history"]={"error":f"{type(e).__name__}: {e}"}
 
         oracle=params["oracle"]
         result["oracle_code"]=code_info(oracle)
