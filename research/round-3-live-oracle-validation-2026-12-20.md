@@ -194,7 +194,7 @@ The latest workflow also completed a substantial read-only Kamino enrichment and
 
 The SOL/BTC market snapshot in this run reported approximately $564.24M supply, $246.39M borrow, $317.89M raw liquidity and $17.81M cap-aware borrowable liquidity. These values are tied to the latest enrichment snapshot and differ from the 19 December report.
 
-### Scope oracle trace (latest cross-network run 100)
+### Scope oracle trace (latest cross-network run 102)
 
 - 307 reserves had Scope configuration.
 - 306 prices and 306 mappings were independently verified.
@@ -202,28 +202,29 @@ The SOL/BTC market snapshot in this run reported approximately $564.24M supply, 
 - 84 unique mapping identifiers.
 - 1,953 entry-detail rows and 706 entry-tree rows.
 - 168 CappedFloored entries and 233 MostRecentOf entries.
-- 23 reserve stale flags.
-- 19 reserve age-check failures.
-- 40 reserves had price usage blocked in the cached Scope status; the run's cached-vs-live mismatch count was also 40.
-- Across all 306 traced reserves, the live refresh model marked 292 as passing Borrow checks and 295 as passing Liquidation checks; the cached status checks passed for 254 Borrow and 257 Liquidation rows.
+- 21 reserve stale flags.
+- 13 reserve age-check failures.
+- 38 reserves had price usage blocked in the cached Scope status; the run's cached-vs-live mismatch count was 42.
+- Across all 306 traced reserves, the live refresh model marked 296 as passing Borrow checks and 299 as passing Liquidation checks; the cached status checks passed for 256 Borrow and 259 Liquidation rows.
+- Eight reserves had a configured TWAP chain but a zero divergence threshold, so the TWAP validation branch was disabled.
 
-The current per-reserve breakdown is persisted in `artifacts/solana/kamino_scope_cached_live_mismatches_2026-12-20.json`. All 40 mismatches had stored `price_status=0`; 7 had the reserve stale flag set. All 40 passed both the live Borrow and Liquidation model checks. This is a cached-vs-live refresh-state discrepancy, not proof that an on-chain refresh transaction would succeed or that an attacker can control any price source. Snapshot counts have varied across successive runs (42 in run88, 44 in run96, 39 in run98, 40 in run100); run100 is the latest committed snapshot.
+The current per-reserve breakdown is persisted in `artifacts/solana/kamino_scope_cached_live_mismatches_2026-12-20.json`. The 42 mismatches comprise 38 rows with stored `price_status=0`, two with status 53 and two with status 61; five have the reserve stale flag set. All 42 pass both the live Borrow and Liquidation model checks. This is a cached-vs-live refresh-state discrepancy, not proof that an on-chain refresh transaction would succeed or that an attacker can control any price source. Snapshot counts have varied across successive runs (42 in run88, 44 in run96, 39 in run98, 40 in run100, 42 in run102); run102 is the latest committed snapshot.
 
 The trace includes one decode failure for a feed account with a discriminator/size mismatch. This single failure is retained as a data-quality exception and does not invalidate the 306 independently verified reserve traces.
 
 ### Stablecoin floor and obligation model
 
-The SOL/BTC market obligation snapshot in run100 returned 101,633 accounts; all decoded, with no owner mismatch. 48,609 had active debt. Of these, 9,123 stored obligations had eligible floor collateral and 33,970 active-debt accounts had the stale flag clear, but only 8 were within the conservative 5,000-slot freshness gate; none of those 8 had eligible floor collateral. There were 5,433 stored liquidatable obligations, but none passed the freshness gate. The 8 recent active-debt positions reconciled with near-zero error; the maximum across all positions was close to 100% because stale accounts can no longer be reliably repriced from the current reserve snapshot.
+The SOL/BTC market obligation snapshot in run102 returned 101,633 accounts; all decoded, with no owner mismatch. 48,609 had active debt. Of these, 9,123 stored obligations had eligible floor collateral and 33,970 active-debt accounts had the stale flag clear, but only 8 were within the conservative 5,000-slot freshness gate; none of those 8 had eligible floor collateral. There were 5,433 stored liquidatable obligations, but none passed the freshness gate. The 8 recent active-debt positions reconciled with near-zero error; the maximum across all positions was close to 100% because stale accounts can no longer be reliably repriced from the current reserve snapshot.
 
 The depeg scenario output has no reconciled, fresh active-debt positions with eligible floor collateral. The small set of 8 recent active-debt positions is not a valid stablecoin-floor exposure cohort, and no modeled deficit was found in the valid rows. This must not be generalized to the market or treated as a realizable bad-debt estimate. Current health requires reserve refresh/repricing, cumulative borrow-rate accrual and applicable collateral exchange rates.
 
 ### Updated Solana verdict
 
-**Confirmed:** the Scope dependency graphs and on-chain account ownership are largely verified; the sampled reserve graphs contain configured CappedFloored floors and MostRecentOf source composites; the latest run100 snapshot has 40 cached-vs-live status mismatches, all of which pass the live refresh model's Borrow and Liquidation checks.
+**Confirmed:** the Scope dependency graphs and on-chain account ownership are largely verified; the sampled reserve graphs contain configured CappedFloored floors and MostRecentOf source composites; the latest run102 snapshot has 42 cached-vs-live status mismatches, all of which pass the live refresh model's Borrow and Liquidation checks.
 
 **Not confirmed:** an attacker-controlled price path, an exploitable oracle bypass, a persistent depeg, a liquidation bypass, or realizable bad debt.
 
-**Next validation:** retain the 44 mismatch set as refresh-state evidence, expand obligation freshness and exact reserve repricing, and prioritize the NOPAL reserve where a configured TWAP chain is disabled by a zero divergence threshold.
+**Next validation:** retain the latest 42-mismatch set as refresh-state evidence, expand obligation freshness and exact reserve repricing, and prioritize the NOPAL reserve where a configured TWAP chain is disabled by a zero divergence threshold.
 
 ## 6. Morpho discovery coverage
 
