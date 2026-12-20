@@ -48,6 +48,7 @@ def norm_address(value):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", default="artifacts/oracles/feed_configuration_registry_seed_2026-12-20.json")
+    ap.add_argument("--overrides", default="artifacts/oracles/feed_variant_overrides_2026-12-20.json")
     ap.add_argument("--out-dir", default="artifacts/oracles")
     ap.add_argument("--timeout", type=int, default=30)
     args = ap.parse_args()
@@ -55,6 +56,14 @@ def main():
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     data = json.loads(source.read_text(encoding="utf-8"))
+    override_path = Path(args.overrides)
+    override_entries = []
+    if override_path.exists():
+        override_entries = json.loads(override_path.read_text(encoding="utf-8")).get("entries", [])
+    override_index = {
+        (int(x["chain_id"]), norm_address(x["address"])): x
+        for x in override_entries
+    }
     feeds = data.get("feeds") or []
     source_observation_rows = len(feeds)
 
@@ -166,6 +175,29 @@ def main():
                 if feed.get("code_sha256") in known_proxy_code_hashes
                 else "no_exact_directory_proxy_match; adapter_or_custom_feed_review_required"
             )
+
+        feed["directory_configuration_status"] = feed.get("configuration_status")
+        override = override_index.get((chain_id, address))
+        if override:
+            feed["provider_variant"] = override.get("variant")
+            feed["provider_variant_status"] = override.get("identity_status")
+            feed["provider_variant_asset"] = override.get("asset")
+            feed["variant_identity_evidence_urls"] = override.get("identity_evidence_urls", [])
+            feed["variant_parameter_evidence_url"] = override.get("parameter_evidence_url")
+            if override.get("heartbeat_seconds") is not None:
+                feed["heartbeat_seconds"] = int(override["heartbeat_seconds"])
+            if override.get("deviation_threshold_pct") is not None:
+                feed["deviation_threshold_pct"] = override["deviation_threshold_pct"]
+            feed["variant_parameters_status"] = (
+                "feed_specific_heartbeat_and_deviation_resolved"
+                if feed.get("heartbeat_seconds") is not None and feed.get("deviation_threshold_pct") is not None
+                else "identity_confirmed_parameters_unresolved"
+            )
+            feed["configuration_status"] = (
+                "official_variant_parameters_resolved"
+                if feed["variant_parameters_status"] == "feed_specific_heartbeat_and_deviation_resolved"
+                else "official_variant_identity_confirmed_parameters_unresolved"
+            )
     data["registry_enriched_at"] = utcnow()
     data["directory_provenance"] = {
         "provider": "Chainlink Reference Data Directory mirror",
@@ -175,9 +207,11 @@ def main():
         "network_status": directory_status,
     }
     data["summary"].update({
-        "exact_proxy_matches": sum(x.get("configuration_status") == "exact_proxy_match" for x in feeds),
-        "proxy_matched_parameters_incomplete": sum(x.get("configuration_status") == "proxy_matched_parameters_incomplete" for x in feeds),
-        "unresolved_no_exact_proxy_match": sum(x.get("configuration_status") == "unresolved_no_exact_proxy_match" for x in feeds),
+        "exact_proxy_matches": sum(x.get("directory_configuration_status") == "exact_proxy_match" for x in feeds),
+        "proxy_matched_parameters_incomplete": sum(x.get("directory_configuration_status") == "proxy_matched_parameters_incomplete" for x in feeds),
+        "unresolved_no_exact_proxy_match": sum(x.get("directory_configuration_status") == "unresolved_no_exact_proxy_match" for x in feeds),
+        "official_variant_identified": sum(bool(x.get("provider_variant")) for x in feeds),
+        "official_variant_parameters_resolved": sum(x.get("variant_parameters_status") == "feed_specific_heartbeat_and_deviation_resolved" for x in feeds),
         "heartbeat_resolved": sum(x.get("heartbeat_seconds") is not None for x in feeds),
         "deviation_resolved": sum(x.get("deviation_threshold_pct") is not None for x in feeds),
     })
