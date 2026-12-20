@@ -347,3 +347,33 @@ The remaining meaningful permissionless hypothesis is not arbitrary price writin
 The reference floor is $1.045, which is approximately 7.25% below the observed $1.126694 Spot. That is the maximum downward move from the observed Spot to the lower edge of the fixed reference band, not a 5% move from the live Spot. The new LiteSVM test measures the selected obligation's response to that boundary, while the actual ability to publish such a value remains unproven.
 
 **Current verdict remains:** confirmed reduced defense-in-depth (zero TWAP divergence threshold and disabled bid/ask spread check), authenticated Pyth Lazer update path, fixed reference guard, and confidence/timestamp checks. No confirmed permissionless price manipulation or positive attacker P&L.
+
+
+## 16. CI update — NOPAL boundary test passed; Scope v0.46 binary mismatch
+
+### Kamino run #37
+The latest Kamino workflow [#50683678087](https://github.com/Amiru013/defi-lab/actions/runs/50683678087) completed successfully on branch `research/round6-deep-exploitability`, commit `5ef24af685efc8347d3d3b7c4ea9c90c4515347c`.
+
+- Pinned KLend build and deployed Mainnet program-hash comparison passed.
+- Live NOPAL reserve, Scope, and obligation fixture export passed.
+- Live obligation refresh in LiteSVM passed.
+- Zero-threshold TWAP bypass regression passed.
+- Reference-band floor economic sensitivity regression at $1.045 passed.
+- Synthetic fresh Spot movement regression passed.
+- Complete upstream LiteSVM integration suite: **40 passed, 0 failed**.
+- Fixture artifact ID: `17389084664`.
+
+The $1.045 test confirms only the local economic sensitivity of the selected obligation at the observed fixed-reference lower boundary. It does not demonstrate that an external actor can cause Pyth Lazer to sign or publish that price.
+
+### Scope v0.46 reproducible-build result
+Two Scope v0.46 verification runs (#1 and #2) failed at the deployed-binary comparison stage, not during compilation. Run #1 [#50683617793](https://github.com/Amiru013/defi-lab/actions/runs/50683617793) completed the build and reported:
+
+- Local v0.46 executable hash: `6a126c34f7c87854fa8bff56ad8d25dda07e99c4eddcb1409a120e822f9b849e`
+- Deployed Mainnet Scope executable hash: `70546ed500d32b7f0e0b21c34fd94bf679cdd785250fbbc747c8c358235d1fe4`
+
+These hashes do not match. This means the reviewed v0.46 source has **not** been attested as the exact deployed Scope binary. Possible explanations include a different deployed release or build/dependency configuration; neither has yet been established. Source-level conclusions about Scope's reference guard and Pyth Lazer verification therefore remain provisional for the deployed program until the correct source/build recipe is identified and compared.
+
+### Updated verdict
+The Kamino-side behavior is reproducibly tested against a KLend executable whose hash matches the deployed program. The zero-TWAP validation bypass and the economic sensitivity to an in-band price movement are confirmed. However, the external publisher path is not yet fully closed: deployed Scope binary identity is unresolved, and no permissionless attacker path to obtain an accepted Pyth Lazer update or positive attacker P&L has been demonstrated.
+
+No Mainnet transaction was sent. All mutation and economic tests ran in isolated LiteSVM.
