@@ -1,8 +1,8 @@
 use std::{env, fs, str::FromStr};
 
 use klend_interface::{
-    helpers::{refresh_obligation, ObligationInfo, ReserveInfo},
-    state::{from_account_data, Obligation},
+    helpers::{refresh_obligation, refresh_reserve, ObligationInfo, ReserveInfo},
+    state::{from_account_data, Obligation, Reserve},
     KLEND_PROGRAM_ID,
 };
 use litesvm::LiteSVM;
@@ -112,4 +112,92 @@ fn test_live_nopal_obligation_refresh_on_litesvm() {
 
     assert_eq!(after.last_update.stale, 0, "refresh should clear the obligation stale flag");
     assert_eq!(after.last_update.slot, slot, "refreshed obligation should use the local fixture slot");
+}
+
+
+#[test]
+fn test_nopal_refresh_ignores_configured_twap_when_divergence_limit_is_zero() {
+    let fixture_path = env::var("KAMINO_FIXTURE").expect("KAMINO_FIXTURE must point to exported fixture");
+    let fixture: Value = serde_json::from_slice(&fs::read(fixture_path).unwrap()).unwrap();
+    let program_path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/deploy/kamino_lending.so");
+    let program_bytes = fs::read(&program_path).unwrap();
+
+    let mut svm = LiteSVM::new()
+        .with_transaction_history(0)
+        .with_lamports(100_000_000_000);
+    svm.add_program(KLEND_PROGRAM_ID, &program_bytes).unwrap();
+
+    for row in fixture["accounts"].as_array().unwrap() {
+        let address = Pubkey::from_str(row["pubkey"].as_str().unwrap()).unwrap();
+        let owner = Pubkey::from_str(row["owner"].as_str().unwrap()).unwrap();
+        let account = Account {
+            lamports: row["lamports"].as_u64().unwrap(),
+            data: decode_hex(row["data_hex"].as_str().unwrap()),
+            owner,
+            executable: row["executable"].as_bool().unwrap(),
+            rent_epoch: row["rent_epoch"].as_u64().unwrap(),
+        };
+        svm.set_account(address, account).unwrap();
+    }
+
+    let slot = fixture["account_batch_slot"].as_u64().unwrap();
+    let unix_timestamp = fixture["block_time"].as_i64().unwrap_or(0);
+    let mut clock: Clock = svm.get_sysvar();
+    clock.slot = slot;
+    clock.unix_timestamp = unix_timestamp;
+    svm.set_sysvar(&clock);
+
+    let nopal_reserve = Pubkey::from_str(fixture["nopal_reserve"].as_str().unwrap()).unwrap();
+    let scope_prices = Pubkey::from_str(fixture["oracle_config"]["scope_prices"].as_str().unwrap()).unwrap();
+    let reserve_account = svm.get_account(&nopal_reserve).expect("NOPAL reserve missing");
+    let reserve_before = from_account_data::<Reserve>(&reserve_account.data).unwrap();
+    let token_info = reserve_before.config.token_info;
+
+    assert_eq!(token_info.max_twap_divergence_bps, 0, "live NOPAL reserve must have zero TWAP divergence threshold");
+    assert_eq!(token_info.max_age_price_seconds, 180);
+    assert_eq!(token_info.max_age_twap_seconds, 180);
+    assert_eq!(token_info.scope_configuration.price_chain[0], 505);
+    assert_eq!(token_info.scope_configuration.twap_chain[0], 506);
+    assert_ne!(token_info.scope_configuration.twap_chain, [u16::MAX; 4],
+        "TWAP chain is configured even though validation threshold is zero");
+
+    // Synthetic local-only manipulation: keep the spot entry fresh, but make the configured
+    // TWAP entry 0.70 and 1 second old. No Mainnet account is changed.
+    let mut scope_account = svm.get_account(&scope_prices).expect("Scope OraclePrices account missing");
+    let twap_offset = 40 + 506 * 56;
+    scope_account.data[twap_offset..twap_offset + 8].copy_from_slice(&70_000_000u64.to_le_bytes());
+    scope_account.data[twap_offset + 8..twap_offset + 16].copy_from_slice(&8u64.to_le_bytes());
+    scope_account.data[twap_offset + 16..twap_offset + 24].copy_from_slice(&1u64.to_le_bytes());
+    scope_account.data[twap_offset + 24..twap_offset + 32].copy_from_slice(&1u64.to_le_bytes());
+    svm.set_account(scope_prices, scope_account).unwrap();
+
+    let reserve_info = ReserveInfo::from_account_data(nopal_reserve, &reserve_account.data).unwrap();
+    let ix = refresh_reserve(&reserve_info);
+    let payer = Keypair::new();
+    svm.airdrop(&payer.pubkey(), 10_000_000_000).unwrap();
+    let tx = Transaction::new_signed_with_payer(
+        &[ix],
+        Some(&payer.pubkey()),
+        &[&payer],
+        svm.latest_blockhash(),
+    );
+    let meta = svm.send_transaction(tx)
+        .expect("refresh_reserve should pass because zero max_twap_divergence_bps disables TWAP validation");
+    println!("nopal_refresh_logs={:?}", meta.logs);
+
+    let refreshed = svm.get_account(&nopal_reserve).unwrap();
+    let reserve_after = from_account_data::<Reserve>(&refreshed.data).unwrap();
+    println!("NOPAL max_twap_divergence_bps={} price_chain={:?} twap_chain={:?} price_status={} price_sf={}",
+        reserve_after.config.token_info.max_twap_divergence_bps,
+        reserve_after.config.token_info.scope_configuration.price_chain,
+        reserve_after.config.token_info.scope_configuration.twap_chain,
+        reserve_after.last_update.price_status,
+        reserve_after.market_price());
+
+    assert_eq!(reserve_after.last_update.price_status & 0b0000_1100, 0b0000_1100,
+        "program marks TWAP_CHECKED and TWAP_AGE_CHECKED even though local TWAP is divergent and stale");
+    assert_eq!(reserve_after.last_update.price_status & 0b0000_0011, 0b0000_0011,
+        "spot price must load and pass the spot-age check");
+    assert_eq!(reserve_after.config.token_info.max_twap_divergence_bps, 0);
 }
