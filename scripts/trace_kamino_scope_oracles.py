@@ -340,8 +340,12 @@ def main():
         upper=Decimal(cfg["heuristic_upper"])/(Decimal(10)**exp) if cfg["heuristic_upper"] else Decimal(0)
         live_loaded=bool(live_price is not None and live_price>0)
         live_price_age_pass=bool(live_loaded and live_price_age is not None and live_price_age<=cfg["max_age_price_seconds"])
-        live_twap_age_pass=bool(live_twap is not None and live_twap_age is not None and live_twap_age<=cfg["max_age_twap_seconds"])
-        live_twap_pass=bool(live_price is not None and live_twap is not None and live_div_bps is not None and live_div_bps<cfg["max_twap_divergence_bps"])
+        # Mirror TokenInfo::is_twap_enabled(): max_twap_divergence_bps == 0 disables TWAP validation,
+        # even when the Reserve still stores a non-empty TWAP chain.
+        twap_validation_enabled=cfg["max_twap_divergence_bps"]>0
+        twap_chain_configured=bool(onchain_twap_ids)
+        live_twap_age_pass=(not twap_validation_enabled) or bool(live_twap is not None and live_twap_age is not None and live_twap_age<=cfg["max_age_twap_seconds"])
+        live_twap_pass=(not twap_validation_enabled) or bool(live_price is not None and live_twap is not None and live_div_bps is not None and live_div_bps<cfg["max_twap_divergence_bps"])
         live_heuristic_pass=bool(live_price is not None and (not lower or live_price>=lower) and (not upper or live_price<=upper))
         live_usage_allowed=cfg["block_price_usage"]==0
         live_borrow_pass=all([live_loaded,live_price_age_pass,live_twap_pass,live_twap_age_pass,live_heuristic_pass,live_usage_allowed])
@@ -350,6 +354,7 @@ def main():
           "live_twap":str(live_twap) if live_twap is not None else None,
           "live_price_age_seconds":live_price_age,"live_twap_age_seconds":live_twap_age,
           "live_twap_divergence_bps":str(live_div_bps) if live_div_bps is not None else None,
+          "twap_chain_configured":twap_chain_configured,"twap_validation_enabled":twap_validation_enabled,
           "live_price_loaded":live_loaded,"live_price_age_pass":live_price_age_pass,
           "live_twap_age_pass":live_twap_age_pass,"live_twap_check_pass":live_twap_pass,
           "live_heuristic_pass":live_heuristic_pass,"live_price_usage_allowed":live_usage_allowed,
@@ -370,6 +375,7 @@ def main():
           "api_twap_chain_matches_onchain":api_twap_ids==onchain_twap_ids,
           "max_age_price_seconds":cfg["max_age_price_seconds"],"max_age_twap_seconds":cfg["max_age_twap_seconds"],
           "max_twap_divergence_bps":cfg["max_twap_divergence_bps"],
+          "twap_chain_configured":twap_chain_configured,"twap_validation_enabled":twap_validation_enabled,
           "reserve_last_update_slot":cfg["reserve_last_update_slot"],
           "reserve_last_update_timestamp":cfg["reserve_last_update_timestamp"],
           "reserve_version":cfg["reserve_version"],
@@ -389,7 +395,7 @@ def main():
     write_csv("kamino_scope_reserve_traces.csv",reserve_rows)
     write_csv("kamino_scope_entry_details.csv",entry_rows)
     write_csv("kamino_scope_entry_trees.csv",tree_rows)
-    status_rows=[{k:x[k] for k in ["reserve","market","reserve_last_update_stale","price_status","price_loaded","price_age_checked","twap_checked","twap_age_checked","heuristic_checked","price_usage_allowed","borrow_checks_pass","liquidation_checks_pass","heuristic_lower","heuristic_upper","heuristic_exp","block_price_usage"]} for x in reserve_rows]
+    status_rows=[{k:x[k] for k in ["reserve","market","reserve_last_update_stale","price_status","price_loaded","price_age_checked","twap_checked","twap_age_checked","heuristic_checked","price_usage_allowed","borrow_checks_pass","liquidation_checks_pass","heuristic_lower","heuristic_upper","heuristic_exp","block_price_usage","twap_chain_configured","twap_validation_enabled","max_twap_divergence_bps"]} for x in reserve_rows]
     write_csv("kamino_scope_reserve_status.csv",status_rows)
     db=Path(a.db); db.parent.mkdir(parents=True,exist_ok=True)
     con=sqlite3.connect(db)
@@ -529,6 +535,8 @@ def main():
       "cached_vs_live_status_mismatch_reserves":sum(x["cached_vs_live_status_mismatch"] for x in reserve_rows),
       "reserve_stale_count":sum(x["reserve_last_update_stale"]!=0 for x in reserve_rows),
       "price_usage_blocked_count":sum(not x["price_usage_allowed"] for x in reserve_rows),
+      "twap_validation_enabled_reserves":sum(x["twap_validation_enabled"] for x in reserve_rows),
+      "twap_disabled_with_configured_chain_reserves":sum(x["twap_chain_configured"] and not x["twap_validation_enabled"] for x in reserve_rows),
       "capped_floored_entries":sum(x["oracle_type"]=="CappedFloored" for x in entry_rows),
       "most_recent_of_entries":sum(x["oracle_type"]=="MostRecentOf" for x in entry_rows),
       "capped_most_recent_of_entries":sum(x["oracle_type"]=="CappedMostRecentOf" for x in entry_rows),
@@ -545,6 +553,38 @@ def main():
       "price_status_note":"Borrow operations require all six price status checks; liquidations require PRICE_LOADED, PRICE_AGE_CHECKED and PRICE_USAGE_ALLOWED only. A TWAP divergence or age failure can therefore block borrowing while leaving the price eligible for liquidation, subject to the other liquidation checks. Source: Kamino klend programs/klend/src/state/last_update.rs and lending_market/lending_operations.rs.",
       "mapping_identifier_note":"Chainlink mapping identifiers are 32-byte Chainlink FeedIDs, not Solana account addresses. Pyth Lazer feed IDs and generic-data parameters are decoded separately. This script does not query mapping_identifier values as accounts.",
       "references":["https://github.com/Kamino-Finance/klend/blob/c325c20b2145bda9ec50cc1192e9f5364eb9c4e7/libs/klend-interface/src/state/reserve.rs","https://github.com/Kamino-Finance/klend/blob/c325c20b2145bda9ec50cc1192e9f5364eb9c4e7/programs/klend/src/utils/prices/scope.rs","https://github.com/Kamino-Finance/klend/blob/c325c20b2145bda9ec50cc1192e9f5364eb9c4e7/programs/klend/src/state/last_update.rs","https://github.com/Kamino-Finance/klend/blob/c325c20b2145bda9ec50cc1192e9f5364eb9c4e7/programs/klend/src/lending_market/lending_operations.rs","https://github.com/Kamino-Finance/scope/blob/c050fb7f807b50bd77d5f40f74f4d15d3f32e519/programs/scope/src/states/oracle_mappings.rs","https://github.com/Kamino-Finance/scope/blob/c050fb7f807b50bd77d5f40f74f4d15d3f32e519/programs/scope/src/oracles/capped_floored.rs","https://github.com/Kamino-Finance/scope/blob/c050fb7f807b50bd77d5f40f74f4d15d3f32e519/programs/scope/src/oracles/most_recent_of.rs"]}
+    mismatch_rows=[x for x in reserve_rows if x["cached_vs_live_status_mismatch"]]
+    mismatch_payload={
+      "snapshot":{"reserve_account_slot":slot1,"scope_prices_slot":slot2,"scope_mappings_slot":slot3},
+      "source":"current run's kamino_scope_reserve_traces.csv",
+      "method":"Generated from this run's reserve_rows; includes only cached_vs_live_status_mismatch=true.",
+      "summary":{
+        "mismatches":len(mismatch_rows),
+        "storedPriceStatusZero":sum(x["price_status"]==0 for x in mismatch_rows),
+        "storedPriceStatus53":sum(x["price_status"]==53 for x in mismatch_rows),
+        "storedReserveStaleFlag":sum(x["reserve_last_update_stale"]!=0 for x in mismatch_rows),
+        "liveBorrowPass":sum(x["live_refresh_would_pass_borrow"] for x in mismatch_rows),
+        "liveBorrowFail":sum(not x["live_refresh_would_pass_borrow"] for x in mismatch_rows),
+        "liveLiquidationPass":sum(x["live_refresh_would_pass_liquidation"] for x in mismatch_rows),
+        "interpretation":"Cached/live status mismatch is a refresh-state discrepancy, not evidence of an exploitable oracle bypass. The live model is a source/guard evaluation and does not prove a Reserve refresh transaction would succeed or that an attacker can control any source."
+      },
+      "groups":{
+        "by_price_status":{str(v):sum(x["price_status"]==v for x in mismatch_rows) for v in sorted({x["price_status"] for x in mismatch_rows})},
+        "by_stale_flag":{str(v):sum(x["reserve_last_update_stale"]==v for x in mismatch_rows) for v in sorted({x["reserve_last_update_stale"] for x in mismatch_rows})},
+        "by_live_borrow_result":{"pass":sum(x["live_refresh_would_pass_borrow"] for x in mismatch_rows),"fail":sum(not x["live_refresh_would_pass_borrow"] for x in mismatch_rows)}
+      },
+      "records":mismatch_rows
+    }
+    (out/"kamino_scope_cached_live_mismatches_2026-12-20.json").write_text(json.dumps(mismatch_payload,indent=2),encoding="utf-8")
+    twap_disabled_rows=[x for x in reserve_rows if x["twap_chain_configured"] and not x["twap_validation_enabled"]]
+    twap_disabled_payload={
+      "generated_at":completed,"method":"Live Reserve TokenInfo configuration and source-level is_twap_enabled semantics",
+      "source_code_reference":"https://github.com/Kamino-Finance/klend/blob/master/programs/klend/src/state/token_info.rs",
+      "semantics":"TokenInfo::is_twap_enabled() returns max_twap_divergence_bps > 0. When zero, the program marks TWAP_CHECKED and TWAP_AGE_CHECKED true without evaluating the configured TWAP chain.",
+      "summary":{"reserves_with_twap_chain_but_validation_disabled":len(twap_disabled_rows)},
+      "records":[{**x,"reserve_metrics":{k:stats.get(x["reserve"],{}).get(k) for k in ["status","totalSupplyUsd","totalBorrowUsd","maxLTV","liqLTV","borrowLimit","depositLimit","actualAvailableLiquidityUsd"]}} for x in twap_disabled_rows]
+    }
+    (out/"kamino_scope_twap_validation_disabled_with_configured_chain.json").write_text(json.dumps(twap_disabled_payload,indent=2),encoding="utf-8")
     (out/"kamino_scope_oracle_trace_run.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(json.dumps(report,indent=2))
     return 0 if reserve_rows else 1
