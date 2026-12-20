@@ -535,3 +535,6 @@ Evidence and references:
 
 
 Run100's reserve-level snapshot also shows why the obligation totals must remain labelled stale: the NOPAL reserve supply was about **$14.92M**, while the 39 stored obligation rows sum to **$15.76M** collateral; the USDC reserve had **$10.54M** current borrow and about **$999.8K** available liquidity, while the stored obligation rows sum to **$11.30M** debt. The roughly 5.6% collateral and 7.2% debt differences are not reconciled by the stale accounts and prevent treating the position sums as current market exposure.
+
+
+A useful borrower-level interpretation is conditional: a 1% USDC premium makes the correct USDe/USDC price about 1% lower than the installed 1.0 oracle, so any borrower whose displayed health factor is below roughly **1.0101** could cross below 1.0 after repricing; a 2% premium raises that boundary to roughly **1.0204**. The dated external map only reports the broader `HF <= 1.10` cohort, so the exact number and deficit inside these narrower bands remain unknown. No borrower-level loss estimate is asserted.
