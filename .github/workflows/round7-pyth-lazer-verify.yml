@@ -51,17 +51,27 @@ jobs:
         run: |
           cargo build-sbf
           LOCAL_HASH=$(sha256sum target/deploy/pyth_lazer_solana_contract.so | awk '{print $1}')
+          LOCAL_TRIM_HASH=$(python -c 'import hashlib,sys; b=open(sys.argv[1],"rb").read().rstrip(b"\\x00"); print(hashlib.sha256(b).hexdigest())' target/deploy/pyth_lazer_solana_contract.so)
           SCOPE_JSON=$(python "$GITHUB_WORKSPACE/scripts/solana_program_binary_hash.py" HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ)
-          SCOPE_HASH=$(python -c 'import json,sys; print(json.load(sys.stdin)["elf_sha256"])' <<< "$SCOPE_JSON")
+          SCOPE_RAW=$(python -c 'import json,sys; print(json.load(sys.stdin)["elf_sha256"])' <<< "$SCOPE_JSON")
+          SCOPE_TRIM=$(python -c 'import json,sys; print(json.load(sys.stdin)["elf_sha256_without_trailing_zeroes"])' <<< "$SCOPE_JSON")
           PYTH_JSON=$(python "$GITHUB_WORKSPACE/scripts/solana_program_binary_hash.py" pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt)
-          CHAIN_HASH=$(python -c 'import json,sys; print(json.load(sys.stdin)["elf_sha256"])' <<< "$PYTH_JSON")
+          PYTH_RAW=$(python -c 'import json,sys; print(json.load(sys.stdin)["elf_sha256"])' <<< "$PYTH_JSON")
+          PYTH_TRIM=$(python -c 'import json,sys; print(json.load(sys.stdin)["elf_sha256_without_trailing_zeroes"])' <<< "$PYTH_JSON")
           echo "Scope self-check: $SCOPE_JSON"
           echo "Pyth deployed: $PYTH_JSON"
-          echo "local=$LOCAL_HASH deployed=$CHAIN_HASH"
-          test "$SCOPE_HASH" = "70546ed500d32b7f0e0b21c34fd94bf679cdd785250fbbc747c8c358235d1fe4"
+          if [ "$SCOPE_RAW" = "70546ed500d32b7f0e0b21c34fd94bf679cdd785250fbbc747c8c358235d1fe4" ]; then
+            LOCAL_COMPARE="$LOCAL_HASH"; CHAIN_HASH="$PYTH_RAW"; HASH_MODE="raw"
+          elif [ "$SCOPE_TRIM" = "70546ed500d32b7f0e0b21c34fd94bf679cdd785250fbbc747c8c358235d1fe4" ]; then
+            LOCAL_COMPARE="$LOCAL_TRIM_HASH"; CHAIN_HASH="$PYTH_TRIM"; HASH_MODE="trimmed"
+          else
+            echo "Direct ProgramData hash method failed the known Scope binary self-check."
+            exit 1
+          fi
+          echo "hash_mode=$HASH_MODE local=$LOCAL_COMPARE deployed=$CHAIN_HASH"
           test -n "$LOCAL_HASH"
           test -n "$CHAIN_HASH"
-          if [ "$LOCAL_HASH" != "$CHAIN_HASH" ]; then
+          if [ "$LOCAL_COMPARE" != "$CHAIN_HASH" ]; then
             echo "hash_match=false" >> "$GITHUB_OUTPUT"
             echo "Pinned source does not match deployed Pyth Lazer binary; tests will still run, but source findings remain unverified against deployment."
           else
