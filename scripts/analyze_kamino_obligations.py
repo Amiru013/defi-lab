@@ -366,6 +366,7 @@ def main():
     con.commit()
     con.execute("VACUUM")
     con.close()
+    model_valid_positions=[x for x in positions if x["scenario_model_valid"]]
     summary={
       "started_at":started,"completed_at":now(),"market":a.market,"market_name":market_meta.get("name"),
       "rpc_endpoint":endpoint,"rpc_slot":slot,"obligation_accounts_returned":len(accounts),
@@ -381,8 +382,10 @@ def main():
       "current_liquidatable_obligations_total_stored":sum(x["is_liquidatable"] for x in positions),
       "current_liquidatable_obligations_within_5000_slots":sum(x["is_liquidatable"] and x["fresh_by_slot"] for x in positions),
       "current_liquidatable_obligations_reconciled_recent":sum(x["is_liquidatable"] and x["scenario_model_valid"] for x in positions),
-      "debt_reconciliation_max_error_pct":str(max((Decimal(x["debt_reconciliation_error_pct"]) for x in positions),default=Decimal(0))),
-      "unhealthy_reconciliation_max_error_pct":str(max((Decimal(x["unhealthy_reconciliation_error_pct"]) for x in positions),default=Decimal(0))),
+      "debt_reconciliation_max_error_pct":str(max((Decimal(x["debt_reconciliation_error_pct"]) for x in model_valid_positions),default=Decimal(0))),
+      "unhealthy_reconciliation_max_error_pct":str(max((Decimal(x["unhealthy_reconciliation_error_pct"]) for x in model_valid_positions),default=Decimal(0))),
+      "all_positions_debt_reconciliation_max_error_pct_including_stale":str(max((Decimal(x["debt_reconciliation_error_pct"]) for x in positions),default=Decimal(0))),
+      "all_positions_unhealthy_reconciliation_max_error_pct_including_stale":str(max((Decimal(x["unhealthy_reconciliation_error_pct"]) for x in positions),default=Decimal(0))),
       "api_floor_collateral_exposure":api_exposure,
       "scenario_summary":[],
       "failures":failures,
