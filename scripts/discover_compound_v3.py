@@ -100,7 +100,7 @@ def main():
  for cid in sorted({m["chain_id"] for m in markets}):
   rpc=RPC(RPCS[cid])
   for m in [x for x in markets if x["chain_id"]==cid]:
-   net=m["network"];market_name=m["market_name"]
+   net=m["network"];cname=NETWORKS[net][1];market_name=m["market_name"]
    comet=m["comet"]
    try:
     code=rpc.call("eth_getCode",[comet,"latest"])
@@ -249,20 +249,20 @@ def main():
  dependencies=[]; queue=[]
  for row in oracles:
   if row.get("price_feed"):
-   queue.append((row["chain_id"],row["network"],row["market_name"],row["comet"],row["asset"],row["price_feed"],0,"configured_asset_feed"))
+   queue.append((row["chain_id"],row["network"],row["market_name"],row["comet"],row["asset"],row["price_feed"],int(row["block_number"]),0,"configured_asset_feed"))
  seen=set()
  getters=["priceFeedA()","priceFeedB()","underlyingPriceFeed()","rateProvider()",
           "stETHtoETHPriceFeed()","wstETH()","WBTCToBTCPriceFeed()","BTCToUSDPriceFeed()",
           "asset()","underlying()"]
  while queue:
-  cid,net,mname,comet,asset,feed,depth,parent=queue.pop(0)
-  key=(cid,feed.lower())
+  cid,net,mname,comet,asset,feed,block_number,depth,parent=queue.pop(0)
+  key=(cid,block_number,feed.lower())
   if key in seen or depth>3:continue
-  seen.add(key);rpc=RPC(RPCS[cid])
+  seen.add(key);rpc=RPC(RPCS[cid]);rpc.block_tag=hex(block_number)
   numeric_getters=[("getRate()",""),("convertToAssets(uint256)",f"{10**18:064x}"),("totalAssets()",""),("totalSupply()","")]
   all_getters=getters+ [x[0] for x in numeric_getters]
   args={x[0]:x[1] for x in numeric_getters}
-  results=rpc.batch([("eth_call",[{"to":feed,"data":data(g,args.get(g,""))},"latest"]) for g in all_getters])
+  results=rpc.batch([("eth_call",[{"to":feed,"data":data(g,args.get(g,""))},rpc.block_tag]) for g in all_getters])
   for getter,result in zip(all_getters,results):
    raw=result.get("result")
    if not raw or raw=="0x":continue
@@ -272,15 +272,15 @@ def main():
      if dep!=ZERO:
       dependencies.append({"chain_id":cid,"network":net,"market_name":mname,"comet":comet,
         "asset":asset,"parent_feed":feed,"getter":getter,"dependency_address":dep,
-        "dependency_kind":"address","depth":depth+1,"rpc":rpc.url,"retrieved_at":now()})
-      queue.append((cid,net,mname,comet,asset,dep,depth+1,getter))
+        "dependency_kind":"address","depth":depth+1,"block_number":block_number,"rpc":rpc.url,"retrieved_at":now()})
+      queue.append((cid,net,mname,comet,asset,dep,block_number,depth+1,getter))
     except Exception:pass
    else:
     try:
      val=word(raw)
      dependencies.append({"chain_id":cid,"network":net,"market_name":mname,"comet":comet,
        "asset":asset,"parent_feed":feed,"getter":getter,"dependency_address":None,
-       "dependency_kind":"numeric","numeric_value":str(val),"depth":depth,"rpc":rpc.url,"retrieved_at":now()})
+       "dependency_kind":"numeric","numeric_value":str(val),"depth":depth,"block_number":block_number,"rpc":rpc.url,"retrieved_at":now()})
     except Exception:pass
  def write_csv(name,rows):
   if not rows:return
