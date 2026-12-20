@@ -12,9 +12,9 @@ This report supersedes the stale automation-status and executive-summary paragra
 
 Run 114 completed successfully. Its job executed the cross-network discovery pipeline, persisted snapshots and uploaded the evidence artifact. The key current results are:
 
-1. **Aave SVR rollback coverage:** 51 SVR-related reserve assets across Ethereum, Base and Arbitrum; 47 have steward configuration and cached standard sources. Guardian-call simulations: 29 success, 22 actual reverts, zero RPC-unavailable classifications. Revert classes: 14 ACL_PERMISSION, four NoCachedOracle, and four UnknownOracle. Ethereum accounts for all 14 ACL failures and all four missing-cache failures; Arbitrum has two UnknownOracle reverts. These are guardian-context eth_call results, not public state changes.
+1. **Aave SVR rollback coverage (Run 114 scope):** 51 reserve assets across Ethereum Core, Base and Arbitrum; Ethereum Lido was not yet included. Guardian-call simulations: 29 success, 22 actual reverts, zero RPC-unavailable classifications. Revert classes: 14 Aave Oracle ACL denials, four NoCachedOracle and four UnknownOracle. The 14 ACL denials are all Ethereum Core. UnknownOracle occurs for eBTC and LBTC on Ethereum and FRAX and LUSD on Arbitrum. The separate Ethereum Lido steward has now been added to the scanner; its expanded result is pending Run 117.
 2. **Feed registry:** 87 deduplicated Aave/Compound feed records from 88 observation rows. Exact Chainlink Reference Data Directory proxy matches: 52. Heartbeat and deviation parameters were resolved for 55 records. Twelve official SVR variants were identified, but only three had independently sourced parameters. Thirty-five records remain without an exact proxy match; these must stay unresolved rather than inheriting parameters from a nearby feed.
-3. **DualAggregator metadata:** 10 instances identified, four constructor payloads decoded and six unresolved. The four decoded instances are insufficient to generalize the cutoff/sync configuration across all deployments.
+3. **DualAggregator metadata:** 10 instances identified, four Ethereum constructor payloads decoded and six Base/Arbitrum instances unresolved. All four decoded instances use a 30-second cutoff and 20 maximum sync iterations. Do not generalize this configuration to the six unresolved deployments.
 4. **Morpho Base USDe/USDC:** block 72,867,934; debt about $214.087M, supply about $243.070M, cash about $28.983M, utilization 88.076%, LLTV 91.5%. Primary price is 1.0; backup price is 0.99997658; on-chain deviation is about 0.0023421% versus a 0.5% threshold. No active challenge was observed. Both legs omit the USDC/USD denominator, which is a structural peg assumption, not a demonstrated exploit.
 5. **Kamino Scope:** 307 configured reserves; 306 price and mapping traces independently verified. There are 43 cached/live status mismatches, eight of those with the reserve stale flag, and 19 reserve age-check failures. All 43 mismatches pass the live Borrow and Liquidation model checks, but this does not prove an on-chain refresh transaction would succeed or that an attacker controls a source. Eight configured TWAP chains have validation disabled because their divergence threshold is zero.
 6. **Kamino obligations:** 101,633 SOL/BTC-market obligations decoded with no owner mismatch; 48,609 have active debt. Only eight active-debt accounts pass the conservative 5,000-slot freshness gate, and none has eligible floor collateral. No fresh account-level depeg/bad-debt cohort is established. In Plume Vaults, all 39 active-debt obligations are stale by the same conservative gate.
@@ -35,14 +35,22 @@ The latest coverage artifact records three chains and 51 SVR-related assets:
 
 | Chain | Related assets | Configured + cached | Guardian simulation success | Reverted |
 |---|---:|---:|---:|---:|
-| Ethereum | 20 | 16 | 0 | 20 |
+| Ethereum Core (Lido excluded) | 20 | 16 | 0 | 20 |
 | Base | 14 | 14 | 14 | 0 |
 | Arbitrum | 17 | 17 | 15 | 2 |
 | **Total** | **51** | **47** | **29** | **22** |
 
-Revert-class counts are 14 ACL permission failures, four missing cached standard oracle cases and four UnknownOracle selector cases. The 22 reverts should not be described as one uniform governance failure: the error classes differ. The current source matches the steward configuration for 43 of the 47 configured assets. The two Arbitrum UnknownOracle reverts and the four Ethereum NoCachedOracle cases need source/config-level follow-up. The ACL failures indicate the simulated guardian caller lacks the required permission in those current states; they do not prove the normal production rollback path is broken for an authorized caller.
+The 22 reverts have three distinct causes. **Fourteen Ethereum Core assets hit an Aave Oracle ACL denial:** the Guardian caller passes the Steward's onlyGuardian gate, but the Steward contract itself is neither AssetListingAdmin nor PoolAdmin, so the downstream AaveOracle.setAssetSources call reverts with Aave error code 5. This is confirmed by the on-chain role reads and the AaveOracle source. The error is not a Guardian-caller failure.
 
-The scanner already writes rollback_failure_class per asset. This update also adds per-chain and global failure-class totals to its JSON summary so future runs cannot hide the distinction inside raw error strings.
+Aave governance proposal #461, executed on 2026-03-28, explicitly removed AssetListingAdmin from the Ethereum Core and Ethereum Lido SVR stewards after describing their activation work as complete. That permission removal conflicts with the Steward's documented Guardian rollback path, because disableSvrOracle still calls AaveOracle.setAssetSources, which requires AssetListingAdmin or PoolAdmin. The current Ethereum Core steward role reads are both false. This is a **confirmed operational rollback blocker at the captured state**, not evidence of price manipulation or realized loss.
+
+The 14 ACL-blocked Ethereum Core reserve rows represent approximately $14.459B supplied, $5.349B borrowed (one reserve row has no borrow metric), and $8.936B available liquidity in the captured reserve snapshot. Seven of the 14 are collateral-enabled, representing about $10.952B supplied and $2.961B borrowed. These are reserve-level metrics, not account-level collateral exposure or potential loss.
+
+The four NoCachedOracle cases are cirBTC, BTC.b, FBTC and ezETH. The first three use the BTC/USD SVR feed directly; ezETH is an adapter dependency on ETH/USD SVR. Their Steward cache is zero, so disableSvrOracle stops before reaching AaveOracle and cannot restore a previous source. cirBTC is the only one of these four currently collateral-enabled in the captured reserve metrics (about $5.79M supplied); the other three are frozen/non-collateral at the snapshot.
+
+The four UnknownOracle cases are eBTC and LBTC on Ethereum, plus FRAX and LUSD on Arbitrum. In each case the current Aave Oracle source differs from the Steward's configured SVR source. The contract deliberately refuses to overwrite an unexpected current source; this is a protective guard, not an ACL failure.
+
+The scanner writes rollback_failure_class per asset and now also adds per-chain and global failure-class totals. It has been extended to enumerate each independent Steward/PoolAddressesProvider pair, including the previously omitted Ethereum Lido steward (0x84f2C90f2D66E700baA4CF3cbF66bE7D8f21Bd87). Run 117 will establish the updated Lido coverage and revised totals.
 
 ## 2. Chainlink feed configuration registry
 
@@ -50,7 +58,7 @@ The registry successfully fetched all six configured network directory files (Et
 
 ## 3. DualAggregator constructor metadata
 
-The latest artifact still reports 10 candidate instances, four decoded and six unresolved. The unresolved instances must not inherit the four decoded instances' settings. Continue with verified explorer metadata, Blockscout/Etherscan V2 fallbacks, and explicit source/bytecode verification. If the explorer does not expose verified constructor arguments, preserve the unresolved status rather than guessing.
+The latest artifact reports 10 candidate instances: four Ethereum instances decoded with cutoff_time_seconds=30 and max_sync_iterations=20; six Base/Arbitrum instances remain unresolved because explorer APIs returned 403/NOTOK responses. The unresolved instances must not inherit the four decoded instances' settings. Continue with verified explorer metadata, Blockscout/Etherscan V2 fallbacks, and explicit source/bytecode verification. If the explorer does not expose verified constructor arguments, preserve the unresolved status rather than guessing.
 
 ## 4. Morpho Base USDe/USDC MetaOracle
 
@@ -82,11 +90,23 @@ The SOL/BTC obligation snapshot decoded 101,633 accounts, including 48,609 activ
 
 ## 6. Follow-up priorities
 
-1. **Aave SVR:** investigate the four NoCachedOracle and four UnknownOracle cases at source/config level; verify caller ACL and intended rollback semantics before interpreting guardian-call reverts as a control failure. Preserve separate counts for ACL, cache, unknown-oracle and RPC failures.
-2. **DualAggregator:** resolve the six remaining constructor configurations and compare cutoff/sync settings against actual secondary proxy identity and observed round behavior.
+1. **Aave SVR:** resolve the Ethereum Core and Lido role-removal design conflict with the Guardian rollback promise; assess whether to regrant AssetListingAdmin or implement a narrower rollback-only path. Investigate the four NoCachedOracle cases and preserve UnknownOracle as a separate protective condition. Re-run coverage for all steward/pool pairs.
+2. **DualAggregator:** resolve six Base/Arbitrum constructor configurations; compare cutoff/sync settings against secondary proxy identity and observed round behavior.
 3. **Feed registry:** investigate 35 unmatched records and 9 of 12 SVR variants without independently sourced parameters. Never infer heartbeat from observed age.
 4. **Kamino:** prioritize the eight TWAP-disabled reserves and exact feed/source linkage; separately refresh/reconcile obligation snapshots before any economic loss calculation.
 5. **Morpho Base:** validate the stablecoin denominator assumption against current source/upgrade authority and historical oracle configuration, without treating the small observed deviation as an exploit.
+
+## External source references
+
+- BGD Labs, SvrOracleSteward source: https://github.com/bgd-labs/aave-stewards/blob/main/src/risk/SvrOracleSteward.sol
+- Aave, AaveOracle source (setAssetSources role guard): https://github.com/aave-dao/aave-v3-origin/blob/main/src/contracts/misc/AaveOracle.sol
+- Aave, Aave V3 error code 5 (CALLER_NOT_ASSET_LISTING_OR_POOL_ADMIN): https://github.com/aave/aave-v3-core/blob/master/contracts/protocol/libraries/helpers/Errors.sol
+- Aave governance proposal 461, removal of Ethereum Core and Lido Steward AssetListingAdmin roles: https://app.kvorum.watch/daos/aave/proposals/aave_governance_v3/461
+- Aave governance proposal 274, initial Ethereum SVR activation and Steward role grant: https://app.kvorum.watch/daos/aave/proposals/aave_governance_v3/274
+- Aave governance proposal 318, FBTC and SVR BTC/USD feed: https://app.kvorum.watch/daos/aave/proposals/aave_governance_v3/318
+- Aave governance proposal 463, BTC.b and SVR BTC/USD feed: https://app.kvorum.watch/daos/aave/proposals/aave_governance_v3/463
+- Aave governance proposal 539, cirBTC and SVR BTC/USD feed: https://app.aave.com/governance/v3/proposal/?proposalId=539
+- Aave ACL Manager documentation: https://aave.com/docs/aave-v3/smart-contracts/acl-manager
 
 ## Evidence paths in Run 114 artifact
 
