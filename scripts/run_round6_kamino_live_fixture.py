@@ -162,13 +162,17 @@ def main():
    "filters":[{"dataSize":OBLIGATION_SIZE},{"memcmp":{"offset":32,"bytes":market_key}}]}])
   active_debt_positions=0
   nopal_collateral_positions=0
+  positive_stored_debt_positions=0
   aggregate_debt_value_sf=0
   for obligation_item in market_obligations["value"]:
    obligation_raw=base64.b64decode(obligation_item["account"]["data"][0])
    if obligation_raw[2287]!=1:
     continue
    active_debt_positions+=1
-   aggregate_debt_value_sf+=u128(obligation_raw,2208)
+   debt_value_sf=u128(obligation_raw,2208)
+   if debt_value_sf>0:
+    positive_stored_debt_positions+=1
+   aggregate_debt_value_sf+=debt_value_sf
    has_nopal=False
    for deposit_idx in range(8):
     deposit_offset=96+deposit_idx*136
@@ -179,7 +183,7 @@ def main():
     nopal_collateral_positions+=1
   nopal_market_inventory.append({
    "reserve":reserve_item["pubkey"],"market":market_key,
-   "active_debt_positions":active_debt_positions,
+   "active_debt_positions":active_debt_positions,"positive_stored_debt_positions":positive_stored_debt_positions,
    "active_nopal_collateral_positions":nopal_collateral_positions,
    "aggregate_active_debt_value_sf":str(aggregate_debt_value_sf),
    "market_scan_slot":int(market_obligations["context"]["slot"])
@@ -538,7 +542,7 @@ def main():
   "market":MARKET,"nopal_reserve":NOPAL_RESERVE,"nopal_market_inventory":nopal_market_inventory,"nopal_market_liquidity":nopal_market_liquidity,"scope_program":SCOPE,"oracle_config":oracle_config,
   "klend_program":KLEND,"program_source_commit":"c3258aaab68c1820fb0e34cab33d0d5e09ebf118",
   "program_accounts_slot":slot,"account_batch_slot":int(accounts["context"]["slot"]),"block_time":block_time,"epoch":int(epoch_info["epoch"]),
-  "obligations":{"active_debt_total":len(rows),"nopal_collateral_eligible":len(eligible),"selected":chosen,"referrer_token_states":referrer_token_states,"all":eligible_with_referrers,"all_referrer_token_states":sorted(set(all_referrer_token_states)),
+  "obligations":{"active_debt_total":len(rows),"positive_stored_debt_positions":sum(int(x["debt_value_sf"])>0 for x in rows),"nopal_collateral_eligible":len(eligible),"selected":chosen,"referrer_token_states":referrer_token_states,"all":eligible_with_referrers,"all_referrer_token_states":sorted(set(all_referrer_token_states)),
    "selected_age_slots":slot-int(chosen["last_update_slot"]),"selected_was_stale":bool(chosen["stale_flag"])},
   "accounts":fixture_accounts,"safety":{"rpc_methods":["getSlot","getEpochInfo","getBlockTime","getProgramAccounts","getMultipleAccounts","getSignaturesForAddress","getTransaction","getTokenSupply"],
    "transactions_submitted":0,"signers_used":0,"state_mutations":0}}
