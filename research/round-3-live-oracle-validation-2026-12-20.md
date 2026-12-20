@@ -446,3 +446,18 @@ The trace covers 18 asset rows and 11 unique aggregator contracts. The Arbitrum 
 The `CutoffTimeSet` event scan did not recover constructor/current cutoff values: the public RPC endpoints rejected or rate-limited the bounded log queries. No cutoff value is being inferred from proposal text or from another chain. The exact deployed DualAggregator window remains an open verification item. `DataFeedsStore` variants are kept separate from DualAggregator and are not assigned a cutoff-time model.
 
 Latest evidence: workflow run 3 artifact `aave-svr-steward-readonly`, including `aave_svr_steward_trace.json` and CSV.
+
+
+### Governance explanation: Ethereum role revocation was deliberate
+
+The Ethereum ACL result is not unexplained role drift. Aave governance proposal **#461**, executed 28 March 2026, explicitly removes the SVR steward's `AssetListingAdmin` role from both Aave V3 Ethereum Core and Ethereum Lido because the activation work was considered complete, while granting the role to the new Base and Arbitrum stewards. This exactly explains the live role reads and the `Error("5")` rollback simulation on Ethereum. The control failure is therefore a governance-approved operational tradeoff, not an accidental permissions regression.
+
+There is nevertheless a documentation mismatch: Aave's current general documentation and the original SVR proposal describe the steward as allowing the Protocol Guardian to revert to the prior feed, while proposal #461 deliberately disables that path on Ethereum by removing the role required by `AaveOracle.setAssetSources`. The system must therefore rely on Chainlink's internal SVR/DualAggregator fallback and governance-level intervention on Ethereum, rather than the steward's guardian rollback. The exact internal cutoff window remains unverified.
+
+The three Ethereum assets with no per-asset cache (cirBTC, BTC.b, FBTC) are a second, narrower coverage issue: even if the role were restored, `disableSvrOracle` would still revert `NoCachedOracle` for those keys until a prior-source mapping is populated. cirBTC is active collateral; the other two are frozen at the sampled state.
+
+This interpretation is supported by the executed proposal and the official Aave documentation:
+- Aave proposal #461: role removed on Ethereum Core/Lido; roles granted on Base/Arbitrum: https://app.kvorum.watch/daos/aave/proposals/aave_governance_v3/461
+- Aave current SVR Steward description: https://aave.com/docs/ecosystem/governance
+- Original Ethereum activation proposal #274: https://app.kvorum.watch/daos/aave/proposals/aave_governance_v3/274
+- Aave permissions book: https://github.com/aave-dao/aave-permissions-book/blob/main/out/ETHEREUM-V3.md
