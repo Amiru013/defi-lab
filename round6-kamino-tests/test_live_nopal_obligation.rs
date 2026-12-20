@@ -589,3 +589,138 @@ fn test_nopal_reference_band_economic_sensitivity_matrix() {
         && results[2].2 < results[3].2 && results[3].2 < results[4].2,
         "obligation health factor should be monotonic across the local reference-band grid");
 }
+
+
+#[test]
+fn test_all_live_nopal_obligations_reference_floor_sensitivity() {
+    let fixture_path = env::var("KAMINO_FIXTURE").expect("KAMINO_FIXTURE must point to exported fixture");
+    let fixture: Value = serde_json::from_slice(&fs::read(fixture_path).unwrap()).unwrap();
+    let program_path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/deploy/kamino_lending.so");
+    let program_bytes = fs::read(&program_path).unwrap();
+    let mut svm = LiteSVM::new().with_transaction_history(0).with_lamports(100_000_000_000);
+    svm.add_program(KLEND_PROGRAM_ID, &program_bytes).unwrap();
+
+    for row in fixture["accounts"].as_array().unwrap() {
+        let address = Pubkey::from_str(row["pubkey"].as_str().unwrap()).unwrap();
+        let owner = Pubkey::from_str(row["owner"].as_str().unwrap()).unwrap();
+        svm.set_account(address, Account {
+            lamports: row["lamports"].as_u64().unwrap(),
+            data: decode_hex(row["data_hex"].as_str().unwrap()),
+            owner,
+            executable: row["executable"].as_bool().unwrap(),
+            rent_epoch: row["rent_epoch"].as_u64().unwrap(),
+        }).unwrap();
+    }
+    let slot = fixture["account_batch_slot"].as_u64().unwrap();
+    let unix_timestamp = fixture["block_time"].as_i64().unwrap();
+    let mut clock: Clock = svm.get_sysvar();
+    clock.slot = slot;
+    clock.epoch = fixture["epoch"].as_u64().unwrap();
+    clock.leader_schedule_epoch = clock.epoch;
+    clock.unix_timestamp = unix_timestamp;
+    svm.set_sysvar(&clock);
+
+    let market = Pubkey::from_str(fixture["market"].as_str().unwrap()).unwrap();
+    let nopal_reserve = Pubkey::from_str(fixture["nopal_reserve"].as_str().unwrap()).unwrap();
+    let scope_prices = Pubkey::from_str(fixture["oracle_config"]["scope_prices"].as_str().unwrap()).unwrap();
+    let rows = fixture["obligations"]["all"].as_array()
+        .expect("fixture must export the full active NOPAL obligation set");
+    assert!(!rows.is_empty(), "at least one active NOPAL obligation must be exported");
+
+    let mut all_reserve_addresses: Vec<Pubkey> = Vec::new();
+    let mut obligations: Vec<(Pubkey, ObligationInfo, Vec<Pubkey>)> = Vec::new();
+    for row in rows {
+        let obligation = Pubkey::from_str(row["obligation"].as_str().unwrap()).unwrap();
+        let account = svm.get_account(&obligation).expect("live obligation account missing");
+        let info = ObligationInfo::from_account_data(obligation, &account.data).unwrap();
+        assert!(info.deposit_reserves.contains(&nopal_reserve),
+            "every exported obligation must use NOPAL as collateral");
+        let reserve_keys: Vec<Pubkey> = info.deposit_reserves.iter()
+            .chain(info.borrow_reserves.iter()).copied().collect();
+        for reserve in &reserve_keys {
+            if !all_reserve_addresses.contains(reserve) { all_reserve_addresses.push(*reserve); }
+        }
+        obligations.push((obligation, info, reserve_keys));
+    }
+    assert!(obligations.len() >= 2,
+        "multi-position test requires at least two active NOPAL obligations");
+    println!("multi-position campaign: obligations={} unique_reserves={}",
+        obligations.len(), all_reserve_addresses.len());
+
+    let payer = Keypair::new();
+    svm.airdrop(&payer.pubkey(), 100_000_000_000).unwrap();
+    // Refresh all unique collateral/debt reserves at the pinned live account slot.
+    for reserve in &all_reserve_addresses {
+        let account = svm.get_account(reserve).expect("reserve account missing");
+        let ix = refresh_reserve(&normalized_reserve_info(*reserve, &account.data));
+        let tx = Transaction::new_signed_with_payer(&[ix], Some(&payer.pubkey()), &[&payer], svm.latest_blockhash());
+        svm.send_transaction(tx).expect("baseline reserve refresh failed");
+    }
+
+    let mut baseline_health: Vec<(Pubkey, f64)> = Vec::new();
+    for (obligation, info, reserve_keys) in &obligations {
+        let mut reserve_infos = Vec::new();
+        for reserve in reserve_keys {
+            let account = svm.get_account(reserve).expect("obligation reserve missing");
+            reserve_infos.push(normalized_reserve_info(*reserve, &account.data));
+        }
+        let ix = refresh_obligation(&market, info, &reserve_infos);
+        let tx = Transaction::new_signed_with_payer(&[ix], Some(&payer.pubkey()), &[&payer], svm.latest_blockhash());
+        svm.send_transaction(tx).expect("baseline obligation refresh failed");
+        let account = svm.get_account(obligation).unwrap();
+        let current = from_account_data::<Obligation>(&account.data).unwrap();
+        let debt = current.borrow_factor_adjusted_debt_value();
+        assert!(debt > 0, "exported obligation must retain active debt after refresh");
+        let hf = current.unhealthy_borrow_value() as f64 / debt as f64;
+        baseline_health.push((*obligation, hf));
+    }
+
+    // Hypothetical maximum adverse price still inside Scope's fixed-reference band.
+    let ref_price = &fixture["oracle_config"]["pyth_lazer"]["ref_price"];
+    assert_eq!(ref_price["ref_tolerance_bps"].as_u64().unwrap(), 500);
+    let ref_value = ref_price["fixed_price_value"].as_u64().unwrap();
+    let ref_exp = ref_price["fixed_price_exp"].as_u64().unwrap();
+    let spot_exp = ref_price["current_spot_exp"].as_u64().unwrap();
+    let ref_at_spot_scale = ref_value / 10u64.pow((ref_exp - spot_exp) as u32);
+    let floor_spot = ref_at_spot_scale.saturating_mul(9_500) / 10_000;
+    let mut scope = svm.get_account(&scope_prices).expect("Scope OraclePrices missing");
+    let spot_offset = 40 + 505 * 56;
+    scope.data[spot_offset..spot_offset + 8].copy_from_slice(&floor_spot.to_le_bytes());
+    scope.data[spot_offset + 24..spot_offset + 32]
+        .copy_from_slice(&(unix_timestamp as u64).to_le_bytes());
+    svm.set_account(scope_prices, scope).unwrap();
+
+    for reserve in &all_reserve_addresses {
+        let account = svm.get_account(reserve).expect("reserve account missing for floor refresh");
+        let ix = refresh_reserve(&normalized_reserve_info(*reserve, &account.data));
+        let tx = Transaction::new_signed_with_payer(&[ix], Some(&payer.pubkey()), &[&payer], svm.latest_blockhash());
+        svm.send_transaction(tx).expect("reference-floor reserve refresh failed");
+    }
+
+    let mut worsened = 0usize;
+    let mut crossed_liquidation = 0usize;
+    for (obligation, info, reserve_keys) in &obligations {
+        let mut reserve_infos = Vec::new();
+        for reserve in reserve_keys {
+            let account = svm.get_account(reserve).expect("obligation reserve missing after floor refresh");
+            reserve_infos.push(normalized_reserve_info(*reserve, &account.data));
+        }
+        let ix = refresh_obligation(&market, info, &reserve_infos);
+        let tx = Transaction::new_signed_with_payer(&[ix], Some(&payer.pubkey()), &[&payer], svm.latest_blockhash());
+        svm.send_transaction(tx).expect("reference-floor obligation refresh failed");
+        let account = svm.get_account(obligation).unwrap();
+        let after = from_account_data::<Obligation>(&account.data).unwrap();
+        let debt = after.borrow_factor_adjusted_debt_value();
+        let hf = after.unhealthy_borrow_value() as f64 / debt as f64;
+        let before_hf = baseline_health.iter().find(|x| x.0 == *obligation).unwrap().1;
+        if hf < before_hf { worsened += 1; }
+        if before_hf >= 1.0 && hf < 1.0 { crossed_liquidation += 1; }
+        println!("POSITION_SENSITIVITY obligation={} hf_before={:.10} hf_at_ref_floor={:.10} liquidatable={}",
+            obligation, before_hf, hf, after.is_liquidatable());
+    }
+    println!("SUMMARY positions={} health_factor_worsened={} crossed_hf_1={}",
+        obligations.len(), worsened, crossed_liquidation);
+    assert_eq!(worsened, obligations.len(),
+        "a lower accepted NOPAL collateral price should worsen every exported NOPAL-backed position");
+}
