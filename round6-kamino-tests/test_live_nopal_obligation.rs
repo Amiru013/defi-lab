@@ -86,16 +86,19 @@ fn test_live_nopal_obligation_refresh_on_litesvm() {
         reserve_infos.push(ReserveInfo::from_account_data(*reserve, &account.data).unwrap());
     }
 
-    let ix = refresh_obligation(&market, &obligation_info, &reserve_infos);
+    // Kamino requires every deposit and borrow reserve to be refreshed in the
+    // current slot before refresh_obligation. Refresh all unique reserves first.
+    let mut refresh_ixs: Vec<_> = reserve_infos.iter().map(refresh_reserve).collect();
+    refresh_ixs.push(refresh_obligation(&market, &obligation_info, &reserve_infos));
     let payer = Keypair::new();
     svm.airdrop(&payer.pubkey(), 10_000_000_000).unwrap();
     let tx = Transaction::new_signed_with_payer(
-        &[ix],
+        &refresh_ixs,
         Some(&payer.pubkey()),
         &[&payer],
         svm.latest_blockhash(),
     );
-    svm.send_transaction(tx).expect("live obligation refresh failed on LiteSVM");
+    svm.send_transaction(tx).expect("live reserve + obligation refresh failed on LiteSVM");
     println!("live obligation refresh transaction succeeded");
 
     let refreshed_account = svm.get_account(&obligation).expect("refreshed obligation missing");
@@ -302,9 +305,12 @@ fn test_synthetic_fresh_spot_move_changes_live_nopal_obligation_health() {
         let account = svm.get_account(reserve).unwrap_or_else(|| panic!("missing reserve {reserve}"));
         reserve_infos.push(ReserveInfo::from_account_data(*reserve, &account.data).unwrap());
     }
-    let refresh_obligation_ix = refresh_obligation(&market, &obligation_info, &reserve_infos);
+    // Refresh all collateral and debt reserves in this same local slot before
+    // refreshing the obligation. This mirrors Kamino's required instruction order.
+    let mut health_refresh_ixs: Vec<_> = reserve_infos.iter().map(refresh_reserve).collect();
+    health_refresh_ixs.push(refresh_obligation(&market, &obligation_info, &reserve_infos));
     let tx = Transaction::new_signed_with_payer(
-        &[refresh_obligation_ix],
+        &health_refresh_ixs,
         Some(&payer.pubkey()),
         &[&payer],
         svm.latest_blockhash(),
