@@ -85,6 +85,12 @@ jobs:
           KAMINO_FIXTURE: ${{ github.workspace }}/artifacts/round6/kamino-nopal-live-obligation-fixture.json
         run: cargo test --test litesvm_integration test_nopal_refresh_ignores_configured_twap_when_divergence_limit_is_zero -- --nocapture
 
+      - name: Run NOPAL synthetic spot-price economic impact regression
+        working-directory: kamino-src/libs/klend-interface
+        env:
+          KAMINO_FIXTURE: ${{ github.workspace }}/artifacts/round6/kamino-nopal-live-obligation-fixture.json
+        run: cargo test --test litesvm_integration test_synthetic_fresh_spot_move_changes_live_nopal_obligation_health -- --nocapture
+
       - name: Run complete upstream LiteSVM integration suite
         working-directory: kamino-src/libs/klend-interface
         env:
