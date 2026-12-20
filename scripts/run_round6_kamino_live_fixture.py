@@ -98,6 +98,12 @@ def main():
  # earlier getSlot/programAccounts context, so 180s oracle freshness is tested
  # against a coherent snapshot.
  block_time=rpc.call("getBlockTime",[int(accounts["context"]["slot"])])
+ # Some public RPCs return null for recent finalized slots. A zero Clock timestamp
+ # would make every zero-valued synthetic timestamp appear fresh, invalidating stale-feed tests.
+ if block_time is None:
+  block_time=int(time.time())
+ if block_time <= 0:
+  raise RuntimeError(f"invalid block_time for LiteSVM freshness checks: {block_time}")
  referrer_set=set(referrer_token_states)
  fixture_accounts=[]
  for k,v in zip(addresses,values):
