@@ -330,3 +330,33 @@ Registry CSV: https://github.com/Amiru013/defi-lab/blob/main/artifacts/oracles/f
 ### Automation reliability correction
 
 Registry workflow run 3 computed the correct deduplicated output but its persistence step hit a Git rebase conflict because two registry workflow runs were committing the same generated JSON/CSV concurrently. The workflow now has a dedicated concurrency group with `cancel-in-progress: false`; run 4 then completed its persistence and artifact-upload steps successfully. The earlier failed run is retained as a CI concurrency failure, not a data-enrichment failure.
+
+
+## 8. SVR-aware registry enrichment — official Aave mappings
+
+The 21 proxy-code-family matches were not a single class of unexplained feeds. Cross-checking the live Aave oracle addresses against official governance payloads, the Aave address book, and Chainlink's SVR documentation identified **12 as Aave SVR feeds**: four Ethereum sources, five Arbitrum sources, and three Base sources. The remaining nine proxy-shaped addresses are still not assigned a protocol variant; no inference that they are Compound SVR has been made.
+
+The exact-address override file is `artifacts/oracles/feed_variant_overrides_2026-12-20.json`. It records the source URLs and keeps feed identity separate from parameter resolution. The enrichment script now consumes this file and emits `provider_variant`, `provider_variant_status`, `variant_identity_evidence_urls`, and `variant_parameters_status`.
+
+After this enrichment, the current registry evidence is:
+- 87 unique chain/address feeds, no duplicate keys.
+- 52 exact matches in the six-network Chainlink reference-directory mirror.
+- 12 additional Aave SVR feed identities confirmed from official Aave/Chainlink material.
+- Feed-specific heartbeat and deviation are resolved for 55 total records: the 52 directory matches plus three Aave SVR feeds with explicit official parameters (Ethereum AAVE/USD: 3,600s / 1%; Ethereum WETH/ETH-USD source: 3,600s / 0.5%; Base AAVE/USD: 86,400s / 0.5%).
+- Nine Aave SVR identities are confirmed but their feed-specific heartbeat/deviation values remain unresolved in the available official source extracts.
+- Nine additional proxy-code-family matches remain unidentified by exact official address; 14 custom/adapter-shaped records also remain unresolved.
+
+Chainlink's SVR documentation states that SVR feeds use the standard aggregator interface, have distinct variants including Aave- and Compound-dedicated feeds, and use a dual-aggregator/fallback design. Aave governance materials document the Ethereum SVR activations, the Base/Arbitrum expansion, and the Arbitrum executed payload's exact feed-source replacements. The Aave address book confirms the current Base and Arbitrum oracle constants. These are identity and integration facts, not evidence of an exploitable oracle weakness.
+
+Sources:
+- Chainlink SVR design and variants: https://docs.chain.link/data-feeds/svr-feeds
+- Chainlink Ethereum AAVE/USD SVR address and 1% / 3,600s parameters: https://docs.chain.link/data-feeds/price-feeds/addresses?network=ethereum
+- Chainlink Base AAVE/USD SVR address and 0.5% / 86,400s parameters: https://docs.chain.link/data-feeds/price-feeds/addresses?network=base
+- Aave Ethereum SVR activation proposal 274: https://app.aave.com/governance/v3/proposal/?proposalId=274
+- Aave Ethereum correlated-asset/USDC SVR activation proposal 330: https://app.aave.com/governance/v3/proposal/?proposalId=330
+- Aave Base/Arbitrum SVR expansion proposal: https://governance.aave.com/t/arfc-aave-chainlink-svr-multi-network-expansion-base-arbitrum/24241
+- Executed Arbitrum SVR payload 115 with exact source replacements: https://github.com/aave-dao/seatbelt-gov-v3/blob/main/reports/payloads/42161/0x89644CA1bB8064760312AE4F03ea41b05dA3637C/115.md
+- Current Aave Base address book: https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Base.sol
+- Current Aave Arbitrum address book: https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Arbitrum.sol
+
+**Next risk-analysis step:** for each confirmed Aave SVR feed, trace the live SVR aggregator, its standard-feed counterpart, and the configurable fallback delay; then compare both prices/round timestamps at a common block and inspect the on-chain steward rollback permissions. For the nine still-unidentified proxy-shaped records, compare Compound market configuration and official feed variants before assigning a provider label. No heartbeat will be imputed from an underlying standard feed or from another chain.
