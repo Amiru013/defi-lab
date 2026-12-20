@@ -39,6 +39,7 @@ def account_record(pubkey,value):
 def main():
  ap=argparse.ArgumentParser(); ap.add_argument("--out",required=True); a=ap.parse_args()
  rpc=Rpc(); slot_ctx=rpc.call("getSlot",[{"commitment":"finalized"}])
+ epoch_info=rpc.call("getEpochInfo",[{"commitment":"finalized"}])
  block_time=rpc.call("getBlockTime",[slot_ctx])
  result=rpc.call("getProgramAccounts",[KLEND,{"encoding":"base64","commitment":"finalized","withContext":True,
   "filters":[{"dataSize":OBLIGATION_SIZE},{"memcmp":{"offset":32,"bytes":MARKET}}]}])
@@ -90,10 +91,10 @@ def main():
  fixture={"schema":"round6-kamino-litesvm-obligation-fixture-v1","collected_at_utc":datetime.now(timezone.utc).isoformat(),
   "market":MARKET,"nopal_reserve":NOPAL_RESERVE,"scope_program":SCOPE,"oracle_config":oracle_config,
   "klend_program":KLEND,"program_source_commit":"c3258aaab68c1820fb0e34cab33d0d5e09ebf118",
-  "program_accounts_slot":slot,"account_batch_slot":int(accounts["context"]["slot"]),"block_time":block_time,
+  "program_accounts_slot":slot,"account_batch_slot":int(accounts["context"]["slot"]),"block_time":block_time,"epoch":int(epoch_info["epoch"]),
   "obligations":{"active_debt_total":len(rows),"no_referrer_nopal_collateral_eligible":len(eligible),"selected":chosen,
    "selected_age_slots":slot-int(chosen["last_update_slot"]),"selected_was_stale":bool(chosen["stale_flag"])},
-  "accounts":fixture_accounts,"safety":{"rpc_methods":["getSlot","getBlockTime","getProgramAccounts","getMultipleAccounts"],
+  "accounts":fixture_accounts,"safety":{"rpc_methods":["getSlot","getEpochInfo","getBlockTime","getProgramAccounts","getMultipleAccounts"],
    "transactions_submitted":0,"signers_used":0,"state_mutations":0}}
  os.makedirs(os.path.dirname(a.out) or ".",exist_ok=True)
  with open(a.out,"w") as f: json.dump(fixture,f,indent=2)
