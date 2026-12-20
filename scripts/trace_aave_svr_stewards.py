@@ -21,7 +21,7 @@ from trace_aave_v3_oracles import (  # noqa: E402
 
 STEWARD_BY_CHAIN = {
     1: "0x8b493f416f5f7933cc146b1899c069f2361cad60",
-    42161: "0x94e54d858e9293964b4ac6df8938c831827a31f4",
+    42161: "0x94e54d858e9293964b4acd6f8938c831827a31f4",
     8453: "0x4b09daeae857b93c9103392028294f0602c5fd5b",
 }
 
@@ -193,12 +193,16 @@ def main():
             provider = address_result(safe_call(rpc, steward, "POOL_ADDRESSES_PROVIDER()"))
             oracle = address_result(safe_call(rpc, provider, "getPriceOracle()")) if provider != ZERO else ZERO
             oracle_owner = address_result(safe_call(rpc, oracle, "owner()")) if oracle != ZERO else ZERO
+            acl_manager = address_result(safe_call(rpc, provider, "getACLManager()")) if provider != ZERO else ZERO
+            steward_is_asset_listing_admin = bool(decode_word(safe_call(rpc, acl_manager, "isAssetListingAdmin(address)", word_addr(steward)))) if acl_manager != ZERO else False
+            steward_is_pool_admin = bool(decode_word(safe_call(rpc, acl_manager, "isPoolAdmin(address)", word_addr(steward)))) if acl_manager != ZERO else False
+            fallback_oracle = address_result(safe_call(rpc, oracle, "getFallbackOracle()")) if oracle != ZERO else ZERO
             chain_rows.append({
                 "chain_id": chain_id, "block_number": block_number,
                 "block_timestamp": block_ts, "steward": steward,
                 "steward_code_present": True, "steward_owner": owner,
                 "steward_guardian": guardian, "pool_addresses_provider": provider,
-                "aave_oracle": oracle, "aave_oracle_owner": oracle_owner, "rpc": rpc.url,
+                "aave_oracle": oracle, "aave_oracle_owner": oracle_owner, "acl_manager": acl_manager, "steward_is_asset_listing_admin": steward_is_asset_listing_admin, "steward_is_pool_admin": steward_is_pool_admin, "aave_oracle_fallback": fallback_oracle, "rpc": rpc.url,
             })
 
             for (cid, svr_feed), assets in sorted(assets_by_chain_feed.items()):
@@ -221,7 +225,8 @@ def main():
                         configured_svr = address_result("0x" + cfg[66:130])
                     current = address_result(safe_call(rpc, oracle, "getSourceOfAsset(address)", word_addr(asset))) if oracle != ZERO else ZERO
                     standard_round = round_result(rpc, cached, block_ts)
-                    svr_round = round_result(rpc, configured_svr, block_ts)
+                    observed_svr_feed = configured_svr if configured_svr != ZERO else (current if current == svr_feed else svr_feed)
+                    svr_round = round_result(rpc, observed_svr_feed, block_ts)
                     standard_aggregator = address_result(safe_call(rpc, cached, "aggregator()")) if cached != ZERO else ZERO
                     standard_aggregator_version_raw = safe_call(rpc, standard_aggregator, "typeAndVersion()") if standard_aggregator != ZERO else None
                     standard_aggregator_version = decode_string(standard_aggregator_version_raw) if standard_aggregator_version_raw else None
@@ -248,8 +253,10 @@ def main():
                         "cached_standard_feed": cached,
                         "steward_configured_svr_feed": configured_svr,
                         "current_aave_oracle_source": current,
+                        "steward_cache_present": cached != ZERO and configured_svr != ZERO,
                         "steward_config_matches_current_source": configured_svr == current and configured_svr != ZERO,
                         "svr_feed_matches_expected": configured_svr == svr_feed,
+                        "current_source_matches_expected_svr_feed": current == svr_feed and current != ZERO,
                         "svr_proxy_aggregator": svr_aggregator,
                         "svr_aggregator_type_and_version": aggregator_version,
                         "svr_aggregator_owner": aggregator_owner,
@@ -328,7 +335,9 @@ def main():
         "summary": {
             "chains": len(chain_rows), "asset_feed_rows": len(feed_rows),
             "current_source_matches_svr": sum(x["steward_config_matches_current_source"] for x in feed_rows),
+            "current_source_matches_expected_svr_feed": sum(x["current_source_matches_expected_svr_feed"] for x in feed_rows),
             "expected_feed_matches_steward_config": sum(x["svr_feed_matches_expected"] for x in feed_rows),
+            "steward_cache_present": sum(x["steward_cache_present"] for x in feed_rows),
             "guardian_rollback_simulation_successes": sum(x.get("guardian_rollback_simulation", {}).get("status") == "success" for x in feed_rows),
             "guardian_rollback_simulation_reverts": sum(x.get("guardian_rollback_simulation", {}).get("status") != "success" for x in feed_rows),
             "unique_svr_aggregators": len(agg_map),
