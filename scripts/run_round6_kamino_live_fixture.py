@@ -525,6 +525,17 @@ def main():
    "stored_spot_feed_update_timestamp_us":stored_spot_ts_us}
  except Exception as exc:
   signed_scan_status={"status":"error","error":str(exc),"stored_spot_feed_update_timestamp_us":stored_spot_ts_us}
+ eligible_signed_updates=[x for x in recent_signed_feed_updates if x["candidate_for_stale_selection"]]
+ downward_signed_updates=[x for x in recent_signed_feed_updates if x.get("candidate_for_downward_stale_selection")]
+ if eligible_signed_updates:
+  candidate_prices=[int(x["price_value"]) for x in eligible_signed_updates]
+  signed_price_range_bps=((max(candidate_prices)-min(candidate_prices))*10000)//max(1,int(ref_price_record["current_spot_value"]))
+ else:
+  signed_price_range_bps=0
+ signed_scan_status["stored_spot_age_seconds"]=block_time-(stored_spot_ts_us//1_000_000)
+ signed_scan_status["eligible_newer_signed_updates"]=len(eligible_signed_updates)
+ signed_scan_status["downward_signed_update_candidates"]=len(downward_signed_updates)
+ signed_scan_status["eligible_signed_price_range_bps"]=signed_price_range_bps
  pyth_config["recent_signed_feed_scan"]=signed_scan_status
  pyth_config["recent_signed_feed_updates"]=recent_signed_feed_updates
  fixture_accounts.append(pyth_storage_record)
