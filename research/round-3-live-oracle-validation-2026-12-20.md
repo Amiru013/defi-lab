@@ -502,7 +502,7 @@ Current registry files: `artifacts/oracles/feed_configuration_registry.json` and
 
 ## 12. Base Morpho USDe/USDC — large market with a USDC-denominator blind spot
 
-The live Base market binding was re-read at block **72,849,056** (20 December 2026, 09:49:46 UTC):
+The live Base market binding was re-read at block **72,851,333** (20 December 2026, 09:57:22 UTC):
 - Market ID `0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354`.
 - Loan token USDC `0x833589fcd6edb6e08f4c7c32d4f71b54bda02913`; collateral USDe `0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34`.
 - Oracle `0xf4b17c79492d68775e22e8dd0a2bb22854a39a47`; LLTV **91.5%**.
