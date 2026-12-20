@@ -177,3 +177,40 @@ Pinned source references:
 ### Kamino LiteSVM fixture exporter correction
 
 The first Kamino workflow successfully built the pinned KLend program, but the live-fixture export failed because its initial selection rule required a NOPAL-collateral obligation with no referrer. The exporter now accepts referrer-backed positions and derives each borrow reserve's referrer-token-state PDA using the KLend seed scheme, fetching existing PDA accounts and leaving absent padding accounts absent in LiteSVM. The referrer-aware exporter and TWAP regression are queued in [Kamino workflow run #50646553451](https://github.com/Amiru013/defi-lab/actions/runs/50646553451); no live-account refresh result is claimed yet. The first run did not include a deployed-program hash comparison; the corrected queued workflow now compares the locally built executable hash with the current mainnet program hash and refuses to simulate if they differ. This check is read-only and does not upload verification metadata or submit a transaction.
+
+
+## 11. NOPAL / Plume Vaults — TWAP configuration and capital exposure (interim)
+
+**Market:** Plume Vaults / Kamino Lend, Solana  
+**Collateral reserve:** nOPAL (nusghtnbEsKDW9xKfj2sUwHRrkkot9k8khtsVncQHsH)  
+**Market:** HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC
+
+### TWAP finding (configuration, not yet an exploit)
+
+The pinned KLend source behavior remains: is_twap_enabled() is controlled by max_twap_divergence_bps > 0; with a zero threshold, configured TWAP divergence and age checks are bypassed and corresponding status flags are marked passed. NOPAL uses Scope price-chain entry 505 and TWAP-chain entry 506; the latter is PythLazerEMA derived from the same feed path, not an independent oracle. The spot price freshness check remains active.
+
+### Capital sizing (do not conflate exposure with extractable funds)
+
+- Earlier on-chain position scan: 39 active-debt NOPAL-collateral obligations; stored collateral value about **$15.755M** and stored debt about **$11.301M**. All 39 failed the conservative freshness/reconciliation gate in that scan, so these are stale stored-position totals, not validated current liquidation exposure.
+- Public Plume Vaults market UI snapshot: market size about **$13.1M**, displayed liquidity about **$2.6M**.
+- Public Plume Vaults lending UI snapshot: total deposits about **$12.7M**, displayed USDC liquidity about **$2.4M**, utilization about **80.87%**.
+- Therefore, observed immediately available USDC cash is roughly **$2.4M–$2.6M** in those public UI snapshots. This is a conditional upper bound on immediate cash that could be borrowed from that pool, not a proven exploit amount. Actual borrowability is constrained by account LTV, borrow limits, reserve state, and the ability to influence an accepted oracle price.
+- The $11.301M historical debt and $15.755M collateral totals must not be described as funds an attacker can steal. No permissionless oracle manipulation, bad debt creation, liquidation profit, or net attacker P&L has been demonstrated.
+
+Public market snapshots:
+- Plume Vaults borrow page: https://app.dev.plume.org/borrow/kamino
+- Plume Vaults USDC lending page: https://app.dev.plume.org/lend/kamino
+
+### LiteSVM campaign corrections
+
+Runs #50653336594 and #50654193326 built the pinned KLend executable but failed during live-obligation refresh with ReserveStale (6009): a borrow reserve had price_status=0. The first exporter included only NOPAL's Scope account, while the selected obligation can reference other collateral/debt reserves with their own oracle accounts.
+
+The exporter now discovers and fetches configured Scope, Switchboard price/TWAP, and Pyth accounts for every reserve referenced by the selected obligation; optional nu111... oracle sentinels are normalized in the LiteSVM test. The workflow now explicitly invokes the synthetic fresh-spot economic-health regression after the baseline and TWAP tests.
+
+- Exporter update: commit 98c19f38dc5b168de7753d0c608e6a51e7832bad.
+- Test sentinel normalization: commit 1f539cddee5f7aa00993aff7bebc7f1a04ed4b5f.
+- Economic regression workflow step: commit 1ccfa984c7909fed3aa5aa6e35187a7166db4116.
+- Run #19: https://github.com/Amiru013/defi-lab/actions/runs/50669570918
+- Run #21: https://github.com/Amiru013/defi-lab/actions/runs/50669606885
+
+These runs are not yet evidence of a passing economic test. No Mainnet transaction has been submitted.
