@@ -541,3 +541,34 @@ A useful borrower-level interpretation is conditional: a 1% USDC premium makes t
 
 
 A separate Base USDC/USD proxy observed in the Compound V3 registry provides a limited current cross-check: `0x1401fd60f9ba4f718a2fe6149aadf3d1f0db1b0a` returned **0.9998995133** at its sampled round, age **36,886 seconds**. Its runtime code matches the known Chainlink proxy family, but the exact address is absent from the reference directory, so heartbeat/deviation remain unresolved. It is not an input to this Morpho MetaOracle. This sample shows no material USDC depeg at that observation, but it does not remove the MetaOracle's denominator blind spot.
+
+
+### 10.2 Full Aave Core steward-coverage sweep (run102)
+
+The follow-up sweep queried every reserve asset in the exact pool served by each identified steward, not just the 18 direct-feed rows. It found **51 SVR-related asset keys**: Ethereum Core 20, Base 14, Arbitrum 17. Of these, 47 had both a cached standard source and a configured SVR source. Guardian `disableSvrOracle` simulations succeeded for 29 and reverted for 22:
+
+| Pool | SVR-related assets | Config + cache | Rollback success | Rollback failure |
+|---|---:|---:|---:|---:|
+| Ethereum Core | 20 | 16 | 0 | 20 |
+| Base | 14 | 14 | 14 | 0 |
+| Arbitrum | 17 | 17 | 15 | 2 |
+| **Total** | **51** | **47** | **29** | **22** |
+
+Failure reasons are separable:
+- **14 ACL permission reverts** on Ethereum for assets whose live source still matches the configured SVR source. This is the expected consequence of governance proposal #461 revoking `AssetListingAdmin` from the Ethereum steward.
+- **4 `NoCachedOracle` reverts**: cirBTC, BTC.b, FBTC and ezETH have an SVR-related live source but no cached standard source in the steward mapping.
+- **4 `UnknownOracle` reverts**: eBTC and LBTC on Ethereum, FRAX and LUSD on Arbitrum have a current AaveOracle source different from the steward's configured SVR source. The steward deliberately refuses to overwrite a source that no longer matches its configured SVR key.
+
+The market-state cross-check matters when prioritizing these gaps. Of the four no-cache assets, **cirBTC is the material active-collateral case**: approximately **$5.79M supplied**, max LTV 73%, liquidation threshold 78%, and not frozen. BTC.b (about $296K), FBTC (about $7.14M) and ezETH (about $15.9K) were frozen and not enabled as collateral at the sampled state. The eBTC/LBTC source mismatches were also frozen with zero max LTV; Arbitrum FRAX/LUSD mismatches were frozen and not collateral. The two Ethereum mismatches eBTC/LBTC still have capped-adapter source paths whose base dependency includes the BTC SVR feed, so the exact-source guard prevents the steward's manual rollback even though the underlying SVR dependency remains in the path.
+
+**Assessment:** Ethereum's guardian rollback is intentionally unavailable for all assets after the role revocation; in addition, four no-cache keys and four source-mismatch keys would fail the steward's rollback call even if the role were restored. Only cirBTC is an active collateral reserve among the no-cache set in this snapshot. This is an emergency-control coverage issue, not proof of an exploitable price manipulation. The separate DualAggregator primary/secondary mechanism must be assessed before concluding that there is no automatic stale-secondary fallback.
+
+Evidence: `artifacts/aave/aave_svr_steward_asset_coverage.json`, `artifacts/aave/aave_v3_reserves.csv`, `artifacts/aave/aave_oracle_reserve_sources.csv`.
+
+### 10.3 DualAggregator automatic secondary-report window
+
+Verified constructor metadata was successfully decoded for **4 of 10** unique `DualAggregator 1.0.0` instances in run102. All four Ethereum instances had `cutoffTime = 3,600 seconds` and `maxSyncIterations = 3`; their `secondaryProxy` matched the corresponding Aave SVR feed proxy. The other six (Base and Arbitrum) were unresolved because the Routescan request used the wrong network slug; the script has been corrected to use `base` and `arbitrum` and will rerun.
+
+The verified DualAggregator source describes `cutoffTime` as the validity window for a secondary report and `maxSyncIterations` as the maximum number of primary rounds that the secondary proxy may scan when syncing. `latestRoundData` can therefore select a primary round when the secondary report is outside its validity window, subject to the bounded sync logic. This is distinct from the steward's explicit guardian rollback to its cached standard source. The latest proxy-returned round ages for the four decoded Ethereum instances were below 3,600 seconds; this does not by itself identify whether each returned round was primary or secondary, and no `PrimaryFeedUnlocked` event history has yet been confirmed.
+
+Source reference: verified DualAggregator source and constructor comments at https://etherscan.io/address/0xe83e0706933a1e25c40d6a6a7bb758f6a2120fe0 (same source/compiler family); decoded live constructor evidence: `artifacts/aave/aave_dual_aggregator_constructor_args.json`.
