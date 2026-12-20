@@ -123,12 +123,18 @@ def main():
                     continue
 
                 rollback_raw = safe_call_from(rpc, steward, guardian, "disableSvrOracle(address)", word_addr(asset))
-                rollback = (
-                    {"status": "success", "return_data": rollback_raw}
-                    if isinstance(rollback_raw, str)
-                    else {"status": "reverted_or_unavailable", "error": rollback_raw.get("error")}
-                )
-                rollback_error = str(rollback.get("error", "")).lower()
+                rollback_error_raw = None if isinstance(rollback_raw, str) else rollback_raw.get("error")
+                rollback_error = str(rollback_error_raw or "").lower()
+                if isinstance(rollback_raw, str):
+                    rollback = {"status": "success", "return_data": rollback_raw}
+                elif any(marker in rollback_error for marker in (
+                    "httperror", "too many requests", "429", "timeout", "connection error",
+                    "connection reset", "temporarily unavailable",
+                )):
+                    rollback = {"status": "rpc_unavailable", "error": rollback_error_raw}
+                else:
+                    rollback = {"status": "reverted", "error": rollback_error_raw}
+
                 if "0x701a49b3" in rollback_error:
                     rollback_failure_class = "NoCachedOracle"
                 elif "0x9444a6da" in rollback_error:
@@ -137,6 +143,8 @@ def main():
                     rollback_failure_class = "ACL_PERMISSION"
                 elif rollback["status"] == "success":
                     rollback_failure_class = "NONE"
+                elif rollback["status"] == "rpc_unavailable":
+                    rollback_failure_class = "RPC_RATE_LIMITED" if ("429" in rollback_error or "too many requests" in rollback_error) else "RPC_UNAVAILABLE"
                 else:
                     rollback_failure_class = "OTHER_OR_UNCLASSIFIED"
                 reserve_metrics = market_stats.get((chain_id, pool, asset), {})
@@ -194,7 +202,8 @@ def main():
                 "cached_assets": sum(x["steward_cache_present"] for x in chain_rows),
                 "current_source_matches_config": sum(x["steward_config_matches_current_source"] for x in chain_rows),
                 "rollback_successes": sum(x["guardian_rollback_simulation"]["status"] == "success" for x in chain_rows),
-                "rollback_reverts": sum(x["guardian_rollback_simulation"]["status"] != "success" for x in chain_rows),
+                "rollback_reverts": sum(x["guardian_rollback_simulation"]["status"] == "reverted" for x in chain_rows),
+                "rollback_unavailable": sum(x["guardian_rollback_simulation"]["status"] == "rpc_unavailable" for x in chain_rows),
                 "no_cache_reverts": sum("0x701a49b3" in str(x["guardian_rollback_simulation"].get("error")) for x in chain_rows),
                 "acl_permission_reverts": sum("execution reverted: 5" in str(x["guardian_rollback_simulation"].get("error")) for x in chain_rows),
             })
@@ -214,7 +223,8 @@ def main():
             "configured_assets": sum(x["steward_configured_svr_source"] != ZERO for x in output_rows),
             "cached_assets": sum(x["steward_cache_present"] for x in output_rows),
             "rollback_successes": sum(x["guardian_rollback_simulation"]["status"] == "success" for x in output_rows),
-            "rollback_reverts": sum(x["guardian_rollback_simulation"]["status"] != "success" for x in output_rows),
+            "rollback_reverts": sum(x["guardian_rollback_simulation"]["status"] == "reverted" for x in output_rows),
+            "rollback_unavailable": sum(x["guardian_rollback_simulation"]["status"] == "rpc_unavailable" for x in output_rows),
             "errors": len(errors),
         },
     }
