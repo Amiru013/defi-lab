@@ -495,3 +495,6 @@ The first automated registry enrichment produced **87 deduplicated feed records*
 This confirms the registry's key safety rule: thresholds are not copied from a standard feed onto an SVR variant merely because both have the same pair description. For example, the standard BTC/USD proxy and the Aave BTC SVR proxy remain separate records; the latter's heartbeat/deviation are still unresolved. The 3 resolved SVR variants are Ethereum AAVE/USD (3,600s / 1%), Ethereum ETH/USD (3,600s / 0.5%) and Base AAVE/USD (86,400s / 0.5%).
 
 Current registry files: `artifacts/oracles/feed_configuration_registry.json` and `.csv`; enrichment script: `scripts/enrich_chainlink_feed_registry.py`. The next pass will add the DualAggregator constructor cutoff metadata and continue resolving the remaining SVR variants and adapter dependencies.
+
+
+**Coverage caveat:** the 18-row SVR trace above covers direct SVR proxy sources identified in the override registry. Adapter-wrapped SVR sources and every asset key in each steward's pool were not yet fully enumerated in that trace. A separate read-only all-reserve-asset coverage sweep has now been added to the cross-network workflow; its output will determine whether additional no-cache adapter assets exist.
