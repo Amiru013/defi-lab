@@ -78,7 +78,7 @@ jobs:
       - name: Trace Aave V3 Pool to price oracle, asset sources, fallbacks and feed rounds
         continue-on-error: true
         run: python scripts/trace_aave_v3_oracles.py --db database/defi_intelligence.sqlite --market-csv artifacts/aave/aave_v3_markets.csv --reserve-csv artifacts/aave/aave_v3_reserves.csv --out-dir artifacts/aave
-      - name: Verify Aave SVR steward mappings, rollback feeds and dual-aggregator metadata (read-only)
+      - name: Trace Aave SVR steward state, cached standard feeds, live SVR rounds and cutoff-time events (read-only)
         continue-on-error: true
         run: python scripts/trace_aave_svr_stewards.py --reserve-csv artifacts/aave/aave_oracle_reserve_sources.csv --overrides artifacts/oracles/feed_variant_overrides_2026-12-20.json --out-dir artifacts/aave
       - name: Compile Compound V3 discovery script
