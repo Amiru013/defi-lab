@@ -62,7 +62,7 @@ jobs:
               use pyth_lazer_protocol::{payload::PayloadFeedData, ChannelId, PriceFeedId};
 
               #[test]
-              fn accepts_newer_signed_price_within_live_age_window_and_rejects_replay() {
+              fn accepts_newer_signed_message_within_9s_live_window_and_rejects_replay() {
                   let now_s = 1_797_800_514u64;
                   let clock = Clock {
                       slot: 1_000,
@@ -71,10 +71,10 @@ jobs:
                       leader_schedule_epoch: 0,
                       unix_timestamp: now_s as i64,
                   };
-                  let prior_ts_us = (now_s - 41) * 1_000_000;
-                  let report_ts_us = (now_s - 40) * 1_000_000;
-                  let payload_ts_us = (now_s - 39) * 1_000_000;
-                  let price = PythLazerPrice::from_mantissa(104_500_000).unwrap();
+                  let prior_ts_us = (now_s - 9) * 1_000_000;
+                  let report_ts_us = (now_s - 8) * 1_000_000;
+                  let payload_ts_us = (now_s - 7) * 1_000_000;
+                  let price = PythLazerPrice::from_mantissa(112_669_400).unwrap();
                   let confidence = PythLazerPrice::from_mantissa(100_000).unwrap();
                   let payload = PayloadData {
                       timestamp_us: TimestampUs::from_micros(payload_ts_us),
@@ -104,7 +104,7 @@ jobs:
                   let mut dated_price = DatedPrice {
                       price: Price { value: 112_669_400, exp: 8 },
                       last_updated_slot: 900,
-                      unix_timestamp: now_s - 41,
+                      unix_timestamp: now_s - 9,
                       generic_data: PythLazerStoredData {
                           spot_feed_update_timestamp_us: prior_ts_us,
                           ema_price_value: 112_669_400,
@@ -113,7 +113,7 @@ jobs:
                   };
 
                   // A valid signed report can be newer than the stored report while still
-                  // being 40 seconds behind wall-clock time, matching the observed live NOPAL Spot age of about 41 seconds in the latest fixture. Scope accepts it; KLend's
+                  // being 8 seconds behind wall-clock time, matching the observed live NOPAL Spot age of about 9 seconds in the latest fixture. Scope accepts it; KLend's
                   // 180-second reserve freshness check remains the final liveness boundary.
                   assert!(update_price(
                       &mut dated_price,
@@ -122,8 +122,8 @@ jobs:
                       &config.to_generic_data(),
                       &clock,
                   ).is_ok());
-                  assert_eq!(dated_price.price.value, 104_500_000);
-                  assert_eq!(dated_price.unix_timestamp, now_s - 40);
+                  assert_eq!(dated_price.price.value, 112_669_400);
+                  assert_eq!(dated_price.unix_timestamp, now_s - 8);
 
                   // A 179-second-old report is not selectable in the live snapshot:
                   // its feed timestamp predates the currently stored Scope timestamp.
