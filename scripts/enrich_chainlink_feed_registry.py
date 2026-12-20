@@ -56,6 +56,41 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     data = json.loads(source.read_text(encoding="utf-8"))
     feeds = data.get("feeds") or []
+    source_observation_rows = len(feeds)
+
+    # A feed can be referenced by multiple protocols/markets. Keep one registry
+    # row per (chain_id, address), while preserving every parent relationship.
+    grouped = {}
+    for original in feeds:
+        feed = dict(original)
+        address = norm_address(feed.get("address"))
+        if not address:
+            raise ValueError(f"Invalid feed address: {feed.get('address')!r}")
+        key = (int(feed["chain_id"]), address)
+        if key not in grouped:
+            grouped[key] = feed
+            continue
+        current = grouped[key]
+        for field in ("protocols", "roles", "parents"):
+            values = list(current.get(field) or [])
+            for value in (feed.get(field) or []):
+                if value not in values:
+                    values.append(value)
+            current[field] = values
+        # Keep the freshest on-chain observation, but don't discard a known
+        # aggregator address when the fresher source row omitted it.
+        if (feed.get("observed_block") or 0) > (current.get("observed_block") or 0):
+            previous_aggregator = current.get("aggregator_address")
+            current.update(feed)
+            if not current.get("aggregator_address") and previous_aggregator:
+                current["aggregator_address"] = previous_aggregator
+        elif not current.get("aggregator_address") and feed.get("aggregator_address"):
+            current["aggregator_address"] = feed["aggregator_address"]
+    feeds = list(grouped.values())
+    data["feeds"] = feeds
+    data["summary"]["source_observation_rows"] = source_observation_rows
+    data["summary"]["deduplicated_feed_rows"] = len(feeds)
+    data["summary"]["duplicate_observation_rows_merged"] = source_observation_rows - len(feeds)
     session = requests.Session()
     session.headers.update(HEADERS)
     directory_status = {}
@@ -126,8 +161,9 @@ def main():
         "network_status": directory_status,
     }
     data["summary"].update({
-        "exact_proxy_matches": matched,
-        "unresolved_or_incomplete": len(feeds) - matched,
+        "exact_proxy_matches": sum(x.get("configuration_status") == "exact_proxy_match" for x in feeds),
+        "proxy_matched_parameters_incomplete": sum(x.get("configuration_status") == "proxy_matched_parameters_incomplete" for x in feeds),
+        "unresolved_no_exact_proxy_match": sum(x.get("configuration_status") == "unresolved_no_exact_proxy_match" for x in feeds),
         "heartbeat_resolved": sum(x.get("heartbeat_seconds") is not None for x in feeds),
         "deviation_resolved": sum(x.get("deviation_threshold_pct") is not None for x in feeds),
     })
