@@ -1,4 +1,4 @@
-name: Round 5 isolated EVM local-fork campaign
+name: Round 6 deep exploitability and local-fork campaign
 on:
   workflow_dispatch:
     inputs:
@@ -14,7 +14,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: round5-local-fork-campaign
+  group: round6-deep-exploitability
   cancel-in-progress: false
 jobs:
   evm-local-fork:
