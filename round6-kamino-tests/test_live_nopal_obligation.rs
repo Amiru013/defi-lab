@@ -592,7 +592,7 @@ fn test_nopal_reference_band_economic_sensitivity_matrix() {
 
 
 #[test]
-// Revalues every currently active NOPAL-backed borrower using fresh local reserve state.
+// Revalues all active NOPAL-backed borrowers using fresh local reserve state in an isolated campaign.
 fn test_all_live_nopal_obligations_reference_floor_sensitivity() {
     let fixture_path = env::var("KAMINO_FIXTURE").expect("KAMINO_FIXTURE must point to exported fixture");
     let fixture: Value = serde_json::from_slice(&fs::read(fixture_path).unwrap()).unwrap();
