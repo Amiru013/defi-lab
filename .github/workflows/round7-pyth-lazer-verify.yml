@@ -51,7 +51,7 @@ jobs:
           grep -q 'version = "0.7.1"' lazer/contracts/solana/programs/pyth-lazer-solana-contract/Cargo.toml
           grep -q 'trusted_signers.len() > stored_trusted_signers.len()' lazer/contracts/solana/programs/pyth-lazer-solana-contract/src/lib.rs
       - name: Build Pyth Lazer Solana verifier from pinned source
-        working-directory: pyth-src/lazer
+        working-directory: pyth-src/lazer/contracts/solana
         env:
           RUSTUP_TOOLCHAIN: stable
         run: |
