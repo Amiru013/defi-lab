@@ -115,3 +115,45 @@ Artifacts:
 4. Continue with Kamino NOPAL only after refreshing obligations and confirming a reproducible Solana local-validator environment.
 
 **Current verdict:** no confirmed permissionless theft/exploit or positive attacker P&L. Round 6 has upgraded borrower coverage to 100% of pinned market borrow shares for the two Morpho markets and reproduced Compound's stale-positive feed acceptance locally.
+
+
+## 7. Follow-up — execution-cost-aware Morpho liquidation quote
+
+A later fork run added a bounded Uniswap V3 QuoterV2 route search to the Morpho Base liquidation test. In the synthetic 1% backup-oracle decline scenario, the test liquidated 10% of the selected borrow shares and then quoted the seized collateral back into the loan token.
+
+Observed event values (USDC has 6 decimals):
+- Oracle-marked gross liquidation edge: **+215,078.979199 USDC**.
+- Repaid debt: **8,219,390.793408 USDC**.
+- Seized collateral: **8,519,666.436978 collateral tokens** (18-decimal raw amount).
+- Best quote among the bounded Uniswap V3 routes tested: **711,014.358135 USDC**.
+- Quote-based gross P&L before gas: **−7,508,376.435273 USDC**.
+- Gas estimate: 132,899 liquidation gas + 1,926,205 Quoter swap gas; base fee 5,000,000 wei.
+- Gas converted through the tested WETH/USDC quote: **0.016118 USDC**.
+- Quote-based net after base-fee gas: **−7,508,376.451391 USDC**.
+
+**Interpretation:** the positive oracle-marked edge disappears when the seized collateral is priced through the tested Uniswap V3 exit route. This is a quote-only result on a local fork, not an executed swap or guaranteed fill. The route search is bounded to a small set of direct and WETH-mediated V3 fee tiers; it does not cover every DEX, aggregator, private liquidity source, or route. No actual attacker profit was demonstrated.
+
+## 8. Aave SVR enumeration follow-up
+
+Workflow run [#50643447908](https://github.com/Amiru013/defi-lab/actions/runs/50643447908) completed the Morpho Base (7/7), Morpho sUSDS (9/9), and Compound inventory/regression jobs successfully. The Aave SVR stateful rollback test also passed, but the new event-based all-asset enumeration step failed after scanning the Steward configuration events with an RPC error: `eth_call: odd number of digits`. This is a tooling/ABI-argument construction failure, not a protocol finding. A diagnostic version now validates target/calldata lengths and prints the exact failing call; it is queued in workflow run [#50645120052](https://github.com/Amiru013/defi-lab/actions/runs/50645120052). Do not treat the Aave asset enumeration as complete until that run emits a complete asset list and zero failed ranges.
+
+## 9. Kamino / Solana local simulation follow-up
+
+The existing Kamino NOPAL/Plume Vaults snapshot is not sufficient to support a live liquidation finding:
+- Market: `HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC`.
+- NOPAL reserve: `nusghtnbEsKDW9xKfj2sUwHRrkkot9k8khtsVncQHsH`; mint `GArhnnDj3GYhmQeApKVXaRv4TQFwhPcs3SNF6FXsTeXq`.
+- Recorded NOPAL Scope price/TWAP were 1.126423 / 1.12642069, both 58 seconds old at the 2026-12-20 12:13 UTC collection.
+- 39 obligations had active debt and used the collateral; all 39 failed the conservative freshness/reconciliation gate, leaving **zero model-valid positions**.
+- The 0.95 price scenario marked 19 stale stored snapshots unhealthy with approximately 226,065.28 USD gross deficit, but this is not a valid current liquidation estimate because none of the positions passed the model gate.
+- The separate USDC reserve has a 0.97 Scope floor, but its max LTV is 0 and the API exposure report found no active debt using it as eligible collateral in this market.
+
+The project now exports a fresh read-only NOPAL obligation/reserve fixture and runs a real Kamino KLend program build inside isolated LiteSVM. The test refreshes one current on-chain obligation using only locally loaded account copies. Workflow: [Round 6 Kamino LiteSVM](https://github.com/Amiru013/defi-lab/actions/workflows/round6-kamino-litesvm.yml). This is a local simulation; no Solana mainnet transaction is submitted. The test is still pending and no refresh result is claimed yet.
+
+## 10. Current evidence status
+
+- Morpho borrower-share coverage at pinned blocks: 100% for the two scanned markets.
+- Morpho Base synthetic liquidation exit quote: strongly negative under the bounded V3 route set.
+- Compound: positive stale feed answer accepted in the local fork; zero/negative rejected.
+- Aave: privileged rollback path reproduced; full all-asset enumeration still pending a diagnostic rerun.
+- Kamino NOPAL: historical stale-snapshot sensitivity is not a current exploit; live-account refresh is being tested in LiteSVM.
+- Overall: **no confirmed permissionless theft/exploit or positive attacker P&L**.
