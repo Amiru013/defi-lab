@@ -201,7 +201,7 @@ contract Round5MorphoBaseStatefulTest {
         address weth = block.chainid == 8453
             ? address(0x4200000000000000000000000000000000000006)
             : address(0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2);
-        uint24[4] memory fees = [uint24(100),uint24(500),uint24(3000),uint24(10000)];
+        uint24[2] memory fees = [uint24(500),uint24(3000)];
         for(uint256 i=0;i<fees.length;i++) {
             bytes memory p = abi.encodePacked(weth,fees[i],loan);
             try IQuoterV2Round6(quoter).quoteExactInput(p,gasCostWei) returns (uint256 out,uint160[] memory,uint32[] memory,uint256) {
