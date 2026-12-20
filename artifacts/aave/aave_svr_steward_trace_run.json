@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-20T09:35:08.804279+00:00",
+  "generated_at": "2026-12-20T09:43:49.202553+00:00",
   "summary": {
     "chains": 2,
     "asset_feed_rows": 12,
@@ -12,8 +12,8 @@
   "stewards": [
     {
       "chain_id": 1,
-      "block_number": 26670726,
-      "block_timestamp": 1797759287,
+      "block_number": 26670770,
+      "block_timestamp": 1797759815,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_code_present": true,
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
@@ -24,8 +24,8 @@
     },
     {
       "chain_id": 8453,
-      "block_number": 72844639,
-      "block_timestamp": 1797759303,
+      "block_number": 72847228,
+      "block_timestamp": 1797759821,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_code_present": true,
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",

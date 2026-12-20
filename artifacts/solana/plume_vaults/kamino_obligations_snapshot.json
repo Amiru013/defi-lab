@@ -1,0 +1,141 @@
+{
+  "started_at": "2026-12-20T09:48:33.345486+00:00",
+  "completed_at": "2026-12-20T09:48:34.004178+00:00",
+  "market": "HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC",
+  "market_name": "Plume Vaults Market",
+  "rpc_endpoint": "https://api.mainnet-beta.solana.com",
+  "rpc_slot": 483757162,
+  "obligation_accounts_returned": 60,
+  "decoded_obligations": 60,
+  "active_debt_obligations": 39,
+  "account_owner_mismatch": 0,
+  "decode_failures": 0,
+  "obligations_with_eligible_floor_collateral": 0,
+  "reconciled_fresh_obligations_with_eligible_floor_collateral": 0,
+  "last_update_slot_freshness_threshold": 5000,
+  "active_debt_obligations_flag_clear": 0,
+  "active_debt_obligations_within_5000_slots": 0,
+  "active_debt_obligations_outside_5000_slots_or_flag_stale": 39,
+  "reconciled_recent_active_debt_obligations": 0,
+  "current_liquidatable_obligations_total_stored": 0,
+  "current_liquidatable_obligations_within_5000_slots": 0,
+  "current_liquidatable_obligations_reconciled_recent": 0,
+  "debt_reconciliation_max_error_pct": "0",
+  "unhealthy_reconciliation_max_error_pct": "0",
+  "all_positions_debt_reconciliation_max_error_pct_including_stale": "0",
+  "all_positions_unhealthy_reconciliation_max_error_pct_including_stale": "7.333922719557407079375567919E-17",
+  "api_floor_collateral_exposure": [
+    {
+      "collateral_reserve": "9dAj2Aq3e8K1GKP1a61smvSkMQs8haehzeLjHyvf1D3T",
+      "token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "oracle_name": "Capped USDC/USD",
+      "estimated_active_debt_usd": "0",
+      "debt_rows": []
+    }
+  ],
+  "scenario_summary": [
+    {
+      "scenario": "ALL_FLOOR_ASSETS_0.70",
+      "affected_positions": 39,
+      "valid_positions": 0,
+      "invalid_positions": 39,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "ALL_FLOOR_ASSETS_0.80",
+      "affected_positions": 39,
+      "valid_positions": 0,
+      "invalid_positions": 39,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "ALL_FLOOR_ASSETS_0.85",
+      "affected_positions": 39,
+      "valid_positions": 0,
+      "invalid_positions": 39,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "ALL_FLOOR_ASSETS_0.90",
+      "affected_positions": 39,
+      "valid_positions": 0,
+      "invalid_positions": 39,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "ALL_FLOOR_ASSETS_0.95",
+      "affected_positions": 39,
+      "valid_positions": 0,
+      "invalid_positions": 39,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.70",
+      "affected_positions": 39,
+      "valid_positions": 0,
+      "invalid_positions": 39,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.80",
+      "affected_positions": 39,
+      "valid_positions": 0,
+      "invalid_positions": 39,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.85",
+      "affected_positions": 39,
+      "valid_positions": 0,
+      "invalid_positions": 39,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.90",
+      "affected_positions": 39,
+      "valid_positions": 0,
+      "invalid_positions": 39,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    },
+    {
+      "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.95",
+      "affected_positions": 39,
+      "valid_positions": 0,
+      "invalid_positions": 39,
+      "missed_liquidation_positions": 0,
+      "gross_unhealthy_deficit_usd": "0",
+      "max_economic_deficit_usd": "0",
+      "top_missed_positions": []
+    }
+  ],
+  "failures": [],
+  "methodology_note": "The model revalues stored deposit and borrow market values offline. A position is scenario-valid only when debt and unhealthy-value reconciliation are within 1%, the protocol stale flag is clear, and last_update_slot is within 5,000 slots of the getProgramAccounts context slot. This slot-age gate is a conservative research filter, not an on-chain protocol parameter. The protocol-floor path uses the configured CappedFloored floor; the economic path uses the assumed true depeg price. It is a conditional model, not an exploit or proof of realizable bad debt. Stored market values and debt may still require exact current reserve repricing and cumulative-interest accrual for transaction-level health.",
+  "layout_reference": "https://github.com/Kamino-Finance/klend/blob/master/libs/klend-interface/src/state/obligation.rs"
+}
