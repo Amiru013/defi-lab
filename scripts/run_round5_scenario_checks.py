@@ -200,7 +200,7 @@ def main():
     if meta["chain_id"]!=expected: raise RuntimeError(f"wrong chain id {meta['chain_id']} expected {expected}")
     result={"schema":"round5-scenario-checks-v1","target":args.target,"checked_at_utc":datetime.now(timezone.utc).isoformat(),"fork":meta,"rpc_endpoint":"local-anvil","transactions_submitted":0,"signers_used":0}
     result["scenario"]=base_check(r) if args.target=="morpho-base-usde-usdc" else susds_check(r) if args.target=="morpho-susds-usdt" else aave_check(r)
-    if os.environ.get("GITHUB_OUTPUT") and args.target=="morpho-base-usde-usdc":
+    if os.environ.get("GITHUB_OUTPUT") and args.target in ("morpho-base-usde-usdc","morpho-susds-usdt"):
         borrower=result["scenario"].get("borrower_risk_snapshot",{}).get("min_health_factor_borrower") or ""
         with open(os.environ["GITHUB_OUTPUT"],"a") as output_file:
             output_file.write(f"borrower={borrower}\n")
