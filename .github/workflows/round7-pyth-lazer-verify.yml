@@ -99,6 +99,9 @@ jobs:
         with:
           run_install: true
 
+      - name: Install upstream Rust toolchain 1.81.0
+        run: rustup toolchain install 1.81.0
+
       - name: Install upstream Solana CLI
         run: |
           sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
