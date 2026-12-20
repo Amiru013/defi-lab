@@ -94,6 +94,10 @@ def main():
  accounts=rpc.call("getMultipleAccounts",[addresses,{"encoding":"base64","commitment":"finalized"}])
  values=accounts["value"]
  if len(values)!=len(addresses): raise RuntimeError("getMultipleAccounts returned unexpected result length after oracle dependency expansion")
+ # Align LiteSVM's Clock timestamp with the exact account-batch slot, not the
+ # earlier getSlot/programAccounts context, so 180s oracle freshness is tested
+ # against a coherent snapshot.
+ block_time=rpc.call("getBlockTime",[int(accounts["context"]["slot"])])
  referrer_set=set(referrer_token_states)
  fixture_accounts=[]
  for k,v in zip(addresses,values):
