@@ -206,6 +206,10 @@ def main():
                 "rollback_unavailable": sum(x["guardian_rollback_simulation"]["status"] == "rpc_unavailable" for x in chain_rows),
                 "no_cache_reverts": sum("0x701a49b3" in str(x["guardian_rollback_simulation"].get("error")) for x in chain_rows),
                 "acl_permission_reverts": sum("execution reverted: 5" in str(x["guardian_rollback_simulation"].get("error")) for x in chain_rows),
+                "rollback_failure_classes": {
+                    cls: sum(x.get("rollback_failure_class") == cls for x in chain_rows)
+                    for cls in sorted({x.get("rollback_failure_class", "OTHER_OR_UNCLASSIFIED") for x in chain_rows})
+                },
             })
         except Exception as e:
             errors.append({"chain_id": chain_id, "steward": steward, "error": str(e), "rpc": rpc.url})
@@ -225,6 +229,10 @@ def main():
             "rollback_successes": sum(x["guardian_rollback_simulation"]["status"] == "success" for x in output_rows),
             "rollback_reverts": sum(x["guardian_rollback_simulation"]["status"] == "reverted" for x in output_rows),
             "rollback_unavailable": sum(x["guardian_rollback_simulation"]["status"] == "rpc_unavailable" for x in output_rows),
+            "rollback_failure_classes": {
+                cls: sum(x.get("rollback_failure_class") == cls for x in output_rows)
+                for cls in sorted({x.get("rollback_failure_class", "OTHER_OR_UNCLASSIFIED") for x in output_rows})
+            },
             "errors": len(errors),
         },
     }
