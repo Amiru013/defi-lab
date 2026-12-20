@@ -91,6 +91,7 @@ contract MockPriceOracle {
 }
 
 contract Round5MorphoBaseStatefulTest {
+    event SyntheticLiquidationExecuted(address indexed borrower,uint256 priceBefore,uint256 priceAfter,uint256 repaidAssets,uint256 seizedAssets,int256 grossOracleEdge,uint256 gasUsed);
     Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
     IMetaOracle constant META = IMetaOracle(0xF4b17C79492d68775e22e8Dd0a2Bb22854A39A47);
     uint256 constant UNIT = 1e36;
@@ -112,6 +113,7 @@ contract Round5MorphoBaseStatefulTest {
             0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354,borrower
         );
         require(borrowShares > 0 && collateral > 0, "indexed borrower has no pinned-block debt/collateral");
+        uint256 priceBefore = META.price();
         address backup = META.backupOracle();
         address backupFeed = IFeedConfigRound5(backup).BASE_FEED_1();
         vm.etch(backupFeed, address(new MockChainlinkFeed(99000000, 1)).code);
@@ -134,8 +136,13 @@ contract Round5MorphoBaseStatefulTest {
         uint256 funding = repayAssets * 2;
         _setTokenBalanceFromMorpho(loanToken,funding);
         require(IERC20Ops(loanToken).approve(address(morpho),funding), "USDC approval failed");
+        uint256 gasStart = gasleft();
         (uint256 seizedAssets,uint256 repaidAssets) = morpho.liquidate(params,borrower,0,repayShares,"");
+        uint256 gasUsed = gasStart - gasleft();
         require(seizedAssets > 0 && repaidAssets > 0, "liquidation did not settle");
+        uint256 seizedValue = seizedAssets * META.price() / 1e36;
+        int256 grossEdge = int256(seizedValue) - int256(repaidAssets);
+        emit SyntheticLiquidationExecuted(borrower,priceBefore,META.price(),repaidAssets,seizedAssets,grossEdge,gasUsed);
     }
 
     function _setTokenBalanceFromMorpho(address token,uint256 amount) internal {
@@ -255,6 +262,61 @@ contract Round5SusdsStatefulTest {
             }
         }
         require(matches == 1, "could not uniquely identify USDS balance slot");
+    }
+
+    event PinnedPositionLiquidationExecuted(address indexed borrower,uint256 oraclePrice,uint256 repaidAssets,uint256 seizedAssets,int256 grossOracleEdge,uint256 gasUsed);
+
+    function testPinnedUnhealthyBorrowerLiquidationAtForkPrice() external {
+        address borrower = vm.envOr("BORROWER", address(0));
+        require(borrower != address(0), "no indexed sUSDS borrower supplied by scenario step");
+        IMorphoBlueRound5 morpho = IMorphoBlueRound5(address(0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb));
+        bytes32 marketId = 0x26b178d49895f80ca3c39b2745efc4cd9adcddfcc73dae93e531e86977ec4d96;
+        (address loanToken,address collateralToken,address oracle,address irm,uint256 lltv) = morpho.idToMarketParams(marketId);
+        MarketParams memory params = MarketParams(loanToken,collateralToken,oracle,irm,lltv);
+        (uint256 supplyShares,uint128 borrowShares,uint128 collateral) = morpho.position(marketId,borrower);
+        require(borrowShares > 0 && collateral > 0, "indexed sUSDS borrower has no pinned-block debt/collateral");
+        uint256 oraclePrice = IOraclePrice(oracle).price();
+        morpho.accrueInterest(params);
+        (,,uint128 totalBorrowAssets,uint128 totalBorrowShares,,) = morpho.market(marketId);
+        uint256 denominator = uint256(totalBorrowShares) + 1e6;
+        uint256 debtAssets = (uint256(borrowShares) * (uint256(totalBorrowAssets) + 1) + denominator - 1) / denominator;
+        uint256 maxDebt = (uint256(collateral) * oraclePrice / 1e36) * lltv / 1e18;
+        require(maxDebt < debtAssets, "selected borrower is healthy at pinned oracle price");
+        uint256 repayShares = uint256(borrowShares) / 10;
+        if (repayShares == 0) repayShares = borrowShares;
+        uint256 repayAssets = (repayShares * (uint256(totalBorrowAssets) + 1) + denominator - 1) / denominator;
+        uint256 funding = repayAssets * 2;
+        _setUsdtBalanceFromMorpho(loanToken,funding);
+        (bool approveOk,bytes memory approveRet) = loanToken.call(abi.encodeWithSignature("approve(address,uint256)",address(morpho),funding));
+        require(approveOk && (approveRet.length == 0 || abi.decode(approveRet,(bool))), "USDT approval failed");
+        uint256 gasStart = gasleft();
+        (uint256 seizedAssets,uint256 repaidAssets) = morpho.liquidate(params,borrower,0,repayShares,"");
+        uint256 gasUsed = gasStart - gasleft();
+        require(seizedAssets > 0 && repaidAssets > 0, "sUSDS liquidation did not settle");
+        uint256 seizedValue = seizedAssets * oraclePrice / 1e36;
+        int256 grossEdge = int256(seizedValue) - int256(repaidAssets);
+        emit PinnedPositionLiquidationExecuted(borrower,oraclePrice,repaidAssets,seizedAssets,grossEdge,gasUsed);
+    }
+
+    function _setUsdtBalanceFromMorpho(address token,uint256 amount) internal {
+        address whale = address(0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb);
+        vm.record();
+        uint256 whaleBalance = IERC20Ops(token).balanceOf(whale);
+        (bytes32[] memory reads,) = vm.accesses(token);
+        bool found;
+        for (uint256 slotIndex = 0; slotIndex < 64; slotIndex++) {
+            bytes32 whaleSlot = keccak256(abi.encode(whale,slotIndex));
+            bool observed;
+            for (uint256 j = 0; j < reads.length; j++) if (reads[j] == whaleSlot) observed = true;
+            if (observed && uint256(vm.load(token,whaleSlot)) == whaleBalance) {
+                bytes32 receiverSlot = keccak256(abi.encode(address(this),slotIndex));
+                vm.store(token,receiverSlot,bytes32(amount));
+                require(IERC20Ops(token).balanceOf(address(this)) == amount, "synthetic USDT balance not set");
+                found = true;
+                break;
+            }
+        }
+        require(found, "could not resolve USDT balance mapping slot");
     }
 
     function testOracleAcceptsSyntheticStalePositiveFeedAnswer() external {
