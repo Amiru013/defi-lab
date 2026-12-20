@@ -7,9 +7,27 @@ interface Vm {
     function record() external;
     function accesses(address target) external returns (bytes32[] memory reads, bytes32[] memory writes);
     function load(address target, bytes32 slot) external view returns (bytes32);
+    function envOr(string calldata name, address defaultValue) external view returns (address);
     function store(address target, bytes32 slot, bytes32 value) external;
 }
 
+struct MarketParams {
+    address loanToken;
+    address collateralToken;
+    address oracle;
+    address irm;
+    uint256 lltv;
+}
+interface IMorphoBlueRound5 {
+    function idToMarketParams(bytes32 id) external view returns (address,address,address,address,uint256);
+    function market(bytes32 id) external view returns (uint128,uint128,uint128,uint128,uint128,uint128);
+    function position(bytes32 id,address user) external view returns (uint256,uint128,uint128);
+    function accrueInterest(MarketParams memory marketParams) external;
+    function liquidate(MarketParams memory marketParams,address borrower,uint256 seizedAssets,uint256 repaidShares,bytes calldata data) external returns (uint256,uint256);
+}
+interface IFeedConfigRound5 {
+    function BASE_FEED_1() external view returns (address);
+}
 interface IMetaOracle {
     function primaryOracle() external view returns (address);
     function backupOracle() external view returns (address);
@@ -80,6 +98,65 @@ contract Round5MorphoBaseStatefulTest {
     function _setPrices(uint256 p, uint256 b) internal {
         vm.etch(META.primaryOracle(), address(new MockPriceOracle(p)).code);
         vm.etch(META.backupOracle(), address(new MockPriceOracle(b)).code);
+    }
+
+    function testPinnedBorrowerLiquidationAfterSyntheticMetaOracleSwitch() external {
+        address borrower = vm.envOr("BORROWER", address(0));
+        require(borrower != address(0), "no indexed borrower supplied by scenario step");
+        IMorphoBlueRound5 morpho = IMorphoBlueRound5(address(0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb));
+        (address loanToken,address collateralToken,address oracle,address irm,uint256 lltv) = morpho.idToMarketParams(
+            0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354
+        );
+        MarketParams memory params = MarketParams(loanToken,collateralToken,oracle,irm,lltv);
+        (uint256 supplyShares,uint128 borrowShares,uint128 collateral) = morpho.position(
+            0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354,borrower
+        );
+        require(borrowShares > 0 && collateral > 0, "indexed borrower has no pinned-block debt/collateral");
+        address backup = META.backupOracle();
+        address backupFeed = IFeedConfigRound5(backup).BASE_FEED_1();
+        vm.etch(backupFeed, address(new MockChainlinkFeed(99000000, 1)).code);
+        require(META.isDeviant(), "synthetic 1% feed divergence not detected");
+        META.challenge();
+        vm.warp(META.challengeExpiresAt());
+        META.acceptChallenge();
+        require(META.isBackup(), "backup oracle not selected");
+        morpho.accrueInterest(params);
+        (,,uint128 totalBorrowAssets,uint128 totalBorrowShares,,) = morpho.market(
+            0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354
+        );
+        uint256 denominator = uint256(totalBorrowShares) + 1e6;
+        uint256 debtAssets = (uint256(borrowShares) * (uint256(totalBorrowAssets) + 1) + denominator - 1) / denominator;
+        uint256 maxDebt = (uint256(collateral) * META.price() / 1e36) * lltv / 1e18;
+        require(maxDebt < debtAssets, "pinned borrower remains healthy after synthetic shock");
+        uint256 repayShares = uint256(borrowShares) / 10;
+        if (repayShares == 0) repayShares = borrowShares;
+        uint256 repayAssets = (repayShares * (uint256(totalBorrowAssets) + 1) + denominator - 1) / denominator;
+        uint256 funding = repayAssets * 2;
+        _setTokenBalanceFromMorpho(loanToken,funding);
+        require(IERC20Ops(loanToken).approve(address(morpho),funding), "USDC approval failed");
+        (uint256 seizedAssets,uint256 repaidAssets) = morpho.liquidate(params,borrower,0,repayShares,"");
+        require(seizedAssets > 0 && repaidAssets > 0, "liquidation did not settle");
+    }
+
+    function _setTokenBalanceFromMorpho(address token,uint256 amount) internal {
+        address whale = address(0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb);
+        vm.record();
+        uint256 whaleBalance = IERC20Ops(token).balanceOf(whale);
+        (bytes32[] memory reads,) = vm.accesses(token);
+        bool found;
+        for (uint256 slotIndex = 0; slotIndex < 64; slotIndex++) {
+            bytes32 whaleSlot = keccak256(abi.encode(whale,slotIndex));
+            bool observed;
+            for (uint256 j = 0; j < reads.length; j++) if (reads[j] == whaleSlot) observed = true;
+            if (observed && uint256(vm.load(token,whaleSlot)) == whaleBalance) {
+                bytes32 receiverSlot = keccak256(abi.encode(address(this),slotIndex));
+                vm.store(token,receiverSlot,bytes32(amount));
+                require(IERC20Ops(token).balanceOf(address(this)) == amount, "synthetic loan-token balance not set");
+                found = true;
+                break;
+            }
+        }
+        require(found, "could not resolve loan-token balance mapping slot");
     }
 
     function testMorphoFlashLoanCallbackRepaysExactAmount() external {
