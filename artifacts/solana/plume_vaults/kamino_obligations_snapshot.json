@@ -1,10 +1,10 @@
 {
-  "started_at": "2026-12-20T09:48:33.345486+00:00",
-  "completed_at": "2026-12-20T09:48:34.004178+00:00",
+  "started_at": "2026-12-20T09:56:03.366102+00:00",
+  "completed_at": "2026-12-20T09:56:04.698464+00:00",
   "market": "HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC",
   "market_name": "Plume Vaults Market",
   "rpc_endpoint": "https://api.mainnet-beta.solana.com",
-  "rpc_slot": 483757162,
+  "rpc_slot": 483759243,
   "obligation_accounts_returned": 60,
   "decoded_obligations": 60,
   "active_debt_obligations": 39,
