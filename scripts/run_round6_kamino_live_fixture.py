@@ -63,15 +63,22 @@ def main():
  eligible=[x for x in rows if NOPAL_RESERVE in x["deposit_reserves"] and x["reserves"]]
  if not eligible: raise RuntimeError("no active-debt obligation using NOPAL collateral found")
  chosen=max(eligible,key=lambda x:int(x["debt_value_sf"]))
- referrer_token_states=[]
- if chosen["referrer_present"]:
-  referrer_pk=Pubkey.from_string(chosen["referrer"])
-  program_pk=Pubkey.from_string(KLEND)
-  for reserve in chosen["borrow_reserves"]:
-   reserve_pk=Pubkey.from_string(reserve)
-   state_pk,_=Pubkey.find_program_address([b"referrer_acc",bytes(referrer_pk),bytes(reserve_pk)],program_pk)
-   referrer_token_states.append(str(state_pk))
- addresses=[MARKET,chosen["obligation"]]+chosen["reserves"]+referrer_token_states
+ program_pk=Pubkey.from_string(KLEND)
+ eligible_with_referrers=[]
+ all_referrer_token_states=[]
+ for obligation_row in eligible:
+  row_referrer_states=[]
+  if obligation_row["referrer_present"]:
+   referrer_pk=Pubkey.from_string(obligation_row["referrer"])
+   for reserve in obligation_row["borrow_reserves"]:
+    reserve_pk=Pubkey.from_string(reserve)
+    state_pk,_=Pubkey.find_program_address([b"referrer_acc",bytes(referrer_pk),bytes(reserve_pk)],program_pk)
+    row_referrer_states.append(str(state_pk))
+  all_referrer_token_states.extend(row_referrer_states)
+  eligible_with_referrers.append({**obligation_row,"referrer_token_states":row_referrer_states})
+ referrer_token_states=next(x["referrer_token_states"] for x in eligible_with_referrers if x["obligation"]==chosen["obligation"])
+ all_reserves=sorted(set(reserve for obligation_row in eligible for reserve in obligation_row["reserves"]))
+ addresses=[MARKET]+[x["obligation"] for x in eligible]+all_reserves+sorted(set(all_referrer_token_states))
  accounts=rpc.call("getMultipleAccounts",[addresses,{"encoding":"base64","commitment":"finalized"}])
  values=accounts["value"]
  if len(values)!=len(addresses): raise RuntimeError("getMultipleAccounts returned unexpected result length")
@@ -83,7 +90,7 @@ def main():
  # every collateral/debt reserve so LiteSVM can perform genuine refreshes.
  null_key=bytes(Pubkey.from_string("nu11111111111111111111111111111111111111111"))
  oracle_addresses=set()
- for reserve in chosen["reserves"]:
+ for reserve in all_reserves:
   reserve_raw=base64.b64decode(values[addresses.index(reserve)]["data"][0])
   for offset in (5112,5160,5192,5224):  # TokenInfo layout: Scope, Switchboard price/TWAP, Pyth
    key=reserve_raw[offset:offset+32]
@@ -104,13 +111,13 @@ def main():
   block_time=int(time.time())
  if block_time <= 0:
   raise RuntimeError(f"invalid block_time for LiteSVM freshness checks: {block_time}")
- referrer_set=set(referrer_token_states)
+ referrer_set=set(all_referrer_token_states)
  fixture_accounts=[]
  for k,v in zip(addresses,values):
   if v is None and k in referrer_set:
    continue
   fixture_accounts.append(account_record(k,v))
- core_accounts={MARKET,chosen["obligation"],*chosen["reserves"],*referrer_set}
+ core_accounts={MARKET,*[x["obligation"] for x in eligible],*all_reserves,*referrer_set}
  for arow in fixture_accounts:
   if arow["pubkey"] in core_accounts and arow["owner"]!=KLEND:
    raise RuntimeError(f"unexpected KLend owner for core account {arow['pubkey']}: {arow['owner']}")
@@ -296,7 +303,7 @@ def main():
   "market":MARKET,"nopal_reserve":NOPAL_RESERVE,"scope_program":SCOPE,"oracle_config":oracle_config,
   "klend_program":KLEND,"program_source_commit":"c3258aaab68c1820fb0e34cab33d0d5e09ebf118",
   "program_accounts_slot":slot,"account_batch_slot":int(accounts["context"]["slot"]),"block_time":block_time,"epoch":int(epoch_info["epoch"]),
-  "obligations":{"active_debt_total":len(rows),"nopal_collateral_eligible":len(eligible),"selected":chosen,"referrer_token_states":referrer_token_states,
+  "obligations":{"active_debt_total":len(rows),"nopal_collateral_eligible":len(eligible),"selected":chosen,"referrer_token_states":referrer_token_states,"all":eligible_with_referrers,"all_referrer_token_states":sorted(set(all_referrer_token_states)),
    "selected_age_slots":slot-int(chosen["last_update_slot"]),"selected_was_stale":bool(chosen["stale_flag"])},
   "accounts":fixture_accounts,"safety":{"rpc_methods":["getSlot","getEpochInfo","getBlockTime","getProgramAccounts","getMultipleAccounts"],
    "transactions_submitted":0,"signers_used":0,"state_mutations":0}}
