@@ -37,6 +37,27 @@ interface IERC20View {
     function balanceOf(address) external view returns (uint256);
 }
 
+interface IERC20Ops {
+    function balanceOf(address) external view returns (uint256);
+    function approve(address,uint256) external returns (bool);
+}
+interface IMorphoFlash {
+    function flashLoan(address token, uint256 assets, bytes calldata data) external;
+}
+contract MorphoFlashReceiver {
+    address public immutable morpho;
+    constructor(address m) { morpho = m; }
+    function run(address token, uint256 assets) external returns (uint256 beforeBalance, uint256 afterBalance) {
+        beforeBalance = IERC20Ops(token).balanceOf(address(this));
+        IMorphoFlash(morpho).flashLoan(token, assets, abi.encode(token));
+        afterBalance = IERC20Ops(token).balanceOf(address(this));
+    }
+    function onMorphoFlashLoan(uint256 assets, bytes calldata data) external {
+        require(msg.sender == morpho, "callback caller is not Morpho");
+        address token = abi.decode(data, (address));
+        require(IERC20Ops(token).approve(morpho, assets), "approval failed");
+    }
+}
 interface ISusds {
     function totalSupply() external view returns (uint256);
     function totalAssets() external view returns (uint256);
@@ -58,6 +79,16 @@ contract Round5MorphoBaseStatefulTest {
     function _setPrices(uint256 p, uint256 b) internal {
         vm.etch(META.primaryOracle(), address(new MockPriceOracle(p)).code);
         vm.etch(META.backupOracle(), address(new MockPriceOracle(b)).code);
+    }
+
+    function testMorphoFlashLoanCallbackRepaysExactAmount() external {
+        address loanToken = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
+        uint256 available = IERC20Ops(loanToken).balanceOf(address(0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb));
+        uint256 amount = available / 1000;
+        require(amount > 0, "no flash liquidity");
+        MorphoFlashReceiver receiver = new MorphoFlashReceiver(address(0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb));
+        (uint256 beforeBalance, uint256 afterBalance) = receiver.run(loanToken, amount);
+        require(beforeBalance == afterBalance, "flash loan not fully repaid");
     }
 
     function testPermissionlessChallengeAcceptAndHealingCycleOnFork() external {
@@ -134,6 +165,17 @@ contract Round5SusdsStatefulTest {
             }
         }
         require(matches == 1, "could not uniquely identify USDS balance slot");
+    }
+
+    function testMorphoFlashLoanCallbackRepaysExactAmount() external {
+        address morpho = 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb;
+        address loanToken = 0xdAC17F958D2ee523a2206206994597C13D831ec7;
+        uint256 available = IERC20Ops(loanToken).balanceOf(morpho);
+        uint256 amount = available / 1000;
+        require(amount > 0, "no flash liquidity");
+        MorphoFlashReceiver receiver = new MorphoFlashReceiver(morpho);
+        (uint256 beforeBalance, uint256 afterBalance) = receiver.run(loanToken, amount);
+        require(beforeBalance == afterBalance, "flash loan not fully repaid");
     }
 
     function testDirectDonationDoesNotChangeShareConversionOrAccounting() external {
