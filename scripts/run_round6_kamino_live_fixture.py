@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Export a read-only, current Kamino NOPAL obligation + reserve fixture for LiteSVM.
+
+No transaction is signed or submitted. The fixture is consumed only by a local LiteSVM test.
+"""
+import argparse, base64, json, os, struct, sys, time
+from datetime import datetime, timezone
+import requests
+
+KLEND="KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"
+MARKET="HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC"
+OBLIGATION_SIZE=3344
+RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"]
+def u64(b,o): return struct.unpack_from("<Q",b,o)[0]
+def u128(b,o): return int.from_bytes(b[o:o+16],"little")
+def b58(b):
+ alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+ n=int.from_bytes(b,"big"); out=""
+ while n: n,r=divmod(n,58); out=alphabet[r]+out
+ return "1"*(len(b)-len(b.lstrip(b"\\0")))+(out or ("1" if not b else ""))
+class Rpc:
+ def __init__(self): self.s=requests.Session(); self.endpoint=None; self.i=0
+ def call(self,method,params):
+  errors=[]
+  for endpoint in ([self.endpoint] if self.endpoint else [])+ [x for x in RPCS if x!=self.endpoint]:
+   try:
+    self.i+=1; r=self.s.post(endpoint,json={"jsonrpc":"2.0","id":self.i,"method":method,"params":params},timeout=(15,120)); r.raise_for_status(); j=r.json()
+    if j.get("error"): raise RuntimeError(j["error"])
+    self.endpoint=endpoint; return j["result"]
+   except Exception as e: errors.append({"rpc":endpoint,"error":str(e)})
+  raise RuntimeError(json.dumps({"method":method,"errors":errors}))
+def account_record(pubkey,value):
+ if value is None: raise RuntimeError(f"required account missing: {pubkey}")
+ return {"pubkey":pubkey,"lamports":int(value["lamports"]),"owner":value["owner"],
+  "executable":bool(value["executable"]),"rent_epoch":int(value.get("rentEpoch",0)),
+  "data_hex":base64.b64decode(value["data"][0]).hex()}
+def main():
+ ap=argparse.ArgumentParser(); ap.add_argument("--out",required=True); a=ap.parse_args()
+ rpc=Rpc(); slot_ctx=rpc.call("getSlot",[{"commitment":"finalized"}])
+ block_time=rpc.call("getBlockTime",[slot_ctx])
+ result=rpc.call("getProgramAccounts",[KLEND,{"encoding":"base64","commitment":"finalized","withContext":True,
+  "filters":[{"dataSize":OBLIGATION_SIZE},{"memcmp":{"offset":32,"bytes":MARKET}}]}])
+ slot=int(result["context"]["slot"]); rows=[]
+ for item in result["value"]:
+  v=item["account"]; raw=base64.b64decode(v["data"][0])
+  if v["owner"]!=KLEND or len(raw)!=OBLIGATION_SIZE: continue
+  if raw[2287]!=1: continue
+  debt=u128(raw,2208)
+  referrer=raw[2288:2320]
+  reserves=[]
+  for i in range(8):
+   o=96+i*136; key=raw[o:o+32]
+   if key!=b"\\0"*32: reserves.append(b58(key))
+  for i in range(5):
+   o=1208+i*200; key=raw[o:o+32]
+   if key!=b"\\0"*32: reserves.append(b58(key))
+  rows.append({"obligation":item["pubkey"],"debt_value_sf":str(debt),"last_update_slot":u64(raw,8),
+   "stale_flag":raw[24],"referrer_present":referrer!=b"\\0"*32,"reserves":sorted(set(reserves))})
+ eligible=[x for x in rows if not x["referrer_present"] and x["reserves"]]
+ if not eligible: raise RuntimeError("no active-debt no-referrer obligation found for refresh test")
+ chosen=max(eligible,key=lambda x:int(x["debt_value_sf"]))
+ addresses=[MARKET,chosen["obligation"]]+chosen["reserves"]
+ accounts=rpc.call("getMultipleAccounts",[addresses,{"encoding":"base64","commitment":"finalized"}])
+ values=accounts["value"]
+ if len(values)!=len(addresses): raise RuntimeError("getMultipleAccounts returned unexpected result length")
+ fixture_accounts=[account_record(k,v) for k,v in zip(addresses,values)]
+ for arow in fixture_accounts:
+  if arow["owner"]!=KLEND: raise RuntimeError(f"unexpected owner for {arow['pubkey']}: {arow['owner']}")
+ fixture={"schema":"round6-kamino-litesvm-obligation-fixture-v1","collected_at_utc":datetime.now(timezone.utc).isoformat(),
+  "market":MARKET,"klend_program":KLEND,"program_source_commit":"c3258aaab68c1820fb0e34cab33d0d5e09ebf118",
+  "program_accounts_slot":slot,"account_batch_slot":int(accounts["context"]["slot"]),"block_time":block_time,
+  "obligations":{"active_debt_total":len(rows),"no_referrer_eligible":len(eligible),"selected":chosen,
+   "selected_age_slots":slot-int(chosen["last_update_slot"]),"selected_was_stale":bool(chosen["stale_flag"])},
+  "accounts":fixture_accounts,"safety":{"rpc_methods":["getSlot","getBlockTime","getProgramAccounts","getMultipleAccounts"],
+   "transactions_submitted":0,"signers_used":0,"state_mutations":0}}
+ os.makedirs(os.path.dirname(a.out) or ".",exist_ok=True)
+ with open(a.out,"w") as f: json.dump(fixture,f,indent=2)
+ print(json.dumps({k:v for k,v in fixture.items() if k!="accounts"} | {"account_count":len(fixture_accounts),"rpc":rpc.endpoint},indent=2))
+if __name__=="__main__":
+ try: main()
+ except Exception as e: print(json.dumps({"status":"FIXTURE_ERROR","error":str(e)},indent=2),file=sys.stderr); sys.exit(2)
