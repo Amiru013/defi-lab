@@ -461,3 +461,23 @@ This interpretation is supported by the executed proposal and the official Aave 
 - Aave current SVR Steward description: https://aave.com/docs/ecosystem/governance
 - Original Ethereum activation proposal #274: https://app.kvorum.watch/daos/aave/proposals/aave_governance_v3/274
 - Aave permissions book: https://github.com/aave-dao/aave-permissions-book/blob/main/out/ETHEREUM-V3.md
+
+
+## 11. Kamino Plume / NOPAL — configured TWAP chain with validation disabled
+
+The corrected Scope trace found **8 reserves** with a non-empty TWAP chain but `max_twap_divergence_bps = 0`. In the KLend source, `TokenInfo::is_twap_enabled()` is `max_twap_divergence_bps > 0`; a zero value disables the TWAP age/divergence checks even when the TWAP chain remains configured. In that branch the program marks the TWAP status flags as checked, so `price_status = 63` must not be interpreted as proof that a TWAP comparison occurred.
+
+The highest-material active example is the **Plume Vaults Market NOPAL reserve**:
+- NOPAL reserve `nusghtnbEsKDW9xKfj2sUwHRrkkot9k8khtsVncQHsH`; active, approximately **$14.92M supplied**, max LTV 75%, liquidation threshold 85%.
+- Price chain: Pyth Lazer `NOPAL/USD.RR`; TWAP chain: Pyth Lazer EMA `NOPAL/USD.RR`.
+- `max_twap_divergence_bps = 0`, so TWAP validation is disabled despite the configured EMA chain.
+- The current snapshot's live price was **1.126423**, live TWAP **1.126421**, divergence **0.0205 bps**; both ages were 28 seconds. Price/TWAP age limits were 180 seconds and the heuristic range was **0.95–1.20**. No current divergence or stale-price condition was observed.
+- The same market's USDC reserve had approximately **$10.54M borrowed**, a $20M borrow limit and about **$1.00M available liquidity**.
+
+A read-only obligation enumeration returned 60 accounts, of which 39 had stored active debt. All 39 stored debt positions used NOPAL collateral and USDC debt. Their stored values sum to approximately **$15.76M collateral** and **$11.30M debt**. However, every one of the 39 obligation accounts had its protocol stale flag set; last-update ages ranged from 14,149 to 39,772,560 slots, and none passed the conservative 5,000-slot freshness gate. No stored position was marked liquidatable. These position totals and health factors therefore cannot be treated as current borrower state.
+
+A deliberately conservative *stale-snapshot sensitivity only* was calculated by holding debt and all other values constant while moving NOPAL to the protocol heuristic lower bound of $0.95 (about a 15.66% decline from the sampled price). Under that hypothetical, 19 of the 39 stale stored positions would have health factor below 1 and the sum of stored-value deficits would be about **$226K**. At the sampled price, none were below 1. This is not a current liquidation forecast and does not establish that Pyth Lazer can be manipulated by an ordinary attacker.
+
+**Assessment:** a meaningful oracle-hardening candidate because a configured TWAP source is not actually used as a divergence guard for a collateral reserve with material stored debt exposure. Current spot/TWAP values agree closely, all obligation accounts are stale, and no manipulation route or profitable exploit has been demonstrated. Keep this as `ECONOMIC_RISK_WITHOUT_CONFIRMED_EXPLOIT`, not a confirmed vulnerability.
+
+Evidence: run96 artifact files `kamino_scope_twap_validation_disabled_with_configured_chain.json`, `kamino_scope_reserve_traces.csv`, and `plume_vaults/kamino_obligations_snapshot.json`, `kamino_obligation_positions.csv`, `kamino_obligation_deposits.csv`, and `kamino_obligation_borrows.csv`. A reusable offline sensitivity script has been added at `scripts/analyze_kamino_collateral_sensitivity.py`; the next cross-network workflow run will persist its JSON/CSV output.
