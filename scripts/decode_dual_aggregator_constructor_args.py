@@ -7,6 +7,7 @@ with Aave's cached standard and configured SVR proxy addresses.
 """
 import argparse
 import json
+import os
 import time
 from pathlib import Path
 
@@ -107,13 +108,24 @@ def main():
 
     results = []
     for (chain_id, aggregator), item in sorted(grouped.items()):
-        network_name = {1: "mainnet", 8453: "base", 42161: "arbitrum"}.get(chain_id, "mainnet")
-        network = f"https://api.routescan.io/v2/network/{network_name}/evm/{chain_id}/etherscan/api"
+        explorer_config = {
+            1: ("https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api", "ROUTESCAN_API_KEY"),
+            8453: ("https://api.basescan.org/api", "BASESCAN_API_KEY"),
+            42161: ("https://api.arbiscan.io/api", "ARBISCAN_API_KEY"),
+        }
+        network, key_env = explorer_config.get(
+            chain_id, ("https://api.etherscan.io/v2/api", "ETHERSCAN_API_KEY")
+        )
         params = {
             "module": "contract",
             "action": "getsourcecode",
             "address": aggregator,
         }
+        api_key = os.getenv(key_env) or os.getenv("ETHERSCAN_API_KEY")
+        if api_key:
+            params["apikey"] = api_key
+        if network == "https://api.etherscan.io/v2/api":
+            params["chainid"] = str(chain_id)
         record = {
             "chain_id": chain_id,
             "aggregator": aggregator,
@@ -131,7 +143,7 @@ def main():
             payload = response.json()
             result = payload.get("result")
             if payload.get("status") != "1" or not isinstance(result, list) or not result:
-                raise RuntimeError(f"Routescan response status={payload.get('status')} message={payload.get('message')}")
+                raise RuntimeError(f"Explorer API response status={payload.get('status')} message={payload.get('message')}")
             source = result[0]
             constructor_hex = source.get("ConstructorArguments") or source.get("constructorArguments") or ""
             decoded = decode_constructor_args(constructor_hex)
@@ -163,7 +175,7 @@ def main():
         results.append(record)
 
     output = {
-        "source": "Routescan Etherscan-compatible verified contract metadata",
+        "source": "Routescan for Ethereum; BaseScan and Arbiscan for Base/Arbitrum; Etherscan V2 fallback for other chains",
         "read_only": True,
         "dual_aggregators": results,
         "summary": {
