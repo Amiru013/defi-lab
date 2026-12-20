@@ -54,7 +54,7 @@ def main():
   for i in range(5):
    o=1208+i*200; key=raw[o:o+32]
    if key!=b"\\0"*32: reserves.append(b58(key))
-  rows.append({"obligation":item["pubkey"],"debt_value_sf":str(debt),"last_update_slot":u64(raw,8),
+  rows.append({"obligation":item["pubkey"],"debt_value_sf":str(debt),"last_update_slot":u64(raw,16),
    "stale_flag":raw[24],"referrer_present":referrer!=b"\\0"*32,"reserves":sorted(set(reserves))})
  eligible=[x for x in rows if not x["referrer_present"] and x["reserves"]]
  if not eligible: raise RuntimeError("no active-debt no-referrer obligation found for refresh test")
