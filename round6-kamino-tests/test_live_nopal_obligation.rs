@@ -28,7 +28,7 @@ fn test_live_nopal_obligation_refresh_on_litesvm() {
     let fixture_path = env::var("KAMINO_FIXTURE").expect("KAMINO_FIXTURE must point to exported fixture");
     let fixture: Value = serde_json::from_slice(&fs::read(fixture_path).unwrap()).unwrap();
     assert_eq!(fixture["schema"], "round6-kamino-litesvm-obligation-fixture-v1");
-    assert_eq!(fixture["klend_program"], KLEND_PROGRAM_ID.to_string());
+    assert_eq!(fixture["klend_program"].as_str().unwrap(), KLEND_PROGRAM_ID.to_string());
 
     let program_path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../target/deploy/kamino_lending.so");
@@ -41,7 +41,6 @@ fn test_live_nopal_obligation_refresh_on_litesvm() {
     svm.add_program(KLEND_PROGRAM_ID, &program_bytes).unwrap();
 
     let accounts = fixture["accounts"].as_array().unwrap();
-    let mut keys = Vec::new();
     for row in accounts {
         let address = Pubkey::from_str(row["pubkey"].as_str().unwrap()).unwrap();
         let owner = Pubkey::from_str(row["owner"].as_str().unwrap()).unwrap();
@@ -53,7 +52,6 @@ fn test_live_nopal_obligation_refresh_on_litesvm() {
             rent_epoch: row["rent_epoch"].as_u64().unwrap(),
         };
         svm.set_account(address, account).unwrap();
-        keys.push(address);
     }
 
     let slot = fixture["account_batch_slot"].as_u64().unwrap();
@@ -95,8 +93,8 @@ fn test_live_nopal_obligation_refresh_on_litesvm() {
         &[&payer],
         svm.latest_blockhash(),
     );
-    let meta = svm.send_transaction(tx).expect("live obligation refresh failed on LiteSVM");
-    println!("refresh_logs={:?}", meta.logs);
+    svm.send_transaction(tx).expect("live obligation refresh failed on LiteSVM");
+    println!("live obligation refresh transaction succeeded");
 
     let refreshed_account = svm.get_account(&obligation).expect("refreshed obligation missing");
     let after = from_account_data::<Obligation>(&refreshed_account.data).unwrap();
@@ -182,9 +180,9 @@ fn test_nopal_refresh_ignores_configured_twap_when_divergence_limit_is_zero() {
         &[&payer],
         svm.latest_blockhash(),
     );
-    let meta = svm.send_transaction(tx)
+    svm.send_transaction(tx)
         .expect("refresh_reserve should pass because zero max_twap_divergence_bps disables TWAP validation");
-    println!("nopal_refresh_logs={:?}", meta.logs);
+    println!("NOPAL refresh_reserve transaction succeeded with synthetic divergent/stale TWAP");
 
     let refreshed = svm.get_account(&nopal_reserve).unwrap();
     let reserve_after = from_account_data::<Reserve>(&refreshed.data).unwrap();
