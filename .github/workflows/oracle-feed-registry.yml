@@ -9,7 +9,7 @@ on:
       - ".github/workflows/oracle-feed-registry.yml"
   workflow_dispatch:
 concurrency:
-  group: oracle-feed-registry
+  group: defi-intelligence-discovery-main
   cancel-in-progress: false
 permissions:
   contents: write
