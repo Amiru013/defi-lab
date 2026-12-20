@@ -225,6 +225,26 @@ fn test_nopal_refresh_ignores_configured_twap_when_divergence_limit_is_zero() {
         "spot price must load and pass the spot-age check");
     assert_eq!(reserve_after.config.token_info.max_twap_divergence_bps, 0);
 
+    // Boundary-check the independent 180-second Spot freshness gate:
+    // 179 seconds remains valid, while 181 seconds must fail the age bit.
+    let mut fresh_scope = svm.get_account(&scope_prices).expect("Scope account missing for fresh-Spot boundary test");
+    let fresh_timestamp = unix_timestamp.saturating_sub(179) as u64;
+    fresh_scope.data[twap_offset - 56 + 24..twap_offset - 56 + 32]
+        .copy_from_slice(&fresh_timestamp.to_le_bytes());
+    svm.set_account(scope_prices, fresh_scope).unwrap();
+    let fresh_ix = refresh_reserve(&normalized_reserve_info(nopal_reserve, &reserve_account.data));
+    let fresh_tx = Transaction::new_signed_with_payer(
+        &[fresh_ix],
+        Some(&payer.pubkey()),
+        &[&payer],
+        svm.latest_blockhash(),
+    );
+    svm.send_transaction(fresh_tx).expect("179-second-old Spot refresh should pass");
+    let fresh_reserve_account = svm.get_account(&nopal_reserve).unwrap();
+    let fresh_reserve = from_account_data::<Reserve>(&fresh_reserve_account.data).unwrap();
+    assert_ne!(fresh_reserve.last_update.price_status & 0b0000_0010, 0,
+        "179-second-old Spot must pass the independent age check");
+
     // Counter-check: disabling TWAP validation must not disable the independent
     // 180-second Spot freshness gate. Make only the local Spot timestamp stale.
     let mut stale_scope = svm.get_account(&scope_prices).expect("Scope account missing for stale-Spot counter-test");
