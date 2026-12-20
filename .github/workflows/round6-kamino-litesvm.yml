@@ -47,7 +47,15 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           solana-verify build
-          solana-verify get-executable-hash target/deploy/kamino_lending.so
+          LOCAL_HASH=$(solana-verify get-executable-hash target/deploy/kamino_lending.so | grep -Eo '[a-f0-9]{64}' | tail -n 1)
+          CHAIN_HASH=$(solana-verify get-program-hash -u https://api.mainnet-beta.solana.com KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD | grep -Eo '[a-f0-9]{64}' | tail -n 1)
+          echo "Local executable hash: $LOCAL_HASH"
+          echo "Deployed mainnet program hash: $CHAIN_HASH"
+          test -n "$LOCAL_HASH" && test -n "$CHAIN_HASH"
+          if [ "$LOCAL_HASH" != "$CHAIN_HASH" ]; then
+            echo "Pinned source build does not match the currently deployed KLend program. Refusing to run live-account simulation against a mismatched binary."
+            exit 1
+          fi
 
       - name: Export latest NOPAL market obligation and reserve accounts (read-only)
         run: |
