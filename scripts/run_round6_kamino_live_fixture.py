@@ -85,7 +85,7 @@ def main():
  oracle_addresses=set()
  for reserve in chosen["reserves"]:
   reserve_raw=base64.b64decode(values[addresses.index(reserve)]["data"][0])
-  for offset in (5112,5168,5200,5232):  # Scope, Switchboard price/TWAP, Pyth
+  for offset in (5112,5160,5192,5224):  # TokenInfo layout: Scope, Switchboard price/TWAP, Pyth
    key=reserve_raw[offset:offset+32]
    if key not in (bytes(32),null_key):
     oracle_addresses.add(b58(key))
