@@ -48,3 +48,5 @@ jobs:
             exit 1
           fi
           echo "Scope v0.46.0 reproducible build MATCHES deployed Mainnet binary."
+
+# Trigger reproducible source-to-deployment verification.
