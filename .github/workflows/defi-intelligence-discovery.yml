@@ -89,6 +89,11 @@ jobs:
         run: python scripts/audit_aave_svr_steward_asset_coverage.py --reserve-csv artifacts/aave/aave_oracle_reserve_sources.csv --overrides artifacts/oracles/feed_variant_overrides_2026-12-20.json --out artifacts/aave/aave_svr_steward_asset_coverage.json
       - name: Decode DualAggregator secondary proxy, cutoff time and sync iterations from verified constructor metadata
         continue-on-error: true
+        env:
+          ROUTESCAN_API_KEY: ${{ secrets.ROUTESCAN_API_KEY }}
+          BASESCAN_API_KEY: ${{ secrets.BASESCAN_API_KEY }}
+          ARBISCAN_API_KEY: ${{ secrets.ARBISCAN_API_KEY }}
+          ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
         run: python scripts/decode_dual_aggregator_constructor_args.py --trace-json artifacts/aave/aave_svr_steward_trace.json --out artifacts/aave/aave_dual_aggregator_constructor_args.json
       - name: Compile Compound V3 discovery script
         run: python -m py_compile scripts/discover_compound_v3.py
