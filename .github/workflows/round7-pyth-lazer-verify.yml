@@ -65,18 +65,26 @@ jobs:
           elif [ "$SCOPE_TRIM" = "70546ed500d32b7f0e0b21c34fd94bf679cdd785250fbbc747c8c358235d1fe4" ]; then
             LOCAL_COMPARE="$LOCAL_TRIM_HASH"; CHAIN_HASH="$PYTH_TRIM"; HASH_MODE="trimmed"
           else
-            echo "Direct ProgramData hash method failed the known Scope binary self-check."
-            exit 1
+            HASH_MODE="invalid"
+            LOCAL_COMPARE=""
+            CHAIN_HASH=""
+            echo "Direct ProgramData hash method failed the known Scope binary self-check; source tests will still run."
           fi
           echo "hash_mode=$HASH_MODE local=$LOCAL_COMPARE deployed=$CHAIN_HASH"
-          test -n "$LOCAL_HASH"
-          test -n "$CHAIN_HASH"
-          if [ "$LOCAL_COMPARE" != "$CHAIN_HASH" ]; then
+          if [ "$HASH_MODE" = "invalid" ]; then
+            echo "hash_method_valid=false" >> "$GITHUB_OUTPUT"
             echo "hash_match=false" >> "$GITHUB_OUTPUT"
-            echo "Pinned source does not match deployed Pyth Lazer binary; tests will still run, but source findings remain unverified against deployment."
           else
-            echo "hash_match=true" >> "$GITHUB_OUTPUT"
-            echo "MATCH: Pyth Lazer latest public source reproduces deployed Mainnet binary."
+            echo "hash_method_valid=true" >> "$GITHUB_OUTPUT"
+            test -n "$LOCAL_HASH"
+            test -n "$CHAIN_HASH"
+            if [ "$LOCAL_COMPARE" != "$CHAIN_HASH" ]; then
+              echo "hash_match=false" >> "$GITHUB_OUTPUT"
+              echo "Pinned source does not match deployed Pyth Lazer binary; tests will still run, but source findings remain unverified against deployment."
+            else
+              echo "hash_match=true" >> "$GITHUB_OUTPUT"
+              echo "MATCH: Pyth Lazer latest public source reproduces deployed Mainnet binary."
+            fi
           fi
 
       - name: Run upstream Pyth Lazer Solana program tests
@@ -90,8 +98,9 @@ jobs:
         working-directory: pyth-src/lazer/contracts/solana
         env:
           HASH_MATCH: ${{ steps.verify-pyth-hash.outputs.hash_match }}
+          HASH_METHOD_VALID: ${{ steps.verify-pyth-hash.outputs.hash_method_valid }}
         run: |
-          if [ "$HASH_MATCH" != "true" ]; then
+          if [ "$HASH_METHOD_VALID" != "true" ] || [ "$HASH_MATCH" != "true" ]; then
             echo "No exact source-to-deployed-binary match was established for Pyth Lazer."
             exit 1
           fi
