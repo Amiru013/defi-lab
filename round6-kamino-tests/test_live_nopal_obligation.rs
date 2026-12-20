@@ -224,6 +224,28 @@ fn test_nopal_refresh_ignores_configured_twap_when_divergence_limit_is_zero() {
     assert_eq!(reserve_after.last_update.price_status & 0b0000_0011, 0b0000_0011,
         "spot price must load and pass the spot-age check");
     assert_eq!(reserve_after.config.token_info.max_twap_divergence_bps, 0);
+
+    // Counter-check: disabling TWAP validation must not disable the independent
+    // 180-second Spot freshness gate. Make only the local Spot timestamp stale.
+    let mut stale_scope = svm.get_account(&scope_prices).expect("Scope account missing for stale-Spot counter-test");
+    let stale_timestamp = unix_timestamp.saturating_sub(181) as u64;
+    stale_scope.data[twap_offset - 56 + 16..twap_offset - 56 + 24]
+        .copy_from_slice(&stale_timestamp.to_le_bytes());
+    svm.set_account(scope_prices, stale_scope).unwrap();
+    let stale_ix = refresh_reserve(&normalized_reserve_info(nopal_reserve, &reserve_account.data));
+    let stale_tx = Transaction::new_signed_with_payer(
+        &[stale_ix],
+        Some(&payer.pubkey()),
+        &[&payer],
+        svm.latest_blockhash(),
+    );
+    svm.send_transaction(stale_tx).expect("refresh should record invalid Spot status rather than panic");
+    let stale_reserve_account = svm.get_account(&nopal_reserve).unwrap();
+    let stale_reserve = from_account_data::<Reserve>(&stale_reserve_account.data).unwrap();
+    assert_eq!(stale_reserve.last_update.price_status & 0b0000_0010, 0,
+        "stale Spot must not receive PRICE_AGE_CHECKED even when TWAP checks are disabled");
+    println!("stale Spot counter-test: price_status={} (Spot age flag correctly absent)",
+        stale_reserve.last_update.price_status);
 }
 
 
