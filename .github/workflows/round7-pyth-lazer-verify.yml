@@ -31,9 +31,9 @@ jobs:
           path: ~/.cargo/bin/solana-verify
           key: solana-verify-${{ runner.os }}-0.5.2
 
-      - name: Install solana-verify 0.5.2
+      - name: Install solana-verify 0.4.2
         if: steps.solana-verify-cache.outputs.cache-hit != 'true'
-        run: timeout 15m cargo install --locked solana-verify --version 0.5.2
+        run: timeout 15m cargo install --locked solana-verify --version 0.4.2
 
       - name: Checkout Pyth source at the deployed-era ECDSA release commit
         uses: actions/checkout@v4
