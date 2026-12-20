@@ -1,0 +1,2171 @@
+{
+  "generated_at": "2026-12-20T10:09:54.261457+00:00",
+  "method": "Read-only getOracleConfig/getSourceOfAsset/ACL reads and eth_call simulation of disableSvrOracle from the on-chain guardian address.",
+  "scope": "All unique Aave reserve assets on chains with an identified SVR steward; included rows are those with steward config, direct SVR source, or a matching underlying SVR feed dependency.",
+  "chain_summaries": [
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "reserve_assets_checked": 69,
+      "svr_related_assets": 20,
+      "configured_assets": 16,
+      "cached_assets": 16,
+      "current_source_matches_config": 14,
+      "rollback_successes": 0,
+      "rollback_reverts": 20,
+      "no_cache_reverts": 4,
+      "acl_permission_reverts": 14
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "reserve_assets_checked": 15,
+      "svr_related_assets": 14,
+      "configured_assets": 14,
+      "cached_assets": 14,
+      "current_source_matches_config": 14,
+      "rollback_successes": 14,
+      "rollback_reverts": 0,
+      "no_cache_reverts": 0,
+      "acl_permission_reverts": 0
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "reserve_assets_checked": 21,
+      "svr_related_assets": 17,
+      "configured_assets": 17,
+      "cached_assets": 17,
+      "current_source_matches_config": 15,
+      "rollback_successes": 15,
+      "rollback_reverts": 2,
+      "no_cache_reverts": 0,
+      "acl_permission_reverts": 0
+    }
+  ],
+  "asset_rows": [
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x18084fba666a33d37592fa2633fd49a74dd93a88",
+      "symbol": "tBTC",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
+      "source_candidates": [
+        "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0xf4030086522a5beea4988f8ca5b36dbc97bee88c",
+      "steward_configured_svr_source": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "symbol": "WBTC",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0xdaa4b74c6bac4e25188e64ebc68db5050b690cac",
+      "source_candidates": [
+        "0xdaa4b74c6bac4e25188e64ebc68db5050b690cac"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x230e0321cf38f09e247e50afc7801ea2351fe56f",
+      "steward_configured_svr_source": "0xdaa4b74c6bac4e25188e64ebc68db5050b690cac",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x514910771af9ca656af840dff83e8264ecf986ca",
+      "symbol": "LINK",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0xc7e9b623ed51f033b32ae7f1282b1ad62c28c183",
+      "source_candidates": [
+        "0xc7e9b623ed51f033b32ae7f1282b1ad62c28c183"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0x2c1d072e956affc0d435cb7ac38ef18d24d9127c",
+      "steward_configured_svr_source": "0xc7e9b623ed51f033b32ae7f1282b1ad62c28c183",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x657e8c867d8b37dcc18fa4caead9c45eb088c642",
+      "symbol": "eBTC",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0x03bb418e89b75407585f8198178f253da3216218",
+      "source_candidates": [
+        "0x03bb418e89b75407585f8198178f253da3216218"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a"
+      ],
+      "ratio_providers": [
+        "0x1b293dc39f94157fa0d1d36d7e0090c8b8b8c13f"
+      ],
+      "svr_dependency_matches": [
+        "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x95a85d0d2f3115702d813549a80040387738a430",
+      "steward_configured_svr_source": "0x577c217cb5b1691a500d48aa7f69346409cfd668",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": false,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x9444a6da'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x72dfb2e44f59c5ad2bafe84314e5b99a7cd5075e",
+      "symbol": "cirBTC",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
+      "source_candidates": [
+        "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0x0000000000000000000000000000000000000000",
+      "steward_configured_svr_source": "0x0000000000000000000000000000000000000000",
+      "steward_cache_present": false,
+      "steward_config_matches_current_source": false,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x701a49b3'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+      "symbol": "wstETH",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0xe1d97bf61901b075e9626c8a2340a7de385861ef",
+      "source_candidates": [
+        "0xe1d97bf61901b075e9626c8a2340a7de385861ef"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "ratio_providers": [
+        "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+      ],
+      "svr_dependency_matches": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0xb4ab0c94159bc2d8c133946e7241368fc2f2a010",
+      "steward_configured_svr_source": "0xe1d97bf61901b075e9626c8a2340a7de385861ef",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9",
+      "symbol": "AAVE",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0xf02c1e2a3b77c1cacc72f72b44f7d0a4c62e4a85",
+      "source_candidates": [
+        "0xf02c1e2a3b77c1cacc72f72b44f7d0a4c62e4a85"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0x547a514d5e3769680ce22b2361c10ea13619e8a9",
+      "steward_configured_svr_source": "0xf02c1e2a3b77c1cacc72f72b44f7d0a4c62e4a85",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x8236a87084f8b84306f72007f36f2618a5634494",
+      "symbol": "LBTC",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0xf8c04b50499872a5b5137219dec0f791f7f620d0",
+      "source_candidates": [
+        "0xf8c04b50499872a5b5137219dec0f791f7f620d0"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a"
+      ],
+      "ratio_providers": [
+        "0x1de9fcfedf3e51266c188ee422fba1c7860da0ef"
+      ],
+      "svr_dependency_matches": [
+        "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0xf4030086522a5beea4988f8ca5b36dbc97bee88c",
+      "steward_configured_svr_source": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": false,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x9444a6da'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "symbol": "USDC",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0x3f73f03aa83b2a48ed27e964ed0fdb590332095b",
+      "source_candidates": [
+        "0x3f73f03aa83b2a48ed27e964ed0fdb590332095b"
+      ],
+      "asset_to_usd_aggregators": [
+        "0xea674bbc33ae708bc9eb4ba348b04e4eb55b496b"
+      ],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0xb6557f02f0a5da7b9d3c2d979cc19e00e756f6da",
+      "steward_configured_svr_source": "0x3f73f03aa83b2a48ed27e964ed0fdb590332095b",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7",
+      "symbol": "rsETH",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0x7292c95a5f6a501a9c4b34f6393e221f2a0139c3",
+      "source_candidates": [
+        "0x7292c95a5f6a501a9c4b34f6393e221f2a0139c3"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "ratio_providers": [
+        "0x349a73444b1a310bae67ef67973022020d70020d"
+      ],
+      "svr_dependency_matches": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x47f52b2e43d0386cf161e001835b03ad49889e3b",
+      "steward_configured_svr_source": "0x7292c95a5f6a501a9c4b34f6393e221f2a0139c3",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xa35b1b31ce002fbf2058d22f30f95d405200a15b",
+      "symbol": "ETHx",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0xd7b163b671f8ce9379df8ff7f75fa72ccec1841c",
+      "source_candidates": [
+        "0xd7b163b671f8ce9379df8ff7f75fa72ccec1841c"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "ratio_providers": [
+        "0xcf5ea1b38380f6af39068375516daf40ed70d299"
+      ],
+      "svr_dependency_matches": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0xd6270daabfe4862306190298c2b48fed9e15c847",
+      "steward_configured_svr_source": "0xd7b163b671f8ce9379df8ff7f75fa72ccec1841c",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xae78736cd615f374d3085123a210448e74fc6393",
+      "symbol": "rETH",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0x6929706c42d637df5ebf7f0bcff2af47f84ea69d",
+      "source_candidates": [
+        "0x6929706c42d637df5ebf7f0bcff2af47f84ea69d"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "ratio_providers": [
+        "0xae78736cd615f374d3085123a210448e74fc6393"
+      ],
+      "svr_dependency_matches": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x5ae8365d0a30d67145f0c55a08760c250559db64",
+      "steward_configured_svr_source": "0x6929706c42d637df5ebf7f0bcff2af47f84ea69d",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xb0f70c0bd6fd87dbeb7c10dc692a2a6106817072",
+      "symbol": "BTC.b",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
+      "source_candidates": [
+        "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0x0000000000000000000000000000000000000000",
+      "steward_configured_svr_source": "0x0000000000000000000000000000000000000000",
+      "steward_cache_present": false,
+      "steward_config_matches_current_source": false,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x701a49b3'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xbe9895146f7af43049ca1c1ae358b0541ea49704",
+      "symbol": "cbETH",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0x889399c34461b25d70d43931e6ce9e40280e617b",
+      "source_candidates": [
+        "0x889399c34461b25d70d43931e6ce9e40280e617b"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "ratio_providers": [
+        "0xbe9895146f7af43049ca1c1ae358b0541ea49704"
+      ],
+      "svr_dependency_matches": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x6243d2f41b4ec944f731f647589e28d9745a2674",
+      "steward_configured_svr_source": "0x889399c34461b25d70d43931e6ce9e40280e617b",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xbf5495efe5db9ce00f80364c8b423567e58d2110",
+      "symbol": "ezETH",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0xf3d49021ff3bbbfdfc1992a4b09e5d1d141d044c",
+      "source_candidates": [
+        "0xf3d49021ff3bbbfdfc1992a4b09e5d1d141d044c"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "ratio_providers": [
+        "0x74a09653a083691711cf8215a6ab074bb4e99ef5"
+      ],
+      "svr_dependency_matches": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x0000000000000000000000000000000000000000",
+      "steward_configured_svr_source": "0x0000000000000000000000000000000000000000",
+      "steward_cache_present": false,
+      "steward_config_matches_current_source": false,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x701a49b3'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "symbol": "WETH",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0x5424384b256154046e9667ddfaaa5e550145215e",
+      "source_candidates": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419",
+      "steward_configured_svr_source": "0x5424384b256154046e9667ddfaaa5e550145215e",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xc96de26018a54d51c097160568752c4e3bd6c364",
+      "symbol": "FBTC",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
+      "source_candidates": [
+        "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0x0000000000000000000000000000000000000000",
+      "steward_configured_svr_source": "0x0000000000000000000000000000000000000000",
+      "steward_cache_present": false,
+      "steward_config_matches_current_source": false,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x701a49b3'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "symbol": "cbBTC",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
+      "source_candidates": [
+        "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0xf4030086522a5beea4988f8ca5b36dbc97bee88c",
+      "steward_configured_svr_source": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+      "symbol": "weETH",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0x87625393534d5c102cadb66d37201df24cc26d4c",
+      "source_candidates": [
+        "0x87625393534d5c102cadb66d37201df24cc26d4c"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "ratio_providers": [
+        "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee"
+      ],
+      "svr_dependency_matches": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0xf112af6f0a332b815fbef3ff932c057e570b62d3",
+      "steward_configured_svr_source": "0x87625393534d5c102cadb66d37201df24cc26d4c",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      }
+    },
+    {
+      "chain_id": 1,
+      "block_number": 26670898,
+      "block_timestamp": 1797761351,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "acl_manager": "0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0",
+      "steward_is_asset_listing_admin": false,
+      "steward_is_pool_admin": false,
+      "pool": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38",
+      "symbol": "osETH",
+      "markets": [
+        "AaveV3Ethereum"
+      ],
+      "current_aave_oracle_source": "0x2b86d519ef34f8adfc9349cdea17c09aa9db60e2",
+      "source_candidates": [
+        "0x2b86d519ef34f8adfc9349cdea17c09aa9db60e2"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "ratio_providers": [
+        "0x2a261e60fb14586b474c208b1b7ac6d0f5000306"
+      ],
+      "svr_dependency_matches": [
+        "0x5424384b256154046e9667ddfaaa5e550145215e"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x0a2af898cec35197e6944d9e0f525c2626393442",
+      "steward_configured_svr_source": "0x2b86d519ef34f8adfc9349cdea17c09aa9db60e2",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://ethereum-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000013500000000000000000000000000000000000000000000000000000000000000'}"
+      }
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "block_timestamp": 1797761380,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+      "symbol": "weETH",
+      "markets": [
+        "AaveV3Base"
+      ],
+      "current_aave_oracle_source": "0x0a0ffc2952b682eb36cde5bdb03169c2c5f5305c",
+      "source_candidates": [
+        "0x0a0ffc2952b682eb36cde5bdb03169c2c5f5305c"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0x9da00d23465282005db222a441a663ee7b9dfcc8"
+      ],
+      "ratio_providers": [
+        "0x807f6da67498ae4185cd45deab9e803eddd151bf"
+      ],
+      "svr_dependency_matches": [
+        "0x9da00d23465282005db222a441a663ee7b9dfcc8"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0xfc4d1d7a8fd1e6719e361e16044b460737f12c44",
+      "steward_configured_svr_source": "0x0a0ffc2952b682eb36cde5bdb03169c2c5f5305c",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "block_timestamp": 1797761380,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b",
+      "symbol": "tBTC",
+      "markets": [
+        "AaveV3Base"
+      ],
+      "current_aave_oracle_source": "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
+      "source_candidates": [
+        "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0x64c911996d3c6ac71f9b455b1e8e7266bcbd848f",
+      "steward_configured_svr_source": "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "block_timestamp": 1797761380,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x2416092f143378750bb29b79ed961ab195cceea5",
+      "symbol": "ezETH",
+      "markets": [
+        "AaveV3Base"
+      ],
+      "current_aave_oracle_source": "0x0b472c80caf27b3238ae6cf0f13a362d2522bf6d",
+      "source_candidates": [
+        "0x0b472c80caf27b3238ae6cf0f13a362d2522bf6d"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0x9da00d23465282005db222a441a663ee7b9dfcc8"
+      ],
+      "ratio_providers": [
+        "0xb5dd7388a9ce094dade71bb1dd32dce68da8ac30"
+      ],
+      "svr_dependency_matches": [
+        "0x9da00d23465282005db222a441a663ee7b9dfcc8"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x438e24f5fcdc1a66ecb25d19b5543e0cb91a44d4",
+      "steward_configured_svr_source": "0x0b472c80caf27b3238ae6cf0f13a362d2522bf6d",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "block_timestamp": 1797761380,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
+      "symbol": "cbETH",
+      "markets": [
+        "AaveV3Base"
+      ],
+      "current_aave_oracle_source": "0xb6e9fbba669763bd811b10a761110c449824b5bb",
+      "source_candidates": [
+        "0xb6e9fbba669763bd811b10a761110c449824b5bb"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0x9da00d23465282005db222a441a663ee7b9dfcc8"
+      ],
+      "ratio_providers": [
+        "0x868a501e68f3d1e89cfc0d22f6b22e8dabce5f04"
+      ],
+      "svr_dependency_matches": [
+        "0x9da00d23465282005db222a441a663ee7b9dfcc8"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x8e11ad4531826ff47bd8157a2c705f5422da6a61",
+      "steward_configured_svr_source": "0xb6e9fbba669763bd811b10a761110c449824b5bb",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "block_timestamp": 1797761380,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x4200000000000000000000000000000000000006",
+      "symbol": "WETH",
+      "markets": [
+        "AaveV3Base"
+      ],
+      "current_aave_oracle_source": "0x9da00d23465282005db222a441a663ee7b9dfcc8",
+      "source_candidates": [
+        "0x9da00d23465282005db222a441a663ee7b9dfcc8"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0x71041dddad3595f9ced3dccfbe3d1f4b0a16bb70",
+      "steward_configured_svr_source": "0x9da00d23465282005db222a441a663ee7b9dfcc8",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "block_timestamp": 1797761380,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+      "symbol": "EURC",
+      "markets": [
+        "AaveV3Base"
+      ],
+      "current_aave_oracle_source": "0x8438ee84b847fa4e462d906bbdf4b11341434d13",
+      "source_candidates": [
+        "0x8438ee84b847fa4e462d906bbdf4b11341434d13"
+      ],
+      "asset_to_usd_aggregators": [
+        "0x8a55b7ab579321eb1adb54bc770308ea0378e287"
+      ],
+      "base_to_usd_aggregators": [
+        "0xc91d87e81fab8f93699ecf7ee9b44d11e1d53f0f"
+      ],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x215f25556f91b30afcf0a12da51c9d4374b22570",
+      "steward_configured_svr_source": "0x8438ee84b847fa4e462d906bbdf4b11341434d13",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "block_timestamp": 1797761380,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x63706e401c06ac8513145b7687a14804d17f814b",
+      "symbol": "AAVE",
+      "markets": [
+        "AaveV3Base"
+      ],
+      "current_aave_oracle_source": "0xaaebc0287ec3bf3fe56fca1e4bcc793b219de551",
+      "source_candidates": [
+        "0xaaebc0287ec3bf3fe56fca1e4bcc793b219de551"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0x3d6774ef702a10b20fca8ed40fc022f7e4938e07",
+      "steward_configured_svr_source": "0xaaebc0287ec3bf3fe56fca1e4bcc793b219de551",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "block_timestamp": 1797761380,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x660975730059246a68521a3e2fbd4740173100f5",
+      "symbol": "syrupUSDC",
+      "markets": [
+        "AaveV3Base"
+      ],
+      "current_aave_oracle_source": "0x5e9ecce4acbbc8172a40f7b8a7c086a4bb5cdeac",
+      "source_candidates": [
+        "0x5e9ecce4acbbc8172a40f7b8a7c086a4bb5cdeac"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0xf52d010c7d4ecbfda92c2509900593ce34535d86"
+      ],
+      "ratio_providers": [
+        "0x311d3a3faa1d5939c681e33c2cdac041ff388eb2"
+      ],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0xa61f10bb2f05a94728734a8a95673adbca9b8397",
+      "steward_configured_svr_source": "0x5e9ecce4acbbc8172a40f7b8a7c086a4bb5cdeac",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "block_timestamp": 1797761380,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "symbol": "USDC",
+      "markets": [
+        "AaveV3Base"
+      ],
+      "current_aave_oracle_source": "0xf52d010c7d4ecbfda92c2509900593ce34535d86",
+      "source_candidates": [
+        "0xf52d010c7d4ecbfda92c2509900593ce34535d86"
+      ],
+      "asset_to_usd_aggregators": [
+        "0x1550207eaeb590d1557a6e6c066d3d57b5a4dc65"
+      ],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0xfcf82bfa2485253263969167583ea4de09e9993b",
+      "steward_configured_svr_source": "0xf52d010c7d4ecbfda92c2509900593ce34535d86",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "block_timestamp": 1797761380,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xc1cba3fcea344f92d9239c08c0568f6f2f0ee452",
+      "symbol": "wstETH",
+      "markets": [
+        "AaveV3Base"
+      ],
+      "current_aave_oracle_source": "0x1afc5010fb182b6e62d6a3b522f09f644fb62efd",
+      "source_candidates": [
+        "0x1afc5010fb182b6e62d6a3b522f09f644fb62efd"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0x9da00d23465282005db222a441a663ee7b9dfcc8"
+      ],
+      "ratio_providers": [
+        "0x2d4b8b1083a7c278b4c45c598de155e5f9b7a8d5"
+      ],
+      "svr_dependency_matches": [
+        "0x9da00d23465282005db222a441a663ee7b9dfcc8"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x56038d3998c42db18ba3b821bd1ebab9b678e657",
+      "steward_configured_svr_source": "0x1afc5010fb182b6e62d6a3b522f09f644fb62efd",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "block_timestamp": 1797761380,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "symbol": "cbBTC",
+      "markets": [
+        "AaveV3Base"
+      ],
+      "current_aave_oracle_source": "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
+      "source_candidates": [
+        "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0x64c911996d3c6ac71f9b455b1e8e7266bcbd848f",
+      "steward_configured_svr_source": "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "block_timestamp": 1797761380,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca",
+      "symbol": "USDbC",
+      "markets": [
+        "AaveV3Base"
+      ],
+      "current_aave_oracle_source": "0xf52d010c7d4ecbfda92c2509900593ce34535d86",
+      "source_candidates": [
+        "0xf52d010c7d4ecbfda92c2509900593ce34535d86"
+      ],
+      "asset_to_usd_aggregators": [
+        "0x1550207eaeb590d1557a6e6c066d3d57b5a4dc65"
+      ],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0xfcf82bfa2485253263969167583ea4de09e9993b",
+      "steward_configured_svr_source": "0xf52d010c7d4ecbfda92c2509900593ce34535d86",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "block_timestamp": 1797761380,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xecac9c5f704e954931349da37f60e39f515c11c1",
+      "symbol": "LBTC",
+      "markets": [
+        "AaveV3Base"
+      ],
+      "current_aave_oracle_source": "0x7a52aeb0461ff4de29d5849a9e9885ca4e0d62d0",
+      "source_candidates": [
+        "0x7a52aeb0461ff4de29d5849a9e9885ca4e0d62d0"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446"
+      ],
+      "ratio_providers": [
+        "0x1de9fcfedf3e51266c188ee422fba1c7860da0ef"
+      ],
+      "svr_dependency_matches": [
+        "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0xa04669fe5cba4bb21f265b562d23e562e45a1c67",
+      "steward_configured_svr_source": "0x7a52aeb0461ff4de29d5849a9e9885ca4e0d62d0",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72855023,
+      "block_timestamp": 1797761380,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "acl_manager": "0x43955b0899ab7232e3a454cf84aedd22ad46fd33",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xedfa23602d0ec14714057867a78d01e94176bea0",
+      "symbol": "wrsETH",
+      "markets": [
+        "AaveV3Base"
+      ],
+      "current_aave_oracle_source": "0x87445df51b4a2e5bbd2f0f8564c5bfe65cc3db61",
+      "source_candidates": [
+        "0x87445df51b4a2e5bbd2f0f8564c5bfe65cc3db61"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0x9da00d23465282005db222a441a663ee7b9dfcc8"
+      ],
+      "ratio_providers": [
+        "0xf5f4a4de107a46f25cdf08529144b48448dc2f83"
+      ],
+      "svr_dependency_matches": [
+        "0x9da00d23465282005db222a441a663ee7b9dfcc8"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x567e7f3db2cd4c81872f829c8ab6556616818580",
+      "steward_configured_svr_source": "0x87445df51b4a2e5bbd2f0f8564c5bfe65cc3db61",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x17fc002b466eec40dae837fc4be5c67993ddbd6f",
+      "symbol": "FRAX",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0xc3b102d52db93fe3b22b356085c5854c6bcc2091",
+      "source_candidates": [
+        "0xc3b102d52db93fe3b22b356085c5854c6bcc2091"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0xc1d2faa98935ea2f2ed34bc84edb00b387061376",
+      "steward_configured_svr_source": "0x8aa156740411030cf9a6381baa51fa4f1af2c47c",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": false,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://arbitrum-one-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x9444a6da'}"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x2416092f143378750bb29b79ed961ab195cceea5",
+      "symbol": "ezETH",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0x3c4b37b69e7e1ffd1669fe085c74a89c6c79d908",
+      "source_candidates": [
+        "0x3c4b37b69e7e1ffd1669fe085c74a89c6c79d908"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0xbd41b1548a5a06544cbcf87c0c54864312842c00"
+      ],
+      "ratio_providers": [
+        "0x989a480b6054389075cbcdc385c18cfb6fc08186"
+      ],
+      "svr_dependency_matches": [
+        "0xbd41b1548a5a06544cbcf87c0c54864312842c00"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x8ed37b72300683c0482a595bfa80ffb793874b15",
+      "steward_configured_svr_source": "0x3c4b37b69e7e1ffd1669fe085c74a89c6c79d908",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x2f2a2543b76a4166549f7aab2e75bef0aefc5b0f",
+      "symbol": "WBTC",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0xde4af8b4747192ea29339d0feb36d9830d399134",
+      "source_candidates": [
+        "0xde4af8b4747192ea29339d0feb36d9830d399134"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0x6ce185860a4963106506c203335a2910413708e9",
+      "steward_configured_svr_source": "0xde4af8b4747192ea29339d0feb36d9830d399134",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x35751007a407ca6feffe80b3cb397736d2cf4dbe",
+      "symbol": "weETH",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0x258a576895dc50c990500775d6591ff2d52059f2",
+      "source_candidates": [
+        "0x258a576895dc50c990500775d6591ff2d52059f2"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0xbd41b1548a5a06544cbcf87c0c54864312842c00"
+      ],
+      "ratio_providers": [
+        "0x20bae7e1de9c596f5f7615aeaa1342ba99294e12"
+      ],
+      "svr_dependency_matches": [
+        "0xbd41b1548a5a06544cbcf87c0c54864312842c00"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x517276b5972c4db7e88b9f76ee500e888a2d73c3",
+      "steward_configured_svr_source": "0x258a576895dc50c990500775d6591ff2d52059f2",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x4186bfc76e2e237523cbc30fd220fe055156b41f",
+      "symbol": "rsETH",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0x9f54122b14daf2211989446868b9aa1cf207292b",
+      "source_candidates": [
+        "0x9f54122b14daf2211989446868b9aa1cf207292b"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0xbd41b1548a5a06544cbcf87c0c54864312842c00"
+      ],
+      "ratio_providers": [
+        "0x3a917e6b5732dfcc4a45257e3930979fae6a3737"
+      ],
+      "svr_dependency_matches": [
+        "0xbd41b1548a5a06544cbcf87c0c54864312842c00"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0xb4b0cbca864c2eb0c0342608d92490c034ac1089",
+      "steward_configured_svr_source": "0x9f54122b14daf2211989446868b9aa1cf207292b",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x5979d7b546e38e414f7e9822514be443a4800529",
+      "symbol": "wstETH",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0xb4a28df1b926646f94e6fe6f15828c491b4def5f",
+      "source_candidates": [
+        "0xb4a28df1b926646f94e6fe6f15828c491b4def5f"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0xbd41b1548a5a06544cbcf87c0c54864312842c00"
+      ],
+      "ratio_providers": [
+        "0xb1552c5e96b312d0bf8b554186f846c40614a540"
+      ],
+      "svr_dependency_matches": [
+        "0xbd41b1548a5a06544cbcf87c0c54864312842c00"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x87fe1503befbf98c35c7526b0c488d950f822c0f",
+      "steward_configured_svr_source": "0xb4a28df1b926646f94e6fe6f15828c491b4def5f",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x6c84a8f1c29108f47a79964b5fe888d4f4d0de40",
+      "symbol": "tBTC",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0xde4af8b4747192ea29339d0feb36d9830d399134",
+      "source_candidates": [
+        "0xde4af8b4747192ea29339d0feb36d9830d399134"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0x6ce185860a4963106506c203335a2910413708e9",
+      "steward_configured_svr_source": "0xde4af8b4747192ea29339d0feb36d9830d399134",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+      "symbol": "WETH",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0xbd41b1548a5a06544cbcf87c0c54864312842c00",
+      "source_candidates": [
+        "0xbd41b1548a5a06544cbcf87c0c54864312842c00"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0x639fe6ab55c921f74e7fac1ee960c0b6293ba612",
+      "steward_configured_svr_source": "0xbd41b1548a5a06544cbcf87c0c54864312842c00",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x912ce59144191c1204e64559fe8253a0e49e6548",
+      "symbol": "ARB",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0x339a66699167d8bc7105c4b9772492d2576e5183",
+      "source_candidates": [
+        "0x339a66699167d8bc7105c4b9772492d2576e5183"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0xb2a824043730fe05f3da2efafa1cbbe83fa548d6",
+      "steward_configured_svr_source": "0x339a66699167d8bc7105c4b9772492d2576e5183",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0x93b346b6bc2548da6a1e7d98e9a421b42541425b",
+      "symbol": "LUSD",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0x0eb34b917d500a7736555f4508bfe77452cb261d",
+      "source_candidates": [
+        "0x0eb34b917d500a7736555f4508bfe77452cb261d"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0xc8b3e2776260c7e7a9c158a2344776e65e10cee8",
+      "steward_configured_svr_source": "0x8659250b67c7bda853ebebcf56dd22d6d4ae7617",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": false,
+      "guardian_rollback_simulation": {
+        "status": "reverted_or_unavailable",
+        "error": "https://arbitrum-one-rpc.publicnode.com: RuntimeError: {'code': 3, 'message': 'execution reverted', 'data': '0x9444a6da'}"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+      "symbol": "USDC",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0xb0c9a7122aab68f75cffd9851e867144dbff113b",
+      "source_candidates": [
+        "0xb0c9a7122aab68f75cffd9851e867144dbff113b"
+      ],
+      "asset_to_usd_aggregators": [
+        "0xdbff913e9058c1e60446150d23bb0ffe9144d531"
+      ],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x6200a5122af8d5d9e69f4d526311cd85241acec9",
+      "steward_configured_svr_source": "0xb0c9a7122aab68f75cffd9851e867144dbff113b",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xba5ddd1f9d7f570dc94a51479a000e3bce967196",
+      "symbol": "AAVE",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0xf97eeaac36bdd096bb2445c7582f9095bfce04c7",
+      "source_candidates": [
+        "0xf97eeaac36bdd096bb2445c7582f9095bfce04c7"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0xad1d5344aade45f43e596773bcc4c423eabdd034",
+      "steward_configured_svr_source": "0xf97eeaac36bdd096bb2445c7582f9095bfce04c7",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xda10009cbd5d07dd0cecc66161fc93d7c9000da1",
+      "symbol": "DAI",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0xf44a2b5605b07a1cba7cf3907a9d0bb4a515c3f1",
+      "source_candidates": [
+        "0xf44a2b5605b07a1cba7cf3907a9d0bb4a515c3f1"
+      ],
+      "asset_to_usd_aggregators": [
+        "0x368b55beb0d85abe2bd04c7cba5bd640a53fcf37"
+      ],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x9f221bfd2d3f226b187d4419b49117ad7e698977",
+      "steward_configured_svr_source": "0xf44a2b5605b07a1cba7cf3907a9d0bb4a515c3f1",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xec70dcb4a1efa46b8f2d97c310c9c4790ba5ffa8",
+      "symbol": "rETH",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0x0e82d4e66b8c41c532184bcd0d89781c0040d07a",
+      "source_candidates": [
+        "0x0e82d4e66b8c41c532184bcd0d89781c0040d07a"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [
+        "0xbd41b1548a5a06544cbcf87c0c54864312842c00"
+      ],
+      "ratio_providers": [
+        "0xf3272cafe65b190e76caaf483db13424a3e23dd2"
+      ],
+      "svr_dependency_matches": [
+        "0xbd41b1548a5a06544cbcf87c0c54864312842c00"
+      ],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x256f33fc0110b1297f78f48524631d30b752480d",
+      "steward_configured_svr_source": "0x0e82d4e66b8c41c532184bcd0d89781c0040d07a",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xf97f4df75117a78c1a5a0dbb814af92458539fb4",
+      "symbol": "LINK",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0x2c1c5eab455a91cead280b12650faaa7bfdd59e6",
+      "source_candidates": [
+        "0x2c1c5eab455a91cead280b12650faaa7bfdd59e6"
+      ],
+      "asset_to_usd_aggregators": [],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": true,
+      "configured_svr_is_direct_svr": true,
+      "source_csv_is_direct_svr": true,
+      "cached_standard_source": "0x86e53cf1b870786351da77a57575e79cb55812cb",
+      "steward_configured_svr_source": "0x2c1c5eab455a91cead280b12650faaa7bfdd59e6",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+      "symbol": "USD\u20ae0",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0x03f1203a32df3a941d41de07f5fd2e71d2a70172",
+      "source_candidates": [
+        "0x03f1203a32df3a941d41de07f5fd2e71d2a70172"
+      ],
+      "asset_to_usd_aggregators": [
+        "0x21e1a03da332f9277a6839d1ef182d07644d1875"
+      ],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x476494a850eec47301f74c8c9c2652495c47c56c",
+      "steward_configured_svr_source": "0x03f1203a32df3a941d41de07f5fd2e71d2a70172",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    },
+    {
+      "chain_id": 42161,
+      "block_number": 535035406,
+      "block_timestamp": 1797761385,
+      "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
+      "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
+      "steward_guardian": "0xcb45e82419baebcc9ba8b1e5c7858e48a3b26ea6",
+      "acl_manager": "0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b",
+      "steward_is_asset_listing_admin": true,
+      "steward_is_pool_admin": false,
+      "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+      "aave_oracle": "0xb56c2f0b653b2e0b10c9b928c8580ac5df02c7c7",
+      "aave_oracle_fallback": "0x0000000000000000000000000000000000000000",
+      "asset": "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8",
+      "symbol": "USDC",
+      "markets": [
+        "AaveV3Arbitrum"
+      ],
+      "current_aave_oracle_source": "0xb0c9a7122aab68f75cffd9851e867144dbff113b",
+      "source_candidates": [
+        "0xb0c9a7122aab68f75cffd9851e867144dbff113b"
+      ],
+      "asset_to_usd_aggregators": [
+        "0xdbff913e9058c1e60446150d23bb0ffe9144d531"
+      ],
+      "base_to_usd_aggregators": [],
+      "ratio_providers": [],
+      "svr_dependency_matches": [],
+      "current_source_is_direct_svr": false,
+      "configured_svr_is_direct_svr": false,
+      "source_csv_is_direct_svr": false,
+      "cached_standard_source": "0x6200a5122af8d5d9e69f4d526311cd85241acec9",
+      "steward_configured_svr_source": "0xb0c9a7122aab68f75cffd9851e867144dbff113b",
+      "steward_cache_present": true,
+      "steward_config_matches_current_source": true,
+      "guardian_rollback_simulation": {
+        "status": "success",
+        "return_data": "0x"
+      }
+    }
+  ],
+  "errors": [],
+  "summary": {
+    "chains": 3,
+    "svr_related_assets": 51,
+    "configured_assets": 47,
+    "cached_assets": 47,
+    "rollback_successes": 29,
+    "rollback_reverts": 22,
+    "errors": 0
+  }
+}
