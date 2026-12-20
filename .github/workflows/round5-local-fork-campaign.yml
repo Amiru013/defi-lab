@@ -9,8 +9,8 @@ on:
         options: [all-evm, morpho-base-usde-usdc, morpho-susds-usdt, aave-v3-svr, compound-v3-usdc]
         default: all-evm
   push:
-    branches: [research/round5-local-fork-campaign]
-    paths: [.github/workflows/round5-local-fork-campaign.yml, scripts/run_round5_fork_smoke.py, scripts/run_round5_scenario_checks.py, scripts/run_round5_aave_svr_stateful.py, round5-fork-tests/**]
+    branches: [research/round5-local-fork-campaign, research/round6-deep-exploitability]
+    paths: [.github/workflows/round5-local-fork-campaign.yml, scripts/run_round5_fork_smoke.py, scripts/run_round5_scenario_checks.py, scripts/run_round5_aave_svr_stateful.py, scripts/run_round6_morpho_full_borrower_scan.py, scripts/run_round6_compound_oracle_inventory.py, round5-fork-tests/**]
 permissions:
   contents: read
 concurrency:
@@ -78,6 +78,20 @@ jobs:
           TARGET: "${{ matrix.target }}"
           PORT: "${{ matrix.port }}"
         run: python scripts/run_round5_scenario_checks.py --rpc "http://127.0.0.1:$PORT" --target "$TARGET" --out "artifacts/round5/$TARGET/scenario-checks.json"
+      - name: Run Round 6 full Morpho borrower pagination and pinned-fork rechecks
+        if: steps.selection.outputs.run == 'true' && (matrix.target == 'morpho-base-usde-usdc' || matrix.target == 'morpho-susds-usdt')
+        env:
+          TARGET: "${{ matrix.target }}"
+          PORT: "${{ matrix.port }}"
+        run: python scripts/run_round6_morpho_full_borrower_scan.py --rpc "http://127.0.0.1:$PORT" --target "$TARGET" --out "artifacts/round6/$TARGET/full-borrower-scan.json"
+      - name: Install Round 6 Compound inventory dependencies
+        if: steps.selection.outputs.run == 'true' && matrix.target == 'compound-v3-usdc'
+        run: python -m pip install requests pycryptodome
+      - name: Run Round 6 Compound collateral and oracle inventory
+        if: steps.selection.outputs.run == 'true' && matrix.target == 'compound-v3-usdc'
+        env:
+          PORT: "${{ matrix.port }}"
+        run: python scripts/run_round6_compound_oracle_inventory.py --rpc "http://127.0.0.1:$PORT" --out "artifacts/round6/compound-v3-usdc/oracle-inventory.json"
       - name: Run Morpho Base stateful oracle lifecycle tests
         if: steps.selection.outputs.run == 'true' && matrix.target == 'morpho-base-usde-usdc'
         run: forge test --root round5-fork-tests --fork-url "http://127.0.0.1:$PORT" --match-contract Round5MorphoBaseStatefulTest -vvv
@@ -105,7 +119,7 @@ jobs:
         with:
           name: "round5-${{ matrix.target }}-${{ github.run_id }}"
           path: |
-            artifacts/round5/${{ matrix.target }}/
+            artifacts/round5/${{ matrix.target }}/\n            artifacts/round6/${{ matrix.target }}/
             anvil-${{ matrix.target }}.log
           if-no-files-found: warn
           retention-days: 90
