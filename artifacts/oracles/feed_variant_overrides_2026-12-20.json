@@ -1,0 +1,180 @@
+{
+  "generated_at": "2026-12-20",
+  "method": "Curated exact-address identity overrides from official Aave governance/address-book sources and Chainlink SVR/feed-address documentation. Heartbeat/deviation are populated only where an official feed-specific source exposed both values; missing parameters remain null.",
+  "entries": [
+    {
+      "chain_id": 1,
+      "address": "0xb41e773f507f7a7ea890b1afb7d2b660c30c8b0a",
+      "asset": "BTC / USD",
+      "variant": "Aave SVR",
+      "identity_status": "officially_confirmed",
+      "heartbeat_seconds": null,
+      "deviation_threshold_pct": null,
+      "identity_evidence_urls": [
+        "https://app.aave.com/governance/v3/proposal/?proposalId=330",
+        "https://app.aave.com/governance/v3/proposal/?proposalId=539",
+        "https://docs.chain.link/data-feeds/svr-feeds"
+      ],
+      "parameter_evidence_url": null
+    },
+    {
+      "chain_id": 1,
+      "address": "0xc7e9b623ed51f033b32ae7f1282b1ad62c28c183",
+      "asset": "LINK / USD",
+      "variant": "Aave SVR",
+      "identity_status": "officially_confirmed",
+      "heartbeat_seconds": null,
+      "deviation_threshold_pct": null,
+      "identity_evidence_urls": [
+        "https://app.aave.com/governance/v3/proposal/?proposalId=274",
+        "https://docs.chain.link/data-feeds/svr-feeds"
+      ],
+      "parameter_evidence_url": null
+    },
+    {
+      "chain_id": 1,
+      "address": "0xf02c1e2a3b77c1cacc72f72b44f7d0a4c62e4a85",
+      "asset": "AAVE / USD",
+      "variant": "Aave SVR",
+      "identity_status": "officially_confirmed",
+      "heartbeat_seconds": 3600,
+      "deviation_threshold_pct": 1,
+      "identity_evidence_urls": [
+        "https://app.aave.com/governance/v3/proposal/?proposalId=274",
+        "https://docs.chain.link/data-feeds/price-feeds/addresses?network=ethereum"
+      ],
+      "parameter_evidence_url": "https://docs.chain.link/data-feeds/price-feeds/addresses?network=ethereum"
+    },
+    {
+      "chain_id": 1,
+      "address": "0x5424384b256154046e9667ddfaaa5e550145215e",
+      "asset": "ETH / USD (Aave WETH source)",
+      "variant": "Aave SVR",
+      "identity_status": "officially_confirmed",
+      "heartbeat_seconds": 3600,
+      "deviation_threshold_pct": 0.5,
+      "identity_evidence_urls": [
+        "https://app.aave.com/governance/v3/proposal/?proposalId=330",
+        "https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Ethereum.sol"
+      ],
+      "parameter_evidence_url": "https://app.aave.com/reserve-overview/?marketName=proto_ether%E2%80%A6&underlyingAsset=0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+    },
+    {
+      "chain_id": 42161,
+      "address": "0xde4af8b4747192ea29339d0feb36d9830d399134",
+      "asset": "BTC / USD",
+      "variant": "Aave SVR",
+      "identity_status": "officially_confirmed",
+      "heartbeat_seconds": null,
+      "deviation_threshold_pct": null,
+      "identity_evidence_urls": [
+        "https://github.com/aave-dao/seatbelt-gov-v3/blob/main/reports/payloads/42161/0x89644CA1bB8064760312AE4F03ea41b05dA3637C/115.md",
+        "https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Arbitrum.sol",
+        "https://docs.chain.link/data-feeds/svr-feeds"
+      ],
+      "parameter_evidence_url": null
+    },
+    {
+      "chain_id": 42161,
+      "address": "0xbd41b1548a5a06544cbcf87c0c54864312842c00",
+      "asset": "ETH / USD",
+      "variant": "Aave SVR",
+      "identity_status": "officially_confirmed",
+      "heartbeat_seconds": null,
+      "deviation_threshold_pct": null,
+      "identity_evidence_urls": [
+        "https://github.com/aave-dao/seatbelt-gov-v3/blob/main/reports/payloads/42161/0x89644CA1bB8064760312AE4F03ea41b05dA3637C/115.md",
+        "https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Arbitrum.sol",
+        "https://docs.chain.link/data-feeds/svr-feeds"
+      ],
+      "parameter_evidence_url": null
+    },
+    {
+      "chain_id": 42161,
+      "address": "0x339a66699167d8bc7105c4b9772492d2576e5183",
+      "asset": "ARB / USD",
+      "variant": "Aave SVR",
+      "identity_status": "officially_confirmed",
+      "heartbeat_seconds": null,
+      "deviation_threshold_pct": null,
+      "identity_evidence_urls": [
+        "https://github.com/aave-dao/seatbelt-gov-v3/blob/main/reports/payloads/42161/0x89644CA1bB8064760312AE4F03ea41b05dA3637C/115.md",
+        "https://docs.chain.link/data-feeds/svr-feeds"
+      ],
+      "parameter_evidence_url": null
+    },
+    {
+      "chain_id": 42161,
+      "address": "0xf97eeaac36bdd096bb2445c7582f9095bfce04c7",
+      "asset": "AAVE / USD",
+      "variant": "Aave SVR",
+      "identity_status": "officially_confirmed",
+      "heartbeat_seconds": null,
+      "deviation_threshold_pct": null,
+      "identity_evidence_urls": [
+        "https://github.com/aave-dao/seatbelt-gov-v3/blob/main/reports/payloads/42161/0x89644CA1bB8064760312AE4F03ea41b05dA3637C/115.md",
+        "https://docs.chain.link/data-feeds/svr-feeds"
+      ],
+      "parameter_evidence_url": null
+    },
+    {
+      "chain_id": 42161,
+      "address": "0x2c1c5eab455a91cead280b12650faaa7bfdd59e6",
+      "asset": "LINK / USD",
+      "variant": "Aave SVR",
+      "identity_status": "officially_confirmed",
+      "heartbeat_seconds": null,
+      "deviation_threshold_pct": null,
+      "identity_evidence_urls": [
+        "https://github.com/aave-dao/seatbelt-gov-v3/blob/main/reports/payloads/42161/0x89644CA1bB8064760312AE4F03ea41b05dA3637C/115.md",
+        "https://docs.chain.link/data-feeds/svr-feeds"
+      ],
+      "parameter_evidence_url": null
+    },
+    {
+      "chain_id": 8453,
+      "address": "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
+      "asset": "BTC / USD",
+      "variant": "Aave SVR",
+      "identity_status": "officially_confirmed",
+      "heartbeat_seconds": null,
+      "deviation_threshold_pct": null,
+      "identity_evidence_urls": [
+        "https://governance.aave.com/t/arfc-aave-chainlink-svr-multi-network-expansion-base-arbitrum/24241",
+        "https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Base.sol",
+        "https://docs.chain.link/changelog/svr-enabled-by-default-on-base-2cf3a"
+      ],
+      "parameter_evidence_url": null
+    },
+    {
+      "chain_id": 8453,
+      "address": "0x9da00d23465282005db222a441a663ee7b9dfcc8",
+      "asset": "ETH / USD",
+      "variant": "Aave SVR",
+      "identity_status": "officially_confirmed",
+      "heartbeat_seconds": null,
+      "deviation_threshold_pct": null,
+      "identity_evidence_urls": [
+        "https://governance.aave.com/t/arfc-aave-chainlink-svr-multi-network-expansion-base-arbitrum/24241",
+        "https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Base.sol",
+        "https://docs.chain.link/changelog/svr-enabled-by-default-on-base-2cf3a"
+      ],
+      "parameter_evidence_url": null
+    },
+    {
+      "chain_id": 8453,
+      "address": "0xaaebc0287ec3bf3fe56fca1e4bcc793b219de551",
+      "asset": "AAVE / USD",
+      "variant": "Aave SVR",
+      "identity_status": "officially_confirmed",
+      "heartbeat_seconds": 86400,
+      "deviation_threshold_pct": 0.5,
+      "identity_evidence_urls": [
+        "https://governance.aave.com/t/arfc-aave-chainlink-svr-multi-network-expansion-base-arbitrum/24241",
+        "https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Base.sol",
+        "https://docs.chain.link/data-feeds/price-feeds/addresses?network=base"
+      ],
+      "parameter_evidence_url": "https://docs.chain.link/data-feeds/price-feeds/addresses?network=base"
+    }
+  ]
+}
