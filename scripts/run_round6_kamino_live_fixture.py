@@ -119,6 +119,41 @@ def main():
  oracle_set=oracle_addresses
  missing=[x for x in oracle_set if x not in {row["pubkey"] for row in fixture_accounts}]
  if missing: raise RuntimeError(f"oracle dependency accounts missing from fixture: {missing}")
+ # Scope OraclePrices stores its OracleMappings address immediately after the
+ # 8-byte Anchor discriminator. Export that account too so we can inspect the
+ # upstream Pyth Lazer feed's ref-price and confidence configuration rather
+ # than assuming the synthetic Spot move is publishable.
+ scope_raw=bytes.fromhex(next(x["data_hex"] for x in fixture_accounts if x["pubkey"]==scope_prices))
+ scope_mappings=b58(scope_raw[8:40])
+ mapping_result=rpc.call("getMultipleAccounts",[[scope_mappings],{"encoding":"base64","commitment":"finalized"}])
+ mapping_value=mapping_result["value"][0]
+ mapping_record=account_record(scope_mappings,mapping_value)
+ if mapping_record["owner"]!=SCOPE:
+  raise RuntimeError(f"unexpected Scope owner for OracleMappings {scope_mappings}: {mapping_record['owner']}")
+ mapping_raw=bytes.fromhex(mapping_record["data_hex"])
+ # Current Scope OracleMappings zero-copy layout, including the 8-byte discriminator.
+ price_types_offset=8+512*32
+ tolerance_offset=price_types_offset+512
+ twap_enabled_offset=tolerance_offset+512*2
+ ref_price_offset=twap_enabled_offset+512
+ generic_offset=ref_price_offset+512*2
+ entry=505
+ generic_entry=generic_offset+entry*20
+ pyth_config={
+  "oracle_mappings":scope_mappings,
+  "entry":entry,
+  "price_type":mapping_raw[price_types_offset+entry],
+  "ref_price_index":struct.unpack_from("<H",mapping_raw,ref_price_offset+entry*2)[0],
+  "ref_price_tolerance_bps":struct.unpack_from("<H",mapping_raw,tolerance_offset+entry*2)[0],
+  "twap_enabled_bitmask":mapping_raw[twap_enabled_offset+entry],
+  "feed_id":struct.unpack_from("<H",mapping_raw,generic_entry)[0],
+  "exponent":mapping_raw[generic_entry+2],
+  "bid_ask_spread_factor":struct.unpack_from("<I",mapping_raw,generic_entry+3)[0],
+  "ema_enabled":bool(mapping_raw[generic_entry+7]),
+  "ema_confidence_factor":struct.unpack_from("<I",mapping_raw,generic_entry+8)[0],
+  "price_confidence_factor":struct.unpack_from("<I",mapping_raw,generic_entry+12)[0]
+ }
+ fixture_accounts.append(mapping_record)
  nopal_raw=bytes.fromhex(next(x["data_hex"] for x in fixture_accounts if x["pubkey"]==NOPAL_RESERVE))
  price_chain=list(struct.unpack_from("<4H",nopal_raw,5144))
  twap_chain=list(struct.unpack_from("<4H",nopal_raw,5152))
@@ -126,7 +161,8 @@ def main():
  oracle_config={"scope_prices":scope_prices,"price_chain":price_chain,"twap_chain":twap_chain,
   "max_twap_divergence_bps":u64(nopal_raw,token_info_start+56),
   "max_age_price_seconds":u64(nopal_raw,token_info_start+64),
-  "max_age_twap_seconds":u64(nopal_raw,token_info_start+72)}
+  "max_age_twap_seconds":u64(nopal_raw,token_info_start+72),
+  "pyth_lazer":pyth_config}
  fixture={"schema":"round6-kamino-litesvm-obligation-fixture-v1","collected_at_utc":datetime.now(timezone.utc).isoformat(),
   "market":MARKET,"nopal_reserve":NOPAL_RESERVE,"scope_program":SCOPE,"oracle_config":oracle_config,
   "klend_program":KLEND,"program_source_commit":"c3258aaab68c1820fb0e34cab33d0d5e09ebf118",
