@@ -143,6 +143,18 @@ contract Round5MorphoBaseStatefulTest {
     }
 }
 
+interface IOraclePrice {
+    function price() external view returns (uint256);
+}
+contract MockChainlinkFeed {
+    int256 public immutable answer;
+    uint256 public immutable updatedAt;
+    constructor(int256 a, uint256 u) { answer = a; updatedAt = u; }
+    function decimals() external pure returns (uint8) { return 8; }
+    function latestRoundData() external view returns (uint80,int256,uint256,uint256,uint80) {
+        return (uint80(77), answer, 1, updatedAt, uint80(77));
+    }
+}
 contract Round5SusdsStatefulTest {
     Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
     address constant SUSDS = 0xa3931d71877C0E7a3148CB7Eb4463524FEc27fbD;
@@ -165,6 +177,29 @@ contract Round5SusdsStatefulTest {
             }
         }
         require(matches == 1, "could not uniquely identify USDS balance slot");
+    }
+
+    function testOracleAcceptsSyntheticStalePositiveFeedAnswer() external {
+        address baseFeed = 0xfF30586cD0F29eD462364C7e81375FC0C71219b1;
+        vm.etch(baseFeed, address(new MockChainlinkFeed(99995777, 1)).code);
+        uint256 price = IOraclePrice(0x1C7DBd66dF93594bA08af8e72c75Ba2004d92F9C).price();
+        require(price > 0, "stale positive answer unexpectedly rejected or zeroed");
+    }
+
+    function testOracleAcceptsZeroFeedAnswerAndReturnsZeroPrice() external {
+        address baseFeed = 0xfF30586cD0F29eD462364C7e81375FC0C71219b1;
+        vm.etch(baseFeed, address(new MockChainlinkFeed(0, 1)).code);
+        uint256 price = IOraclePrice(0x1C7DBd66dF93594bA08af8e72c75Ba2004d92F9C).price();
+        require(price == 0, "zero answer behavior changed");
+    }
+
+    function testOracleRejectsNegativeFeedAnswer() external {
+        address baseFeed = 0xfF30586cD0F29eD462364C7e81375FC0C71219b1;
+        vm.etch(baseFeed, address(new MockChainlinkFeed(-1, 1)).code);
+        (bool ok,) = address(0x1C7DBd66dF93594bA08af8e72c75Ba2004d92F9C).staticcall(
+            abi.encodeWithSignature("price()")
+        );
+        require(!ok, "negative answer unexpectedly accepted");
     }
 
     function testMorphoFlashLoanCallbackRepaysExactAmount() external {
