@@ -61,6 +61,48 @@ class RPC:
         b=self.call("eth_getBlockByNumber",[bh,False])
         return {"chain_id":cid,"block_number":int(bh,16),"block_timestamp":int(b["timestamp"],16),"block_hash":b["hash"]}
 
+def borrower_risk_snapshot(r, chain_id, market_id, market_state, oracle_price, lltv_wad):
+    """Use Morpho's public indexer only to discover candidate addresses, then read each position on the pinned fork."""
+    try:
+        url=f"https://api.morpho.org/v0/blue/markets/{chain_id}:{market_id}/borrow-positions"
+        response=requests.get(url,params={"limit":50},timeout=30)
+        response.raise_for_status()
+        payload=response.json()
+        rows=payload.get("data",[])
+        borrow_assets_total=int(market_state[2])
+        borrow_shares_total=int(market_state[3])
+        denominator=borrow_shares_total+10**6
+        numerator_assets=borrow_assets_total+1
+        records=[]
+        for row in rows:
+            borrower=row.get("borrower_address")
+            if not borrower: continue
+            try:
+                pos=words(r.eth_call(MORPHO,selector("position(bytes32,address)")+market_id[2:]+addrword(borrower)))
+                if len(pos)<3: continue
+                borrow_shares=int(pos[1]); collateral_assets=int(pos[2])
+                if borrow_shares==0: continue
+                debt_assets=(borrow_shares*numerator_assets+denominator-1)//denominator
+                collateral_value=collateral_assets*oracle_price//10**36
+                max_debt=collateral_value*int(lltv_wad)//10**18
+                hf_wad=max_debt*10**18//debt_assets if debt_assets else 0
+                records.append({"borrow_assets_at_pinned_block":str(debt_assets),"collateral_assets_at_pinned_block":str(collateral_assets),"health_factor_wad":str(hf_wad),"max_debt_capacity":str(max_debt)})
+            except Exception:
+                continue
+        shocks=[]
+        for bps in (-100,-500,-1000,-2000):
+            count=0; deficit=0
+            for x in records:
+                stressed=int(x["max_debt_capacity"])*(10000+bps)//10000
+                debt=int(x["borrow_assets_at_pinned_block"])
+                if stressed<debt:
+                    count+=1; deficit+=debt-stressed
+            shocks.append({"hypothetical_collateral_price_shock_bps":bps,"sample_positions_below_hf_1":count,"aggregate_debt_capacity_deficit_raw":str(deficit)})
+        hfs=[int(x["health_factor_wad"]) for x in records]
+        return {"source":"Morpho public Read API for address discovery; on-chain position() reads at pinned fork block","indexer_last_indexed_block":payload.get("last_indexed_block"),"api_candidate_count":len(rows),"onchain_nonzero_borrow_positions_in_sample":len(records),"sample_limit":50,"minimum_sample_health_factor_wad":str(min(hfs)) if hfs else None,"positions_below_hf_1_at_pinned_price":sum(1 for x in records if int(x["health_factor_wad"])<10**18),"hypothetical_price_sensitivity":shocks,"limitations":["Top 50 indexed borrow positions only; not a full market census.","Indexer is used only to discover candidate addresses; position balances are read from the pinned fork.","Price shocks are synthetic arithmetic and do not mutate the oracle or prove attacker reachability.","No liquidation or borrower transaction was executed."]}
+    except Exception as exc:
+        return {"status":"POSITION_DISCOVERY_UNAVAILABLE","error":str(exc),"limitations":["Borrower health-factor and liquidation sensitivity could not be computed because the public position indexer was unavailable."]}
+
 def base_check(r):
     p=words(r.eth_call(MORPHO,selector("idToMarketParams(bytes32)")+BASE_MARKET[2:]))
     if len(p)<5: raise RuntimeError("Morpho market params decode incomplete")
@@ -90,7 +132,8 @@ def base_check(r):
     for bps in (-100,-50,-25,25,50,100,500):
         factor=Decimal(10000+bps)/10000
         shocks.append({"hypothetical_collateral_price_shock_bps":bps,"relative_collateral_value":str(factor),"max_debt_capacity_change_pct":str((factor-1)*100),"max_lltv_pct":str(ll*100)})
-    return {"test":"morpho-base-usde-usdc","status":"READ_ONLY_CHECKS_PASS","market_id":BASE_MARKET,"market_params":params,"market_state_raw":{"supply_assets":str(state[0]),"supply_shares":str(state[1]),"borrow_assets":str(state[2]),"borrow_shares":str(state[3]),"last_update":state[4],"fee":str(state[5])},"oracle_price_raw":str(price),"metaoracle_state":meta,"synthetic_sensitivity_only":shocks,"limitations":["No account positions were fabricated; no account HF/liquidation result is claimed.","No feed storage, oracle state, challenge state, or protocol state was modified.","Price shocks are arithmetic sensitivity only; attacker reachability is unproven.","No flash loan, borrow, repay, liquidation, or P&L transaction was executed."]}
+    borrower_risk=borrower_risk_snapshot(r,8453,BASE_MARKET,state,price,p[4])
+    return {"test":"morpho-base-usde-usdc","status":"READ_ONLY_CHECKS_PASS","market_id":BASE_MARKET,"market_params":params,"market_state_raw":{"supply_assets":str(state[0]),"supply_shares":str(state[1]),"borrow_assets":str(state[2]),"borrow_shares":str(state[3]),"last_update":state[4],"fee":str(state[5])},"oracle_price_raw":str(price),"metaoracle_state":meta,"synthetic_sensitivity_only":shocks,"borrower_risk_snapshot":borrower_risk,"limitations":["No feed storage, oracle state, challenge state, or protocol state was modified in this read-only phase.","Price shocks are arithmetic sensitivity only; attacker reachability is unproven.","Borrower snapshot is limited to top 50 indexer-discovered addresses, verified with on-chain position reads at the pinned block.","No liquidation or attacker P&L transaction was executed in this read-only phase."]}
 
 def susds_check(r):
     params=words(r.eth_call(MORPHO,selector("idToMarketParams(bytes32)")+SUSDS_MARKET[2:]))
@@ -130,7 +173,8 @@ def susds_check(r):
       "total_supply":str(total_supply),"total_assets":str(total_assets),"underlying_usds_balance":str(raw_balance),
       "balance_minus_total_assets":str(raw_balance-total_assets),"pause_proxy_is_ward":wards,"oracle_price_raw":str(r.uint(oracle,"price()")),
       "feeds":feeds}
-    return {"test":"morpho-susds-usdt","status":"READ_ONLY_CHECKS_PASS","market_id":SUSDS_MARKET,"oracle":oracle,"sUSDS_accounting":checks,"donation_analysis":{"method":"source-level invariant plus current-state accounting comparison","expected_behavior":"convertToAssets is derived from chi/ssr/rho and not raw USDS balance; direct USDS donation should not change share conversion","donation_transaction_executed":False,"donation_invariance_empirically_mutated":False,"reason":"A real donation would mutate fork state; this tranche remains read-only. Source-derived claim is not presented as an executed donation test."},"limitations":["No fork storage or token balances were changed.","No UUPS upgrade or privileged ward action was attempted.","No stale-feed manipulation or borrow/liquidation was executed.","Source-level absence of timestamp/round checks must be evaluated separately from observed feed age."]}
+    borrower_risk=borrower_risk_snapshot(r,1,SUSDS_MARKET,params and words(r.eth_call(MORPHO,selector("market(bytes32)")+SUSDS_MARKET[2:])),r.uint(oracle,"price()"),params[4])
+    return {"test":"morpho-susds-usdt","status":"READ_ONLY_CHECKS_PASS","market_id":SUSDS_MARKET,"oracle":oracle,"sUSDS_accounting":checks,"borrower_risk_snapshot":borrower_risk,"donation_analysis":{"method":"source-level invariant plus current-state accounting comparison","expected_behavior":"convertToAssets is derived from chi/ssr/rho and not raw USDS balance; direct USDS donation should not change share conversion","donation_transaction_executed":False,"donation_invariance_empirically_mutated":False,"reason":"A fork-local donation invariant is now tested separately by the Foundry suite; this read-only report does not mutate balances."},"limitations":["No UUPS upgrade or privileged ward action was attempted.","No stale-feed mutation or borrower liquidation was executed.","Borrower snapshot is limited to top 50 indexer-discovered addresses, verified with on-chain position reads at the pinned block."]}
 
 def aave_check(r):
     acl=r.get_address(AAVE_PROVIDER,"getACLManager()")
