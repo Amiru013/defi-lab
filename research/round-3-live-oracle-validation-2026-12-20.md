@@ -414,7 +414,7 @@ Sources:
 - 1.01% deviation boundary tests and NoCachedOracle rollback test: https://github.com/bgd-labs/aave-stewards/blob/main/tests/risk/SvrOracleSteward.t.sol
 
 
-## 10. On-chain Aave SVR rollback simulation — Ethereum permission failure
+## 10. Initial on-chain Aave SVR rollback simulation — 8-asset sample (superseded by full sweep below)
 
 A read-only `eth_call` simulation of `SvrOracleSteward.disableSvrOracle(asset)` was executed with the steward's own `guardian()` address as `from`, at Ethereum block **26,670,767** and Base block **72,847,066**. No transaction was broadcast.
 
