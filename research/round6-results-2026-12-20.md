@@ -263,3 +263,41 @@ Consequently, the LiteSVM -30% scenario remains a valid KLend sensitivity test o
 
 ### Remaining question
 The 5% fixed-reference band is still a configuration boundary and the zero-threshold TWAP setting still removes an independent TWAP divergence/age gate. A smaller in-band deviation could pass the reference check, but no external actor's ability to force Pyth Lazer to sign or publish such a deviation has been demonstrated. Further work should focus on feed publisher controls, Pyth Lazer signer authorization, source freshness/confidence checks, and whether the 1.10 reference is intentionally calibrated to NOPAL's economic value.
+
+
+## 14. Follow-up — Live Pyth Lazer trusted signer registry and final Kamino LiteSVM result
+
+### Successful workflow evidence
+The latest Kamino workflow [#50680461800](https://github.com/Amiru013/defi-lab/actions/runs/50680461800) completed successfully on branch `research/round6-deep-exploitability`, commit `cddccc9091c6d185ec3f62dc5ead62f7c013c378`. Its job completed all stages:
+- Built KLend from the pinned source.
+- Compared the local executable hash with the deployed Mainnet KLend program hash and continued only on equality.
+- Exported live NOPAL reserve, Scope, and obligation accounts.
+- Ran live-obligation refresh and the TWAP / Spot regressions.
+- Ran the complete upstream LiteSVM integration suite: 39 passed, 0 failed.
+- Uploaded artifact `round6-kamino-live-obligation-fixture` (artifact ID 17388564769).
+
+Run #50680398230 also completed successfully with the same core test stages. Run #50680106084 completed successfully as well.
+
+### Live Pyth Lazer Storage account
+The Run 33 fixture exported the Pyth Lazer Storage PDA `3rdJbqfnagQ4yx9HXJViD4zc4xpiSqmFsKpPuSCQVyQL` for program `pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt`. The exporter validates the account owner against the Pyth Lazer program ID and parses the pinned Anchor Storage layout (top_authority, treasury, fee, signer count, five signer slots).
+
+Snapshot values:
+- top_authority: `6oXTdojyfDS8m5VtTaYB9xRCxpKGSvKJFndLUPV3V3wT`
+- treasury: `Gx4MBPb1vqZLJajZmsKLg8fGw9ErhoKsR8LeKcCKFyak`
+- single update fee: 1 lamport
+- trusted signer count: 1
+- trusted signer: `9gKEEcFzSd1PDYBKWAKZi4Sq4ZCUaVX5oTr8kEjdwsfR`
+- signer expiry: Unix 2052483257 (2035-01-15 14:14:17 UTC), so the signer was not expired at the captured December 2026 snapshot.
+
+This confirms that the live Pyth Lazer registry had one non-expired trusted signer at the snapshot. It does not identify the operator's off-chain key custody, prove that the signer is uncompromised, or independently attest the deployed Pyth Lazer verifier binary against a reproducible build. The registry's top authority is a privileged control; no permissionless registry update path was found in the reviewed source.
+
+### Final NOPAL interpretation
+The evidence chain now supports the following:
+1. Kamino's zero-TWAP threshold bypass is real and regression-tested.
+2. Spot freshness remains independently enforced; the stale-Spot counter-test passed.
+3. A synthetic -30% accepted Spot value would make the selected live obligation liquidatable in the local simulation.
+4. The real Scope Pyth Lazer refresh path has a fixed $1.10 reference price with a 500 bps tolerance. The live Spot was $1.126694 (242 bps above reference), while the synthetic -30% value was 2,830 bps below reference and outside the allowed band.
+5. The live Pyth Lazer Storage registry had one active, non-expired trusted signer at the fixture snapshot.
+6. No permissionless way to alter the fixed reference mapping, write arbitrary Scope prices, replace trusted signers, or obtain positive attacker P&L was demonstrated.
+
+**Verdict:** confirmed oracle-validation configuration weakness / reduced defense-in-depth, but **no confirmed permissionless economic exploit** in the tested NOPAL path. The most material residual dependency is the integrity and operational security of the trusted Pyth Lazer signer and publisher path, plus the independent deployed-binary attestation of the Pyth Lazer verifier. The test campaign used read-only Mainnet RPC snapshots and local LiteSVM only; no Mainnet transaction was sent.
