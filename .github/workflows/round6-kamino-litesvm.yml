@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: round6-kamino-litesvm-v2
+  group: round7-kamino-litesvm-multiposition
   cancel-in-progress: false
 
 jobs:
