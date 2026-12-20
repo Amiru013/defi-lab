@@ -79,6 +79,12 @@ jobs:
           KAMINO_FIXTURE: ${{ github.workspace }}/artifacts/round6/kamino-nopal-live-obligation-fixture.json
         run: cargo test --test litesvm_integration test_live_nopal_obligation_refresh_on_litesvm -- --nocapture
 
+      - name: Run NOPAL zero-threshold TWAP validation regression
+        working-directory: kamino-src/libs/klend-interface
+        env:
+          KAMINO_FIXTURE: ${{ github.workspace }}/artifacts/round6/kamino-nopal-live-obligation-fixture.json
+        run: cargo test --test litesvm_integration test_nopal_refresh_ignores_configured_twap_when_divergence_limit_is_zero -- --nocapture
+
       - name: Run complete upstream LiteSVM integration suite
         working-directory: kamino-src/libs/klend-interface
         env:
