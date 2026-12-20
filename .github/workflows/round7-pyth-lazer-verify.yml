@@ -69,6 +69,12 @@ jobs:
             echo "hash_match=true" >> "$GITHUB_OUTPUT"
             echo "MATCH: Pyth Lazer latest public source reproduces deployed Mainnet binary."
           fi
+      - name: Run upstream Pyth Lazer Solana program tests
+        working-directory: pyth-src/lazer/contracts/solana
+        env:
+          RUSTUP_TOOLCHAIN: "1.81.0"
+        run: cargo test -p pyth-lazer-solana-contract
+
       - name: Enforce deployed-binary source match
         if: always()
         working-directory: pyth-src/lazer/contracts/solana
@@ -80,8 +86,3 @@ jobs:
             exit 1
           fi
 
-      - name: Run upstream Pyth Lazer Solana program tests
-        working-directory: pyth-src/lazer/contracts/solana
-        env:
-          RUSTUP_TOOLCHAIN: "1.81.0"
-        run: cargo test -p pyth-lazer-solana-contract
