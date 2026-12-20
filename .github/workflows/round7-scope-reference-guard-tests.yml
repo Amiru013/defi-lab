@@ -1,0 +1,61 @@
+name: Round 7 Scope reference-band boundary regression
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/round6-deep-exploitability]
+    paths:
+      - .github/workflows/round7-scope-reference-guard-tests.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: round7-scope-reference-boundaries
+  cancel-in-progress: false
+
+jobs:
+  scope-reference-boundaries:
+    name: Test deployed Scope v0.45 reference guard boundaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.74.1
+      - name: Checkout exact deployed Scope release
+        uses: actions/checkout@v4
+        with:
+          repository: Kamino-Finance/scope
+          ref: release/v0.45.0
+          path: scope-src
+      - name: Add local-only boundary regression to exact release source
+        working-directory: scope-src
+        run: |
+          cat >> programs/scope/src/utils/price_impl.rs <<'RUST'
+
+          #[cfg(test)]
+          mod round7_reference_guard_boundary_tests {
+              use super::*;
+
+              #[test]
+              fn reference_guard_accepts_exact_500_bps_edges_and_rejects_one_unit_outside() {
+                  let reference = Price { value: 1_100_000_000_000, exp: 12 };
+                  let lower_edge = Price { value: 1_045_000_000_000, exp: 12 };
+                  let upper_edge = Price { value: 1_155_000_000_000, exp: 12 };
+                  let below_lower = Price { value: 1_044_999_999_999, exp: 12 };
+                  let above_upper = Price { value: 1_155_000_000_001, exp: 12 };
+
+                  assert!(check_ref_price_difference(lower_edge, reference, Some(500)).is_ok());
+                  assert!(check_ref_price_difference(upper_edge, reference, Some(500)).is_ok());
+                  assert!(check_ref_price_difference(below_lower, reference, Some(500)).is_err());
+                  assert!(check_ref_price_difference(above_upper, reference, Some(500)).is_err());
+                  assert!(check_ref_price_difference(lower_edge, reference, None).is_ok());
+                  assert!(check_ref_price_difference(below_lower, reference, None).is_err());
+              }
+          }
+          RUST
+      - name: Run exact-release reference-band boundary regression
+        working-directory: scope-src
+        env:
+          RUSTUP_TOOLCHAIN: "1.74.1"
+        run: cargo test --manifest-path programs/scope/Cargo.toml reference_guard_accepts_exact_500_bps_edges_and_rejects_one_unit_outside -- --nocapture
