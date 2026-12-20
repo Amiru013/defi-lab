@@ -152,6 +152,16 @@ def main():
    "pubkey":b58(pyth_storage_raw[signer_offset:signer_offset+32]),
    "expires_at":int.from_bytes(pyth_storage_raw[signer_offset+32:signer_offset+40],"little",signed=True)
   })
+ ecdsa_count=pyth_storage_raw[281]
+ if ecdsa_count>2:
+  raise RuntimeError(f"Pyth Lazer ECDSA signer registry exceeds crate capacity 2: {ecdsa_count}")
+ trusted_ecdsa_signers=[]
+ for signer_idx in range(ecdsa_count):
+  signer_offset=282+signer_idx*28
+  trusted_ecdsa_signers.append({
+   "address_hex":pyth_storage_raw[signer_offset:signer_offset+20].hex(),
+   "expires_at":int.from_bytes(pyth_storage_raw[signer_offset+20:signer_offset+28],"little",signed=True)
+  })
  top_authority=b58(pyth_storage_raw[8:40])
  if top_authority==str(Pubkey.default()):
   raise RuntimeError("Pyth Lazer Storage top_authority is the default pubkey")
