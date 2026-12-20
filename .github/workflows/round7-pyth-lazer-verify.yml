@@ -29,11 +29,11 @@ jobs:
           CARGO_HTTP_TIMEOUT: 60
           CARGO_NET_RETRY: 3
         run: timeout 20m cargo install --locked solana-verify --version 0.5.2
-      - name: Checkout Pyth source at the ECDSA-enabled Solana Lazer release commit
+      - name: Checkout Pyth source at the latest public Solana Lazer source commit before repository move
         uses: actions/checkout@v4
         with:
           repository: pyth-network/pyth-crosschain
-          ref: 2efd5455ece38de57227108f27b20702574c2978
+          ref: a6b052bd8996cc99f0abaf7cb28562c26c064605
           path: pyth-src
       - name: Confirm audited signature-verification fix and ECDSA release source
         working-directory: pyth-src
@@ -41,7 +41,8 @@ jobs:
           git show --stat --oneline eb7f460ab8d1c73c6c8b4942891c9fe74a589121
           grep -R "InvalidMessageData" -n lazer/contracts/solana/programs/pyth-lazer-solana-contract/src
           grep -R "message_offset" -n lazer/contracts/solana/programs/pyth-lazer-solana-contract/src/signature.rs
-          grep -q 'version = "0.3.0"' lazer/contracts/solana/programs/pyth-lazer-solana-contract/Cargo.toml
+          grep -q 'version = "0.7.1"' lazer/contracts/solana/programs/pyth-lazer-solana-contract/Cargo.toml
+          grep -q 'trusted_signers.len() > stored_trusted_signers.len()' lazer/contracts/solana/programs/pyth-lazer-solana-contract/src/lib.rs
       - name: Build Pyth Lazer Solana verifier from pinned source
         working-directory: pyth-src/lazer
         env:
@@ -57,7 +58,7 @@ jobs:
             echo "Pinned source does not match deployed Pyth Lazer binary; source-level findings are not attributed to the deployed verifier."
             exit 1
           fi
-          echo "MATCH: Pyth Lazer ECDSA-enabled source reproduces deployed Mainnet binary."
+          echo "MATCH: Pyth Lazer latest public source reproduces deployed Mainnet binary."
       - name: Run upstream Pyth Lazer Solana program tests
         working-directory: pyth-src/lazer/contracts/solana
         env:
