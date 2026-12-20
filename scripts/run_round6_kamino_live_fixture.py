@@ -54,7 +54,7 @@ def main():
    if key!=bytes(32): deposit_reserves.append(b58(key))
   for i in range(5):
    o=1208+i*200; key=raw[o:o+32]
-   if key!=b"\\0"*32: borrow_reserves.append(b58(key))
+   if key!=bytes(32): borrow_reserves.append(b58(key))
   reserves=sorted(set(deposit_reserves+borrow_reserves))
   referrer_present=referrer!=bytes(32)
   rows.append({"obligation":item["pubkey"],"debt_value_sf":str(debt),"last_update_slot":u64(raw,16),
