@@ -66,6 +66,9 @@ interface IERC20Ops {
 interface IMorphoFlash {
     function flashLoan(address token, uint256 assets, bytes calldata data) external;
 }
+interface IQuoterV2Round6 {
+    function quoteExactInput(bytes calldata path,uint256 amountIn) external returns (uint256 amountOut,uint160[] memory sqrtPriceX96AfterList,uint32[] memory initializedTicksCrossedList,uint256 gasEstimate);
+}
 contract MorphoFlashReceiver {
     address public immutable morpho;
     constructor(address m) { morpho = m; }
@@ -96,6 +99,7 @@ contract MockPriceOracle {
 
 contract Round5MorphoBaseStatefulTest {
     event SyntheticLiquidationExecuted(address indexed borrower,uint256 priceBefore,uint256 priceAfter,uint256 repaidAssets,uint256 seizedAssets,int256 grossOracleEdge,uint256 gasUsed);
+    event LiquidationExitQuote(address indexed borrower,uint256 seizedCollateral,uint256 repaidLoan,uint256 quoteOut,int256 grossPnl,uint256 liquidationGasEstimate,uint256 swapGasEstimate,uint256 baseFeeWei,uint256 gasCostLoanToken,int256 netAfterBaseFee,bool gasConversionQuoted,bytes path);
     Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
     IMetaOracle constant META = IMetaOracle(0xF4b17C79492d68775e22e8Dd0a2Bb22854A39A47);
     uint256 constant UNIT = 1e36;
@@ -147,6 +151,64 @@ contract Round5MorphoBaseStatefulTest {
         uint256 seizedValue = seizedAssets * META.price() / 1e36;
         int256 grossEdge = int256(seizedValue) - int256(repaidAssets);
         emit SyntheticLiquidationExecuted(borrower,priceBefore,META.price(),repaidAssets,seizedAssets,grossEdge,gasUsed);
+        (uint256 quoteOut,uint256 swapGas,bytes memory path) = _bestExitQuote(collateralToken,loanToken,seizedAssets);
+        uint256 gasCostWei = (gasUsed + swapGas) * block.basefee;
+        (bool gasQuoteOk,uint256 gasCostLoan) = _quoteWethGasCost(loanToken,gasCostWei);
+        int256 grossPnl = int256(quoteOut) - int256(repaidAssets);
+        int256 netPnl = gasQuoteOk ? grossPnl - int256(gasCostLoan) : grossPnl;
+        emit LiquidationExitQuote(borrower,seizedAssets,repaidAssets,quoteOut,grossPnl,gasUsed,swapGas,block.basefee,gasCostLoan,netPnl,gasQuoteOk,path);
+    }
+
+    function _bestExitQuote(address collateral,address loan,uint256 amountIn) internal returns (uint256 bestOut,uint256 bestGas,bytes memory bestPath) {
+        address quoter = block.chainid == 8453
+            ? address(0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a)
+            : address(0x61fFE014bA17989E743c5F6cB21bF9697530B21e);
+        require(quoter.code.length > 0,"Uniswap QuoterV2 unavailable on fork");
+        uint24[4] memory fees = [uint24(100),uint24(500),uint24(3000),uint24(10000)];
+        address[3] memory mids;
+        uint256 midCount;
+        if(block.chainid == 8453) {
+            mids[0] = address(0x4200000000000000000000000000000000000006);
+            midCount = 1;
+        } else {
+            mids[0] = address(0xdc035D45d973E3EC169d2276DDab16f1e407384F);
+            mids[1] = address(0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2);
+            mids[2] = address(0xA0b86991c6218b36c1d19d4a2e9eb0ce3606eb48);
+            midCount = 3;
+        }
+        for(uint256 i=0;i<fees.length;i++) {
+            bytes memory directPath = abi.encodePacked(collateral,fees[i],loan);
+            try IQuoterV2Round6(quoter).quoteExactInput(directPath,amountIn) returns (uint256 out,uint160[] memory,uint32[] memory,uint256 gasEstimate) {
+                if(out>bestOut){bestOut=out;bestGas=gasEstimate;bestPath=directPath;}
+            } catch {}
+        }
+        for(uint256 m=0;m<midCount;m++) {
+            if(mids[m]==collateral || mids[m]==loan) continue;
+            for(uint256 i=0;i<fees.length;i++) for(uint256 j=0;j<fees.length;j++) {
+                bytes memory multiPath = abi.encodePacked(collateral,fees[i],mids[m],fees[j],loan);
+                try IQuoterV2Round6(quoter).quoteExactInput(multiPath,amountIn) returns (uint256 out,uint160[] memory,uint32[] memory,uint256 gasEstimate) {
+                    if(out>bestOut){bestOut=out;bestGas=gasEstimate;bestPath=multiPath;}
+                } catch {}
+            }
+        }
+    }
+
+    function _quoteWethGasCost(address loan,uint256 gasCostWei) internal returns (bool ok,uint256 costInLoan) {
+        if(gasCostWei==0) return (true,0);
+        address quoter = block.chainid == 8453
+            ? address(0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a)
+            : address(0x61fFE014bA17989E743c5F6cB21bF9697530B21e);
+        address weth = block.chainid == 8453
+            ? address(0x4200000000000000000000000000000000000006)
+            : address(0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2);
+        uint24[4] memory fees = [uint24(100),uint24(500),uint24(3000),uint24(10000)];
+        for(uint256 i=0;i<fees.length;i++) {
+            bytes memory p = abi.encodePacked(weth,fees[i],loan);
+            try IQuoterV2Round6(quoter).quoteExactInput(p,gasCostWei) returns (uint256 out,uint160[] memory,uint32[] memory,uint256) {
+                if(out>0) return (true,out);
+            } catch {}
+        }
+        return (false,0);
     }
 
     function _setTokenBalanceFromMorpho(address token,uint256 amount) internal {
