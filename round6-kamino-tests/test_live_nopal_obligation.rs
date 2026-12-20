@@ -383,3 +383,106 @@ fn test_synthetic_fresh_spot_move_changes_live_nopal_obligation_health() {
     assert!(after_hf < before_hf,
         "a lower accepted NOPAL spot price should reduce the obligation health factor");
 }
+
+
+#[test]
+fn test_synthetic_spot_at_reference_guard_floor_changes_live_nopal_health() {
+    let fixture_path = env::var("KAMINO_FIXTURE").expect("KAMINO_FIXTURE must point to exported fixture");
+    let fixture: Value = serde_json::from_slice(&fs::read(fixture_path).unwrap()).unwrap();
+    let program_path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../target/deploy/kamino_lending.so");
+    let program_bytes = fs::read(&program_path).unwrap();
+    let mut svm = LiteSVM::new().with_transaction_history(0).with_lamports(100_000_000_000);
+    svm.add_program(KLEND_PROGRAM_ID, &program_bytes).unwrap();
+
+    for row in fixture["accounts"].as_array().unwrap() {
+        let address = Pubkey::from_str(row["pubkey"].as_str().unwrap()).unwrap();
+        let owner = Pubkey::from_str(row["owner"].as_str().unwrap()).unwrap();
+        svm.set_account(address, Account {
+            lamports: row["lamports"].as_u64().unwrap(),
+            data: decode_hex(row["data_hex"].as_str().unwrap()),
+            owner,
+            executable: row["executable"].as_bool().unwrap(),
+            rent_epoch: row["rent_epoch"].as_u64().unwrap(),
+        }).unwrap();
+    }
+
+    let slot = fixture["account_batch_slot"].as_u64().unwrap();
+    let unix_timestamp = fixture["block_time"].as_i64().unwrap();
+    let mut clock: Clock = svm.get_sysvar();
+    clock.slot = slot;
+    clock.epoch = fixture["epoch"].as_u64().unwrap();
+    clock.leader_schedule_epoch = clock.epoch;
+    clock.unix_timestamp = unix_timestamp;
+    svm.set_sysvar(&clock);
+
+    let market = Pubkey::from_str(fixture["market"].as_str().unwrap()).unwrap();
+    let obligation = Pubkey::from_str(fixture["obligations"]["selected"]["obligation"].as_str().unwrap()).unwrap();
+    let nopal_reserve = Pubkey::from_str(fixture["nopal_reserve"].as_str().unwrap()).unwrap();
+    let scope_prices = Pubkey::from_str(fixture["oracle_config"]["scope_prices"].as_str().unwrap()).unwrap();
+    let ref_price = &fixture["oracle_config"]["pyth_lazer"]["ref_price"];
+    assert_eq!(ref_price["ref_tolerance_bps"].as_u64().unwrap(), 500);
+    assert_eq!(ref_price["fixed_price_value"].as_u64().unwrap(), ref_price["price_value"].as_u64().unwrap());
+
+    let obligation_account = svm.get_account(&obligation).expect("selected obligation missing");
+    let obligation_before = from_account_data::<Obligation>(&obligation_account.data).unwrap();
+    let obligation_info = ObligationInfo::from_account_data(obligation, &obligation_account.data).unwrap();
+    assert!(obligation_info.deposit_reserves.contains(&nopal_reserve));
+    let before_hf = obligation_before.unhealthy_borrow_value() as f64
+        / obligation_before.borrow_factor_adjusted_debt_value() as f64;
+
+    let reserve_account = svm.get_account(&nopal_reserve).expect("NOPAL reserve missing");
+    let reserve_before = from_account_data::<Reserve>(&reserve_account.data).unwrap();
+    let price_before = reserve_before.market_price();
+
+    // Hypothetical boundary case only: set Scope's local Spot entry to exactly
+    // 95% of the fixed $1.10 reference. This tests KLend economic sensitivity
+    // at the configured reference-band floor, not the Pyth publisher's ability
+    // or permission to produce such a signed update.
+    let ref_value = ref_price["fixed_price_value"].as_u64().unwrap();
+    let ref_exp = ref_price["fixed_price_exp"].as_u64().unwrap();
+    let spot_exp = ref_price["current_spot_exp"].as_u64().unwrap();
+    assert!(ref_exp >= spot_exp);
+    let ref_at_spot_scale = ref_value / 10u64.pow((ref_exp - spot_exp) as u32);
+    let floor_spot = ref_at_spot_scale * 9_500 / 10_000;
+    let mut scope_account = svm.get_account(&scope_prices).expect("Scope OraclePrices missing");
+    let spot_offset = 40 + 505 * 56;
+    scope_account.data[spot_offset..spot_offset + 8].copy_from_slice(&floor_spot.to_le_bytes());
+    scope_account.data[spot_offset + 24..spot_offset + 32]
+        .copy_from_slice(&(unix_timestamp as u64).to_le_bytes());
+    svm.set_account(scope_prices, scope_account).unwrap();
+
+    let payer = Keypair::new();
+    svm.airdrop(&payer.pubkey(), 10_000_000_000).unwrap();
+    let reserve_info = normalized_reserve_info(nopal_reserve, &reserve_account.data);
+    let tx = Transaction::new_signed_with_payer(
+        &[refresh_reserve(&reserve_info)],
+        Some(&payer.pubkey()), &[&payer], svm.latest_blockhash(),
+    );
+    svm.send_transaction(tx).expect("KLend reserve refresh at synthetic reference-band floor failed");
+    let refreshed_reserve_account = svm.get_account(&nopal_reserve).unwrap();
+    let refreshed_reserve = from_account_data::<Reserve>(&refreshed_reserve_account.data).unwrap();
+    assert_eq!(refreshed_reserve.last_update.price_status & 0b0000_0011, 0b0000_0011);
+    let price_after = refreshed_reserve.market_price();
+
+    let mut reserve_infos = Vec::new();
+    for reserve in obligation_info.deposit_reserves.iter().chain(obligation_info.borrow_reserves.iter()) {
+        if reserve_infos.iter().any(|r: &ReserveInfo| r.address == *reserve) { continue; }
+        let account = svm.get_account(reserve).unwrap_or_else(|| panic!("missing reserve {reserve}"));
+        reserve_infos.push(normalized_reserve_info(*reserve, &account.data));
+    }
+    let mut ixs: Vec<_> = reserve_infos.iter().map(refresh_reserve).collect();
+    ixs.push(refresh_obligation(&market, &obligation_info, &reserve_infos));
+    let tx = Transaction::new_signed_with_payer(&ixs, Some(&payer.pubkey()), &[&payer], svm.latest_blockhash());
+    svm.send_transaction(tx).expect("obligation refresh at synthetic reference-band floor failed");
+
+    let after_account = svm.get_account(&obligation).unwrap();
+    let after = from_account_data::<Obligation>(&after_account.data).unwrap();
+    let after_hf = after.unhealthy_borrow_value() as f64 / after.borrow_factor_adjusted_debt_value() as f64;
+    println!("reference_floor_spot_raw={} reference_price=1.10 tolerance_bps=500", floor_spot);
+    println!("reserve_market_price_before={} after={} change_pct={:.4}",
+        price_before, price_after, (price_after as f64 / price_before as f64 - 1.0) * 100.0);
+    println!("obligation_hf_before={:.8} after={:.8} liquidatable={}", before_hf, after_hf, after.is_liquidatable());
+    assert!(price_after < price_before, "lower-bound Spot must reduce NOPAL reserve price");
+    assert!(after_hf < before_hf, "lower-bound Spot must reduce obligation health");
+}
