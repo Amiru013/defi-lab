@@ -269,7 +269,7 @@ def main():
  upgrade_authority=b58(programdata_raw[13:45]) if authority_option==1 else None
  pyth_storage_raw=bytes.fromhex(pyth_storage_record["data_hex"])
  if len(pyth_storage_raw)!=381:
-  raise RuntimeError(f"Pyth Lazer Storage layout mismatch for v0.11.0: expected 381 bytes, got {len(pyth_storage_raw)}")
+  raise RuntimeError(f"Pyth Lazer Solana Storage layout mismatch: expected 381 bytes, got {len(pyth_storage_raw)}")
  signer_count=pyth_storage_raw[80]
  if signer_count==0 or signer_count>2:
   raise RuntimeError(f"Pyth Lazer Ed25519 trusted signer count is outside contract limits: {signer_count}")
@@ -311,7 +311,7 @@ def main():
   "trusted_signers":trusted_signers,
   "trusted_ecdsa_signer_count":ecdsa_count,
   "trusted_ecdsa_signers":trusted_ecdsa_signers,
-  "registry_layout":"Anchor Storage v0.11.0: top_authority, treasury, fee, signer count, 5 signer slots, ECDSA registry",
+  "registry_layout":"Anchor Storage: top_authority, treasury, fee, Ed25519 signer slots, ECDSA signer slots, reserved bytes",
   "program_account_owner":pyth_program_record["owner"],
   "programdata_account":programdata_address,
   "programdata_account_owner":programdata_record["owner"],
