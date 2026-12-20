@@ -328,6 +328,23 @@ def main():
   "ref_price":ref_price_record,
   "trusted_signer_registry":pyth_signer_registry
  }
+ # Public Pyth Pro symbology lookup identifies the feed and its published metadata.
+ pyth_feed_metadata={"lookup_status":"unavailable"}
+ try:
+  symbols_response=requests.get("https://pyth.dourolabs.app/v1/symbols",timeout=(10,45))
+  symbols_response.raise_for_status()
+  symbols_payload=symbols_response.json()
+  symbols_rows=symbols_payload if isinstance(symbols_payload,list) else symbols_payload.get("data",symbols_payload.get("feeds",[]))
+  matches=[row for row in symbols_rows if int(row.get("pyth_lazer_id",-1))==int(pyth_config["feed_id"])]
+  if len(matches)==1:
+   pyth_feed_metadata={"lookup_status":"matched","metadata":matches[0]}
+  elif len(matches)>1:
+   pyth_feed_metadata={"lookup_status":"ambiguous","matches":matches}
+  else:
+   pyth_feed_metadata={"lookup_status":"not_found","rows_checked":len(symbols_rows)}
+ except Exception as exc:
+  pyth_feed_metadata={"lookup_status":"error","error":str(exc)}
+ pyth_config["feed_metadata"]=pyth_feed_metadata
  fixture_accounts.append(pyth_storage_record)
  fixture_accounts.append(mapping_record)
  nopal_raw=bytes.fromhex(next(x["data_hex"] for x in fixture_accounts if x["pubkey"]==NOPAL_RESERVE))
