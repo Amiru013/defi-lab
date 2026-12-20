@@ -287,3 +287,24 @@ The latest automated research pass materially improved deployment verification a
 The strongest cross-protocol issue to continue validating is the lack of generic freshness checks in some source-level price consumers, especially Compound Comet and the inspected Morpho oracle library. However, the current snapshots do not establish that the sampled feeds exceeded their own heartbeat limits, and no attacker-controlled or profitable exploit has been demonstrated.
 
 All work remains read-only against public networks; any stateful scenario testing must remain on local forks.
+
+
+## 6. Latest completed workflow refresh — run 87
+
+The subsequent cross-network workflow run 87 (ID `50604266219`, head commit `da124f9ed858d2fb7e3b83d71d11f689702f73df`) completed successfully. Every listed step completed, including the new feed-registry enrichment step, all Kamino read-only stages, persistence, and evidence upload. The run 86 CAPO fallback workflow also completed successfully; the 39/39 independent CAPO reconstruction described above remains a snapshot arithmetic validation, not a proof of universal CAPO safety.
+
+## 7. Feed configuration registry — first QA pass
+
+The dedicated registry workflow completed successfully and fetched all six configured Chainlink reference-directory network files (Ethereum, Optimism, BNB Chain, Polygon, Base and Arbitrum). The first generated registry contained 88 source-observation rows: 46 Compound V3 underlying-feed addresses and 42 Aave V3 Chainlink-compatible source contracts. One Optimism ETH/USD address appeared in both protocol inventories, so the first deduplication pass correctly reduced this to **87 unique chain/address feed records** while retaining both protocol parent references.
+
+On the deduplicated output:
+- 52/87 unique feed records had exact proxy-address matches with both heartbeat and deviation parameters resolved from the directory.
+- 35/87 had no exact directory address match; these are unresolved, not evidence of missing or broken feeds.
+- All 52 exact matches were observed within their directory-published heartbeat at the recorded block. The oldest matched observation was 71,748 seconds (about 19.9 hours), still below its own feed-specific heartbeat. This does not make the 35 unresolved records safe; they need separate adapter/source tracing.
+- The 35 unresolved records include custom Compound price adapters and CAPO wrappers, as well as a subset of Aave/Compound addresses whose runtime code hash matches the standard proxy code family of directory-matched Chainlink feeds. Runtime-code equality is a triage clue only and is not sufficient to assign a heartbeat or deviation threshold.
+
+The registry QA identified two follow-ups: deduplicate records by (chain_id, address) while preserving all parent/protocol relationships, and distinguish directory omissions from custom adapters using runtime-code-family evidence without treating that evidence as authoritative feed configuration. Both improvements have been committed to the enrichment script; a new workflow execution is pending verification.
+
+**Artifacts:** `artifacts/oracles/feed_configuration_registry.json` and `artifacts/oracles/feed_configuration_registry.csv`.
+
+**Current interpretation:** 52 matched feeds have usable published heartbeat/deviation metadata; 35 remain explicitly unresolved. No stale-feed finding is claimed from the unresolved subset. The next step is adapter-specific tracing and authoritative source resolution, especially for the Compound CAPO/custom-feed paths and the Aave addresses omitted from the directory.
