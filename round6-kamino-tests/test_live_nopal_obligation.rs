@@ -173,6 +173,15 @@ fn test_nopal_refresh_ignores_configured_twap_when_divergence_limit_is_zero() {
     svm.set_sysvar(&clock);
 
     let nopal_reserve = Pubkey::from_str(fixture["nopal_reserve"].as_str().unwrap()).unwrap();
+    let nopal_reserve_account = svm.get_account(&nopal_reserve).expect("NOPAL reserve missing");
+    let nopal_reserve_state = from_account_data::<Reserve>(&nopal_reserve_account.data).unwrap();
+    println!("NOPAL_RESERVE_CONFIG ltv_pct={} liquidation_threshold_pct={} min_liquidation_bonus_bps={} max_liquidation_bonus_bps={} mint_decimals={} borrow_factor_pct={}",
+        nopal_reserve_state.config.loan_to_value_pct,
+        nopal_reserve_state.config.liquidation_threshold_pct,
+        nopal_reserve_state.config.min_liquidation_bonus_bps,
+        nopal_reserve_state.config.max_liquidation_bonus_bps,
+        nopal_reserve_state.liquidity.mint_decimals,
+        nopal_reserve_state.config.borrow_factor_pct);
     let scope_prices = Pubkey::from_str(fixture["oracle_config"]["scope_prices"].as_str().unwrap()).unwrap();
     let reserve_account = svm.get_account(&nopal_reserve).expect("NOPAL reserve missing");
     let reserve_before = from_account_data::<Reserve>(&reserve_account.data).unwrap();
