@@ -139,11 +139,28 @@ def main():
  generic_offset=ref_price_offset+512*2
  entry=505
  generic_entry=generic_offset+entry*20
+ ref_idx=struct.unpack_from("<H",mapping_raw,ref_price_offset+entry*2)[0]
+ ref_generic=generic_offset+ref_idx*20
+ oracle_prices_offset=8+32
+ dated_price_size=56
+ ref_price_offset_bytes=oracle_prices_offset+ref_idx*dated_price_size
+ ref_price_record={
+  "entry":ref_idx,
+  "price_info_account":b58(mapping_raw[8+ref_idx*32:8+(ref_idx+1)*32]),
+  "price_type":mapping_raw[price_types_offset+ref_idx],
+  "ref_price_index":struct.unpack_from("<H",mapping_raw,ref_price_offset+ref_idx*2)[0],
+  "twap_enabled_bitmask":mapping_raw[twap_enabled_offset+ref_idx],
+  "generic_hex":mapping_raw[ref_generic:ref_generic+20].hex(),
+  "price_value":u64(scope_raw,ref_price_offset_bytes),
+  "price_exp":u64(scope_raw,ref_price_offset_bytes+8),
+  "last_updated_slot":u64(scope_raw,ref_price_offset_bytes+16),
+  "unix_timestamp":u64(scope_raw,ref_price_offset_bytes+24)
+ }
  pyth_config={
   "oracle_mappings":scope_mappings,
   "entry":entry,
   "price_type":mapping_raw[price_types_offset+entry],
-  "ref_price_index":struct.unpack_from("<H",mapping_raw,ref_price_offset+entry*2)[0],
+  "ref_price_index":ref_idx,
   "ref_price_tolerance_bps":struct.unpack_from("<H",mapping_raw,tolerance_offset+entry*2)[0],
   "twap_enabled_bitmask":mapping_raw[twap_enabled_offset+entry],
   "feed_id":struct.unpack_from("<H",mapping_raw,generic_entry)[0],
@@ -151,7 +168,8 @@ def main():
   "bid_ask_spread_factor":struct.unpack_from("<I",mapping_raw,generic_entry+3)[0],
   "ema_enabled":bool(mapping_raw[generic_entry+7]),
   "ema_confidence_factor":struct.unpack_from("<I",mapping_raw,generic_entry+8)[0],
-  "price_confidence_factor":struct.unpack_from("<I",mapping_raw,generic_entry+12)[0]
+  "price_confidence_factor":struct.unpack_from("<I",mapping_raw,generic_entry+12)[0],
+  "ref_price":ref_price_record
  }
  fixture_accounts.append(mapping_record)
  nopal_raw=bytes.fromhex(next(x["data_hex"] for x in fixture_accounts if x["pubkey"]==NOPAL_RESERVE))
