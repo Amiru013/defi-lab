@@ -152,15 +152,23 @@ def main():
    "pubkey":b58(pyth_storage_raw[signer_offset:signer_offset+32]),
    "expires_at":int.from_bytes(pyth_storage_raw[signer_offset+32:signer_offset+40],"little",signed=True)
   })
+ top_authority=b58(pyth_storage_raw[8:40])
+ if top_authority==str(Pubkey.default()):
+  raise RuntimeError("Pyth Lazer Storage top_authority is the default pubkey")
+ for signer in trusted_signers:
+  if signer["pubkey"]==str(Pubkey.default()):
+   raise RuntimeError("Pyth Lazer trusted signer registry contains a default signer")
+  if signer["expires_at"]<=block_time:
+   raise RuntimeError(f"Pyth Lazer trusted signer is expired at fixture block_time: {signer}")
  pyth_signer_registry={
   "program_id":pyth_program,
   "storage":pyth_storage,
-  "top_authority":b58(pyth_storage_raw[8:40]),
+  "top_authority":top_authority,
   "treasury":b58(pyth_storage_raw[40:72]),
   "single_update_fee_lamports":u64(pyth_storage_raw,72),
   "trusted_signer_count":signer_count,
   "trusted_signers":trusted_signers,
-  "registry_layout":"Anchor Storage: top_authority, treasury, fee, count, 5 signer slots"
+  "registry_layout":"Anchor Storage v0.11.0: top_authority, treasury, fee, signer count, 5 signer slots, ECDSA registry"
  }
  # Current Scope OracleMappings zero-copy layout, including the 8-byte discriminator.
  price_types_offset=8+512*32
