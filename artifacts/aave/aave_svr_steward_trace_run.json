@@ -1,0 +1,48 @@
+{
+  "generated_at": "2026-12-20T09:35:08.804279+00:00",
+  "summary": {
+    "chains": 2,
+    "asset_feed_rows": 12,
+    "current_source_matches_svr": 9,
+    "expected_feed_matches_steward_config": 9,
+    "unique_svr_aggregators": 7,
+    "cutoff_time_event_values_found": 0,
+    "errors": 1
+  },
+  "stewards": [
+    {
+      "chain_id": 1,
+      "block_number": 26670726,
+      "block_timestamp": 1797759287,
+      "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
+      "steward_code_present": true,
+      "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
+      "steward_guardian": "0x2cfe3ec4d5a6811f4b8067f0de7e47dfa938aa30",
+      "pool_addresses_provider": "0x2f39d218133afab8f2b819b1066c7e434ad94e9e",
+      "aave_oracle": "0x54586be62e3c3580375ae3723c145253060ca0c2",
+      "rpc": "https://ethereum-rpc.publicnode.com"
+    },
+    {
+      "chain_id": 8453,
+      "block_number": 72844639,
+      "block_timestamp": 1797759303,
+      "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
+      "steward_code_present": true,
+      "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
+      "steward_guardian": "0x56c1a4b54921dea9a344967a8693c7e661d72968",
+      "pool_addresses_provider": "0xe20fcbdbffc4dd138ce8b2e6fbb6cb49777ad64d",
+      "aave_oracle": "0x2cc0fc26ed4563a5ce5e8bdcfe1a2878676ae156",
+      "rpc": "https://base-rpc.publicnode.com"
+    }
+  ],
+  "errors": [
+    {
+      "chain_id": 42161,
+      "steward": "0x94e54d858e9293964b4ac6df8938c831827a31f4",
+      "error": "No steward code at 0x94e54d858e9293964b4ac6df8938c831827a31f4",
+      "rpc": "https://arbitrum-one-rpc.publicnode.com"
+    }
+  ],
+  "output_json": "aave_svr_steward_trace.json",
+  "output_csv": "aave_svr_steward_trace.csv"
+}

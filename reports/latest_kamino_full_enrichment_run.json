@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-20T09:02:31.950779+00:00",
-  "completed_at": "2026-12-20T09:02:48.273360+00:00",
+  "started_at": "2026-12-20T09:38:35.699812+00:00",
+  "completed_at": "2026-12-20T09:38:44.575966+00:00",
   "market_count": 53,
   "metadata_market_count": 53,
   "reserve_stats_count": 306,
@@ -172,10 +172,10 @@
       "is_curated": false,
       "reserve_count": 58,
       "reserve_stats_count": 58,
-      "supply_usd_sum": "567001021.1890126686404683642",
-      "borrow_usd_sum": "247235033.8789357756147595668",
-      "raw_liquidity_usd_sum": "319797938.4852714823831958555",
-      "cap_aware_borrowable_usd_sum": "17938268.591088401495581"
+      "supply_usd_sum": "567188806.9637499359954403372",
+      "borrow_usd_sum": "247375491.1027462066588334551",
+      "raw_liquidity_usd_sum": "319845417.8709325527462225155",
+      "cap_aware_borrowable_usd_sum": "17822967.90989049796597"
     },
     {
       "market": "DxXdAyU3kCjnyggvHmY5nAwg5cRbbmdyX3npfDMjjMek",
@@ -184,10 +184,10 @@
       "is_curated": false,
       "reserve_count": 7,
       "reserve_stats_count": 7,
-      "supply_usd_sum": "45361594.26661411591349911604",
-      "borrow_usd_sum": "16383147.32473497896884445828",
-      "raw_liquidity_usd_sum": "28979578.90801909189237163799",
-      "cap_aware_borrowable_usd_sum": "1742016.31700326492299"
+      "supply_usd_sum": "45365854.53282986687739865602",
+      "borrow_usd_sum": "16383419.59736955808979137125",
+      "raw_liquidity_usd_sum": "28983572.21801780964614139414",
+      "cap_aware_borrowable_usd_sum": "1738943.47161154488734"
     },
     {
       "market": "ByYiZxp8QrdN9qbdtaAiePN8AAr3qvTPppNJDpf5DVJ5",
@@ -196,10 +196,10 @@
       "is_curated": false,
       "reserve_count": 24,
       "reserve_stats_count": 24,
-      "supply_usd_sum": "1268380.1072074193275335369",
-      "borrow_usd_sum": "87483.53737986801638944588608",
-      "raw_liquidity_usd_sum": "1180930.1478114778267332728",
-      "cap_aware_borrowable_usd_sum": "24.5389646537770823841"
+      "supply_usd_sum": "1267545.0261188816107356342",
+      "borrow_usd_sum": "87484.18825933925036500273029",
+      "raw_liquidity_usd_sum": "1180094.4403416689850795923",
+      "cap_aware_borrowable_usd_sum": "24.5391430873353514919"
     },
     {
       "market": "BJnbcRHqvppTyGesLzWASGKnmnF1wq9jZu6ExrjT7wvF",
@@ -208,9 +208,9 @@
       "is_curated": false,
       "reserve_count": 6,
       "reserve_stats_count": 6,
-      "supply_usd_sum": "1707987.228419236025984379",
-      "borrow_usd_sum": "809976.0936538189838082097971",
-      "raw_liquidity_usd_sum": "898065.873000892866674",
+      "supply_usd_sum": "1707946.125651169491310442",
+      "borrow_usd_sum": "809966.7801310231627315976782",
+      "raw_liquidity_usd_sum": "898034.107602693534736171",
       "cap_aware_borrowable_usd_sum": "0"
     },
     {
@@ -220,10 +220,10 @@
       "is_curated": false,
       "reserve_count": 4,
       "reserve_stats_count": 4,
-      "supply_usd_sum": "23895894.349823301682899",
-      "borrow_usd_sum": "10514922.22215110405355771556",
-      "raw_liquidity_usd_sum": "13381552.701336964675099",
-      "cap_aware_borrowable_usd_sum": "409229.66544981927422"
+      "supply_usd_sum": "23907749.171570457132693",
+      "borrow_usd_sum": "10521974.28495318620005316816",
+      "raw_liquidity_usd_sum": "13386358.906364093477993",
+      "cap_aware_borrowable_usd_sum": "405780.56727182814858"
     },
     {
       "market": "4UwtBqa8DDtcWV6nWFregeMVkGdfWfiYeFxoHaR2hm9c",
@@ -232,9 +232,9 @@
       "is_curated": false,
       "reserve_count": 3,
       "reserve_stats_count": 3,
-      "supply_usd_sum": "49485.166260468477949",
-      "borrow_usd_sum": "4283.301650237876931229526558",
-      "raw_liquidity_usd_sum": "45202.75150854440255",
+      "supply_usd_sum": "49446.741854446680125",
+      "borrow_usd_sum": "4283.518959733526103960681375",
+      "raw_liquidity_usd_sum": "45164.109838728560435",
       "cap_aware_borrowable_usd_sum": "0"
     },
     {
@@ -244,10 +244,10 @@
       "is_curated": false,
       "reserve_count": 7,
       "reserve_stats_count": 7,
-      "supply_usd_sum": "591749.53944270100598518",
-      "borrow_usd_sum": "189123.7980318794703238142527",
-      "raw_liquidity_usd_sum": "402671.74980146309612255",
-      "cap_aware_borrowable_usd_sum": "384125.77515401130656"
+      "supply_usd_sum": "591232.04495155027029638",
+      "borrow_usd_sum": "189126.4303045686683511354693",
+      "raw_liquidity_usd_sum": "402151.8076317469947545",
+      "cap_aware_borrowable_usd_sum": "383637.4022211870673335"
     },
     {
       "market": "3EZEy7vBTJ8Q9PWxKwdLVULRdsvVLT51rpBG3gH1TSJ5",
@@ -256,9 +256,9 @@
       "is_curated": false,
       "reserve_count": 4,
       "reserve_stats_count": 4,
-      "supply_usd_sum": "4595.516323758354805971",
-      "borrow_usd_sum": "496.1917441486244460816732241",
-      "raw_liquidity_usd_sum": "4099.43849892263815",
+      "supply_usd_sum": "4594.588109275827948301",
+      "borrow_usd_sum": "496.2098637792633321931814864",
+      "raw_liquidity_usd_sum": "4098.492170209262337469",
       "cap_aware_borrowable_usd_sum": "0"
     },
     {
@@ -268,10 +268,10 @@
       "is_curated": false,
       "reserve_count": 4,
       "reserve_stats_count": 4,
-      "supply_usd_sum": "161653.181697881743444298",
-      "borrow_usd_sum": "33276.48192822086545644979795",
-      "raw_liquidity_usd_sum": "128385.29384987145360",
-      "cap_aware_borrowable_usd_sum": "128385.293849739668888298"
+      "supply_usd_sum": "161618.367953767875489052",
+      "borrow_usd_sum": "33276.53835728113352803040484",
+      "raw_liquidity_usd_sum": "128350.423690872619613858",
+      "cap_aware_borrowable_usd_sum": "128350.423690740826756052"
     },
     {
       "market": "GVDUXFwS8uvBG35RjZv6Y8S1AkV5uASiMJ9qTUKqb5PL",
@@ -280,10 +280,10 @@
       "is_curated": false,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "2358804.9557061985475",
-      "borrow_usd_sum": "975925.9629803996913847630606",
-      "raw_liquidity_usd_sum": "1382938.64140538404312",
-      "cap_aware_borrowable_usd_sum": "196563.17631641228822"
+      "supply_usd_sum": "2361966.2023562118256",
+      "borrow_usd_sum": "977370.5655756042313962740008",
+      "raw_liquidity_usd_sum": "1384655.61320831964894",
+      "cap_aware_borrowable_usd_sum": "196580.84241666770964"
     },
     {
       "market": "F4Pn9mAvbUazDmWET5yYATTiyLHLaCRTWgGex4tiMXAs",
@@ -292,9 +292,9 @@
       "is_curated": false,
       "reserve_count": 8,
       "reserve_stats_count": 8,
-      "supply_usd_sum": "4198.025043262734449118",
-      "borrow_usd_sum": "1901.160841498955820733026219",
-      "raw_liquidity_usd_sum": "2303.144554993139115486880322",
+      "supply_usd_sum": "4200.9152297647961346969",
+      "borrow_usd_sum": "1902.511748408382599591960348",
+      "raw_liquidity_usd_sum": "2304.696175252206017835205425",
       "cap_aware_borrowable_usd_sum": "0"
     },
     {
@@ -304,10 +304,10 @@
       "is_curated": false,
       "reserve_count": 6,
       "reserve_stats_count": 6,
-      "supply_usd_sum": "89979.896823624181037601",
-      "borrow_usd_sum": "5840.711881722307037005184826",
-      "raw_liquidity_usd_sum": "84140.59125390806997111",
-      "cap_aware_borrowable_usd_sum": "28874.76252072060663111"
+      "supply_usd_sum": "90085.657345084352160151",
+      "borrow_usd_sum": "5840.947011248486503415130987",
+      "raw_liquidity_usd_sum": "84246.11669392349941632",
+      "cap_aware_borrowable_usd_sum": "28890.33174350244442132"
     },
     {
       "market": "SZ8MbzSojH84K41jYGUvMJDSCTCWgemh3vanWtCx181",
@@ -316,9 +316,9 @@
       "is_curated": false,
       "reserve_count": 3,
       "reserve_stats_count": 3,
-      "supply_usd_sum": "5204.4617861377817357145757",
-      "borrow_usd_sum": "1669.696791305432442571907512",
-      "raw_liquidity_usd_sum": "3534.9536267132904672145757",
+      "supply_usd_sum": "5207.9454434823041255038779",
+      "borrow_usd_sum": "1670.820984640695690652531955",
+      "raw_liquidity_usd_sum": "3537.3141397583913461038779",
       "cap_aware_borrowable_usd_sum": "0"
     },
     {
@@ -328,10 +328,10 @@
       "is_curated": false,
       "reserve_count": 7,
       "reserve_stats_count": 7,
-      "supply_usd_sum": "74076502.7658390455728654729",
-      "borrow_usd_sum": "32337905.24707257723042427277",
-      "raw_liquidity_usd_sum": "41740758.9895293403449",
-      "cap_aware_borrowable_usd_sum": "3411765.6946861346379"
+      "supply_usd_sum": "74076238.6057772835504465974",
+      "borrow_usd_sum": "32337608.75748079480504479587",
+      "raw_liquidity_usd_sum": "41740800.08784922926257",
+      "cap_aware_borrowable_usd_sum": "3411429.93776582044757"
     },
     {
       "market": "52FSGeeokLpgvgAMdqxyt5Hoc2TbUYj5b8yxrEdZ37Vf",
@@ -340,9 +340,9 @@
       "is_curated": false,
       "reserve_count": 5,
       "reserve_stats_count": 5,
-      "supply_usd_sum": "16680089.3826945881245087429",
-      "borrow_usd_sum": "6783427.990199130589381878300",
-      "raw_liquidity_usd_sum": "9898185.64663837538205",
+      "supply_usd_sum": "16659493.7008080711665549066",
+      "borrow_usd_sum": "6783517.577678229826372737804",
+      "raw_liquidity_usd_sum": "9877504.42105988866726",
       "cap_aware_borrowable_usd_sum": "0"
     },
     {
@@ -352,9 +352,9 @@
       "is_curated": false,
       "reserve_count": 3,
       "reserve_stats_count": 3,
-      "supply_usd_sum": "2610.43419388847745778",
-      "borrow_usd_sum": "6.455596336307369552940695068E-11",
-      "raw_liquidity_usd_sum": "2610.43419446996875",
+      "supply_usd_sum": "2610.434747199994479502",
+      "borrow_usd_sum": "6.455643277775409812478668581E-11",
+      "raw_liquidity_usd_sum": "2610.43474778149",
       "cap_aware_borrowable_usd_sum": "0"
     },
     {
@@ -364,9 +364,9 @@
       "is_curated": false,
       "reserve_count": 3,
       "reserve_stats_count": 3,
-      "supply_usd_sum": "68992.008756485347571",
-      "borrow_usd_sum": "2276.837101215873936880040576",
-      "raw_liquidity_usd_sum": "66715.220015203372663",
+      "supply_usd_sum": "68940.330968008779971",
+      "borrow_usd_sum": "2276.789385979770428598366278",
+      "raw_liquidity_usd_sum": "66663.589941478061033",
       "cap_aware_borrowable_usd_sum": "0"
     },
     {
@@ -376,10 +376,10 @@
       "is_curated": false,
       "reserve_count": 13,
       "reserve_stats_count": 13,
-      "supply_usd_sum": "26511720.799983967438774573",
-      "borrow_usd_sum": "5236698.432567522971484655952",
-      "raw_liquidity_usd_sum": "21275640.895186417603101573",
-      "cap_aware_borrowable_usd_sum": "5922821.366441725170784"
+      "supply_usd_sum": "26511520.120735771055028454",
+      "borrow_usd_sum": "5236799.009165440932390306156",
+      "raw_liquidity_usd_sum": "21275341.889489993021301454",
+      "cap_aware_borrowable_usd_sum": "5922891.118871188238280"
     },
     {
       "market": "47tfyEG9SsdEnUm9cw5kY9BXngQGqu3LBoop9j5uTAv8",
@@ -388,10 +388,10 @@
       "is_curated": false,
       "reserve_count": 16,
       "reserve_stats_count": 16,
-      "supply_usd_sum": "225538000.6303691069480964998",
-      "borrow_usd_sum": "78844799.87728158704067320694",
-      "raw_liquidity_usd_sum": "146717935.9858453047129649605",
-      "cap_aware_borrowable_usd_sum": "264232.6568575032863946763"
+      "supply_usd_sum": "225548018.2983649458582412498",
+      "borrow_usd_sum": "78843561.86383833643891893675",
+      "raw_liquidity_usd_sum": "146729239.4476078198315133205",
+      "cap_aware_borrowable_usd_sum": "264232.65687496154127028703"
     },
     {
       "market": "J21qWrb66pvEYhk24P98JYNHamxGFDcGZB4pYuSuMCBr",
@@ -400,10 +400,10 @@
       "is_curated": false,
       "reserve_count": 3,
       "reserve_stats_count": 3,
-      "supply_usd_sum": "16889.7343365679775650",
-      "borrow_usd_sum": "1044.681991749558807377910347",
-      "raw_liquidity_usd_sum": "15845.66845446325629",
-      "cap_aware_borrowable_usd_sum": "172.29800149489625"
+      "supply_usd_sum": "16878.5371975535065798",
+      "borrow_usd_sum": "1044.688925948274393386691509",
+      "raw_liquidity_usd_sum": "15834.46438562558308",
+      "cap_aware_borrowable_usd_sum": "172.2989492052988"
     },
     {
       "market": "9Y7uwXgQ68mGqRtZfuFaP4hc4fxeJ7cE9zTtqTxVhfGU",
@@ -412,9 +412,9 @@
       "is_curated": false,
       "reserve_count": 12,
       "reserve_stats_count": 12,
-      "supply_usd_sum": "561691.2740111923778177",
-      "borrow_usd_sum": "206930.6854268504602992153637",
-      "raw_liquidity_usd_sum": "354788.68518442572270",
+      "supply_usd_sum": "561694.2580242952948325",
+      "borrow_usd_sum": "206933.1330688865288573689530",
+      "raw_liquidity_usd_sum": "354789.46502421710827",
       "cap_aware_borrowable_usd_sum": "1369.303379"
     },
     {
@@ -424,10 +424,10 @@
       "is_curated": false,
       "reserve_count": 7,
       "reserve_stats_count": 7,
-      "supply_usd_sum": "10260192.704746227006299999",
-      "borrow_usd_sum": "2518521.279100665587879907186",
-      "raw_liquidity_usd_sum": "7741853.057512132957199999",
-      "cap_aware_borrowable_usd_sum": "24639.060734267904977"
+      "supply_usd_sum": "10260212.170465426781599999",
+      "borrow_usd_sum": "2518539.592371814019321048558",
+      "raw_liquidity_usd_sum": "7741854.210923247319119999",
+      "cap_aware_borrowable_usd_sum": "24639.239895668610094"
     },
     {
       "market": "CqAoLuqWtavaVE8deBjMKe8ZfSt9ghR6Vb8nfsyabyHA",
@@ -436,10 +436,10 @@
       "is_curated": false,
       "reserve_count": 9,
       "reserve_stats_count": 9,
-      "supply_usd_sum": "140391700.8627404731746534046",
-      "borrow_usd_sum": "61897538.62511574966701112160",
-      "raw_liquidity_usd_sum": "78499033.08473314584005",
-      "cap_aware_borrowable_usd_sum": "54492.8044044317323677"
+      "supply_usd_sum": "140389544.2443043767342547809",
+      "borrow_usd_sum": "61895288.67767451208227756697",
+      "raw_liquidity_usd_sum": "78499150.46521364937671836",
+      "cap_aware_borrowable_usd_sum": "56965.7497006849449542"
     },
     {
       "market": "B7a2Dmdnfg8zfZX2814d6Xo6ctxs22jnTuCcjTq5KcPD",
@@ -448,9 +448,9 @@
       "is_curated": false,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "415684.878125073749377",
-      "borrow_usd_sum": "78772.23251735382733693283280",
-      "raw_liquidity_usd_sum": "336921.86451500371813",
+      "supply_usd_sum": "415685.930394272622014",
+      "borrow_usd_sum": "78773.29369204177910529174663",
+      "raw_liquidity_usd_sum": "336921.90451527823531",
       "cap_aware_borrowable_usd_sum": "0"
     },
     {
@@ -460,10 +460,10 @@
       "is_curated": false,
       "reserve_count": 3,
       "reserve_stats_count": 3,
-      "supply_usd_sum": "36.686772175000003",
+      "supply_usd_sum": "36.686773519639637836",
       "borrow_usd_sum": "0",
-      "raw_liquidity_usd_sum": "36.686772175000003",
-      "cap_aware_borrowable_usd_sum": "0.099980225"
+      "raw_liquidity_usd_sum": "36.686773519639637836",
+      "cap_aware_borrowable_usd_sum": "0.099980952"
     },
     {
       "market": "Btu8835QDYgdTnMJJBSidbfQhrZzryZbMhCpty6h6Xdk",
@@ -472,10 +472,10 @@
       "is_curated": false,
       "reserve_count": 8,
       "reserve_stats_count": 8,
-      "supply_usd_sum": "104745755.2571064632098",
-      "borrow_usd_sum": "40245353.79359711954602392827",
-      "raw_liquidity_usd_sum": "64532346.35194591443220",
-      "cap_aware_borrowable_usd_sum": "839099.74879942998522"
+      "supply_usd_sum": "104781552.9581162013748",
+      "borrow_usd_sum": "40271988.67936837827452505417",
+      "raw_liquidity_usd_sum": "64541519.60396221027432",
+      "cap_aware_borrowable_usd_sum": "811927.66576189623535"
     },
     {
       "market": "4pEmnimmqXkx9dRbQdLCGuYu9ZhhATjhTkC9wu9ezKUc",
@@ -484,10 +484,10 @@
       "is_curated": false,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "32646956.981839392424",
-      "borrow_usd_sum": "10031550.65950367115187073495",
-      "raw_liquidity_usd_sum": "22615406.3223357212725",
-      "cap_aware_borrowable_usd_sum": "29870.7144638875735"
+      "supply_usd_sum": "32662111.939396365621",
+      "borrow_usd_sum": "10031623.60330160178434258036",
+      "raw_liquidity_usd_sum": "22630488.33609476383632",
+      "cap_aware_borrowable_usd_sum": "29870.93166693362832"
     },
     {
       "market": "eNLm5e5KVDX2vEcCkt75PpZ2GMfXcZES3QrFshgpVzp",
@@ -496,10 +496,10 @@
       "is_curated": true,
       "reserve_count": 3,
       "reserve_stats_count": 3,
-      "supply_usd_sum": "1475048.85935139786620822",
-      "borrow_usd_sum": "593775.3632209869195164173131",
-      "raw_liquidity_usd_sum": "881309.771912795400802887",
-      "cap_aware_borrowable_usd_sum": "94116.767253185857633"
+      "supply_usd_sum": "1475989.661540985675353321",
+      "borrow_usd_sum": "594173.7785769972398089601612",
+      "raw_liquidity_usd_sum": "881852.374353486999992182",
+      "cap_aware_borrowable_usd_sum": "94132.206082130635583"
     },
     {
       "market": "C7h9YnjPrDvNhe2cWWDhCu4CZEB1XTTH4RzjmsHuengV",
@@ -508,10 +508,10 @@
       "is_curated": true,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "8619345.5093323644315",
-      "borrow_usd_sum": "3735160.713994161955665550408",
-      "raw_liquidity_usd_sum": "4884427.64420148062397",
-      "cap_aware_borrowable_usd_sum": "636477.02059703876757"
+      "supply_usd_sum": "8637399.7809865106462",
+      "borrow_usd_sum": "3739694.643412304811220356333",
+      "raw_liquidity_usd_sum": "4897949.21802048773378",
+      "cap_aware_borrowable_usd_sum": "645223.58244462637968"
     },
     {
       "market": "CTthJu49dgPkCgu9TKQProuaQnkHsRPQV33sSJ96vxpG",
@@ -520,9 +520,9 @@
       "is_curated": true,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "266.737482372438967633",
-      "borrow_usd_sum": "1.741824101377200908129343204E-7",
-      "raw_liquidity_usd_sum": "266.73748280544213177",
+      "supply_usd_sum": "266.737989980106079077",
+      "borrow_usd_sum": "1.741836766943033563787601725E-7",
+      "raw_liquidity_usd_sum": "266.73799041311239177",
       "cap_aware_borrowable_usd_sum": "0"
     },
     {
@@ -532,9 +532,9 @@
       "is_curated": true,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "382.21901720608525125",
-      "borrow_usd_sum": "2.532821800279796730069581910E-8",
-      "raw_liquidity_usd_sum": "382.21901737429625",
+      "supply_usd_sum": "382.22086368041457812",
+      "borrow_usd_sum": "2.532840217536297237167088048E-8",
+      "raw_liquidity_usd_sum": "382.2208638486268",
       "cap_aware_borrowable_usd_sum": "0"
     },
     {
@@ -544,10 +544,10 @@
       "is_curated": true,
       "reserve_count": 4,
       "reserve_stats_count": 4,
-      "supply_usd_sum": "1097464.7294239199546566",
-      "borrow_usd_sum": "429622.7744059556476559506733",
-      "raw_liquidity_usd_sum": "667909.4543224224557046",
-      "cap_aware_borrowable_usd_sum": "18572.859419909256778"
+      "supply_usd_sum": "1098189.4343210355743349",
+      "borrow_usd_sum": "429910.9578835484754014288590",
+      "raw_liquidity_usd_sum": "668346.1505220515076459",
+      "cap_aware_borrowable_usd_sum": "18572.064884172409261"
     },
     {
       "market": "FteaGMVCLDF4eonrTiQkRQ5kby5ohwCfaMD2mNiPkZL7",
@@ -556,10 +556,10 @@
       "is_curated": true,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "1178603.07431794383498",
-      "borrow_usd_sum": "257458.0105626415643265731926",
-      "raw_liquidity_usd_sum": "921172.86611221476341",
-      "cap_aware_borrowable_usd_sum": "31703.67755874325225"
+      "supply_usd_sum": "1176193.43312231762593",
+      "borrow_usd_sum": "257461.4073198515593526818075",
+      "raw_liquidity_usd_sum": "918759.96681203873377",
+      "cap_aware_borrowable_usd_sum": "31703.76792776987424"
     },
     {
       "market": "GBJ3bzUiMfwC9ugaF3MM68EXMDyTUb5UryRRAcVjEowd",
@@ -568,10 +568,10 @@
       "is_curated": true,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "4003433.1524707581287",
-      "borrow_usd_sum": "1091227.149755737995919922068",
-      "raw_liquidity_usd_sum": "2912361.71845051789575",
-      "cap_aware_borrowable_usd_sum": "97215.93827081968125"
+      "supply_usd_sum": "3995987.961919394543",
+      "borrow_usd_sum": "1091242.845874048089554729235",
+      "raw_liquidity_usd_sum": "2904901.59821083053898",
+      "cap_aware_borrowable_usd_sum": "92216.87267758422288"
     },
     {
       "market": "7G9hUEyKbxLdRmvNwpe5V1D23gXdcXoSuwoFRCBa2c2j",
@@ -580,10 +580,10 @@
       "is_curated": true,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "8416680.2257130764352",
-      "borrow_usd_sum": "3151241.619994848622583472769",
-      "raw_liquidity_usd_sum": "5265707.1939556004047",
-      "cap_aware_borrowable_usd_sum": "156667.93907945360996"
+      "supply_usd_sum": "8416693.0873487788357",
+      "borrow_usd_sum": "3151251.548972295734267635011",
+      "raw_liquidity_usd_sum": "5265711.1195116004047",
+      "cap_aware_borrowable_usd_sum": "156670.22865592370853"
     },
     {
       "market": "3hd61ZpG35tBwrmDvdmYVJoazC2mjJxHb6rEYEWs4QhH",
@@ -592,9 +592,9 @@
       "is_curated": true,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "114669.072029548672018",
-      "borrow_usd_sum": "37773.26602717196394932135160",
-      "raw_liquidity_usd_sum": "76898.939227721168233",
+      "supply_usd_sum": "114669.518716044960768",
+      "borrow_usd_sum": "37773.69142505945780058073062",
+      "raw_liquidity_usd_sum": "76898.975612305845023",
       "cap_aware_borrowable_usd_sum": "0"
     },
     {
@@ -604,9 +604,9 @@
       "is_curated": true,
       "reserve_count": 3,
       "reserve_stats_count": 3,
-      "supply_usd_sum": "4028922.771295694977833",
-      "borrow_usd_sum": "1683940.732862118428190550831",
-      "raw_liquidity_usd_sum": "2345540.1391899270360",
+      "supply_usd_sum": "4029172.934928014071015",
+      "borrow_usd_sum": "1683976.984145875806583777345",
+      "raw_liquidity_usd_sum": "2345757.65848505497454",
       "cap_aware_borrowable_usd_sum": "0"
     },
     {
@@ -616,10 +616,10 @@
       "is_curated": true,
       "reserve_count": 3,
       "reserve_stats_count": 3,
-      "supply_usd_sum": "5775409.9137948363557",
-      "borrow_usd_sum": "2367028.837348351175964077004",
-      "raw_liquidity_usd_sum": "3408580.42671627107205",
-      "cap_aware_borrowable_usd_sum": "128287.63624545222692"
+      "supply_usd_sum": "5775421.54300751363866",
+      "borrow_usd_sum": "2367041.180636333005917481411",
+      "raw_liquidity_usd_sum": "3408580.66620132589718",
+      "cap_aware_borrowable_usd_sum": "128286.340709513899366"
     },
     {
       "market": "HMNm3ZrAvG4zKVv5zpMDA6DKduc612156RUsdAAZf4TC",
@@ -628,10 +628,10 @@
       "is_curated": true,
       "reserve_count": 4,
       "reserve_stats_count": 3,
-      "supply_usd_sum": "27834299.574510619264",
-      "borrow_usd_sum": "10543783.39958585065193048670",
-      "raw_liquidity_usd_sum": "17291495.4066226748383",
-      "cap_aware_borrowable_usd_sum": "999798.07896198590825"
+      "supply_usd_sum": "27834439.904112183786",
+      "borrow_usd_sum": "10543912.37794980588415470263",
+      "raw_liquidity_usd_sum": "17291511.9959704517341",
+      "cap_aware_borrowable_usd_sum": "999805.34893165646424"
     },
     {
       "market": "8BNUWRSibVasaAmhYpBCFpGgMisGKfVAf9ho3Cmf6vjr",
@@ -640,10 +640,10 @@
       "is_curated": true,
       "reserve_count": 4,
       "reserve_stats_count": 4,
-      "supply_usd_sum": "20000457.6366335169211",
-      "borrow_usd_sum": "4865845.355871945325115527907",
-      "raw_liquidity_usd_sum": "15134690.5640099924167",
-      "cap_aware_borrowable_usd_sum": "5693076.8008446553842"
+      "supply_usd_sum": "20000394.7761618294643",
+      "borrow_usd_sum": "4865788.178789782775057247880",
+      "raw_liquidity_usd_sum": "15134685.2952465216405",
+      "cap_aware_borrowable_usd_sum": "5693004.32565908409"
     },
     {
       "market": "2jhQAxCiHhP4kdG5YzgF6m8ZvrXVofTyMaLjzW6MH5WW",
@@ -652,10 +652,10 @@
       "is_curated": true,
       "reserve_count": 3,
       "reserve_stats_count": 3,
-      "supply_usd_sum": "11322853.6286303292344597529",
-      "borrow_usd_sum": "3210456.037106209094720540319",
-      "raw_liquidity_usd_sum": "8112503.9691477983722",
-      "cap_aware_borrowable_usd_sum": "856082.9584061928917597529"
+      "supply_usd_sum": "11327578.6207697111617487228",
+      "borrow_usd_sum": "3210363.293262037900229478965",
+      "raw_liquidity_usd_sum": "8117322.55001578736049",
+      "cap_aware_borrowable_usd_sum": "856055.9661025406577187228"
     },
     {
       "market": "GZVi6AnNEwRQ4Xh3whTds5DkThp3tEs61ErAca9KLX3W",
@@ -664,10 +664,10 @@
       "is_curated": true,
       "reserve_count": 4,
       "reserve_stats_count": 4,
-      "supply_usd_sum": "228798.652760426967373",
-      "borrow_usd_sum": "66905.93744905398256760137718",
-      "raw_liquidity_usd_sum": "161894.655152583204208",
-      "cap_aware_borrowable_usd_sum": "53120.667090004106224"
+      "supply_usd_sum": "228799.790633352168668",
+      "borrow_usd_sum": "66906.08888235370891593094827",
+      "raw_liquidity_usd_sum": "161895.644716093388438",
+      "cap_aware_borrowable_usd_sum": "53120.818814320281267"
     },
     {
       "market": "BVJ1FvFfYuLbGX4qDNezqU6z2N3p8M2XNeGzabm86BzE",
@@ -676,10 +676,10 @@
       "is_curated": true,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "3081429.7762854485807",
-      "borrow_usd_sum": "1226162.284902244219183287837",
-      "raw_liquidity_usd_sum": "1855330.6805321836758",
-      "cap_aware_borrowable_usd_sum": "165770.32318378277616"
+      "supply_usd_sum": "3081434.7698370789811",
+      "borrow_usd_sum": "1226174.436627278228732900794",
+      "raw_liquidity_usd_sum": "1855323.84639446515092",
+      "cap_aware_borrowable_usd_sum": "165773.11568240207916"
     },
     {
       "market": "3aUnPBJLWVy62i9jPt8WpVRm6KWuo2qBaWJmEJVdYywS",
@@ -688,10 +688,10 @@
       "is_curated": true,
       "reserve_count": 3,
       "reserve_stats_count": 3,
-      "supply_usd_sum": "2607063.58373275661712",
-      "borrow_usd_sum": "828227.1212972012128896219849",
-      "raw_liquidity_usd_sum": "1778911.708695312953074",
-      "cap_aware_borrowable_usd_sum": "231988.935004471692337"
+      "supply_usd_sum": "2607090.83169716671793",
+      "borrow_usd_sum": "828232.9801710995177835969632",
+      "raw_liquidity_usd_sum": "1778933.09831707712161",
+      "cap_aware_borrowable_usd_sum": "231990.461215315746733"
     },
     {
       "market": "JEHjKcf2JhU6sZTsGSAZ31XCMRcQqDkZ5rTB2cFYz7XZ",
@@ -700,10 +700,10 @@
       "is_curated": true,
       "reserve_count": 4,
       "reserve_stats_count": 4,
-      "supply_usd_sum": "12808.6727161471457227008",
-      "borrow_usd_sum": "2637.591810651671243529609510",
-      "raw_liquidity_usd_sum": "10171.1997525371685484",
-      "cap_aware_borrowable_usd_sum": "2004.6330182568345817"
+      "supply_usd_sum": "12808.848042825164063433",
+      "borrow_usd_sum": "2637.617039897851551070562271",
+      "raw_liquidity_usd_sum": "10171.3504558493007466",
+      "cap_aware_borrowable_usd_sum": "2004.6464490336067146"
     },
     {
       "market": "AYninZeX272BYiEVZNa7wnebFVN49ncEMfNK1M1rAg4X",
@@ -712,9 +712,9 @@
       "is_curated": true,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "174495.452995143915626",
-      "borrow_usd_sum": "53128.36250487558623124093737",
-      "raw_liquidity_usd_sum": "121388.37354207068756",
+      "supply_usd_sum": "174383.086173607715651",
+      "borrow_usd_sum": "53128.84752150293076969408035",
+      "raw_liquidity_usd_sum": "121275.5702055698775",
       "cap_aware_borrowable_usd_sum": "0"
     },
     {
@@ -724,10 +724,10 @@
       "is_curated": true,
       "reserve_count": 4,
       "reserve_stats_count": 4,
-      "supply_usd_sum": "951.5251222231711364003",
-      "borrow_usd_sum": "269.6601997971692243048597755",
-      "raw_liquidity_usd_sum": "684.52975970340677995",
-      "cap_aware_borrowable_usd_sum": "19.4105452106075821197"
+      "supply_usd_sum": "951.5384783035142194995",
+      "borrow_usd_sum": "269.6611919919128358179875900",
+      "raw_liquidity_usd_sum": "684.5422228044538568",
+      "cap_aware_borrowable_usd_sum": "19.4104450258647959228"
     },
     {
       "market": "256n4wx62jJM5p3CU7eZHdCTaNUubwv8wshn1GfYCQEq",
@@ -736,10 +736,10 @@
       "is_curated": true,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "0.195389373020279516634",
-      "borrow_usd_sum": "2.446447665560569362241949420E-19",
-      "raw_liquidity_usd_sum": "0.19538937820225",
-      "cap_aware_borrowable_usd_sum": "0.089983097658251564726"
+      "supply_usd_sum": "0.195391754527511836258",
+      "borrow_usd_sum": "2.446465454752910773095209152E-19",
+      "raw_liquidity_usd_sum": "0.19539175970952",
+      "cap_aware_borrowable_usd_sum": "0.089983751964760652387"
     },
     {
       "market": "4iRHKGsTq3e4uut6e4PfyV9AEbNuXaMu9JaSP378p9qy",
@@ -748,10 +748,10 @@
       "is_curated": true,
       "reserve_count": 5,
       "reserve_stats_count": 5,
-      "supply_usd_sum": "1747567.0636870145538902",
-      "borrow_usd_sum": "278173.0222821301927330311587",
-      "raw_liquidity_usd_sum": "1469403.3380159219998702",
-      "cap_aware_borrowable_usd_sum": "387012.2177142303347"
+      "supply_usd_sum": "1747573.6465856563403002",
+      "borrow_usd_sum": "278175.5667099218497014488462",
+      "raw_liquidity_usd_sum": "1469407.4287253645802302",
+      "cap_aware_borrowable_usd_sum": "387015.92704014836686"
     },
     {
       "market": "CyyFApdfEzHM5dVowALutPiL3fZepMrThtQUed77A1KN",
@@ -760,10 +760,10 @@
       "is_curated": true,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "50548151.293646528496",
-      "borrow_usd_sum": "19881472.96044396561321635190",
-      "raw_liquidity_usd_sum": "30668310.190663192694",
-      "cap_aware_borrowable_usd_sum": "2715089.5692662333027"
+      "supply_usd_sum": "50548267.890005765688",
+      "borrow_usd_sum": "19881308.69088578500027418293",
+      "raw_liquidity_usd_sum": "30668599.6693373225724",
+      "cap_aware_borrowable_usd_sum": "2715187.2638518139664"
     },
     {
       "market": "B8zJcFyc6qH5BeVthzaptq1hZP4BN9XkS16hym4iG7w5",
@@ -772,10 +772,10 @@
       "is_curated": true,
       "reserve_count": 3,
       "reserve_stats_count": 3,
-      "supply_usd_sum": "13389655.9761803031748",
-      "borrow_usd_sum": "5427130.543959447156670404304",
-      "raw_liquidity_usd_sum": "7962927.7901641939040",
-      "cap_aware_borrowable_usd_sum": "1048701.8860397799066"
+      "supply_usd_sum": "13389707.15945589280623019547",
+      "borrow_usd_sum": "5427170.007002318469653375680",
+      "raw_liquidity_usd_sum": "7962939.51332263303173019547",
+      "cap_aware_borrowable_usd_sum": "1048709.5116104480154"
     },
     {
       "market": "BGMWvDxeo3p4VQMSBmAgP1iDE6jNXEWWS7wDEM1fRH6c",
@@ -784,10 +784,10 @@
       "is_curated": false,
       "reserve_count": 7,
       "reserve_stats_count": 7,
-      "supply_usd_sum": "42812366.818373655870104732",
-      "borrow_usd_sum": "15719798.01515797863575033684",
-      "raw_liquidity_usd_sum": "27093468.0271721051441",
-      "cap_aware_borrowable_usd_sum": "5101183.437260094661451363"
+      "supply_usd_sum": "42739588.275216451337423691",
+      "borrow_usd_sum": "15666122.31116307351697526777",
+      "raw_liquidity_usd_sum": "27074370.82141421152502",
+      "cap_aware_borrowable_usd_sum": "5155066.808385107630459544"
     },
     {
       "market": "B75uBWgHd9iEwWt4wbs3LS7bqP43ef2cBeyfKCf8m3SD",
@@ -796,9 +796,9 @@
       "is_curated": true,
       "reserve_count": 2,
       "reserve_stats_count": 2,
-      "supply_usd_sum": "0.20226371642874521912",
+      "supply_usd_sum": "0.20226414023601315812",
       "borrow_usd_sum": "1.193064744220428963217273122E-19",
-      "raw_liquidity_usd_sum": "0.202263716428745219",
+      "raw_liquidity_usd_sum": "0.202264140236013158",
       "cap_aware_borrowable_usd_sum": "0.090001799999999999989"
     }
   ],

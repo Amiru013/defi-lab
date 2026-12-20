@@ -21,18 +21,18 @@
     "totalSupply": "0.0001",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "0.000099985"
+    "totalSupplyUsd": "0.00009998464086421256"
   },
   {
     "reserve": "HoKeMdZ9WhgwZXed74ypBJK98tXZRzkbuETtaTw8MX8G",
     "liquidityToken": "USDC",
     "liquidityTokenMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
     "maxLtv": "0",
-    "borrowApy": "0.0581795214907741",
-    "supplyApy": "0.04002087374247676",
+    "borrowApy": "0.05817958076913454",
+    "supplyApy": "0.04002096113416953",
     "totalSupply": "7040340.5208154121721",
     "totalBorrow": "5428203.971294770697575849928260757759624",
-    "totalBorrowUsd": "5427163.276029394064137710686312511607146",
-    "totalSupplyUsd": "7038990.7467307614413"
+    "totalBorrowUsd": "5427200.459226597433316989080884520193337",
+    "totalSupplyUsd": "7039038.9730633290269"
   }
 ]
