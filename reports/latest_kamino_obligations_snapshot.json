@@ -1,22 +1,22 @@
 {
-  "started_at": "2026-12-19T23:13:09.134856+00:00",
-  "completed_at": "2026-12-19T23:13:26.252570+00:00",
+  "started_at": "2026-12-20T07:05:43.231971+00:00",
+  "completed_at": "2026-12-20T07:06:02.490148+00:00",
   "market": "7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF",
   "market_name": "SOL/BTC Market",
   "rpc_endpoint": "https://api.mainnet-beta.solana.com",
-  "rpc_slot": 483580821,
-  "obligation_accounts_returned": 101646,
-  "decoded_obligations": 101646,
-  "active_debt_obligations": 48612,
+  "rpc_slot": 483711903,
+  "obligation_accounts_returned": 101641,
+  "decoded_obligations": 101641,
+  "active_debt_obligations": 48611,
   "account_owner_mismatch": 0,
   "decode_failures": 0,
-  "obligations_with_eligible_floor_collateral": 9122,
+  "obligations_with_eligible_floor_collateral": 9121,
   "reconciled_fresh_obligations_with_eligible_floor_collateral": 0,
   "last_update_slot_freshness_threshold": 5000,
-  "active_debt_obligations_flag_clear": 33971,
-  "active_debt_obligations_within_5000_slots": 0,
-  "active_debt_obligations_outside_5000_slots_or_flag_stale": 48612,
-  "reconciled_recent_active_debt_obligations": 0,
+  "active_debt_obligations_flag_clear": 33970,
+  "active_debt_obligations_within_5000_slots": 8,
+  "active_debt_obligations_outside_5000_slots_or_flag_stale": 48603,
+  "reconciled_recent_active_debt_obligations": 8,
   "current_liquidatable_obligations_total_stored": 5433,
   "current_liquidatable_obligations_within_5000_slots": 0,
   "current_liquidatable_obligations_reconciled_recent": 0,
@@ -24,26 +24,41 @@
   "unhealthy_reconciliation_max_error_pct": "99.99999996018903293410383310",
   "api_floor_collateral_exposure": [
     {
-      "collateral_reserve": "ESCkPWKHmgNE7Msf77n9yzqJd5kQVWWGy3o5Mgxhvavp",
-      "token_mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
-      "oracle_name": "Capped USDG/USD",
-      "estimated_active_debt_usd": "190452.6615788296276100000000",
+      "collateral_reserve": "D6q6wuQSrifJKZYpR1M8R4YawnLDtDsMmWM1NbBmgJ59",
+      "token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "oracle_name": "Capped USDC/USD",
+      "estimated_active_debt_usd": "52232.79251909524884000000000",
       "debt_rows": [
+        {
+          "debt_reserve": "H3t6qZ1JkguCNTi9uzVKqQ7dvt2cum4XiXWom6Gn5e5S",
+          "debt_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+          "current_total": "24762.213354",
+          "estimated_debt_usd": "24743.64169398450000000000000",
+          "elevation_group": 3
+        },
         {
           "debt_reserve": "2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN",
           "debt_mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
-          "current_total": "190522.581461",
-          "estimated_debt_usd": "190452.6615788296276100000000",
+          "current_total": "27499.460923",
+          "estimated_debt_usd": "27489.15082511074884000000000",
           "elevation_group": 8
         }
       ]
     },
     {
-      "collateral_reserve": "6pazpY4icuXZ5sb2jMWAqdG4TtbUoY1SJ45237Fjht9h",
-      "token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-      "oracle_name": "Capped USDC/USD",
-      "estimated_active_debt_usd": "0",
-      "debt_rows": []
+      "collateral_reserve": "H3t6qZ1JkguCNTi9uzVKqQ7dvt2cum4XiXWom6Gn5e5S",
+      "token_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "oracle_name": "Capped USDT/USD",
+      "estimated_active_debt_usd": "93697.20872850388696000000000",
+      "debt_rows": [
+        {
+          "debt_reserve": "D6q6wuQSrifJKZYpR1M8R4YawnLDtDsMmWM1NbBmgJ59",
+          "debt_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+          "current_total": "93713.283368",
+          "estimated_debt_usd": "93697.20872850388696000000000",
+          "elevation_group": 1
+        }
+      ]
     },
     {
       "collateral_reserve": "AWnKJ9dsiHcoDCThxE5E93ikDTAXkApoNwrKM2tp9KFJ",
@@ -53,45 +68,16 @@
       "debt_rows": []
     },
     {
-      "collateral_reserve": "H3t6qZ1JkguCNTi9uzVKqQ7dvt2cum4XiXWom6Gn5e5S",
-      "token_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
-      "oracle_name": "Capped USDT/USD",
-      "estimated_active_debt_usd": "93703.45668647093575707946000",
+      "collateral_reserve": "ESCkPWKHmgNE7Msf77n9yzqJd5kQVWWGy3o5Mgxhvavp",
+      "token_mint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
+      "oracle_name": "Capped USDG/USD",
+      "estimated_active_debt_usd": "190451.1507347586418800000000",
       "debt_rows": [
-        {
-          "debt_reserve": "D6q6wuQSrifJKZYpR1M8R4YawnLDtDsMmWM1NbBmgJ59",
-          "debt_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-          "current_total": "93713.283368",
-          "estimated_debt_usd": "93703.45668647093575707946000",
-          "elevation_group": 1
-        }
-      ]
-    },
-    {
-      "collateral_reserve": "2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN",
-      "token_mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
-      "oracle_name": "Capped PYUSD/USD",
-      "estimated_active_debt_usd": "0",
-      "debt_rows": []
-    },
-    {
-      "collateral_reserve": "D6q6wuQSrifJKZYpR1M8R4YawnLDtDsMmWM1NbBmgJ59",
-      "token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-      "oracle_name": "Capped USDC/USD",
-      "estimated_active_debt_usd": "52233.38202302067823000000000",
-      "debt_rows": [
-        {
-          "debt_reserve": "H3t6qZ1JkguCNTi9uzVKqQ7dvt2cum4XiXWom6Gn5e5S",
-          "debt_mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
-          "current_total": "24762.213354",
-          "estimated_debt_usd": "24744.01312718481000000000000",
-          "elevation_group": 3
-        },
         {
           "debt_reserve": "2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN",
           "debt_mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
-          "current_total": "27499.460923",
-          "estimated_debt_usd": "27489.36889583586823000000000",
+          "current_total": "190522.581461",
+          "estimated_debt_usd": "190451.1507347586418800000000",
           "elevation_group": 8
         }
       ]
@@ -109,14 +95,28 @@
       "oracle_name": "Capped USDC/USD",
       "estimated_active_debt_usd": "0",
       "debt_rows": []
+    },
+    {
+      "collateral_reserve": "6pazpY4icuXZ5sb2jMWAqdG4TtbUoY1SJ45237Fjht9h",
+      "token_mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "oracle_name": "Capped USDC/USD",
+      "estimated_active_debt_usd": "0",
+      "debt_rows": []
+    },
+    {
+      "collateral_reserve": "2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN",
+      "token_mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+      "oracle_name": "Capped PYUSD/USD",
+      "estimated_active_debt_usd": "0",
+      "debt_rows": []
     }
   ],
   "scenario_summary": [
     {
       "scenario": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo_0.70",
-      "affected_positions": 1295,
+      "affected_positions": 1296,
       "valid_positions": 0,
-      "invalid_positions": 1295,
+      "invalid_positions": 1296,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -124,9 +124,9 @@
     },
     {
       "scenario": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo_0.80",
-      "affected_positions": 1295,
+      "affected_positions": 1296,
       "valid_positions": 0,
-      "invalid_positions": 1295,
+      "invalid_positions": 1296,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -134,9 +134,9 @@
     },
     {
       "scenario": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo_0.85",
-      "affected_positions": 1295,
+      "affected_positions": 1296,
       "valid_positions": 0,
-      "invalid_positions": 1295,
+      "invalid_positions": 1296,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -144,9 +144,9 @@
     },
     {
       "scenario": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo_0.90",
-      "affected_positions": 1295,
+      "affected_positions": 1296,
       "valid_positions": 0,
-      "invalid_positions": 1295,
+      "invalid_positions": 1296,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -154,9 +154,9 @@
     },
     {
       "scenario": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo_0.95",
-      "affected_positions": 1295,
+      "affected_positions": 1296,
       "valid_positions": 0,
-      "invalid_positions": 1295,
+      "invalid_positions": 1296,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -164,9 +164,9 @@
     },
     {
       "scenario": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH_0.70",
-      "affected_positions": 1493,
-      "valid_positions": 0,
-      "invalid_positions": 1493,
+      "affected_positions": 1492,
+      "valid_positions": 4,
+      "invalid_positions": 1488,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -174,9 +174,9 @@
     },
     {
       "scenario": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH_0.80",
-      "affected_positions": 1493,
-      "valid_positions": 0,
-      "invalid_positions": 1493,
+      "affected_positions": 1492,
+      "valid_positions": 4,
+      "invalid_positions": 1488,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -184,9 +184,9 @@
     },
     {
       "scenario": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH_0.85",
-      "affected_positions": 1493,
-      "valid_positions": 0,
-      "invalid_positions": 1493,
+      "affected_positions": 1492,
+      "valid_positions": 4,
+      "invalid_positions": 1488,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -194,9 +194,9 @@
     },
     {
       "scenario": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH_0.90",
-      "affected_positions": 1493,
-      "valid_positions": 0,
-      "invalid_positions": 1493,
+      "affected_positions": 1492,
+      "valid_positions": 4,
+      "invalid_positions": 1488,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -204,9 +204,9 @@
     },
     {
       "scenario": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH_0.95",
-      "affected_positions": 1493,
-      "valid_positions": 0,
-      "invalid_positions": 1493,
+      "affected_positions": 1492,
+      "valid_positions": 4,
+      "invalid_positions": 1488,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -215,8 +215,8 @@
     {
       "scenario": "ALL_FLOOR_ASSETS_0.70",
       "affected_positions": 22248,
-      "valid_positions": 0,
-      "invalid_positions": 22248,
+      "valid_positions": 8,
+      "invalid_positions": 22240,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -225,8 +225,8 @@
     {
       "scenario": "ALL_FLOOR_ASSETS_0.80",
       "affected_positions": 22248,
-      "valid_positions": 0,
-      "invalid_positions": 22248,
+      "valid_positions": 8,
+      "invalid_positions": 22240,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -235,8 +235,8 @@
     {
       "scenario": "ALL_FLOOR_ASSETS_0.85",
       "affected_positions": 22248,
-      "valid_positions": 0,
-      "invalid_positions": 22248,
+      "valid_positions": 8,
+      "invalid_positions": 22240,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -245,8 +245,8 @@
     {
       "scenario": "ALL_FLOOR_ASSETS_0.90",
       "affected_positions": 22248,
-      "valid_positions": 0,
-      "invalid_positions": 22248,
+      "valid_positions": 8,
+      "invalid_positions": 22240,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -255,8 +255,8 @@
     {
       "scenario": "ALL_FLOOR_ASSETS_0.95",
       "affected_positions": 22248,
-      "valid_positions": 0,
-      "invalid_positions": 22248,
+      "valid_positions": 8,
+      "invalid_positions": 22240,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -264,9 +264,9 @@
     },
     {
       "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.70",
-      "affected_positions": 18338,
-      "valid_positions": 0,
-      "invalid_positions": 18338,
+      "affected_positions": 18340,
+      "valid_positions": 4,
+      "invalid_positions": 18336,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -274,9 +274,9 @@
     },
     {
       "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.80",
-      "affected_positions": 18338,
-      "valid_positions": 0,
-      "invalid_positions": 18338,
+      "affected_positions": 18340,
+      "valid_positions": 4,
+      "invalid_positions": 18336,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -284,9 +284,9 @@
     },
     {
       "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.85",
-      "affected_positions": 18338,
-      "valid_positions": 0,
-      "invalid_positions": 18338,
+      "affected_positions": 18340,
+      "valid_positions": 4,
+      "invalid_positions": 18336,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -294,9 +294,9 @@
     },
     {
       "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.90",
-      "affected_positions": 18338,
-      "valid_positions": 0,
-      "invalid_positions": 18338,
+      "affected_positions": 18340,
+      "valid_positions": 4,
+      "invalid_positions": 18336,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -304,9 +304,9 @@
     },
     {
       "scenario": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v_0.95",
-      "affected_positions": 18338,
-      "valid_positions": 0,
-      "invalid_positions": 18338,
+      "affected_positions": 18340,
+      "valid_positions": 4,
+      "invalid_positions": 18336,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -314,9 +314,9 @@
     },
     {
       "scenario": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB_0.70",
-      "affected_positions": 8437,
+      "affected_positions": 8435,
       "valid_positions": 0,
-      "invalid_positions": 8437,
+      "invalid_positions": 8435,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -324,9 +324,9 @@
     },
     {
       "scenario": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB_0.80",
-      "affected_positions": 8437,
+      "affected_positions": 8435,
       "valid_positions": 0,
-      "invalid_positions": 8437,
+      "invalid_positions": 8435,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -334,9 +334,9 @@
     },
     {
       "scenario": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB_0.85",
-      "affected_positions": 8437,
+      "affected_positions": 8435,
       "valid_positions": 0,
-      "invalid_positions": 8437,
+      "invalid_positions": 8435,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -344,9 +344,9 @@
     },
     {
       "scenario": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB_0.90",
-      "affected_positions": 8437,
+      "affected_positions": 8435,
       "valid_positions": 0,
-      "invalid_positions": 8437,
+      "invalid_positions": 8435,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -354,9 +354,9 @@
     },
     {
       "scenario": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB_0.95",
-      "affected_positions": 8437,
+      "affected_positions": 8435,
       "valid_positions": 0,
-      "invalid_positions": 8437,
+      "invalid_positions": 8435,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -364,9 +364,9 @@
     },
     {
       "scenario": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA_0.70",
-      "affected_positions": 726,
+      "affected_positions": 725,
       "valid_positions": 0,
-      "invalid_positions": 726,
+      "invalid_positions": 725,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -374,9 +374,9 @@
     },
     {
       "scenario": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA_0.80",
-      "affected_positions": 726,
+      "affected_positions": 725,
       "valid_positions": 0,
-      "invalid_positions": 726,
+      "invalid_positions": 725,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -384,9 +384,9 @@
     },
     {
       "scenario": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA_0.85",
-      "affected_positions": 726,
+      "affected_positions": 725,
       "valid_positions": 0,
-      "invalid_positions": 726,
+      "invalid_positions": 725,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -394,9 +394,9 @@
     },
     {
       "scenario": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA_0.90",
-      "affected_positions": 726,
+      "affected_positions": 725,
       "valid_positions": 0,
-      "invalid_positions": 726,
+      "invalid_positions": 725,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
@@ -404,9 +404,9 @@
     },
     {
       "scenario": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA_0.95",
-      "affected_positions": 726,
+      "affected_positions": 725,
       "valid_positions": 0,
-      "invalid_positions": 726,
+      "invalid_positions": 725,
       "missed_liquidation_positions": 0,
       "gross_unhealthy_deficit_usd": "0",
       "max_economic_deficit_usd": "0",
