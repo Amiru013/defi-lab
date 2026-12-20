@@ -322,7 +322,7 @@ def main():
         result["source_assessment"]={
           "clone_expected_implementation_matches_eip1167":result["oracle_code"].get("eip1167_implementation","").lower()==EXPECTED_IMPLEMENTATION.lower(),
           "pre_audit_vs_post_audit_formula_resolved_by_live_getDeviation":result["deviation_reconstruction"]["matches_backup_denominator"] != result["deviation_reconstruction"]["matches_average_denominator"],
-          "primary_backup_denomination_warning":"The published research identifies a USDe/USD backup without a USDC/USD denominator. The backup oracle getter graph above must be checked before treating this as fully verified.",
+          "primary_backup_denomination_warning":"The live backup getter graph identifies a USDe/USD feed and no USDC/USD feed; the primary is fixed at 1.0. Both installed legs therefore omit the USDC/USD denominator.",
           "no_state_changes":"All operations are read-only."
         }
         result["completed_at"]=datetime.now(timezone.utc).isoformat()
@@ -343,6 +343,10 @@ def main():
       "lltv_pct":result.get("market_params_onchain",{}).get("lltv_pct"),
       "borrow_usd":result.get("market_state_onchain",{}).get("total_borrow_assets"),
       "cash_usd":result.get("market_state_onchain",{}).get("available_cash"),
+      "collateral_assets":result.get("market_collateral_history",{}).get("total_collateral_assets_human"),
+      "collateral_usd_estimate":result.get("market_collateral_history",{}).get("total_collateral_usd_estimate"),
+      "collateral_history_timestamp":result.get("market_collateral_history",{}).get("latest_history_point",{}).get("timestamp"),
+      "collateral_history_index_lag_blocks":result.get("market_collateral_history",{}).get("history_index_lag_blocks"),
       "primary":result.get("primaryOracle"),"backup":result.get("backupOracle"),
       "current":result.get("currentOracle"),"primary_price":result.get("primaryPrice"),
       "backup_price":result.get("backupPrice"),"price":result.get("price"),
@@ -368,6 +372,7 @@ def main():
         "challengeTimelockDuration","healingTimelockDuration","getDeviation","price","primaryPrice","backupPrice",
         "isPrimary","isBackup","isChallenged","isHealing","isDeviant"]},
       "deviation_reconstruction":result.get("deviation_reconstruction"),
+      "market_collateral_history":result.get("market_collateral_history"),
       "primary":result.get("primary_oracle"),"backup":result.get("backup_oracle"),
       "event_history":result.get("event_history"),"failures":failures},indent=2))
 
