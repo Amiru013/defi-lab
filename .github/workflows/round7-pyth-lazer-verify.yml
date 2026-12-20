@@ -42,7 +42,6 @@ jobs:
           repository: pyth-network/pyth-crosschain
           ref: a6b052bd8996cc99f0abaf7cb28562c26c064605
           path: pyth-src
-          submodules: recursive
       - name: Confirm audited signature-verification fix and ECDSA release source
         working-directory: pyth-src
         run: |
@@ -51,14 +50,10 @@ jobs:
           grep -R "message_offset" -n lazer/contracts/solana/programs/pyth-lazer-solana-contract/src/signature.rs
           grep -q 'version = "0.7.1"' lazer/contracts/solana/programs/pyth-lazer-solana-contract/Cargo.toml
           grep -q 'trusted_signers.len() > stored_trusted_signers.len()' lazer/contracts/solana/programs/pyth-lazer-solana-contract/src/lib.rs
-      - name: Stage SDK submodule inside isolated build workspace
-        working-directory: pyth-src/lazer/contracts/solana
+      - name: Install upstream Solana CLI 2.1.21
         run: |
-          test -f ../../sdk/rust/protocol/Cargo.toml
-          cp -a ../../sdk ./sdk
-          grep -R -n '../../../../sdk/rust/protocol' programs --include='Cargo.toml'
-          find programs -name Cargo.toml -exec sed -i 's|../../../../sdk/rust/protocol|../../sdk/rust/protocol|g' {} +
-          test -f sdk/rust/protocol/Cargo.toml
+          sh -c "$(curl -sSfL https://release.anza.xyz/v2.1.21/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
 
       - name: Build Pyth Lazer Solana verifier from pinned source
         id: verify-pyth-hash
@@ -66,7 +61,7 @@ jobs:
         env:
           RUSTUP_TOOLCHAIN: stable
         run: |
-          solana-verify build --library-name pyth_lazer_solana_contract --base-image solanafoundation/solana-verifiable-build:2.1.21
+          cargo build-sbf
           LOCAL_HASH=$(solana-verify get-executable-hash target/deploy/pyth_lazer_solana_contract.so | grep -Eo '[a-f0-9]{64}' | tail -n 1)
           CHAIN_HASH=$(solana-verify get-program-hash -u https://api.mainnet-beta.solana.com pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt | grep -Eo '[a-f0-9]{64}' | tail -n 1)
           echo "Pinned Pyth Lazer local executable hash: $LOCAL_HASH"
