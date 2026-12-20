@@ -1,0 +1,74 @@
+{
+ "phase": "phase39",
+ "validation_type": "local fork (Foundry 1.5.1-stable / anvil 1.5.1-stable, read-only mainnet fork)",
+ "network": "ethereum",
+ "chain_id": 1,
+ "fork_block_number": 26662877,
+ "anvil_rpc": "http://127.0.0.1:8549",
+ "upstream_rpc": "https://ethereum-rpc.publicnode.com",
+ "target": "Aave V3 Core Ethereum: Pool 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2, AaveOracle 0x54586bE62E3c3580375aE3723C145253060Ca0C2, WETH 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2, USDC 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+ "method": "vm.etch replaces the WETH oracle source (0x5424384b256154046e9667ddfaaa5e550145215e) on the local fork with MockFeed; slot 0 sets latestAnswer; no mainnet transaction is sent.",
+ "test_command": "forge test --fork-url http://127.0.0.1:8549 -vv",
+ "test_file": "source_code/tests/fork_aave/test/ForkAave.t.sol",
+ "summary": {"total": 4, "passed": 4, "failed": 0},
+ "tests": [
+  {
+   "name": "testFork01_BaselineOracleAndPosition",
+   "status": "PASS",
+   "observations": {
+    "weth_price_usd_1e8": 156555094873,
+    "debt_usd_1e8": 9997912100200,
+    "available_borrows_usd_1e8": 2683050584512,
+    "liquidation_threshold_bps": 8400,
+    "health_factor_1e18": 1315337426208027225
+   },
+   "conclusion": "Baseline 100 WETH collateral / 100,000 USDC borrow is healthy (HF 1.3153)."
+  },
+  {
+   "name": "testFork02_OracleDrop50Percent_HealthFactorAndBadDebt",
+   "status": "PASS",
+   "observations": {
+    "weth_price_before_1e8": 156555094873,
+    "weth_price_after_mock_minus50_1e8": 78277547436,
+    "health_factor_before_1e18": 1315337426208027225,
+    "health_factor_after_1e18": 657668713099770726,
+    "debt_before_liquidation_usd_1e8": 9997912100200,
+    "debt_left_after_full_liquidation_usd_1e8": 0,
+    "weth_seized_by_liquidator_wei": 99047619047619047618,
+    "weth_left_with_borrower_wei": 202213274263176443,
+    "seized_weth_value_at_mocked_price_usd_1e8": 7753204698422,
+    "liquidator_shortfall_usd_1e8": 2244707401778
+   },
+   "conclusion": "At a -50% oracle answer, HF falls to 0.6577. Full-debt liquidation seizes 99.0476 WETH worth ~$77,532 against ~$99,979 debt, leaving a ~$22,447 shortfall borne by the liquidator. A rational liquidator has no incentive to absorb this loss, so residual bad debt is possible; the fork test confirms the mechanic, not a mainnet exploit."
+  },
+  {
+   "name": "testFork03_ZeroPriceRejectedViaMissingFallback",
+   "status": "PASS",
+   "observations": {
+    "fallback_oracle": "0x0000000000000000000000000000000000000000",
+    "oracle_price_with_zero_answer_1e8": 0,
+    "getAssetPrice_reverted": true
+   },
+   "conclusion": "Zero answer is not accepted: AaveOracle calls _fallbackOracle.getAssetPrice when latestAnswer() <= 0 (AaveOracle.sol lines 101-117, commit 86f4239f...); the fallback is the zero address, so the call reverts. This is a defensive check against zero-price usage, not a fallback price source."
+  },
+  {
+   "name": "testFork04_PriceSpikeIncreasesBorrowCapacity",
+   "status": "PASS",
+   "observations": {
+    "weth_price_before_1e8": 156555094873,
+    "weth_price_after_mock_plus100_1e8": 313110189746,
+    "available_borrows_before_usd_1e8": 2683050584512,
+    "available_borrows_after_usd_1e8": 15364013269225,
+    "health_factor_after_1e18": 2630674852416138468
+   },
+   "conclusion": "Doubling the oracle answer doubles borrow capacity from ~$26.8k to ~$153.6k for the existing position, showing how an inflated oracle directly expands borrow capacity. The test proves the accounting mechanic; it is not evidence that this oracle is manipulable."
+  }
+ ],
+ "limitations": [
+  "Mocking the oracle source proves protocol accounting behavior under a changed answer; it does not prove that a real attacker can change the production feed.",
+  "Only Aave V3 Core Ethereum WETH/USDC was fork-tested. Other protocols and assets were assessed statically/on-chain but not fork-tested.",
+  "The liquidation simulation uses a liquidator funded from the aUSDC reserve contract on the local fork; no mainnet state was changed."
+ ],
+ "log_file": "../../../logs/forge_fork_aave.log",
+ "timestamp_utc": "2026-12-19T07:23:00Z"
+}
