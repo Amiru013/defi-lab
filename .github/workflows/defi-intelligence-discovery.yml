@@ -12,6 +12,7 @@ on:
       - "scripts/verify_aave_v3_markets_onchain.py"
       - "scripts/trace_aave_v3_oracles.py"
       - "scripts/discover_compound_v3.py"
+      - "scripts/enrich_chainlink_feed_registry.py"
       - "scripts/verify_kamino_markets_onchain.py"
       - "scripts/enrich_kamino_markets.py"
       - "scripts/trace_kamino_scope_oracles.py"
@@ -81,6 +82,9 @@ jobs:
       - name: Discover Compound V3 Comet markets and trace collateral price feeds
         continue-on-error: true
         run: python scripts/discover_compound_v3.py --db database/defi_intelligence.sqlite --out-dir artifacts/compound
+      - name: Enrich Aave and Compound feed registry with feed-specific heartbeat and deviation metadata
+        continue-on-error: true
+        run: python scripts/enrich_chainlink_feed_registry.py --input artifacts/oracles/feed_configuration_registry_seed_2026-12-20.json --out-dir artifacts/oracles
       - name: Run read-only Solana lending candidate discovery (Kamino, Save, Project 0)
         continue-on-error: true
         run: python scripts/discover_solana_lending_candidates.py --db database/defi_intelligence.sqlite --out-dir artifacts/solana
@@ -150,6 +154,7 @@ jobs:
             artifacts/morpho/
             artifacts/aave/
             artifacts/compound/
+            artifacts/oracles/
             artifacts/solana/
             database/defi_intelligence.sqlite
           if-no-files-found: warn
