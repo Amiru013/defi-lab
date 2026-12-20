@@ -89,6 +89,7 @@ jobs:
         run: forge test --root round5-fork-tests --fork-url "http://127.0.0.1:$PORT" --match-contract Round5SusdsStatefulTest -vvv
         env:
           PORT: "${{ matrix.port }}"
+          BORROWER: "${{ steps.scenario.outputs.borrower }}"
       - name: Run Aave SVR stateful rollback test
         if: steps.selection.outputs.run == 'true' && matrix.target == 'aave-v3-svr'
         run: python scripts/run_round5_aave_svr_stateful.py --rpc "http://127.0.0.1:$PORT" --out "artifacts/round5/$TARGET/aave-svr-stateful.json"
