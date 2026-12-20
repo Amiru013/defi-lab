@@ -301,3 +301,49 @@ The evidence chain now supports the following:
 6. No permissionless way to alter the fixed reference mapping, write arbitrary Scope prices, replace trusted signers, or obtain positive attacker P&L was demonstrated.
 
 **Verdict:** confirmed oracle-validation configuration weakness / reduced defense-in-depth, but **no confirmed permissionless economic exploit** in the tested NOPAL path. The most material residual dependency is the integrity and operational security of the trusted Pyth Lazer signer and publisher path, plus the independent deployed-binary attestation of the Pyth Lazer verifier. The test campaign used read-only Mainnet RPC snapshots and local LiteSVM only; no Mainnet transaction was sent.
+
+
+## 15. Follow-up — Pyth Lazer publisher controls and in-band reference-floor sensitivity
+
+### Scope v0.46 source review (source-level, not yet deployed-binary attestation)
+Reviewed the official Kamino Scope release tag `release/v0.46.0` (published 2026-12-20), especially:
+- `programs/scope/src/handlers/handler_refresh_pyth_lazer_price.rs`
+- `programs/scope/src/oracles/pyth_lazer.rs`
+- `programs/scope/src/utils/price_impl.rs`
+- `programs/scope/src/states/oracle_mappings.rs`
+
+The deployed Scope program ID in this release is `HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ`, matching the owner of the exported live OraclePrices account. This is an identity/owner match only; the deployed Scope executable has not yet been reproducibly built and hash-compared with v0.46.0.
+
+For NOPAL Pyth Lazer mapping entry 505, the exported configuration is:
+- feed ID 3273, exponent 8;
+- `bid_ask_spread_factor=0`: the optional bid/ask spread validation is disabled;
+- `price_confidence_factor=100`: the native Lazer confidence check is enabled; Scope's check rejects when price is not greater than confidence multiplied by 100 (roughly a 1% maximum confidence interval);
+- EMA is enabled with EMA confidence factor 100;
+- fixed reference $1.10 with 500 bps tolerance;
+- `twap_enabled_bitmask=0` for the Pyth Lazer source entry.
+
+The official v0.46 handler verifies the Pyth Lazer message through the Pyth program before parsing the payload. The parser checks the configured feed ID, exponent, nonnegative price, confidence (when configured), and feed update timestamp. The accepted timestamp is capped by both the signed feed/payload timestamps and current on-chain Clock time. The Pyth Lazer trusted-signer registry update instruction requires the configured `top_authority` signer (`has_one = top_authority`); ordinary transaction signers cannot add, replace, extend, or remove a trusted publisher.
+
+The reference check has an important transaction-shape nuance in v0.46:
+- For a one-token refresh, a reference-price failure reverts the instruction when the mapping has no Scope TWAP enabled (the live NOPAL source entry has bitmask 0).
+- For a multi-token refresh, a failed reference check skips that price entry and leaves its previous Spot value unchanged; the transaction can still succeed.
+- The Scope TWAP sample is updated before the reference check only when the mapping's TWAP bitmask enables it. NOPAL's Pyth Lazer mapping bitmask is zero, so that exception does not provide a write path around the fixed reference for this entry.
+
+Thus the $1.045-$1.155 reference band remains a hard acceptance boundary for the live configuration as observed, subject to confirming the deployed Scope binary version.
+
+### In-band lower-bound sensitivity test added
+Added `test_synthetic_spot_at_reference_guard_floor_changes_live_nopal_health` to `round6-kamino-tests/test_live_nopal_obligation.rs`. It sets only the local LiteSVM Scope Spot entry to $1.045 (exactly 95% of the $1.10 fixed reference), keeps the Spot timestamp fresh, refreshes the actual pinned KLend executable, and revalues the selected live NOPAL obligation. This is a sensitivity test at the mathematical guard boundary; it does not forge a Pyth signature or claim that a publisher actually issued that value.
+
+- Test commit: `acc3fd87fa9449080e015878bf562b333a550e4f`
+- Workflow update: `157991b504a422a8064180d4af607f995429905c`
+- Run #34: https://github.com/Amiru013/defi-lab/actions/runs/50683431200
+- Run #35: https://github.com/Amiru013/defi-lab/actions/runs/50683439511
+
+At report update, Run #34 was still building/installing `solana-verify`, and Run #35 was queued behind it. The in-band economic outcome is pending; no liquidation or profit claim is made from the test until its CI result is available.
+
+### Updated residual-risk assessment
+The remaining meaningful permissionless hypothesis is not arbitrary price writing. It is whether a trusted Pyth Lazer publisher could legitimately sign a price inside the fixed reference band but materially different from economic fair value, with a confidence interval that still passes the configured check. The current on-chain signer registry proves only which key is authorized and its expiry; it does not prove off-chain key custody, market-data integrity, or that a publisher's signed value is economically correct.
+
+The reference floor is $1.045, which is approximately 7.25% below the observed $1.126694 Spot. That is the maximum downward move from the observed Spot to the lower edge of the fixed reference band, not a 5% move from the live Spot. The new LiteSVM test measures the selected obligation's response to that boundary, while the actual ability to publish such a value remains unproven.
+
+**Current verdict remains:** confirmed reduced defense-in-depth (zero TWAP divergence threshold and disabled bid/ask spread check), authenticated Pyth Lazer update path, fixed reference guard, and confidence/timestamp checks. No confirmed permissionless price manipulation or positive attacker P&L.
