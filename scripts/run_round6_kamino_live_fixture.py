@@ -185,6 +185,41 @@ def main():
    "market_scan_slot":int(market_obligations["context"]["slot"])
   })
  nopal_market_inventory.sort(key=lambda x:x["market"])
+ # Obtain executable Jupiter quotes in both directions to test whether oracle
+ # collateral value can be monetized through a buy-deposit-borrow loop.
+ usdc_mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+ nopal_market_liquidity={"quote_api":"https://lite-api.jup.ag/swap/v1/quote","status":"unavailable"}
+ try:
+  supply_result=rpc.call("getTokenSupply",[nopal_mint,{"commitment":"finalized"}])
+  nopal_decimals=int(supply_result["value"]["decimals"])
+  quote_rows=[]
+  quote_requests=[]
+  for usd_amount in (100,1000,10000):
+   quote_requests.append(("USDC_to_NOPAL",str(usd_amount*1_000_000),usdc_mint,nopal_mint))
+  for nopal_amount in (1,100,1000):
+   quote_requests.append(("NOPAL_to_USDC",str(nopal_amount*(10**nopal_decimals)),nopal_mint,usdc_mint))
+  for direction,amount,input_mint,output_mint in quote_requests:
+   try:
+    quote_response=requests.get("https://lite-api.jup.ag/swap/v1/quote",
+     params={"inputMint":input_mint,"outputMint":output_mint,"amount":amount,"slippageBps":50,"swapMode":"ExactIn"},
+     timeout=(10,30))
+    quote_response.raise_for_status()
+    quote=quote_response.json()
+    out_amount=int(quote["outAmount"])
+    in_amount=int(quote["inAmount"])
+    if direction=="USDC_to_NOPAL":
+     implied_price=(in_amount/1_000_000)/(out_amount/(10**nopal_decimals)) if out_amount else None
+    else:
+     implied_price=(out_amount/1_000_000)/(in_amount/(10**nopal_decimals)) if in_amount else None
+    quote_rows.append({"direction":direction,"in_amount":str(in_amount),"out_amount":str(out_amount),
+     "implied_average_price_usd":implied_price,"price_impact_pct":quote.get("priceImpactPct"),
+     "context_slot":quote.get("contextSlot"),"route_labels":[x.get("swapInfo",{}).get("label") for x in quote.get("routePlan",[])]})
+   except Exception as quote_exc:
+    quote_rows.append({"direction":direction,"input_amount":amount,"status":"error","error":str(quote_exc)})
+  nopal_market_liquidity={"status":"complete","nopal_decimals":nopal_decimals,
+   "nopal_token_supply_raw":str(supply_result["value"]["amount"]),"quotes":quote_rows}
+ except Exception as exc:
+  nopal_market_liquidity={"status":"error","error":str(exc)}
  scope_prices=b58(nopal_raw[5112:5144])
  # A live obligation can borrow against reserves whose oracle accounts differ
  # from NOPAL's Scope account. Export every configured oracle dependency for
@@ -500,12 +535,12 @@ def main():
   "max_age_twap_seconds":u64(nopal_raw,token_info_start+72),
   "pyth_lazer":pyth_config}
  fixture={"schema":"round6-kamino-litesvm-obligation-fixture-v1","collected_at_utc":datetime.now(timezone.utc).isoformat(),
-  "market":MARKET,"nopal_reserve":NOPAL_RESERVE,"nopal_market_inventory":nopal_market_inventory,"scope_program":SCOPE,"oracle_config":oracle_config,
+  "market":MARKET,"nopal_reserve":NOPAL_RESERVE,"nopal_market_inventory":nopal_market_inventory,"nopal_market_liquidity":nopal_market_liquidity,"scope_program":SCOPE,"oracle_config":oracle_config,
   "klend_program":KLEND,"program_source_commit":"c3258aaab68c1820fb0e34cab33d0d5e09ebf118",
   "program_accounts_slot":slot,"account_batch_slot":int(accounts["context"]["slot"]),"block_time":block_time,"epoch":int(epoch_info["epoch"]),
   "obligations":{"active_debt_total":len(rows),"nopal_collateral_eligible":len(eligible),"selected":chosen,"referrer_token_states":referrer_token_states,"all":eligible_with_referrers,"all_referrer_token_states":sorted(set(all_referrer_token_states)),
    "selected_age_slots":slot-int(chosen["last_update_slot"]),"selected_was_stale":bool(chosen["stale_flag"])},
-  "accounts":fixture_accounts,"safety":{"rpc_methods":["getSlot","getEpochInfo","getBlockTime","getProgramAccounts","getMultipleAccounts","getSignaturesForAddress","getTransaction"],
+  "accounts":fixture_accounts,"safety":{"rpc_methods":["getSlot","getEpochInfo","getBlockTime","getProgramAccounts","getMultipleAccounts","getSignaturesForAddress","getTransaction","getTokenSupply"],
    "transactions_submitted":0,"signers_used":0,"state_mutations":0}}
  os.makedirs(os.path.dirname(a.out) or ".",exist_ok=True)
  with open(a.out,"w") as f: json.dump(fixture,f,indent=2)
