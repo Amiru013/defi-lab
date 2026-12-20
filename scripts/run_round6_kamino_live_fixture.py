@@ -84,6 +84,46 @@ def main():
  if len(values)!=len(addresses): raise RuntimeError("getMultipleAccounts returned unexpected result length")
  nopal_index=addresses.index(NOPAL_RESERVE)
  nopal_raw=base64.b64decode(values[nopal_index]["data"][0])
+ # Cross-market inventory: discover every KLend reserve using the NOPAL mint,
+ # then count active-debt obligations that actually list each reserve as collateral.
+ nopal_mint="GArhnnDj3GYhmQeApKVXaRv4TQFwhPcs3SNF6FXsTeXq"
+ if len(nopal_raw)!=8624 or b58(nopal_raw[128:160])!=nopal_mint:
+  raise RuntimeError("Pinned KLend Reserve layout check failed for NOPAL mint at offset 128")
+ reserve_scan=rpc.call("getProgramAccounts",[KLEND,{"encoding":"base64","commitment":"finalized","withContext":True,
+  "filters":[{"dataSize":8624},{"memcmp":{"offset":128,"bytes":nopal_mint}}]}])
+ nopal_market_inventory=[]
+ for reserve_item in reserve_scan["value"]:
+  reserve_raw=base64.b64decode(reserve_item["account"]["data"][0])
+  if reserve_item["account"]["owner"]!=KLEND or len(reserve_raw)!=8624:
+   continue
+  market_key=b58(reserve_raw[32:64])
+  market_obligations=rpc.call("getProgramAccounts",[KLEND,{"encoding":"base64","commitment":"finalized","withContext":True,
+   "filters":[{"dataSize":OBLIGATION_SIZE},{"memcmp":{"offset":32,"bytes":market_key}}]}])
+  active_debt_positions=0
+  nopal_collateral_positions=0
+  aggregate_debt_value_sf=0
+  for obligation_item in market_obligations["value"]:
+   obligation_raw=base64.b64decode(obligation_item["account"]["data"][0])
+   if obligation_raw[2287]!=1:
+    continue
+   active_debt_positions+=1
+   aggregate_debt_value_sf+=u128(obligation_raw,2208)
+   has_nopal=False
+   for deposit_idx in range(8):
+    deposit_offset=96+deposit_idx*136
+    if obligation_raw[deposit_offset:deposit_offset+32]==bytes(Pubkey.from_string(reserve_item["pubkey"])):
+     has_nopal=True
+     break
+   if has_nopal:
+    nopal_collateral_positions+=1
+  nopal_market_inventory.append({
+   "reserve":reserve_item["pubkey"],"market":market_key,
+   "active_debt_positions":active_debt_positions,
+   "active_nopal_collateral_positions":nopal_collateral_positions,
+   "aggregate_active_debt_value_sf":str(aggregate_debt_value_sf),
+   "market_scan_slot":int(market_obligations["context"]["slot"])
+  })
+ nopal_market_inventory.sort(key=lambda x:x["market"])
  scope_prices=b58(nopal_raw[5112:5144])
  # A live obligation can borrow against reserves whose oracle accounts differ
  # from NOPAL's Scope account. Export every configured oracle dependency for
@@ -300,7 +340,7 @@ def main():
   "max_age_twap_seconds":u64(nopal_raw,token_info_start+72),
   "pyth_lazer":pyth_config}
  fixture={"schema":"round6-kamino-litesvm-obligation-fixture-v1","collected_at_utc":datetime.now(timezone.utc).isoformat(),
-  "market":MARKET,"nopal_reserve":NOPAL_RESERVE,"scope_program":SCOPE,"oracle_config":oracle_config,
+  "market":MARKET,"nopal_reserve":NOPAL_RESERVE,"nopal_market_inventory":nopal_market_inventory,"scope_program":SCOPE,"oracle_config":oracle_config,
   "klend_program":KLEND,"program_source_commit":"c3258aaab68c1820fb0e34cab33d0d5e09ebf118",
   "program_accounts_slot":slot,"account_batch_slot":int(accounts["context"]["slot"]),"block_time":block_time,"epoch":int(epoch_info["epoch"]),
   "obligations":{"active_debt_total":len(rows),"nopal_collateral_eligible":len(eligible),"selected":chosen,"referrer_token_states":referrer_token_states,"all":eligible_with_referrers,"all_referrer_token_states":sorted(set(all_referrer_token_states)),
