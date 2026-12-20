@@ -457,7 +457,7 @@ def main():
  signed_scan_status={"status":"not_started"}
  try:
   verify_discriminator=hashlib.sha256(b"global:verify_message").digest()[:8]
-  recent_signatures=rpc.call("getSignaturesForAddress",[pyth_program,{"limit":30,"commitment":"finalized"}])
+  recent_signatures=rpc.call("getSignaturesForAddress",[pyth_program,{"limit":100,"commitment":"finalized"}])
   seen_messages=set()
   for signature_row in recent_signatures:
    signature=signature_row["signature"]
