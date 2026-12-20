@@ -430,3 +430,19 @@ Evidence and source:
 - Steward rollback behavior and tests: https://github.com/bgd-labs/aave-stewards/blob/main/src/risk/SvrOracleSteward.sol and https://github.com/bgd-labs/aave-stewards/blob/main/tests/risk/SvrOracleSteward.t.sol
 
 **Assessment:** confirmed emergency-control/rollback failure on Ethereum at the snapshot; no permissionless exploit or profitable manipulation has been demonstrated. Immediate next checks are live ACL role reads on all three chains, corrected Arbitrum steward trace, and DualAggregator cutoff reconstruction.
+
+
+### Follow-up trace: ACL roles and Arbitrum completion
+
+The next read-only trace confirmed the ACL cause directly at the same snapshot family:
+- Ethereum ACLManager `0xc2aacf6553d20d1e9d78e365aaba8032af9c85b0`: `isAssetListingAdmin(steward)=false` and `isPoolAdmin(steward)=false`.
+- Base ACLManager `0x43955b0899ab7232e3a454cf84aedd22ad46fd33`: `isAssetListingAdmin(steward)=true`.
+- Arbitrum ACLManager `0xa72636cbcaa8f5ff95b2cc47f3cdee83f3294a0b`: `isAssetListingAdmin(steward)=true`.
+
+The corrected Arbitrum steward address is `0x94e54d858e9293964b4acd6f8938c831827a31f4`. The live trace now confirms code, owner/guardian and source/cache state on all three networks. Rollback simulations succeeded for all 4 Base assets and all 6 Arbitrum asset rows. All 8 Ethereum asset rows still fail: five with ACL error `5`, three with no cached oracle configuration. Thus the failure is isolated to the Ethereum steward's current ACL/cache configuration, not a general SVR contract issue.
+
+The trace covers 18 asset rows and 11 unique aggregator contracts. The Arbitrum LINK and ARB entries report `DataFeedsStore 1.0.0`; the other sampled SVR entries report `DualAggregator 1.0.0`. At the sampled blocks, SVR round ages were no more than about 3,408 seconds on Ethereum, 2,839 seconds on Base and 2,792 seconds on Arbitrum. Price differences versus the cached standard feed were below 24 basis points in the sampled direct pairs. These observations do not establish staleness or manipulation.
+
+The `CutoffTimeSet` event scan did not recover constructor/current cutoff values: the public RPC endpoints rejected or rate-limited the bounded log queries. No cutoff value is being inferred from proposal text or from another chain. The exact deployed DualAggregator window remains an open verification item. `DataFeedsStore` variants are kept separate from DualAggregator and are not assigned a cutoff-time model.
+
+Latest evidence: workflow run 3 artifact `aave-svr-steward-readonly`, including `aave_svr_steward_trace.json` and CSV.
