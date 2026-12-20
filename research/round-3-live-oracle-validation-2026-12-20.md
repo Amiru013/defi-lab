@@ -167,7 +167,53 @@ Among the 51 rows with round data, 11 exceeded one hour; none exceeded 24 hours.
 
 This is evidence that the tested formula reconstruction matches the live state for the 13 complete cases. It is not a proof that every CAPO configuration is safe or that every market has the same implementation.
 
-## 5. Morpho discovery coverage
+A follow-up scanner change was committed in `d1dc22a8bf44f8d392709ee1dce4f82a13205beb`: when the scaled growth-rate getter is unavailable, the tracer falls back to `getMaxRatioGrowthPerSecond()`. On the 13 rows where both getters were present, `scaled_rate // 1,000,000` matched the per-second getter in all 13 cases. The new fallback has not yet been rerun against the 39-row live sample, so expanded CAPO coverage is pending and no new match count is claimed.
+
+## 5. Solana — Kamino / Scope oracle validation
+
+The latest workflow also completed a substantial read-only Kamino enrichment and Scope oracle trace.
+
+### Market and account coverage
+
+- 53 Kamino markets enriched.
+- 306 reserve-stat rows.
+- 307 reserve accounts checked; all 307 owner checks matched.
+- 367 price-oracle chain rows and 339 TWAP-oracle chain rows.
+- 113 collateral-pair sample rows and 72 multiply-pair sample rows.
+- Scope/Pyth/Chainlink oracle graphs include CappedFloored, MostRecentOf, PythLazer, PythLazerEMA, FixedPrice, ScopeTwap1h, SplStake, MsolStake, JitoRestaking, DiscountToMaturity and other adapter types.
+
+The SOL/BTC market snapshot in this run reported approximately $564.24M supply, $246.39M borrow, $317.89M raw liquidity and $17.81M cap-aware borrowable liquidity. These values are tied to the latest enrichment snapshot and differ from the 19 December report.
+
+### Scope oracle trace
+
+- 307 reserves had Scope configuration.
+- 306 prices and 306 mappings were independently verified.
+- 3 unique Scope price-feed accounts and 2 mapping accounts.
+- 84 unique mapping identifiers.
+- 1,953 entry-detail rows and 706 entry-tree rows.
+- 168 CappedFloored entries and 233 MostRecentOf entries.
+- 26 reserve stale flags.
+- 13 reserve age-check failures.
+- 42 reserves had price usage blocked in the cached Scope status.
+- For those 42, the live API refresh model reported that 41 would pass borrow checks and 42 would pass liquidation checks; this is a cached-vs-live status discrepancy, not evidence that the protocol would permit the operation without a valid on-chain refresh.
+
+The trace includes one decode failure for a feed account with a discriminator/size mismatch. This single failure is retained as a data-quality exception and does not invalidate the 306 independently verified reserve traces.
+
+### Stablecoin floor and obligation model
+
+The SOL/BTC market obligation snapshot returned 101,641 accounts; all decoded, with no owner mismatch. 48,611 had active debt. However, only 8 active-debt obligations passed the conservative recent-slot and non-stale gate, and none of the stored liquidatable obligations passed that freshness gate. Only 8 recent active-debt positions were reconciled; the maximum reconciliation error across the full population was close to 100%.
+
+The depeg scenario output therefore has very limited valid coverage: for the combined floor-asset scenarios, only 8 of 22,248 affected position rows were valid, and no modeled deficit was found in that small valid cohort. This must not be generalized to the market or treated as a realizable bad-debt estimate. Current health requires reserve refresh/repricing, cumulative borrow-rate accrual and applicable collateral exchange rates.
+
+### Updated Solana verdict
+
+**Confirmed:** the Scope dependency graphs and on-chain account ownership are largely verified; the sampled reserve graphs contain configured CappedFloored floors and MostRecentOf source composites; cached Scope price status differs from live-refresh status for 42 reserves.
+
+**Not confirmed:** an attacker-controlled price path, an exploitable oracle bypass, a persistent depeg, a liquidation bypass, or realizable bad debt.
+
+**Next validation:** investigate all 42 cached-vs-live mismatches by reserve and status bit; separate stale-reserve flags from source-age failures; rerun obligations with exact current reserve repricing and cumulative interest accrual; expand pair coverage beyond the bounded sample.
+
+## 6. Morpho discovery coverage
 
 The latest paginated Morpho Blue discovery retrieved 7,463 market configuration records:
 
@@ -183,7 +229,7 @@ The latest paginated Morpho Blue discovery retrieved 7,463 market configuration 
 
 Dynamic state/liquidity enrichment was bounded to 75 deterministic sample markets (15 on each of the five networks with returned markets). Do not interpret unqueried liquidity as zero or the sample as a complete dynamic-state scan. The Morpho API coverage used here does not include Solana and does not return BNB markets for the queried chain filter.
 
-## 6. Corrections and data-quality notes
+## 7. Corrections and data-quality notes
 
 - Compound network labels and recursive dependency reads were corrected in commit https://github.com/Amiru013/defi-lab/commit/17876b332448745f33a981697fc49bffe8061ff3. Recursive dependency reads are now pinned to the market's captured block.
 - The corrected Compound workflow completed successfully. Use its artifact and the current CSV outputs for future comparisons.
@@ -191,14 +237,14 @@ Dynamic state/liquidity enrichment was bounded to 75 deterministic sample market
 - The Morpho sUSDS snapshot has advanced from the earlier Phase-39 values; do not combine values from different blocks into one snapshot.
 - Aave's 123 rows without `latestRoundData()` are not automatically failures; custom adapters may use different interfaces.
 
-## 7. Next work queue
+## 8. Next work queue
 
 ### P0 — finish the highest-value oracle validation
 
 1. Build a feed configuration registry for Compound's 46 unique underlying feeds and Aave's 41 unique underlying feeds, including heartbeat, deviation threshold, aggregator proxy/implementation, and evidence URL.
 2. Classify each observed age against its own configuration; keep unknown configuration as **unclassified**, not stale.
 3. Validate composite-feed legs and metadata selection, especially Compound MultiplicativePriceFeed instances.
-4. Expand Aave CAPO formula reconstruction from 13 complete rows to all 39 ratio-provider rows by identifying the missing getter/adapter variants.
+4. Rerun the Aave tracer after the per-second growth-rate fallback commit and verify whether all 39 CAPO rows can be reconstructed without unit mismatches.
 
 ### P1 — complete economic reachability analysis
 
