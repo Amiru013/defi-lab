@@ -485,7 +485,7 @@ Evidence: run96 artifact files `kamino_scope_twap_validation_disabled_with_confi
 
 ### Feed configuration registry — first completed enrichment
 
-The first automated registry enrichment produced **87 deduplicated feed records** from 88 observations (51 Aave rows and 67 Compound V3 rows, with one duplicate merged). It found:
+The first automated registry enrichment produced **87 deduplicated feed records** from 88 per-protocol unique entries: 42 unique Aave source contracts plus 46 unique Compound V3 underlying feeds, with one address overlap. The raw input CSVs contained 51 Aave observations and 67 Compound V3 observations. It found:
 - 52 exact proxy-address matches against the Chainlink Reference Data Directory.
 - 55 records with both heartbeat and deviation parameters resolved.
 - 12 official Aave SVR variants identified by exact override mapping; only 3 currently have independently sourced heartbeat/deviation parameters.
