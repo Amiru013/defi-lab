@@ -165,9 +165,9 @@ Among the 51 rows with round data, 11 exceeded one hour; none exceeded 24 hours.
 - No mismatch was observed in the reconstructed subset.
 - The remaining 26 ratio-provider rows lacked sufficient getter data for the same independent formula check.
 
-This is evidence that the tested formula reconstruction matches the live state for the 13 complete cases. It is not a proof that every CAPO configuration is safe or that every market has the same implementation.
+The 13 rows initially reconstructed by the tracer matched the on-chain `isCapped` state. A subsequent independent recomputation from the committed raw CSV used `max_ratio_growth_per_second` directly for all 39 ratio-provider rows, with `max_ratio_allowed = snapshot_ratio + growth_per_second * max(0, block_timestamp - snapshot_timestamp)`. The reconstructed predicate `(current_ratio > max_ratio_allowed)` matched the recorded on-chain `is_capped` value in **39/39 rows**, with zero mismatches. The 13 rows exposing both getters also had `max_ratio_growth_per_second_scaled // 1,000,000 == max_ratio_growth_per_second` in every case. This validates the arithmetic against the captured snapshot; it is not a proof that every CAPO implementation or future state is safe.
 
-A follow-up scanner change was committed in `d1dc22a8bf44f8d392709ee1dce4f82a13205beb`: when the scaled growth-rate getter is unavailable, the tracer falls back to `getMaxRatioGrowthPerSecond()`. On the 13 rows where both getters were present, `scaled_rate // 1,000,000` matched the per-second getter in all 13 cases. The new fallback has not yet been rerun against the 39-row live sample, so expanded CAPO coverage is pending and no new match count is claimed.
+The scanner fallback was committed in `d1dc22a8bf44f8d392709ee1dce4f82a13205beb`. The GitHub Actions workflow triggered by that push (run 86, ID `50603922642`) was still in progress at the time of this update. The 39/39 result above is an independent recomputation from the existing snapshot, not a claim that the new workflow has completed.
 
 ## 5. Solana — Kamino / Scope oracle validation
 
@@ -196,6 +196,8 @@ The SOL/BTC market snapshot in this run reported approximately $564.24M supply, 
 - 13 reserve age-check failures.
 - 42 reserves had price usage blocked in the cached Scope status.
 - For those 42, the live API refresh model reported that 41 would pass borrow checks and 42 would pass liquidation checks; this is a cached-vs-live status discrepancy, not evidence that the protocol would permit the operation without a valid on-chain refresh.
+
+A per-reserve breakdown of the 42 mismatches is now persisted in `artifacts/solana/kamino_scope_cached_live_mismatches_2026-12-20.json`. Of the 42, 40 had stored `price_status=0` (32 with the reserve stale flag clear and 8 with it set); one had `price_status=53` and the stale flag set; and one had `price_status=0` with a live TWAP guard failure. The first 41 passed the live model's Borrow check; all 42 passed its Liquidation check. The single live Borrow failure had a fresh price and TWAP sample but failed the live TWAP check, so it remains blocked in the model. The other 41 were marked eligible by the live model, but this is not proof that an on-chain refresh transaction would succeed or that an attacker can control any price source.
 
 The trace includes one decode failure for a feed account with a discriminator/size mismatch. This single failure is retained as a data-quality exception and does not invalidate the 306 independently verified reserve traces.
 
@@ -244,7 +246,7 @@ Dynamic state/liquidity enrichment was bounded to 75 deterministic sample market
 1. Build a feed configuration registry for Compound's 46 unique underlying feeds and Aave's 41 unique underlying feeds, including heartbeat, deviation threshold, aggregator proxy/implementation, and evidence URL.
 2. Classify each observed age against its own configuration; keep unknown configuration as **unclassified**, not stale.
 3. Validate composite-feed legs and metadata selection, especially Compound MultiplicativePriceFeed instances.
-4. Rerun the Aave tracer after the per-second growth-rate fallback commit and verify whether all 39 CAPO rows can be reconstructed without unit mismatches.
+4. Confirm the new Aave tracer workflow completes and compare its emitted CSV/JSON with the independent 39/39 CAPO recomputation already performed from the captured snapshot.
 
 ### P1 — complete economic reachability analysis
 
