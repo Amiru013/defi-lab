@@ -72,7 +72,7 @@ jobs:
       - name: Run upstream Pyth Lazer Solana program tests
         working-directory: pyth-src/lazer/contracts/solana
         env:
-          RUSTUP_TOOLCHAIN: "1.81.0"
+          RUSTUP_TOOLCHAIN: stable
         run: cargo test -p pyth-lazer-solana-contract
 
       - name: Enforce deployed-binary source match
