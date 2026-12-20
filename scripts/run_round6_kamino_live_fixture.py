@@ -277,6 +277,7 @@ def main():
    "transactions_submitted":0,"signers_used":0,"state_mutations":0}}
  os.makedirs(os.path.dirname(a.out) or ".",exist_ok=True)
  with open(a.out,"w") as f: json.dump(fixture,f,indent=2)
+ print("Round 7 fixture provenance: live account batch, no transactions submitted")
  print(json.dumps({k:v for k,v in fixture.items() if k!="accounts"} | {"account_count":len(fixture_accounts),"rpc":rpc.endpoint},indent=2))
 if __name__=="__main__":
  try: main()
