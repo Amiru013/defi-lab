@@ -31,11 +31,18 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
+      - name: Cache solana-verify CLI
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/solana-verify
+          key: solana-verify-${{ runner.os }}-0.6.1
       - name: Install solana-verify
+        if: steps.cache-solana-verify.outputs.cache-hit != 'true'
+        id: install-solana-verify
         env:
           CARGO_HTTP_TIMEOUT: 60
           CARGO_NET_RETRY: 3
-        run: timeout 15m cargo install --locked solana-verify
+        run: timeout 15m cargo install --locked solana-verify --version 0.6.1
 
       - name: Checkout pinned Kamino KLend source
         uses: actions/checkout@v4
