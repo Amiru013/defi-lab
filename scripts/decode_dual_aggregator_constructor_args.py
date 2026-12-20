@@ -108,24 +108,25 @@ def main():
 
     results = []
     for (chain_id, aggregator), item in sorted(grouped.items()):
-        explorer_config = {
-            1: ("https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api", "ROUTESCAN_API_KEY"),
-            8453: ("https://api.basescan.org/api", "BASESCAN_API_KEY"),
-            42161: ("https://api.arbiscan.io/api", "ARBISCAN_API_KEY"),
+        explorer_candidates = {
+            1: [
+                ("https://api.routescan.io/v2/network/mainnet/evm/1/etherscan/api", "ROUTESCAN_API_KEY"),
+                ("https://eth.blockscout.com/api", None),
+            ],
+            8453: [
+                ("https://api.basescan.org/api", "BASESCAN_API_KEY"),
+                ("https://base.blockscout.com/api", None),
+                ("https://api.etherscan.io/v2/api", "ETHERSCAN_API_KEY"),
+            ],
+            42161: [
+                ("https://api.arbiscan.io/api", "ARBISCAN_API_KEY"),
+                ("https://arbitrum.blockscout.com/api", None),
+                ("https://api.etherscan.io/v2/api", "ETHERSCAN_API_KEY"),
+            ],
         }
-        network, key_env = explorer_config.get(
-            chain_id, ("https://api.etherscan.io/v2/api", "ETHERSCAN_API_KEY")
+        candidates = explorer_candidates.get(
+            chain_id, [("https://api.etherscan.io/v2/api", "ETHERSCAN_API_KEY")]
         )
-        params = {
-            "module": "contract",
-            "action": "getsourcecode",
-            "address": aggregator,
-        }
-        api_key = os.getenv(key_env) or os.getenv("ETHERSCAN_API_KEY")
-        if api_key:
-            params["apikey"] = api_key
-        if network == "https://api.etherscan.io/v2/api":
-            params["chainid"] = str(chain_id)
         record = {
             "chain_id": chain_id,
             "aggregator": aggregator,
@@ -134,17 +135,49 @@ def main():
             "standard_proxy_candidates": sorted(item["standard_proxy_candidates"]),
             "svr_proxy_candidates": sorted(item["svr_proxy_candidates"]),
             "svr_round_ages_seconds": item["svr_round_ages_seconds"],
-            "source_api": network,
+            "source_api": None,
             "retrieved_at_unix": int(time.time()),
         }
         try:
-            response = requests.get(network, params=params, timeout=20)
-            response.raise_for_status()
-            payload = response.json()
-            result = payload.get("result")
-            if payload.get("status") != "1" or not isinstance(result, list) or not result:
-                raise RuntimeError(f"Explorer API response status={payload.get('status')} message={payload.get('message')}")
-            source = result[0]
+            source = None
+            attempts = []
+            for network, key_env in candidates:
+                params = {
+                    "module": "contract",
+                    "action": "getsourcecode",
+                    "address": aggregator,
+                }
+                api_key = (os.getenv(key_env) if key_env else None) or os.getenv("ETHERSCAN_API_KEY")
+                if api_key:
+                    params["apikey"] = api_key
+                if network == "https://api.etherscan.io/v2/api":
+                    params["chainid"] = str(chain_id)
+                try:
+                    response = requests.get(network, params=params, timeout=20)
+                    response.raise_for_status()
+                    payload = response.json()
+                    result = payload.get("result")
+                    if payload.get("status") == "1" and isinstance(result, list) and result:
+                        candidate_source = result[0]
+                        candidate_constructor = (
+                            candidate_source.get("ConstructorArguments")
+                            or candidate_source.get("constructorArguments")
+                            or ""
+                        )
+                        if candidate_constructor:
+                            source = candidate_source
+                            record["source_api"] = network
+                            record["constructor_arguments_hex_length"] = len(candidate_constructor)
+                            break
+                        attempts.append(f"{network}: verified source returned no constructor arguments")
+                    else:
+                        attempts.append(
+                            f"{network}: status={payload.get('status')} message={payload.get('message')}"
+                        )
+                except Exception as exc:
+                    attempts.append(f"{network}: {type(exc).__name__}: {exc}")
+            if source is None:
+                raise RuntimeError("; ".join(attempts) or "No explorer returned verified constructor metadata")
             constructor_hex = source.get("ConstructorArguments") or source.get("constructorArguments") or ""
             decoded = decode_constructor_args(constructor_hex)
             decoded["secondary_proxy_matches_standard"] = decoded["secondary_proxy"] in item["standard_proxy_candidates"]
@@ -167,6 +200,7 @@ def main():
                 "contract_name": source.get("ContractName"),
                 "compiler_version": source.get("CompilerVersion"),
                 "constructor_arguments": decoded,
+                "explorer_attempts": attempts,
             })
         except Exception as e:
             record.update({"status": "unresolved", "error": str(e)})
@@ -175,7 +209,7 @@ def main():
         results.append(record)
 
     output = {
-        "source": "Routescan for Ethereum; BaseScan and Arbiscan for Base/Arbitrum; Etherscan V2 fallback for other chains",
+        "source": "Routescan for Ethereum; BaseScan/Arbiscan with Blockscout and Etherscan V2 fallbacks for Base/Arbitrum",
         "read_only": True,
         "dual_aggregators": results,
         "summary": {
