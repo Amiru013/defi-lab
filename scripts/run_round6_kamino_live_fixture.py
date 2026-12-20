@@ -139,6 +139,26 @@ def main():
  pyth_storage_record=account_record(pyth_storage,pyth_result["value"][0])
  if pyth_storage_record["owner"]!=pyth_program:
   raise RuntimeError(f"unexpected owner for Pyth Lazer signer registry {pyth_storage}: {pyth_storage_record['owner']}")
+ pyth_program_account=rpc.call("getAccountInfo",[pyth_program,{"encoding":"base64","commitment":"finalized"}])["value"]
+ pyth_program_record=account_record(pyth_program,pyth_program_account)
+ upgradeable_loader="BPFLoaderUpgradeab1e11111111111111111111111"
+ if pyth_program_record["owner"]!=upgradeable_loader or not pyth_program_record["executable"]:
+  raise RuntimeError(f"Pyth Lazer program is not an executable Upgradeable Loader program: owner={pyth_program_record['owner']}")
+ pyth_program_raw=bytes.fromhex(pyth_program_record["data_hex"])
+ if len(pyth_program_raw)<36:
+  raise RuntimeError("Pyth Lazer program account is too short to contain ProgramData address")
+ programdata_address=b58(pyth_program_raw[4:36])
+ programdata_value=rpc.call("getMultipleAccounts",[[programdata_address],{"encoding":"base64","commitment":"finalized"}])["value"][0]
+ programdata_record=account_record(programdata_address,programdata_value)
+ if programdata_record["owner"]!=upgradeable_loader:
+  raise RuntimeError(f"Pyth Lazer ProgramData has unexpected owner: {programdata_record['owner']}")
+ programdata_raw=bytes.fromhex(programdata_record["data_hex"])
+ if len(programdata_raw)<13:
+  raise RuntimeError("Pyth Lazer ProgramData account is too short")
+ authority_option=programdata_raw[12]
+ if authority_option not in (0,1):
+  raise RuntimeError(f"invalid ProgramData upgrade authority option: {authority_option}")
+ upgrade_authority=b58(programdata_raw[13:45]) if authority_option==1 else None
  pyth_storage_raw=bytes.fromhex(pyth_storage_record["data_hex"])
  if len(pyth_storage_raw)<281:
   raise RuntimeError(f"Pyth Lazer signer registry is unexpectedly short: {len(pyth_storage_raw)}")
@@ -178,7 +198,12 @@ def main():
   "single_update_fee_lamports":u64(pyth_storage_raw,72),
   "trusted_signer_count":signer_count,
   "trusted_signers":trusted_signers,
-  "registry_layout":"Anchor Storage v0.11.0: top_authority, treasury, fee, signer count, 5 signer slots, ECDSA registry"
+  "registry_layout":"Anchor Storage v0.11.0: top_authority, treasury, fee, signer count, 5 signer slots, ECDSA registry",
+  "program_account_owner":pyth_program_record["owner"],
+  "programdata_account":programdata_address,
+  "programdata_account_owner":programdata_record["owner"],
+  "upgrade_authority_option":authority_option,
+  "upgrade_authority":upgrade_authority
  }
  # Current Scope OracleMappings zero-copy layout, including the 8-byte discriminator.
  price_types_offset=8+512*32
