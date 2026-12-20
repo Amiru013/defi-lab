@@ -86,7 +86,7 @@ jobs:
         run: python scripts/trace_aave_svr_stewards.py --reserve-csv artifacts/aave/aave_oracle_reserve_sources.csv --overrides artifacts/oracles/feed_variant_overrides_2026-12-20.json --out-dir artifacts/aave
       - name: Audit SVR steward rollback coverage across all Aave reserve assets (read-only)
         continue-on-error: true
-        run: python scripts/audit_aave_svr_steward_asset_coverage.py --reserve-csv artifacts/aave/aave_oracle_reserve_sources.csv --overrides artifacts/oracles/feed_variant_overrides_2026-12-20.json --out artifacts/aave/aave_svr_steward_asset_coverage.json
+        run: python scripts/audit_aave_svr_steward_asset_coverage.py --reserve-csv artifacts/aave/aave_oracle_reserve_sources.csv --market-stats-csv artifacts/aave/aave_v3_reserves.csv --overrides artifacts/oracles/feed_variant_overrides_2026-12-20.json --out artifacts/aave/aave_svr_steward_asset_coverage.json --csv-out artifacts/aave/aave_svr_steward_asset_coverage.csv
       - name: Decode DualAggregator secondary proxy, cutoff time and sync iterations from verified constructor metadata
         continue-on-error: true
         env:
