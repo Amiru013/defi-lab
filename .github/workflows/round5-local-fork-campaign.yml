@@ -10,7 +10,7 @@ on:
         default: all-evm
   push:
     branches: [research/round5-local-fork-campaign]
-    paths: [.github/workflows/round5-local-fork-campaign.yml, scripts/run_round5_fork_smoke.py]
+    paths: [.github/workflows/round5-local-fork-campaign.yml, scripts/run_round5_fork_smoke.py, scripts/run_round5_scenario_checks.py]
 permissions:
   contents: read
 concurrency:
@@ -68,6 +68,15 @@ jobs:
           TARGET: "${{ matrix.target }}"
           PORT: "${{ matrix.port }}"
         run: python scripts/run_round5_fork_smoke.py --rpc "http://127.0.0.1:$PORT" --target "$TARGET" --out "artifacts/round5/$TARGET/fork-smoke.json"
+      - name: Install scenario-check dependencies
+        if: steps.selection.outputs.run == 'true' && matrix.target != 'compound-v3-usdc'
+        run: python -m pip install requests pycryptodome
+      - name: Run read-only protocol scenario checks
+        if: steps.selection.outputs.run == 'true' && matrix.target != 'compound-v3-usdc'
+        env:
+          TARGET: "${{ matrix.target }}"
+          PORT: "${{ matrix.port }}"
+        run: python scripts/run_round5_scenario_checks.py --rpc "http://127.0.0.1:$PORT" --target "$TARGET" --out "artifacts/round5/$TARGET/scenario-checks.json"
       - name: Stop local fork
         if: always() && steps.selection.outputs.run == 'true'
         run: if [ -f "anvil-${{ matrix.target }}.pid" ]; then kill "$(cat "anvil-${{ matrix.target }}.pid")" 2>/dev/null || true; fi
