@@ -174,6 +174,23 @@ def main():
  ref_price_record["current_spot_diff_bps"]=diff_bps
  ref_price_record["ref_tolerance_bps"]=tolerance_bps
  ref_price_record["current_spot_within_ref_guard"]=(diff_bps is not None and diff_bps<=tolerance_bps)
+ ref_price_record["reference_age_seconds"]=max(0,block_time-ref_price_record["unix_timestamp"])
+ synthetic_30pct_value=(spot_value*70)//100
+ synthetic_scaled=synthetic_30pct_value*10**(common_exp-spot_exp)
+ synthetic_diff_bps=(abs(synthetic_scaled-ref_scaled)*10000)//ref_scaled if ref_scaled else None
+ ref_price_record["synthetic_spot_minus_30pct_value"]=synthetic_30pct_value
+ ref_price_record["synthetic_minus_30pct_diff_bps"]=synthetic_diff_bps
+ ref_price_record["synthetic_minus_30pct_within_ref_guard"]=(synthetic_diff_bps is not None and synthetic_diff_bps<=tolerance_bps)
+ if mapping_raw[price_types_offset+ref_idx] != 23:
+  raise RuntimeError(f"NOPAL Pyth Lazer reference entry {ref_idx} is not FixedPrice (type 23)")
+ if ref_price_record["fixed_price_value"] != ref_price_record["price_value"] or ref_price_record["fixed_price_exp"] != ref_price_record["price_exp"]:
+  raise RuntimeError("NOPAL fixed reference entry does not match its configured fixed-price mapping")
+ if ref_price_record["reference_age_seconds"] > 180:
+  raise RuntimeError(f"NOPAL Pyth Lazer reference price is stale: {ref_price_record['reference_age_seconds']}s")
+ if not ref_price_record["current_spot_within_ref_guard"]:
+  raise RuntimeError("current NOPAL Pyth Lazer Spot is outside its configured reference-price guard")
+ if ref_price_record["synthetic_minus_30pct_within_ref_guard"]:
+  raise RuntimeError("synthetic -30% Spot unexpectedly passes the configured Pyth Lazer reference-price guard")
  pyth_config={
   "oracle_mappings":scope_mappings,
   "entry":entry,
