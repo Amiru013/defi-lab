@@ -28,6 +28,9 @@ def b58decode(value):
  zeros=len(value)-len(value.lstrip("1"))
  return bytes(zeros)+raw
 def parse_pyth_lazer_payload(payload):
+ # Deployed Pyth Lazer protocol 0.6.0 PayloadData layout:
+ # magic:u32, timestamp_us:u64, channel_id:u8, feeds_len:u8,
+ # then feed_id:u32, properties_len:u8, followed by tagged properties.
  if len(payload)<14 or u32(payload,0)!=2479346549: return []
  payload_ts=u64(payload,4)
  channel=payload[12]
@@ -38,41 +41,40 @@ def parse_pyth_lazer_payload(payload):
   if pos+5>len(payload): return []
   feed_id=struct.unpack_from("<I",payload,pos)[0]; pos+=4
   prop_count=payload[pos]; pos+=1
-  row={"feed_id":feed_id,"payload_timestamp_us":payload_ts,"channel_id":channel}
+  row={"feed_id":feed_id,"payload_timestamp_us":payload_ts,"feed_update_timestamp_us":payload_ts,"channel_id":channel}
   for _ in range(prop_count):
    if pos>=len(payload): return []
    prop=payload[pos]; pos+=1
-   if prop in (0,1,2,5,10,11):
+   if prop in (0,1,2,5):
     if pos+8>len(payload): return []
     value=struct.unpack_from("<q",payload,pos)[0]; pos+=8
-    row[{0:"price",1:"best_bid",2:"best_ask",5:"confidence",10:"ema_price",11:"ema_confidence"}[prop]]=value
+    row[{0:"price",1:"best_bid",2:"best_ask",5:"confidence"}[prop]]=value
    elif prop==3:
     if pos+2>len(payload): return []
     row["publisher_count"]=struct.unpack_from("<H",payload,pos)[0]; pos+=2
    elif prop==4:
     if pos+2>len(payload): return []
     row["exponent"]=struct.unpack_from("<h",payload,pos)[0]; pos+=2
-   elif prop in (6,7,8):
+   elif prop==6:
     if pos+1>len(payload): return []
     present=payload[pos]; pos+=1
     if present:
      if pos+8>len(payload): return []
-     value=struct.unpack_from("<q" if prop==6 else "<Q",payload,pos)[0]; pos+=8
+     value=struct.unpack_from("<q",payload,pos)[0]; pos+=8
     else: value=None
-    row[{6:"funding_rate",7:"funding_timestamp_us",8:"funding_interval_us"}[prop]]=value
-   elif prop==9:
-    if pos+2>len(payload): return []
-    row["market_session"]=struct.unpack_from("<h",payload,pos)[0]; pos+=2
-   elif prop==12:
+    row["funding_rate"]=value
+   elif prop==7:
     if pos+1>len(payload): return []
     present=payload[pos]; pos+=1
     if present:
      if pos+8>len(payload): return []
-     row["feed_update_timestamp_us"]=u64(payload,pos); pos+=8
-    else: row["feed_update_timestamp_us"]=None
+     value=struct.unpack_from("<Q",payload,pos)[0]; pos+=8
+    else: value=None
+    row["funding_timestamp_us"]=value
    else:
+    # Unknown property tags are not silently reinterpreted.
     return []
-  if feed_id==3273: out.append(row)
+  out.append(row)
  return out
 def parse_pyth_lazer_solana_message(message):
  if len(message)<102 or u32(message,0)!=2182742457: return []
@@ -459,6 +461,7 @@ def main():
   verify_discriminator=hashlib.sha256(b"global:verify_message").digest()[:8]
   recent_signatures=rpc.call("getSignaturesForAddress",[pyth_program,{"limit":100,"commitment":"finalized"}])
   seen_messages=set()
+  observed_feed_ids=set()
   for signature_row in recent_signatures:
    signature=signature_row["signature"]
    tx_result=rpc.call("getTransaction",[signature,{"encoding":"json","commitment":"finalized","maxSupportedTransactionVersion":1}])
@@ -488,6 +491,9 @@ def main():
       continue
      seen_messages.add(signed_message)
      for feed in parse_pyth_lazer_solana_message(signed_message):
+      observed_feed_ids.add(int(feed["feed_id"]))
+      if int(feed["feed_id"])!=3273:
+       continue
       feed_ts=feed.get("feed_update_timestamp_us")
       price_value=feed.get("price")
       exponent=feed.get("exponent")
@@ -507,12 +513,13 @@ def main():
       recent_signed_feed_updates.append({
        "transaction_signature":signature,"transaction_slot":int(tx_result["slot"]),
        "feed_id":int(feed["feed_id"]),"price_value":int(price_value),"price_exponent":int(exponent),
-       "confidence_value":feed.get("confidence"),"ema_price_value":feed.get("ema_price"),
-       "ema_confidence_value":feed.get("ema_confidence"),"feed_update_timestamp_us":int(feed_ts),
-       "payload_timestamp_us":int(feed["payload_timestamp_us"]),"age_seconds":age_seconds,
-       "newer_than_stored_scope_timestamp":newer_than_stored,"within_scope_reference_guard":within_guard,
-       "fresh_for_kamino_180s":fresh_for_kamino,"diff_from_reference_bps":diff_bps,
-       "diff_from_live_spot_bps":vs_current_bps,"adverse_to_live_spot":bool(price_scaled<current_scaled),
+       "confidence_value":feed.get("confidence"),"publisher_count":feed.get("publisher_count"),
+       "publisher_count_meets_minimum":feed.get("publisher_count") is not None and int(feed["publisher_count"])>=2,
+       "feed_update_timestamp_us":int(feed_ts),"payload_timestamp_us":int(feed["payload_timestamp_us"]),
+       "age_seconds":age_seconds,"newer_than_stored_scope_timestamp":newer_than_stored,
+       "within_scope_reference_guard":within_guard,"fresh_for_kamino_180s":fresh_for_kamino,
+       "diff_from_reference_bps":diff_bps,"diff_from_live_spot_bps":vs_current_bps,
+       "adverse_to_live_spot":bool(price_scaled<current_scaled),
        "candidate_for_stale_selection":bool(newer_than_stored and within_guard and fresh_for_kamino),
        "candidate_for_downward_stale_selection":bool(newer_than_stored and within_guard and fresh_for_kamino and price_scaled<current_scaled),
        "signer_pubkey":b58(signed_message[68:100]),"signed_message_hex":signed_message.hex()
@@ -521,7 +528,7 @@ def main():
      continue
   recent_signed_feed_updates.sort(key=lambda x:x["feed_update_timestamp_us"],reverse=True)
   signed_scan_status={"status":"complete","pyth_program_transactions_scanned":len(recent_signatures),
-   "unique_verified_message_payloads":len(seen_messages),"matching_feed_updates":len(recent_signed_feed_updates),
+   "unique_verified_message_payloads":len(seen_messages),"observed_feed_ids":sorted(observed_feed_ids),"matching_feed_updates":len(recent_signed_feed_updates),
    "stored_spot_feed_update_timestamp_us":stored_spot_ts_us}
  except Exception as exc:
   signed_scan_status={"status":"error","error":str(exc),"stored_spot_feed_update_timestamp_us":stored_spot_ts_us}
