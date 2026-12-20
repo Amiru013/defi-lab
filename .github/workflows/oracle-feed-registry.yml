@@ -5,6 +5,7 @@ on:
     paths:
       - "scripts/enrich_chainlink_feed_registry.py"
       - "artifacts/oracles/feed_configuration_registry_seed_2026-12-20.json"
+      - "artifacts/oracles/feed_variant_overrides_2026-12-20.json"
       - ".github/workflows/oracle-feed-registry.yml"
   workflow_dispatch:
 concurrency:
