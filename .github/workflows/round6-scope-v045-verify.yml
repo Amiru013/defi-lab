@@ -1,0 +1,56 @@
+name: Round 6 Scope live-release v0.45 verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/round6-deep-exploitability]
+    paths:
+      - .github/workflows/round6-scope-v045-verify.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: round6-scope-live-release-verification
+  cancel-in-progress: false
+
+jobs:
+  verify-scope:
+    name: Reproduce official Scope v0.45.0 release build and compare Mainnet
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y pkg-config build-essential libudev-dev
+      # Scope v0.45.0's own verifiable-build workflow pins solana-verify 0.5.2.
+      # Install with stable Rust before checking out the repository's Rust 1.74.1 toolchain.
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install upstream-pinned solana-verify
+        env:
+          CARGO_HTTP_TIMEOUT: 60
+          CARGO_NET_RETRY: 3
+        run: timeout 20m cargo install --locked solana-verify --version 0.5.2
+      - name: Checkout official deployed release candidate
+        uses: actions/checkout@v4
+        with:
+          repository: Kamino-Finance/scope
+          ref: release/v0.45.0
+          path: scope-src
+      - name: Reproduce official v0.45.0 build and compare deployed hash
+        working-directory: scope-src
+        run: |
+          echo "Pinned release:"
+          git rev-parse HEAD
+          grep -E '^version = ' programs/scope/Cargo.toml | head -n 1
+          solana-verify build --library-name scope
+          LOCAL_HASH=$(solana-verify get-executable-hash target/deploy/scope.so | grep -Eo '[a-f0-9]{64}' | tail -n 1)
+          CHAIN_HASH=$(solana-verify get-program-hash -u https://api.mainnet-beta.solana.com HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ | grep -Eo '[a-f0-9]{64}' | tail -n 1)
+          echo "Scope v0.45.0 local executable hash: $LOCAL_HASH"
+          echo "Deployed Mainnet Scope program hash: $CHAIN_HASH"
+          test -n "$LOCAL_HASH" && test -n "$CHAIN_HASH"
+          if [ "$LOCAL_HASH" != "$CHAIN_HASH" ]; then
+            echo "Official v0.45.0 release source does not match deployed Mainnet binary."
+            exit 1
+          fi
+          echo "MATCH: official v0.45.0 release reproduces deployed Mainnet binary."
