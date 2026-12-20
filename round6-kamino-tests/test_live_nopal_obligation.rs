@@ -489,6 +489,7 @@ fn test_synthetic_spot_at_reference_guard_floor_changes_live_nopal_health() {
 
 
 #[test]
+// Five independently initialized LiteSVM worlds isolate each point in the accepted reference band.
 fn test_nopal_reference_band_economic_sensitivity_matrix() {
     let fixture_path = env::var("KAMINO_FIXTURE").expect("KAMINO_FIXTURE must point to exported fixture");
     let fixture: Value = serde_json::from_slice(&fs::read(fixture_path).unwrap()).unwrap();
