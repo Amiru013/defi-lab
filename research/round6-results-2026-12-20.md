@@ -131,7 +131,7 @@ Observed event values (USDC has 6 decimals):
 - Gas converted through the tested WETH/USDC quote: **0.016118 USDC**.
 - Quote-based net after base-fee gas: **−7,508,376.451391 USDC**.
 
-**Interpretation:** the positive oracle-marked edge disappears when the seized collateral is priced through the tested Uniswap V3 exit route. This is a quote-only result on a local fork, not an executed swap or guaranteed fill. The route search is bounded to a small set of direct and WETH-mediated V3 fee tiers; it does not cover every DEX, aggregator, private liquidity source, or route. No actual attacker profit was demonstrated.
+**Interpretation:** the positive oracle-marked edge disappears when the seized collateral is priced through the tested Uniswap V3 exit route. This is a quote-only result on a local fork, not an executed swap or guaranteed fill. The route search is bounded to a small set of direct and WETH-mediated V3 fee tiers; it does not cover every DEX, aggregator, private liquidity source, or route. The liquidator's debt-token funding was seeded synthetically in the test, so financing/flash-liquidity costs are not represented. The gas estimate uses base fee and a Quoter gas estimate; it omits priority fees and Base L1 data fees. No actual attacker profit was demonstrated.
 
 ## 8. Aave SVR enumeration follow-up
 
