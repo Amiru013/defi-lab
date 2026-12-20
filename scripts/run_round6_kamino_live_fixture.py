@@ -17,10 +17,7 @@ RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"]
 def u64(b,o): return struct.unpack_from("<Q",b,o)[0]
 def u128(b,o): return int.from_bytes(b[o:o+16],"little")
 def b58(b):
- alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
- n=int.from_bytes(b,"big"); out=""
- while n: n,r=divmod(n,58); out=alphabet[r]+out
- return "1"*(len(b)-len(b.lstrip(b"\\0")))+(out or ("1" if not b else ""))
+ return str(Pubkey.from_bytes(bytes(b)))
 class Rpc:
  def __init__(self): self.s=requests.Session(); self.endpoint=None; self.i=0
  def call(self,method,params):
@@ -54,12 +51,12 @@ def main():
   deposit_reserves=[]; borrow_reserves=[]
   for i in range(8):
    o=96+i*136; key=raw[o:o+32]
-   if key!=b"\\0"*32: deposit_reserves.append(b58(key))
+   if key!=bytes(32): deposit_reserves.append(b58(key))
   for i in range(5):
    o=1208+i*200; key=raw[o:o+32]
    if key!=b"\\0"*32: borrow_reserves.append(b58(key))
   reserves=sorted(set(deposit_reserves+borrow_reserves))
-  referrer_present=referrer!=b"\\0"*32
+  referrer_present=referrer!=bytes(32)
   rows.append({"obligation":item["pubkey"],"debt_value_sf":str(debt),"last_update_slot":u64(raw,16),
    "stale_flag":raw[24],"referrer_present":referrer_present,"referrer":b58(referrer) if referrer_present else None,
    "deposit_reserves":deposit_reserves,"borrow_reserves":borrow_reserves,"reserves":reserves})
