@@ -183,6 +183,8 @@ contract Round5MorphoBaseStatefulTest {
         (uint256 borrowedAssets,uint256 borrowedShares) = morpho.borrow(params,100e6,0,address(this),address(this));
         require(borrowedAssets > 0 && borrowedShares > 0, "borrow failed");
         _setTokenBalanceFromMorpho(loanToken,borrowedAssets+100);
+        (bool repayApproveOk,bytes memory repayApproveRet) = loanToken.call(abi.encodeWithSignature("approve(address,uint256)",address(morpho),borrowedAssets+100));
+        require(repayApproveOk && (repayApproveRet.length == 0 || abi.decode(repayApproveRet,(bool))), "loan-token repay approval failed");
         (uint256 repaidAssets,uint256 repaidShares) = morpho.repay(params,0,borrowedShares,address(this),"");
         require(repaidAssets > 0 && repaidShares == borrowedShares, "repay did not clear debt shares");
         (,,uint128 remainingCollateral) = morpho.position(marketId,address(this));
@@ -305,6 +307,8 @@ contract Round5SusdsStatefulTest {
         (uint256 borrowedAssets,uint256 borrowedShares) = morpho.borrow(params,100e6,0,address(this),address(this));
         require(borrowedAssets > 0 && borrowedShares > 0, "sUSDS borrow failed");
         _setUsdtBalanceFromMorpho(loanToken,borrowedAssets+100);
+        (bool repayApproveOk,bytes memory repayApproveRet) = loanToken.call(abi.encodeWithSignature("approve(address,uint256)",address(morpho),borrowedAssets+100));
+        require(repayApproveOk && (repayApproveRet.length == 0 || abi.decode(repayApproveRet,(bool))), "USDT repay approval failed");
         (uint256 repaidAssets,uint256 repaidShares) = morpho.repay(params,0,borrowedShares,address(this),"");
         require(repaidAssets > 0 && repaidShares == borrowedShares, "sUSDS repay did not clear debt shares");
         (,,uint128 remainingCollateral) = morpho.position(marketId,address(this));
