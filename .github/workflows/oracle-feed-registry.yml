@@ -1,0 +1,43 @@
+name: Oracle feed configuration registry
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/enrich_chainlink_feed_registry.py"
+      - "artifacts/oracles/feed_configuration_registry_seed_2026-12-20.json"
+      - ".github/workflows/oracle-feed-registry.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  enrich-feed-registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install read-only HTTP client
+        run: python -m pip install requests
+      - name: Enrich exact proxy matches from the Chainlink feed directory
+        run: python scripts/enrich_chainlink_feed_registry.py --input artifacts/oracles/feed_configuration_registry_seed_2026-12-20.json --out-dir artifacts/oracles
+      - name: Persist registry outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add artifacts/oracles/feed_configuration_registry.json artifacts/oracles/feed_configuration_registry.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update oracle feed configuration registry"
+            git pull --rebase origin main
+            git push
+          fi
+      - name: Upload registry evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oracle-feed-configuration-registry
+          path: artifacts/oracles/
+          if-no-files-found: warn
+          retention-days: 90
