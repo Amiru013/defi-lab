@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface Vm {
+    function etch(address target, bytes calldata code) external;
+    function warp(uint256 timestamp) external;
+    function record() external;
+    function accesses(address target) external returns (bytes32[] memory reads, bytes32[] memory writes);
+    function load(address target, bytes32 slot) external view returns (bytes32);
+    function store(address target, bytes32 slot, bytes32 value) external;
+}
+
+interface IMetaOracle {
+    function primaryOracle() external view returns (address);
+    function backupOracle() external view returns (address);
+    function currentOracle() external view returns (address);
+    function challengeExpiresAt() external view returns (uint256);
+    function healingExpiresAt() external view returns (uint256);
+    function challengeTimelockDuration() external view returns (uint256);
+    function healingTimelockDuration() external view returns (uint256);
+    function isPrimary() external view returns (bool);
+    function isBackup() external view returns (bool);
+    function isChallenged() external view returns (bool);
+    function isHealing() external view returns (bool);
+    function isDeviant() external view returns (bool);
+    function getDeviation() external view returns (uint256);
+    function price() external view returns (uint256);
+    function challenge() external;
+    function revokeChallenge() external;
+    function acceptChallenge() external;
+    function heal() external;
+    function revokeHealing() external;
+    function acceptHealing() external;
+}
+
+interface IERC20View {
+    function balanceOf(address) external view returns (uint256);
+}
+
+interface ISusds {
+    function totalSupply() external view returns (uint256);
+    function totalAssets() external view returns (uint256);
+    function convertToAssets(uint256) external view returns (uint256);
+    function convertToShares(uint256) external view returns (uint256);
+}
+
+contract MockPriceOracle {
+    uint256 public immutable fixedPrice;
+    constructor(uint256 p) { fixedPrice = p; }
+    function price() external view returns (uint256) { return fixedPrice; }
+}
+
+contract Round5MorphoBaseStatefulTest {
+    Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
+    IMetaOracle constant META = IMetaOracle(0xf4b17c79492d68775e22e8dd0a2bb22854a39a47);
+    uint256 constant UNIT = 1e36;
+
+    function _setPrices(uint256 p, uint256 b) internal {
+        vm.etch(META.primaryOracle(), address(new MockPriceOracle(p)).code);
+        vm.etch(META.backupOracle(), address(new MockPriceOracle(b)).code);
+    }
+
+    function testPermissionlessChallengeAcceptAndHealingCycleOnFork() external {
+        _setPrices(UNIT, UNIT * 102 / 100);
+        require(META.isPrimary(), "primary not initially active");
+        require(META.isDeviant(), "synthetic deviation not detected");
+        META.challenge();
+        uint256 challengeEnd = META.challengeExpiresAt();
+        require(challengeEnd > block.timestamp, "challenge timer not started");
+        vm.warp(challengeEnd);
+        META.acceptChallenge();
+        require(META.isBackup(), "backup not selected after challenge");
+        _setPrices(UNIT, UNIT);
+        require(!META.isDeviant(), "reconvergence not detected");
+        META.heal();
+        uint256 healingEnd = META.healingExpiresAt();
+        require(healingEnd > block.timestamp, "healing timer not started");
+        vm.warp(healingEnd);
+        META.acceptHealing();
+        require(META.isPrimary(), "primary not restored after healing");
+    }
+
+    function testChallengeCanBeRevokedAfterReconvergence() external {
+        _setPrices(UNIT, UNIT * 102 / 100);
+        META.challenge();
+        require(META.isChallenged(), "challenge not active");
+        _setPrices(UNIT, UNIT);
+        META.revokeChallenge();
+        require(!META.isChallenged(), "challenge not revoked");
+        require(META.isPrimary(), "unexpected oracle switch");
+    }
+
+    function testHealingCanBeRevokedIfDeviationReturns() external {
+        _setPrices(UNIT, UNIT * 102 / 100);
+        META.challenge();
+        vm.warp(META.challengeExpiresAt());
+        META.acceptChallenge();
+        _setPrices(UNIT, UNIT);
+        META.heal();
+        require(META.isHealing(), "healing not active");
+        _setPrices(UNIT, UNIT * 102 / 100);
+        META.revokeHealing();
+        require(!META.isHealing(), "healing not revoked");
+        require(META.isBackup(), "backup should remain active");
+    }
+
+    function testNoChallengeWhenFeedsAreWithinThreshold() external {
+        _setPrices(UNIT, UNIT * 1001 / 1000);
+        require(!META.isDeviant(), "small deviation unexpectedly deviant");
+        (bool ok,) = address(META).call(abi.encodeWithSignature("challenge()"));
+        require(!ok, "challenge accepted below threshold");
+    }
+}
+
+contract Round5SusdsStatefulTest {
+    Vm constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
+    address constant SUSDS = 0xa3931d71877c0e7a3148cb7eb4463524fec27fbd;
+    address constant USDS = 0xdc035d45d973e3ec169d2276ddab16f1e407384f;
+    bytes32 constant EIP1967_IMPLEMENTATION_SLOT =
+        0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
+
+    function _findUsdsBalanceSlot(uint256 expected) internal returns (bytes32 found) {
+        vm.record();
+        uint256 observed = IERC20View(USDS).balanceOf(SUSDS);
+        require(observed == expected, "balance changed during slot discovery");
+        (bytes32[] memory reads,) = vm.accesses(USDS);
+        uint256 matches;
+        for (uint256 i = 0; i < reads.length; i++) {
+            bytes32 slot = reads[i];
+            if (slot == EIP1967_IMPLEMENTATION_SLOT) continue;
+            if (uint256(vm.load(USDS, slot)) == expected) {
+                found = slot;
+                matches++;
+            }
+        }
+        require(matches == 1, "could not uniquely identify USDS balance slot");
+    }
+
+    function testDirectDonationDoesNotChangeShareConversionOrAccounting() external {
+        ISusds vault = ISusds(SUSDS);
+        uint256 shares = 1e18;
+        uint256 beforeRate = vault.convertToAssets(shares);
+        uint256 beforeAssets = vault.totalAssets();
+        uint256 beforeBalance = IERC20View(USDS).balanceOf(SUSDS);
+        bytes32 balanceSlot = _findUsdsBalanceSlot(beforeBalance);
+        uint256 donation = 1e18;
+        vm.store(USDS, balanceSlot, bytes32(beforeBalance + donation));
+        require(IERC20View(USDS).balanceOf(SUSDS) == beforeBalance + donation, "synthetic donation not applied");
+        require(vault.convertToAssets(shares) == beforeRate, "donation changed share conversion");
+        require(vault.totalAssets() == beforeAssets, "donation changed vault accounting");
+        vm.store(USDS, balanceSlot, bytes32(beforeBalance));
+        require(IERC20View(USDS).balanceOf(SUSDS) == beforeBalance, "baseline balance not restored");
+        require(vault.convertToAssets(shares) == beforeRate, "conversion changed after restore");
+    }
+
+    function testShareAssetConversionsAreMonotonicAndRoundDown() external view {
+        ISusds vault = ISusds(SUSDS);
+        uint256[8] memory amounts = [uint256(1), 1e6, 1e12, 1e15, 1e18, 1e21, 1e24, 1e27];
+        uint256 lastAssets;
+        for (uint256 i = 0; i < amounts.length; i++) {
+            uint256 assets = vault.convertToAssets(amounts[i]);
+            require(assets >= lastAssets, "convertToAssets not monotonic");
+            lastAssets = assets;
+            uint256 shares = vault.convertToShares(assets);
+            require(shares <= amounts[i], "round trip minted excess shares");
+        }
+    }
+
+    function testTotalAssetsMatchesFullSupplyConversion() external view {
+        ISusds vault = ISusds(SUSDS);
+        require(vault.totalAssets() == vault.convertToAssets(vault.totalSupply()), "totalAssets mismatch");
+    }
+}
