@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: round7-kamino-litesvm-multiposition
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   kamino-live-account-litesvm:
