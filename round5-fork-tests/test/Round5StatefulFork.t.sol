@@ -24,6 +24,10 @@ interface IMorphoBlueRound5 {
     function position(bytes32 id,address user) external view returns (uint256,uint128,uint128);
     function accrueInterest(MarketParams memory marketParams) external;
     function liquidate(MarketParams memory marketParams,address borrower,uint256 seizedAssets,uint256 repaidShares,bytes calldata data) external returns (uint256,uint256);
+    function supplyCollateral(MarketParams memory marketParams,uint256 assets,address onBehalf,bytes calldata data) external;
+    function borrow(MarketParams memory marketParams,uint256 assets,uint256 shares,address onBehalf,address receiver) external returns (uint256,uint256);
+    function repay(MarketParams memory marketParams,uint256 assets,uint256 shares,address onBehalf,bytes calldata data) external returns (uint256,uint256);
+    function withdrawCollateral(MarketParams memory marketParams,uint256 assets,address onBehalf,address receiver) external;
 }
 interface IFeedConfigRound5 {
     function BASE_FEED_1() external view returns (address);
@@ -166,6 +170,28 @@ contract Round5MorphoBaseStatefulTest {
         require(found, "could not resolve loan-token balance mapping slot");
     }
 
+    function testCollateralBorrowRepayWithdrawRoundTrip() external {
+        IMorphoBlueRound5 morpho = IMorphoBlueRound5(address(0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb));
+        bytes32 marketId = 0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354;
+        (address loanToken,address collateralToken,address oracle,address irm,uint256 lltv) = morpho.idToMarketParams(marketId);
+        MarketParams memory params = MarketParams(loanToken,collateralToken,oracle,irm,lltv);
+        uint256 collateralAmount = 1000e18;
+        _setTokenBalanceFromMorpho(collateralToken,collateralAmount);
+        (bool approveOk,bytes memory approveRet) = collateralToken.call(abi.encodeWithSignature("approve(address,uint256)",address(morpho),collateralAmount));
+        require(approveOk && (approveRet.length == 0 || abi.decode(approveRet,(bool))), "collateral approval failed");
+        morpho.supplyCollateral(params,collateralAmount,address(this),"");
+        (uint256 borrowedAssets,uint256 borrowedShares) = morpho.borrow(params,100e6,0,address(this),address(this));
+        require(borrowedAssets > 0 && borrowedShares > 0, "borrow failed");
+        _setTokenBalanceFromMorpho(loanToken,borrowedAssets+100);
+        (uint256 repaidAssets,uint256 repaidShares) = morpho.repay(params,0,borrowedShares,address(this),"");
+        require(repaidAssets > 0 && repaidShares == borrowedShares, "repay did not clear debt shares");
+        (,,uint128 remainingCollateral) = morpho.position(marketId,address(this));
+        require(remainingCollateral == collateralAmount, "collateral accounting changed unexpectedly");
+        morpho.withdrawCollateral(params,collateralAmount,address(this),address(this));
+        (,,remainingCollateral) = morpho.position(marketId,address(this));
+        require(remainingCollateral == 0, "collateral withdrawal incomplete");
+    }
+
     function testMorphoFlashLoanCallbackRepaysExactAmount() external {
         address loanToken = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913;
         uint256 available = IERC20Ops(loanToken).balanceOf(address(0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb));
@@ -265,6 +291,28 @@ contract Round5SusdsStatefulTest {
     }
 
     event PinnedPositionLiquidationExecuted(address indexed borrower,uint256 oraclePrice,uint256 repaidAssets,uint256 seizedAssets,int256 grossOracleEdge,uint256 gasUsed);
+
+    function testCollateralBorrowRepayWithdrawRoundTrip() external {
+        IMorphoBlueRound5 morpho = IMorphoBlueRound5(address(0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb));
+        bytes32 marketId = 0x26b178d49895f80ca3c39b2745efc4cd9adcddfcc73dae93e531e86977ec4d96;
+        (address loanToken,address collateralToken,address oracle,address irm,uint256 lltv) = morpho.idToMarketParams(marketId);
+        MarketParams memory params = MarketParams(loanToken,collateralToken,oracle,irm,lltv);
+        uint256 collateralAmount = 1000e18;
+        _setUsdtBalanceFromMorpho(collateralToken,collateralAmount);
+        (bool approveOk,bytes memory approveRet) = collateralToken.call(abi.encodeWithSignature("approve(address,uint256)",address(morpho),collateralAmount));
+        require(approveOk && (approveRet.length == 0 || abi.decode(approveRet,(bool))), "sUSDS collateral approval failed");
+        morpho.supplyCollateral(params,collateralAmount,address(this),"");
+        (uint256 borrowedAssets,uint256 borrowedShares) = morpho.borrow(params,100e6,0,address(this),address(this));
+        require(borrowedAssets > 0 && borrowedShares > 0, "sUSDS borrow failed");
+        _setUsdtBalanceFromMorpho(loanToken,borrowedAssets+100);
+        (uint256 repaidAssets,uint256 repaidShares) = morpho.repay(params,0,borrowedShares,address(this),"");
+        require(repaidAssets > 0 && repaidShares == borrowedShares, "sUSDS repay did not clear debt shares");
+        (,,uint128 remainingCollateral) = morpho.position(marketId,address(this));
+        require(remainingCollateral == collateralAmount, "sUSDS collateral accounting changed unexpectedly");
+        morpho.withdrawCollateral(params,collateralAmount,address(this),address(this));
+        (,,remainingCollateral) = morpho.position(marketId,address(this));
+        require(remainingCollateral == 0, "sUSDS collateral withdrawal incomplete");
+    }
 
     function testPinnedUnhealthyBorrowerLiquidationAtForkPrice() external {
         address borrower = vm.envOr("BORROWER", address(0));
