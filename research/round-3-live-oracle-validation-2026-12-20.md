@@ -303,8 +303,30 @@ On the deduplicated output:
 - All 52 exact matches were observed within their directory-published heartbeat at the recorded block. The oldest matched observation was 71,748 seconds (about 19.9 hours), still below its own feed-specific heartbeat. This does not make the 35 unresolved records safe; they need separate adapter/source tracing.
 - The 35 unresolved records include custom Compound price adapters and CAPO wrappers, as well as a subset of Aave/Compound addresses whose runtime code hash matches the standard proxy code family of directory-matched Chainlink feeds. Runtime-code equality is a triage clue only and is not sufficient to assign a heartbeat or deviation threshold.
 
-The registry QA identified two follow-ups: deduplicate records by (chain_id, address) while preserving all parent/protocol relationships, and distinguish directory omissions from custom adapters using runtime-code-family evidence without treating that evidence as authoritative feed configuration. Both improvements have been committed to the enrichment script; a new workflow execution is pending verification.
+The registry QA identified two follow-ups: deduplicate records by (chain_id, address) while preserving all parent/protocol relationships, and distinguish directory omissions from custom adapters using runtime-code-family evidence without treating that evidence as authoritative feed configuration. Both improvements have been committed to the enrichment script and verified by dedicated registry workflow run 4.
 
 **Artifacts:** `artifacts/oracles/feed_configuration_registry.json` and `artifacts/oracles/feed_configuration_registry.csv`.
 
 **Current interpretation:** 52 matched feeds have usable published heartbeat/deviation metadata; 35 remain explicitly unresolved. No stale-feed finding is claimed from the unresolved subset. The next step is adapter-specific tracing and authoritative source resolution, especially for the Compound CAPO/custom-feed paths and the Aave addresses omitted from the directory.
+
+
+### Registry QA — verified deduplication and unresolved-source classification
+
+Dedicated registry workflow run 4 (ID `50607300399`) completed successfully after the deduplication and classification changes. The workflow serialized its commits to avoid concurrent registry-output rebases. The committed output now has **87 unique chain/address records** from 88 source-observation rows, with one duplicate Optimism ETH/USD observation merged while preserving both Aave and Compound parent relationships.
+
+Final classification:
+- **52 exact proxy-address matches** with both heartbeat and deviation parameters resolved.
+- **21 directory-unmatched addresses with runtime code hashes identical to a directory-matched Chainlink proxy implementation.** This is a proxy-family clue only; the directory metadata remains unresolved for these addresses.
+- **14 other unmatched addresses** whose runtime code did not match the known proxy code family. This group includes custom price adapters, CAPO wrappers and constant-price adapters; these need source-specific tracing.
+- **0** exact-match observations exceeded their own published heartbeat; the maximum observed age among exact matches was 71,748 seconds.
+- **0 duplicate chain/address keys** remain in the committed registry.
+
+This split prevents the earlier broad `unresolved` bucket from mixing likely standard proxy deployments omitted from the directory with custom adapters. It does not resolve heartbeat/deviation for either unmatched group. The JSON now includes `directory_resolution_reason` per unresolved feed.
+
+Run 4: https://github.com/Amiru013/defi-lab/actions/runs/50607300399  
+Registry JSON: https://github.com/Amiru013/defi-lab/blob/main/artifacts/oracles/feed_configuration_registry.json  
+Registry CSV: https://github.com/Amiru013/defi-lab/blob/main/artifacts/oracles/feed_configuration_registry.csv
+
+### Automation reliability correction
+
+Registry workflow run 3 computed the correct deduplicated output but its persistence step hit a Git rebase conflict because two registry workflow runs were committing the same generated JSON/CSV concurrently. The workflow now has a dedicated concurrency group with `cancel-in-progress: false`; run 4 then completed its persistence and artifact-upload steps successfully. The earlier failed run is retained as a CI concurrency failure, not a data-enrichment failure.
