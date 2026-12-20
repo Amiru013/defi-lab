@@ -86,7 +86,7 @@ def borrower_risk_snapshot(r, chain_id, market_id, market_state, oracle_price, l
                 collateral_value=collateral_assets*oracle_price//10**36
                 max_debt=collateral_value*int(lltv_wad)//10**18
                 hf_wad=max_debt*10**18//debt_assets if debt_assets else 0
-                records.append({"borrow_assets_at_pinned_block":str(debt_assets),"collateral_assets_at_pinned_block":str(collateral_assets),"health_factor_wad":str(hf_wad),"max_debt_capacity":str(max_debt)})
+                records.append({"borrower_address":borrower,"borrow_assets_at_pinned_block":str(debt_assets),"collateral_assets_at_pinned_block":str(collateral_assets),"health_factor_wad":str(hf_wad),"max_debt_capacity":str(max_debt)})
             except Exception:
                 continue
         shocks=[]
@@ -99,7 +99,7 @@ def borrower_risk_snapshot(r, chain_id, market_id, market_state, oracle_price, l
                     count+=1; deficit+=debt-stressed
             shocks.append({"hypothetical_collateral_price_shock_bps":bps,"sample_positions_below_hf_1":count,"aggregate_debt_capacity_deficit_raw":str(deficit)})
         hfs=[int(x["health_factor_wad"]) for x in records]
-        return {"source":"Morpho public Read API for address discovery; on-chain position() reads at pinned fork block","indexer_last_indexed_block":payload.get("last_indexed_block"),"api_candidate_count":len(rows),"onchain_nonzero_borrow_positions_in_sample":len(records),"sample_limit":50,"minimum_sample_health_factor_wad":str(min(hfs)) if hfs else None,"positions_below_hf_1_at_pinned_price":sum(1 for x in records if int(x["health_factor_wad"])<10**18),"hypothetical_price_sensitivity":shocks,"limitations":["Top 50 indexed borrow positions only; not a full market census.","Indexer is used only to discover candidate addresses; position balances are read from the pinned fork.","Price shocks are synthetic arithmetic and do not mutate the oracle or prove attacker reachability.","No liquidation or borrower transaction was executed."]}
+        return {"source":"Morpho public Read API for address discovery; on-chain position() reads at pinned fork block","indexer_last_indexed_block":payload.get("last_indexed_block"),"api_candidate_count":len(rows),"onchain_nonzero_borrow_positions_in_sample":len(records),"sample_limit":50,"minimum_sample_health_factor_wad":str(min(hfs)) if hfs else None,"min_health_factor_borrower":min(records,key=lambda x:int(x["health_factor_wad"]))["borrower_address"] if records else None,"positions_below_hf_1_at_pinned_price":sum(1 for x in records if int(x["health_factor_wad"])<10**18),"hypothetical_price_sensitivity":shocks,"limitations":["Top 50 indexed borrow positions only; not a full market census.","Indexer is used only to discover candidate addresses; position balances are read from the pinned fork.","Price shocks are synthetic arithmetic and do not mutate the oracle or prove attacker reachability.","No liquidation or borrower transaction was executed."]}
     except Exception as exc:
         return {"status":"POSITION_DISCOVERY_UNAVAILABLE","error":str(exc),"limitations":["Borrower health-factor and liquidation sensitivity could not be computed because the public position indexer was unavailable."]}
 
@@ -200,6 +200,10 @@ def main():
     if meta["chain_id"]!=expected: raise RuntimeError(f"wrong chain id {meta['chain_id']} expected {expected}")
     result={"schema":"round5-scenario-checks-v1","target":args.target,"checked_at_utc":datetime.now(timezone.utc).isoformat(),"fork":meta,"rpc_endpoint":"local-anvil","transactions_submitted":0,"signers_used":0}
     result["scenario"]=base_check(r) if args.target=="morpho-base-usde-usdc" else susds_check(r) if args.target=="morpho-susds-usdt" else aave_check(r)
+    if os.environ.get("GITHUB_OUTPUT") and args.target=="morpho-base-usde-usdc":
+        borrower=result["scenario"].get("borrower_risk_snapshot",{}).get("min_health_factor_borrower") or ""
+        with open(os.environ["GITHUB_OUTPUT"],"a") as output_file:
+            output_file.write(f"borrower={borrower}\\n")
     os.makedirs(os.path.dirname(args.out) or ".",exist_ok=True)
     with open(args.out,"w") as f: json.dump(result,f,indent=2)
     print(json.dumps(result,indent=2))
