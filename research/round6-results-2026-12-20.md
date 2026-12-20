@@ -159,7 +159,7 @@ The project now exports a fresh read-only NOPAL obligation/reserve fixture and r
 - Overall: **no confirmed permissionless theft/exploit or positive attacker P&L**.
 
 
-### NOPAL Scope TWAP configuration finding
+### NOPAL Scope TWAP configuration behavior
 
 Source review of the pinned Kamino KLend commit shows:
 - `TokenInfo::is_twap_enabled()` returns `max_twap_divergence_bps > 0`.
