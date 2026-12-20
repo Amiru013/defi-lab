@@ -31,9 +31,12 @@ jobs:
           path: ~/.cargo/bin/solana-verify
           key: solana-verify-${{ runner.os }}-0.5.2
 
+      - name: Install upstream Rust toolchain 1.81.0
+        run: rustup toolchain install 1.81.0
+
       - name: Install solana-verify 0.4.2
         if: steps.solana-verify-cache.outputs.cache-hit != 'true'
-        run: timeout 15m cargo install --locked solana-verify --version 0.4.2
+        run: timeout 15m cargo +1.81.0 install --locked solana-verify --version 0.4.2
 
       - name: Checkout Pyth source at the deployed-era ECDSA release commit
         uses: actions/checkout@v4
@@ -98,9 +101,6 @@ jobs:
         uses: pnpm/action-setup@v4
         with:
           run_install: true
-
-      - name: Install upstream Rust toolchain 1.81.0
-        run: rustup toolchain install 1.81.0
 
       - name: Install upstream Solana CLI
         run: |
