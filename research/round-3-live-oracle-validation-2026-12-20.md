@@ -22,8 +22,9 @@ All work described here used read-only RPC/API inspection, local/offline calcula
 - Previous completed cross-network workflow: [run102](https://github.com/Amiru013/defi-lab/actions/runs/50610861624), conclusion **success**.
 - Corrected explorer lookup workflow: [run106](https://github.com/Amiru013/defi-lab/actions/runs/50613096681), conclusion **success**; BaseScan/Arbiscan still returned access errors without configured API keys.
 - Combined explorer-fallback, Aave rollback CSV and Morpho collateral-history workflow: [run111](https://github.com/Amiru013/defi-lab/actions/runs/50614290319), status **in progress**.
+- Morpho collateral-history index-lag refinement: [run112](https://github.com/Amiru013/defi-lab/actions/runs/50614716862), status **pending**.
 - The report, scripts, CSV/JSON evidence and workflow definitions are committed in [Amiru013/defi-lab](https://github.com/Amiru013/defi-lab).
-- Run106 uses Routescan for Ethereum and BaseScan/Arbiscan for Base/Arbitrum, with optional GitHub API-key secrets; Routescan's documented supported-chain list does not include Base or Arbitrum. Run111 adds a CSV export with reserve-level supply, borrow, LTV and frozen-state metrics, a Blockscout fallback for Base/Arbitrum constructor metadata if their chain explorers require API keys, and a public Morpho market-history collateral cross-check. Run110 was superseded and cancelled before execution.
+- Run106 uses Routescan for Ethereum and BaseScan/Arbiscan for Base/Arbitrum, with optional GitHub API-key secrets; Routescan's documented supported-chain list does not include Base or Arbitrum. Run111 adds a CSV export with reserve-level supply, borrow, LTV and frozen-state metrics, a Blockscout fallback for Base/Arbitrum constructor metadata if their chain explorers require API keys, and a public Morpho market-history collateral cross-check. Run112 additionally records the Morpho API's `last_indexed_block` and lag versus the RPC snapshot. Run110 was superseded and cancelled before execution.
 
 ## 1. Historical workflow baseline (run85)
 
