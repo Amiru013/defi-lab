@@ -572,7 +572,7 @@ The market-state cross-check matters when prioritizing these gaps. Of the four n
 
 **Assessment:** Ethereum's guardian rollback is intentionally unavailable for all assets after the role revocation; in addition, four no-cache keys and four source-mismatch keys would fail the steward's rollback call even if the role were restored. Only cirBTC is an active collateral reserve among the no-cache set in this snapshot. This is an emergency-control coverage issue, not proof of an exploitable price manipulation. The separate DualAggregator primary/secondary mechanism must be assessed before concluding that there is no automatic stale-secondary fallback.
 
-Evidence: `artifacts/aave/aave_svr_steward_asset_coverage.json`, `artifacts/aave/aave_v3_reserves.csv`, `artifacts/aave/aave_oracle_reserve_sources.csv`.
+Evidence: `artifacts/aave/aave_svr_steward_asset_coverage.json`, `artifacts/aave/aave_v3_reserves.csv`, `artifacts/aave/aave_oracle_reserve_sources.csv`; steward contract source: https://github.com/bgd-labs/aave-stewards/blob/main/src/risk/SvrOracleSteward.sol.
 
 ### 10.3 DualAggregator automatic secondary-report window
 
