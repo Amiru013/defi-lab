@@ -10,7 +10,7 @@ on:
         default: all-evm
   push:
     branches: [research/round5-local-fork-campaign]
-    paths: [.github/workflows/round5-local-fork-campaign.yml, scripts/run_round5_fork_smoke.py, scripts/run_round5_scenario_checks.py]
+    paths: [.github/workflows/round5-local-fork-campaign.yml, scripts/run_round5_fork_smoke.py, scripts/run_round5_scenario_checks.py, scripts/run_round5_aave_svr_stateful.py, round5-fork-tests/**]
 permissions:
   contents: read
 concurrency:
@@ -77,6 +77,22 @@ jobs:
           TARGET: "${{ matrix.target }}"
           PORT: "${{ matrix.port }}"
         run: python scripts/run_round5_scenario_checks.py --rpc "http://127.0.0.1:$PORT" --target "$TARGET" --out "artifacts/round5/$TARGET/scenario-checks.json"
+      - name: Run Morpho Base stateful oracle lifecycle tests
+        if: steps.selection.outputs.run == 'true' && matrix.target == 'morpho-base-usde-usdc'
+        run: forge test --root round5-fork-tests --fork-url "http://127.0.0.1:$PORT" --match-contract Round5MorphoBaseStatefulTest -vvv
+        env:
+          PORT: "${{ matrix.port }}"
+      - name: Run sUSDS donation and rounding tests
+        if: steps.selection.outputs.run == 'true' && matrix.target == 'morpho-susds-usdt'
+        run: forge test --root round5-fork-tests --fork-url "http://127.0.0.1:$PORT" --match-contract Round5SusdsStatefulTest -vvv
+        env:
+          PORT: "${{ matrix.port }}"
+      - name: Run Aave SVR stateful rollback test
+        if: steps.selection.outputs.run == 'true' && matrix.target == 'aave-v3-svr'
+        run: python scripts/run_round5_aave_svr_stateful.py --rpc "http://127.0.0.1:$PORT" --out "artifacts/round5/$TARGET/aave-svr-stateful.json"
+        env:
+          TARGET: "${{ matrix.target }}"
+          PORT: "${{ matrix.port }}"
       - name: Stop local fork
         if: always() && steps.selection.outputs.run == 'true'
         run: if [ -f "anvil-${{ matrix.target }}.pid" ]; then kill "$(cat "anvil-${{ matrix.target }}.pid")" 2>/dev/null || true; fi
