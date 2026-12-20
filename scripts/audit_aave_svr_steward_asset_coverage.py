@@ -32,7 +32,27 @@ def main():
     ap.add_argument("--reserve-csv", required=True)
     ap.add_argument("--overrides", default="artifacts/oracles/feed_variant_overrides_2026-12-20.json")
     ap.add_argument("--out", default="artifacts/aave/aave_svr_steward_asset_coverage.json")
+    ap.add_argument("--csv-out", default="artifacts/aave/aave_svr_steward_asset_coverage.csv")
+    ap.add_argument("--market-stats-csv", default=None)
     args = ap.parse_args()
+
+    market_stats = {}
+    if args.market_stats_csv:
+        with open(args.market_stats_csv, encoding="utf-8", newline="") as f:
+            for market_row in csv.DictReader(f):
+                key = (
+                    int(market_row["chain_id"]),
+                    norm(market_row.get("market_address")),
+                    norm(market_row.get("token_address")),
+                )
+                market_stats[key] = {
+                    field: market_row.get(field)
+                    for field in (
+                        "supplied_usd", "borrow_usd", "available_liquidity_usd",
+                        "max_ltv", "liquidation_threshold", "can_be_collateral",
+                        "is_frozen", "is_paused",
+                    )
+                }
 
     overrides = json.loads(Path(args.overrides).read_text(encoding="utf-8"))["entries"]
     direct_svr_by_chain = {}
@@ -108,6 +128,18 @@ def main():
                     if isinstance(rollback_raw, str)
                     else {"status": "reverted_or_unavailable", "error": rollback_raw.get("error")}
                 )
+                rollback_error = str(rollback.get("error", "")).lower()
+                if "0x701a49b3" in rollback_error:
+                    rollback_failure_class = "NoCachedOracle"
+                elif "0x9444a6da" in rollback_error:
+                    rollback_failure_class = "UnknownOracle"
+                elif "execution reverted: 5" in rollback_error:
+                    rollback_failure_class = "ACL_PERMISSION"
+                elif rollback["status"] == "success":
+                    rollback_failure_class = "NONE"
+                else:
+                    rollback_failure_class = "OTHER_OR_UNCLASSIFIED"
+                reserve_metrics = market_stats.get((chain_id, pool, asset), {})
                 row = {
                     "chain_id": chain_id,
                     "block_number": block_number,
@@ -138,6 +170,8 @@ def main():
                     "steward_cache_present": cached != ZERO and configured != ZERO,
                     "steward_config_matches_current_source": configured == current and configured != ZERO,
                     "guardian_rollback_simulation": rollback,
+                    "rollback_failure_class": rollback_failure_class,
+                    "reserve_metrics": reserve_metrics,
                 }
                 output_rows.append(row)
                 chain_rows.append(row)
@@ -187,7 +221,31 @@ def main():
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(output, indent=2), encoding="utf-8")
-    print(json.dumps({"summary": output["summary"], "chain_summaries": chain_summaries}, indent=2))
+
+    csv_out = Path(args.csv_out)
+    csv_out.parent.mkdir(parents=True, exist_ok=True)
+    flattened_rows = []
+    for item in output_rows:
+        flat = dict(item)
+        metrics = flat.pop("reserve_metrics", {}) or {}
+        for key, value in metrics.items():
+            flat[f"reserve_{key}"] = value
+        for key, value in list(flat.items()):
+            if isinstance(value, (list, dict)):
+                flat[key] = json.dumps(value, separators=(",", ":"))
+        flattened_rows.append(flat)
+    fieldnames = sorted({key for item in flattened_rows for key in item})
+    with open(csv_out, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(flattened_rows)
+
+    print(json.dumps({
+        "summary": output["summary"],
+        "chain_summaries": chain_summaries,
+        "json_out": str(out),
+        "csv_out": str(csv_out),
+    }, indent=2))
 
 
 if __name__ == "__main__":
