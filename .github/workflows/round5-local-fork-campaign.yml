@@ -41,7 +41,7 @@ jobs:
         id: selection
         shell: bash
         env:
-          REQUESTED_TARGET: "${{ inputs.target || 'all-evm' }}"
+          REQUESTED_TARGET: "${{ github.event.inputs.target || 'all-evm' }}"
           MATRIX_TARGET: "${{ matrix.target }}"
         run: |
           if [ "$REQUESTED_TARGET" = "all-evm" ] || [ "$REQUESTED_TARGET" = "$MATRIX_TARGET" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
@@ -69,7 +69,7 @@ jobs:
           PORT: "${{ matrix.port }}"
         run: python scripts/run_round5_fork_smoke.py --rpc "http://127.0.0.1:$PORT" --target "$TARGET" --out "artifacts/round5/$TARGET/fork-smoke.json"
       - name: Stop local fork
-        if: always()
+        if: always() && steps.selection.outputs.run == 'true'
         run: if [ -f "anvil-${{ matrix.target }}.pid" ]; then kill "$(cat "anvil-${{ matrix.target }}.pid")" 2>/dev/null || true; fi
       - name: Upload fork evidence and logs
         if: always()
