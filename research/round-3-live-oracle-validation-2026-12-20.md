@@ -584,3 +584,16 @@ Source reference: verified DualAggregator source and constructor comments at htt
 
 
 The source's bounded-sync detail is important: when the secondary proxy calls `latestRoundData`, the aggregator checks whether the latest secondary transmission is older than `cutoffTime`. If so, it searches at most `maxSyncIterations` primary rounds for a candidate satisfying the cutoff condition; if none is found, it returns the latest secondary round ID. Therefore this is a bounded primary/secondary selection mechanism, not an unconditional guarantee that every stale secondary report is replaced. The source comments and implementation are visible in the verified DualAggregator source (`_getSyncPrimaryRound` and `_getLatestRound`).
+
+
+## Current consolidated verdict (after run102)
+
+**No confirmed exploitable vulnerability or profitable attacker path has been demonstrated.** The current evidence supports three prioritized economic/operational risk tracks:
+
+1. **Morpho Base USDe/USDC denominator assumption — highest market exposure.** A $214.09M-debt, 91.5% LLTV market uses a fixed 1.0 primary and a USDe/USD backup without a USDC/USD denominator. A USDC premium can overvalue collateral without moving the MetaOracle deviation monitor. No current USDC depeg or active challenge was observed.
+2. **Aave SVR emergency-control coverage — highest operational follow-up.** 51 SVR-related asset keys were checked; 22 guardian rollback simulations reverted. Ethereum's 14 ACL failures follow a deliberate governance role revocation. Four assets lack cached standard sources, including active cirBTC collateral (~$5.79M); four source mismatches also revert. The separate DualAggregator primary/secondary mechanism may provide automatic stale-secondary handling, but only four Ethereum constructor configurations have been decoded so far.
+3. **Kamino NOPAL TWAP validation disabled — highest oracle-hardening candidate.** A configured EMA chain is present but `max_twap_divergence_bps=0` disables its divergence guard. NOPAL has ~$14.92M supplied, but all 39 stored active-debt positions are stale; the ~$226K sensitivity result is not a current liquidation estimate.
+
+The completed feed registry has 87 unique records, 52 exact proxy matches and 55 heartbeat/deviation pairs. Aave CAPO formula reconstruction matched 39/39 rows with complete inputs. The broader Compound and Aave market discovery checks completed without deployment mismatches.
+
+**Next validation queue:** (a) complete run103 constructor decoding for Base and Arbitrum; (b) inspect DualAggregator live primary/secondary round selection and `PrimaryFeedUnlocked` history, especially for cirBTC and the AAVE feeds whose returned round ages exceed one hour; (c) quantify current borrower-level exposure in the Base USDe/USDC market; and (d) refresh Kamino obligation state before treating any NOPAL sensitivity as current. Continue to keep all testing read-only or on local forks.
