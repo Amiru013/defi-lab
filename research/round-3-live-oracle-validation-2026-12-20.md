@@ -360,3 +360,32 @@ Sources:
 - Current Aave Arbitrum address book: https://github.com/aave-dao/aave-address-book/blob/main/src/AaveV3Arbitrum.sol
 
 **Next risk-analysis step:** for each confirmed Aave SVR feed, trace the live SVR aggregator, its standard-feed counterpart, and the configurable fallback delay; then compare both prices/round timestamps at a common block and inspect the on-chain steward rollback permissions. For the nine still-unidentified proxy-shaped records, compare Compound market configuration and official feed variants before assigning a provider label. No heartbeat will be imputed from an underlying standard feed or from another chain.
+
+
+## 9. Aave SVR steward and fallback-control review — source-level findings
+
+The BGD Labs `SvrOracleSteward` source was reviewed to define the next on-chain checks. The contract's control flow is narrow and explicit:
+- `enableSvrOracles()` is `onlyOwner`; it requires the incoming SVR feed to have 8 decimals, compares its `latestAnswer()` with the currently configured feed, rejects activation when the absolute difference exceeds 0.1%, caches both the prior standard feed and the selected SVR feed, then updates AaveOracle's asset source.
+- `disableSvrOracle()` is `onlyGuardian`; it requires a nonzero cached standard feed and verifies that AaveOracle still points to the steward's configured SVR feed before restoring the cached standard source.
+- `removeOracle()` is `onlyOwner`; it clears the cached standard and SVR mappings. It does not itself change AaveOracle's current source. This is an administrative state transition to include in rollback-state monitoring, not a permissionless exploit.
+- `getOracleConfig(asset)` exposes the cached standard feed and configured SVR feed for read-only verification.
+
+The contract's owner/guardian model assumes governance executor ownership and a trusted Protocol Guardian. The source comments explicitly describe that trust assumption. The current on-chain owner/guardian values and whether each reserve's live AaveOracle source still matches the steward's cached SVR entry are being checked by the new read-only script `scripts/trace_aave_svr_stewards.py`.
+
+For the Chainlink DualAggregator layer, the inspected ABI exposes `setCutoffTime(uint32)` and the `CutoffTimeSet(uint32)` event, but no public cutoff-time getter. Therefore the current cutoff cannot be inferred from `latestRoundData()` alone. The new script attempts to reconstruct the most recent emitted cutoff-time event for each SVR aggregator; if no event is found, the constructor-configured value remains unknown and must not be guessed.
+
+Documented activation parameters to keep distinct from current on-chain verification:
+- Aave Ethereum Phase 1 governance discussion recommends a 5-block fallback delay for BTC/USD, AAVE/USD and LINK/USD; this is a proposal-era parameter and is not automatically assigned to every Ethereum SVR feed.
+- The Base/Arbitrum expansion discussion records an initial 60-second cutoff and `requireFulfillment=true`; this is proposal discussion evidence, not yet a verified current value read from each deployed aggregator.
+
+The read-only steward trace is wired into the cross-network workflow immediately after the Aave oracle trace. It records the steward owner/guardian, PoolAddressesProvider and AaveOracle, per-asset cached standard/SVR/current sources, standard-vs-SVR latest rounds and price divergence, DualAggregator owner/type, and observed CutoffTimeSet events.
+
+Code and workflow:
+- Steward tracer: `scripts/trace_aave_svr_stewards.py`
+- Workflow stage: `.github/workflows/defi-intelligence-discovery.yml`
+- Official steward source: https://github.com/bgd-labs/aave-stewards/blob/main/src/risk/SvrOracleSteward.sol
+- Aave Ethereum Phase 1 fallback-delay discussion: https://governance.aave.com/t/arfc-aave-chainlink-svr-v1-phase-1-activation/21247
+- Base/Arbitrum expansion and steward rollback discussion: https://governance.aave.com/t/arfc-aave-chainlink-svr-multi-network-expansion-base-arbitrum/24241/4
+- Chainlink DualAggregator contract ABI/source evidence: https://www.codeslaw.app/contracts/ethereum/0x458138fc0d67027e9a6778ef40a6ffc318c69061
+
+**No security finding is assigned yet.** The next decision depends on the on-chain result: whether the steward cache matches the live AaveOracle source, whether price divergence is within expected bounds, who controls the aggregator cutoff, and whether the fallback event history supports the documented delay.
