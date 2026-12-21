@@ -35,6 +35,14 @@ def main():
   if bal>=1_000_000_000:break
   time.sleep(1)
  if bal<1_000_000_000:raise RuntimeError("Local-only fee payer airdrop failed")
+ clock_slot=rpc(s,a.local_rpc,"getSlot",[{"commitment":"confirmed"}])
+ feed_info=rpc(s,a.local_rpc,"getAccountInfo",[CHAINLINK,{"encoding":"base64","commitment":"confirmed"}])["value"]
+ feed_raw=base64.b64decode(feed_info["data"][0])
+ live_length=int.from_bytes(feed_raw[148:152],"little")
+ live_cursor=int.from_bytes(feed_raw[152:156],"little")
+ latest_index=(live_cursor+live_length-1)%live_length
+ feed_slot=int.from_bytes(feed_raw[200+latest_index*48:208+latest_index*48],"little")
+ feed_age_slots=clock_slot-feed_slot
  results=[]
  metas=[AccountMeta(Pubkey.from_string(ORACLE),False,False),AccountMeta(Pubkey.from_string(CHAINLINK),False,False)]
  for mode,disc in DISCS.items():
@@ -47,7 +55,7 @@ def main():
   results.append({"mode":mode,"error":v.get("err"),"return_data":v.get("returnData"),
     "logs":v.get("logs",[]),"units_consumed":v.get("unitsConsumed"),"context_slot":sim.get("context",{}).get("slot")})
  report={"scope":"local Solana test-validator fork only; simulateTransaction; no transaction submitted",
-  "program_id":PROGRAM,"oracle":ORACLE,"chainlink_feed":CHAINLINK,"nonce":NONCE,
+  "program_id":PROGRAM,"oracle":ORACLE,"chainlink_feed":CHAINLINK,"nonce":NONCE,"local_clock_slot":clock_slot,"local_feed_latest_slot":feed_slot,"local_feed_age_slots":feed_age_slots,
   "expected_behavior":{"operate":"rejects >600s old feed","liquidate":"accepts <=7200s old feed","both":"fails if either path fails"},
   "results":results}
  Path(a.out).parent.mkdir(parents=True,exist_ok=True);Path(a.out).write_text(json.dumps(report,indent=2))
@@ -56,7 +64,7 @@ def main():
  liquidate=next(x for x in results if x["mode"]=="liquidate")
  both=next(x for x in results if x["mode"]=="both")
  # Require the exact intended asymmetry; fail closed if live account timing differs.
- if operate["error"] is None or liquidate["error"] is not None or both["error"] is None:
+ if feed_age_slots < 1800 or operate["error"] is None or liquidate["error"] is not None or both["error"] is None:
   return 1
  return 0
 if __name__=="__main__":sys.exit(main())
