@@ -210,7 +210,7 @@ contract PTReUSDForkProbe {
         callbackCount++;
         if (data.length != 0 && abi.decode(data,(uint8)) == 1) {
             IPendleMarketPTReUSD(PENDLE_MARKET).swapExactPtForSy(address(this),assets,bytes("spot-probe"));
-            (,,uint96 spotLnRate,,,,) = _readPendleStorage();
+            (,,uint96 spotLnRate,,,) = _readPendleStorage();
             revert OracleSnapshot(IOraclePTReUSD(ORACLE).price(),spotLnRate);
         }
         address token = expectedFlashLoanToken == address(0) ? USDT : expectedFlashLoanToken;
