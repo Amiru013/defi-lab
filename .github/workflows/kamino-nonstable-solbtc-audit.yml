@@ -1,0 +1,39 @@
+name: Kamino non-stablecoin SOL-BTC focused audit
+on:
+  push:
+    branches:
+      - audit/kamino-nonstable-solbtc-2026-12-21
+    paths:
+      - "scripts/analyze_kamino_nonstablecoin.py"
+      - ".github/workflows/kamino-nonstable-solbtc-audit.yml"
+permissions:
+  contents: read
+jobs:
+  focused-live-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install public-source client
+        run: python -m pip install requests
+      - name: Discover current Solana lending markets
+        run: python scripts/discover_solana_lending_candidates.py --out-dir artifacts/solana
+      - name: Verify Kamino market and enrich reserve, collateral-pair and oracle metadata
+        run: |
+          python scripts/verify_kamino_markets_onchain.py --input artifacts/solana/kamino_markets_raw.json --out-dir artifacts/solana --detail-sample 15
+          python scripts/enrich_kamino_markets.py --input artifacts/solana/kamino_markets_raw.json --out-dir artifacts/solana --pair-sample 15
+      - name: Decode live Scope oracle accounts and price/TWAP trees
+        run: python scripts/trace_kamino_scope_oracles.py --metadata artifacts/solana/kamino_markets_batch_metadata.json --stats artifacts/solana/kamino_reserves_batch_stats.json --out-dir artifacts/solana
+      - name: Analyze only non-stablecoin dSOL collateral and SOL debt obligations
+        run: python scripts/analyze_kamino_nonstablecoin.py --metadata artifacts/solana/kamino_markets_batch_metadata.json --stats artifacts/solana/kamino_reserves_batch_stats.json --oracle-traces artifacts/solana/kamino_scope_reserve_traces.csv --oracle-trees artifacts/solana/kamino_scope_entry_trees.csv --out-dir artifacts/solana/nonstable-solbtc
+      - name: Upload focused audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kamino-nonstable-solbtc-${{ github.run_id }}
+          path: artifacts/solana/
+          if-no-files-found: warn
+          retention-days: 30
