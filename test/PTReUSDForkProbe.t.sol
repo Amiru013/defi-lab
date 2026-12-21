@@ -105,6 +105,7 @@ contract PTReUSDForkProbe {
 
     event ForkMarketSnapshot(uint256 indexed blockNumber,address loanToken,address collateralToken,address oracle,uint256 lltv,uint256 oraclePrice,uint256 supplyAssets,uint256 borrowAssets,uint256 lastUpdate,uint256 morphoUsdtBalance);
     event OracleFeedSnapshot(address indexed feed,uint8 decimals,uint80 roundId,int256 answer,uint256 startedAt,uint256 updatedAt,uint80 answeredInRound,uint256 blockTimestamp,uint256 ageSeconds,bool timestampMissing,bool timestampInFuture);
+    event FeedMeta(address indexed feed,string description);
     event PendleInputSnapshot(uint256 expiry,uint256 exchangeRate,uint256 pyIndex,uint256 pyIndexUpdatedBlock,bool cacheSameBlock);
     event FlashLoanRepaid(uint256 amount,uint256 lenderBalanceBefore,uint256 lenderBalanceAfter);
     event PendleTwapSnapshot(uint32 secondsAgo,uint216 cumulativeNow,uint216 cumulativePast,uint256 avgLnRate);
@@ -320,6 +321,7 @@ contract PTReUSDForkProbe {
         bool future = updatedAt > block.timestamp;
         uint256 age = (missing || future) ? type(uint256).max : block.timestamp-updatedAt;
         emit OracleFeedSnapshot(feed,agg.decimals(),roundId,answer,startedAt,updatedAt,answeredInRound,block.timestamp,age,missing,future);
+        emit FeedMeta(feed,agg.description());
     }
 
     function testReUSDFlashloanPTYTSellRouteEconomics() public {
