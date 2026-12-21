@@ -55,10 +55,11 @@ def main():
       AccountMeta(principal_oracle,False,False),
       AccountMeta(collateral_oracle,False,False)
     ]
-    # One-byte collateral-slot guidance advanced past index validation; the
-    # principal-prefixed form failed with InvalidAssetIndex (6066).
+    # Compare one-byte-per-collateral-slot guidance with the principal-prefixed
+    # encoding described by the handler's principal-price path.
     guidance_candidates=[
-      ("collateral_slot_only",bytes([m["collateral_asset_index"]]))
+      ("collateral_slot_only",bytes([m["collateral_asset_index"]])),
+      ("principal_then_collateral",bytes([m["principal_asset_index"],m["collateral_asset_index"]]))
     ]
     if a.duration_index>=0:
         durations=[a.duration_index]
