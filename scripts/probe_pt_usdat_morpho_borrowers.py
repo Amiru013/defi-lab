@@ -35,7 +35,7 @@ def safe_probe(rpc_url,address):
     try: out["guard"]="0x"+call("getGuard()")[-40:]
     except Exception as e: out["guard_error"]=str(e)
     try:
-        args=("0x"+"0"*39+"1").rjust(64,"0")+hex(10)[2:].rjust(64,"0")
+        args=("0"*39+"1").rjust(64,"0")+hex(10)[2:].rjust(64,"0")
         raw=call("getModulesPaginated(address,uint256)",args)[2:]
         offset=int(raw[:64],16)*2
         count=int(raw[offset:offset+64],16)
