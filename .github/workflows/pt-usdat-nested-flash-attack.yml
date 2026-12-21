@@ -1,0 +1,26 @@
+name: PT-USDat nested flash loan liquidation attack fork
+on:
+  push:
+    branches: [main]
+    paths:
+      - "test/PTUSDatNestedFlashAttackFork.t.sol"
+      - ".github/workflows/pt-usdat-nested-flash-attack.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pt-usdat-nested-flash-attack
+  cancel-in-progress: false
+jobs:
+  monad-nested-flash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Execute nested USDC and PT flash loan attack on Monad fork
+        env:
+          RPC_URL: https://rpc.monad.xyz
+        run: FOUNDRY_VIA_IR=true forge test --rpc-url "$RPC_URL" --match-contract PTUSDatNestedFlashAttackFork -vvvv
