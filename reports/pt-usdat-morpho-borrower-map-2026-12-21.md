@@ -8,7 +8,7 @@
 **Morpho API indexed block:** 132685990  
 **RPC balance / oracle snapshot block:** 132685993  
 **GitHub Actions:** [Run 50764523996](https://github.com/Amiru013/defi-lab/actions/runs/50764523996)  
-**Artifact:** [Download full JSON and Markdown borrower map](https://github.com/Amiru013/defi-lab/actions/runs/50764523996/artifacts/17422475800)
+**Artifact:** [Download full JSON and Markdown borrower map](https://github.com/Amiru013/defi-lab/actions/runs/50764523996/artifacts/17420979359)
 
 ## Executive findings
 
@@ -31,16 +31,16 @@ This is the Morpho liquidation-health ratio; HF 1.0 is the liquidation boundary.
 
 | Rank | Borrower | Type | Collateral PT | Debt USDC | Health factor |
 |---:|---|---|---:|---:|---:|
-| 1 | `0x46e449074b7a2287048e8b770cf866ed6afd1bd1` | EOA | 4,240,320.710513 | 3,814,832.338076 | **1.01267** |
-| 2 | `0x0a12127877a785941fc79f0deabe354a79390f0f` | EOA | 3,589,406.371443 | 2,796,324.677726 | 1.16945 |
-| 3 | `0x544b4b3328a94ffc8b1e5ca9ba4ec02df8b6ac66` | EOA | 477,000.000000 | 423,104.326271 | **1.02711** |
-| 4 | `0x4e89953ea65af3417c2203007929426fa2d8bd52` | EOA | 441,250.578702 | 115,844.492214 | 3.47020 |
+| 1 | `0x46e449074b7a2287048e8b770cf866ed6afd1bd1` | EOA | 4,240,320.710513 | 3,814,832.785071 | **1.01267** |
+| 2 | `0x0a12127877a785941fc79f0deabe354a79390f0f` | EOA | 3,589,406.371443 | 2,796,325.005380 | 1.16945 |
+| 3 | `0x544b4b3328a94ffc8b1e5ca9ba4ec02df8b6ac66` | EOA | 477,000.000000 | 423,104.375848 | **1.02711** |
+| 4 | `0x4e89953ea65af3417c2203007929426fa2d8bd52` | EOA | 441,250.578702 | 115,844.505788 | 3.47020 |
 | 5 | `0x1b648ade1ef219c87987cd60eba069a7faf1621f` | Contract | 231,666.540703 | 180,077.319299 | 1.17206 |
-| 6 | `0x3c60b1a4abb27492e076a7d78604f1880262e10e` | EOA | 107,402.721211 | 92,776.863285 | **1.05468** |
-| 7 | `0x35010db54a96f869e80fcb0c71341e2c66110832` | EOA | 78,696.683588 | 57,263.705145 | 1.25205 |
-| 8 | `0x50866379f41104f82b3db722db2fc148af0d1fe6` | Contract | 74,659.934911 | 57,648.295880 | 1.17990 |
-| 9 | `0x3c6251a760f471f5f1d7f064fe9b92aa277b30fc` | Contract | 71,906.232342 | 61,552.244170 | **1.06431** |
-| 10 | `0x819a1d34873ec46e8dd6c7de14429f5a07e47ff9` | EOA | 55,629.287934 | 47,150.006971 | 1.07490 |
+| 6 | `0x3c60b1a4abb27492e076a7d78604f1880262e10e` | EOA | 107,402.721211 | 92,776.874156 | **1.05468** |
+| 7 | `0x35010db54a96f869e80fcb0c71341e2c66110832` | EOA | 78,696.683588 | 57,263.711855 | 1.25205 |
+| 8 | `0x50866379f41104f82b3db722db2fc148af0d1fe6` | Contract | 74,659.934911 | 57,648.302635 | 1.17990 |
+| 9 | `0x3c6251a760f471f5f1d7f064fe9b92aa277b30fc` | Contract | 71,906.232342 | 61,552.251383 | **1.06431** |
+| 10 | `0x819a1d34873ec46e8dd6c7de14429f5a07e47ff9` | EOA | 55,629.287934 | 47,150.012496 | 1.07490 |
 
 ## Potentially important non-Morpho PT inventory
 
