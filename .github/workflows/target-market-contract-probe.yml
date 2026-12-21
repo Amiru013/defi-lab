@@ -1,0 +1,32 @@
+name: Target markets contract bytecode probe
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/probe_target_market_rpcs.py"
+      - ".github/workflows/target-market-contract-probe.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: target-market-contract-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe public RPCs and target contract bytecode (read-only)
+        run: python scripts/probe_target_market_rpcs.py
+      - name: Upload RPC and contract evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: target-market-contract-probe-${{ github.run_id }}
+          path: artifacts/target_market_rpc_probe.json
+          if-no-files-found: warn
+          retention-days: 30
