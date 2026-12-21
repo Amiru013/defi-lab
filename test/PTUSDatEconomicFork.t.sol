@@ -97,7 +97,10 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     address constant US_DAT = 0x0Bb150DFa86EA5d7742F07FEfCD8E8edA81D64eF;
     address constant CURVE_USDAT_USDC = 0xFd945d71D4E9609a1FAb0aE9c30dA8088E7AEE1E;
     address constant PT = 0xa08A69aB9Dd3B04D0992BC7aFb2c0b907bbdc147;
-    address constant ATTACKER = address(0xA771AC);\n    uint256 constant EXPECTED_DEVIATION_THRESHOLD = 0.01e18;\n    uint256 constant EXPECTED_CHALLENGE_DELAY = 14_400;\n    uint256 constant EXPECTED_HEALING_DELAY = 43_200;
+    address constant ATTACKER = address(0xA771AC);
+    uint256 constant EXPECTED_DEVIATION_THRESHOLD = 0.01e18;
+    uint256 constant EXPECTED_CHALLENGE_DELAY = 14_400;
+    uint256 constant EXPECTED_HEALING_DELAY = 43_200;
     bytes32 constant MARKET_ID = 0x093bd94086b08a013c96dc0776ebf663e9300e742a2c14479211cc35da6c3439;
 
     address internal syToken;
@@ -126,8 +129,8 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         require(meta.deviationThreshold() == EXPECTED_DEVIATION_THRESHOLD, "unexpected deviation threshold");
         require(meta.challengeTimelockDuration() == EXPECTED_CHALLENGE_DELAY, "unexpected challenge delay");
         require(meta.healingTimelockDuration() == EXPECTED_HEALING_DELAY, "unexpected healing delay");
-        (,int256 primaryAnswer,,,) = IPendleFeedPT(FEED).latestRoundData();\n        uint256 primaryPrice = primaryAnswer > 0 ? uint256(primaryAnswer) : 0;
-        uint256 backupPrice = IRouterBackupPT(BACKUP).oracle() == address(0) ? 0 : IMetaPT(IRouterBackupPT(BACKUP).oracle()).price();
+        uint256 primaryPrice = IMetaPT(PRIMARY).price();
+        uint256 backupPrice = IMetaPT(BACKUP).price();
         uint256 deviation = meta.getDeviation();
         require(meta.price() > 0 && primaryPrice > 0 && backupPrice > 0, "oracle route returned zero");
         require(deviation <= 1e18, "deviation out of expected bounds");
