@@ -44,6 +44,11 @@ contract MockPriceOracle {
     function setPrice(uint256 value) external { price = value; }
 }
 
+
+contract RevertingPriceOracle {
+    function price() external pure returns (uint256) { revert("mock price failure"); }
+}
+
 contract MetaOracleForkProbe {
     Vm internal constant vm = Vm(address(uint160(uint256(keccak256("hevm cheat code")))));
     address internal constant MOCK_PRIMARY = address(0xA11CE);
@@ -153,6 +158,36 @@ contract MetaOracleForkProbe {
         require(!meta.isDeviant(), "same move is deviant");
         vm.expectRevert();
         meta.challenge();
+    }
+
+    function testHealingCanBeRevokedAfterDeviationReturns() public {
+        _setPrices(10_101e18, 10_000e18);
+        meta.challenge();
+        vm.warp(meta.challengeExpiresAt());
+        meta.acceptChallenge();
+        _setPrices(10_000e18, 10_000e18);
+        meta.heal();
+        require(meta.healingExpiresAt() > block.timestamp, "healing not started");
+        _setPrices(10_101e18, 10_000e18);
+        meta.revokeHealing();
+        require(meta.healingExpiresAt() == 0, "healing not revoked");
+        require(meta.currentOracle() == MOCK_BACKUP, "unexpected switch during revoke");
+    }
+
+    function testPrimaryPriceFailureFallsBackToBackup() public {
+        _setPrices(10_000e18, 9_900e18);
+        RevertingPriceOracle reverting = new RevertingPriceOracle();
+        vm.etch(MOCK_PRIMARY, address(reverting).code);
+        vm.store(address(meta), bytes32(uint256(5)), bytes32(uint256(uint160(MOCK_PRIMARY))));
+        require(meta.price() == 9_900e18, "primary failure did not fall back to backup");
+    }
+
+    function testBackupPriceFailureFallsBackToPrimary() public {
+        _setPrices(10_000e18, 10_000e18);
+        vm.store(address(meta), bytes32(uint256(5)), bytes32(uint256(uint160(MOCK_BACKUP))));
+        RevertingPriceOracle reverting = new RevertingPriceOracle();
+        vm.etch(MOCK_BACKUP, address(reverting).code);
+        require(meta.price() == 10_000e18, "backup failure did not fall back to primary");
     }
 
     function testDeviationIsCurrentNotCumulative() public {
