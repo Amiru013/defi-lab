@@ -49,21 +49,42 @@ jobs:
           PY
           )
           mkdir -p artifacts/loopscale/local_fork
-          nohup solana-test-validator --reset --url https://api.mainnet-beta.solana.com \
-            --rpc-port 8899 --ledger /tmp/loopscale-local-fork "${CLONE_ARGS[@]}" \
-            > artifacts/loopscale/local_fork/validator.log 2>&1 &
-          echo $! > artifacts/loopscale/local_fork/validator.pid
-          for i in $(seq 1 180); do
-            if curl -sf http://127.0.0.1:8899 -H 'Content-Type: application/json' \
-              -d '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' | grep -q '"ok"'; then
-              echo "Local validator is healthy."
-              exit 0
-            fi
+          PROGRAM=$(python - <<'PY'
+          import json
+          m=json.load(open("artifacts/loopscale/local_fork/fork_manifest.json"))
+          print(m["accounts"]["loopscale_program"]["address"])
+          PY
+          )
+          READY=0
+          for SOURCE_RPC in https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com; do
+            echo "Starting local fork clone from ${SOURCE_RPC}"
+            rm -rf /tmp/loopscale-local-fork
+            nohup solana-test-validator --reset --url "${SOURCE_RPC}" \
+              --rpc-port 8899 --ledger /tmp/loopscale-local-fork "${CLONE_ARGS[@]}" \
+              > artifacts/loopscale/local_fork/validator.log 2>&1 &
+            echo $! > artifacts/loopscale/local_fork/validator.pid
+            for i in $(seq 1 180); do
+              HEALTH=$(curl -sf http://127.0.0.1:8899 -H 'Content-Type: application/json' \
+                -d '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' || true)
+              PROGRAM_INFO=$(curl -sf http://127.0.0.1:8899 -H 'Content-Type: application/json' \
+                -d "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"getAccountInfo\",\"params\":[\"${PROGRAM}\",{\"encoding\":\"base64\"}]}" || true)
+              if echo "$HEALTH" | grep -q '"ok"' && echo "$PROGRAM_INFO" | grep -q '"executable":true'; then
+                echo "${SOURCE_RPC}" > artifacts/loopscale/local_fork/validator_clone_rpc.txt
+                echo "Local validator healthy and Loopscale program executable."
+                READY=1
+                break
+              fi
+              sleep 2
+            done
+            if [ "$READY" -eq 1 ]; then break; fi
+            kill "$(cat artifacts/loopscale/local_fork/validator.pid)" 2>/dev/null || true
             sleep 2
           done
-          echo "Local validator did not become healthy."
-          tail -200 artifacts/loopscale/local_fork/validator.log
-          exit 1
+          if [ "$READY" -ne 1 ]; then
+            echo "Local validator did not load the Loopscale program from either public RPC."
+            tail -200 artifacts/loopscale/local_fork/validator.log
+            exit 1
+          fi
       - name: Simulate the borrow health path locally (no submission)
         run: python scripts/simulate_loopscale_local_fork.py --local-rpc http://127.0.0.1:8899 --manifest artifacts/loopscale/local_fork/fork_manifest.json --amount 1000 --expected-apy 20000 --out artifacts/loopscale/local_fork/borrow_simulation.json
       - name: Stop local validator
