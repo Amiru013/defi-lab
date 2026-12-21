@@ -1,0 +1,26 @@
+name: PT-USDat real Morpho flash loan fork tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - "test/PTUSDatFlashLoanFork.t.sol"
+      - ".github/workflows/pt-usdat-flashloan-fork.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pt-usdat-flashloan-fork
+  cancel-in-progress: false
+jobs:
+  monad-flashloan-fork:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Verify live Morpho flash liquidity and run PT-USDat attack paths
+        env:
+          RPC_URL: https://rpc.monad.xyz
+        run: FOUNDRY_VIA_IR=true forge test --rpc-url "$RPC_URL" --match-contract PTUSDatFlashLoanFork -vvvv
