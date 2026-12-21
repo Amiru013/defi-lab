@@ -56,7 +56,7 @@ try {
     }
     const nonce = data.readUInt16LE(8);
     const count = data.readUInt32LE(10);
-    if (14 + count * 66 + 1 !== data.length) {
+    if (14 + count * 66 + 1 > data.length) {
       oracleConfigs.push({ address: dep.address, nonce, source_count: count, decode_error: "Unexpected Oracle account vector length" });
       continue;
     }
