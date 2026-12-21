@@ -1,0 +1,26 @@
+name: PT-USDat MetaOracle permissionless attack fork test
+on:
+  push:
+    branches: [main]
+    paths:
+      - "test/PTUSDatEconomicFork.t.sol"
+      - ".github/workflows/pt-usdat-metaoracle-attack.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pt-usdat-metaoracle-attack
+  cancel-in-progress: false
+jobs:
+  monad-metaoracle-attack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Test real PT-USDat MetaOracle challenge from an unprivileged caller
+        env:
+          RPC_URL: https://rpc.monad.xyz
+        run: FOUNDRY_VIA_IR=true forge test --rpc-url "$RPC_URL" --match-contract PTUSDatEconomicFork --match-test testRealMetaOraclePermissionlessChallengeAndTimelock -vvvv
