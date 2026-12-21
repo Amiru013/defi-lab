@@ -76,6 +76,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
 
     address internal syToken;
     event SYTokenRoute(address sy,address token,bool validOut,uint256 previewAmount);
+    event SYMetadata(uint8 assetType,address assetAddress,uint8 assetDecimals,uint8 syDecimals,string sySymbol,bool usdcValid,uint256 usdcPreview);
     event LiquidationImpact(uint256 ptManipulation,uint256 syFromManipulation,uint256 debtRepaid,uint256 collateralSeized,uint256 syFromSeizedCollateral,uint256 collateralLeft,uint256 debtSharesLeft);
     event SpotImpact(uint256 ptIn,uint256 syOut,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 metaBefore,uint256 metaAfter);
 
@@ -122,17 +123,13 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     function testSYRedemptionRoutesAndUSDCExit() public {
         ISYPT sy = ISYPT(syToken);
         address[] memory tokensOut = sy.getTokensOut();
-        emit log_named_uint("SY_decimals",sy.decimals());
-        emit log_named_string("SY_symbol",sy.symbol());
         (uint8 assetType,address assetAddress,uint8 assetDecimals) = sy.assetInfo();
-        emit log_named_uint("SY_asset_type",assetType);
-        emit log_named_address("SY_asset_address",assetAddress);
-        emit log_named_uint("SY_asset_decimals",assetDecimals);
         uint256 probeShares = 1_000 * 1e6;
         for (uint256 i=0;i<tokensOut.length;i++) {
             emit SYTokenRoute(syToken,tokensOut[i],true,sy.previewRedeem(tokensOut[i],probeShares));
         }
         emit SYTokenRoute(syToken,loanTokenAddress(),sy.isValidTokenOut(loanTokenAddress()),sy.previewRedeem(loanTokenAddress(),probeShares));
+        emit SYMetadata(assetType,assetAddress,assetDecimals,sy.decimals(),sy.symbol(),sy.isValidTokenOut(loanTokenAddress()),sy.previewRedeem(loanTokenAddress(),probeShares));
     }
 
     function testMorphoMarketUsesExpectedPTOracleAndLLTV() public view {
