@@ -43,29 +43,43 @@ def main():
     sigs=rpc.call("getSignaturesForAddress",[a.loan,{"limit":min(max(a.limit,1),1000),"commitment":"finalized"}])
     candidates=[x for x in sigs if x.get("err") is None]
     rows=[]
-    for item in candidates:
+    def inspect_tx(item,tx):
+        if not tx: return
+        msg=tx["transaction"]["message"]
+        keys=[x["pubkey"] if isinstance(x,dict) else x for x in msg.get("accountKeys",[])]
+        found=[]
+        for ix in msg.get("instructions",[]):
+            pid=ix.get("programId")
+            if pid is None and "programIdIndex" in ix: pid=keys[ix["programIdIndex"]]
+            if pid!=PROGRAM: continue
+            try: data=b58decode(ix["data"])
+            except Exception: continue
+            if data.startswith(DISCRIMINATOR):
+                account_keys=[keys[i] if isinstance(i,int) else i for i in ix.get("accounts",[])]
+                found.append({"accounts":account_keys,"account_count":len(account_keys),
+                  "instruction_data_hex":data.hex(),"instruction_data_length":len(data)})
+        if found:
+            rows.append({"signature":item["signature"],"slot":item.get("slot"),
+              "block_time":item.get("blockTime"),"meta_err":tx.get("meta",{}).get("err"),
+              "borrow_principal_instructions":found,"log_messages":(tx.get("meta",{}).get("logMessages") or [])[-40:]})
+    for start in range(0,len(candidates),20):
+        batch=candidates[start:start+20]
+        payload=[{"jsonrpc":"2.0","id":i+1,"method":"getTransaction",
+          "params":[item["signature"],{"encoding":"json","commitment":"finalized","maxSupportedTransactionVersion":0}]}
+          for i,item in enumerate(batch)]
         try:
-            tx=rpc.call("getTransaction",[item["signature"],{"encoding":"json","commitment":"finalized","maxSupportedTransactionVersion":0}])
-            if not tx: continue
-            msg=tx["transaction"]["message"]
-            keys=[x["pubkey"] if isinstance(x,dict) else x for x in msg.get("accountKeys",[])]
-            found=[]
-            for ix in msg.get("instructions",[]):
-                pid=ix.get("programId")
-                if pid is None and "programIdIndex" in ix: pid=keys[ix["programIdIndex"]]
-                if pid!=PROGRAM: continue
-                try: data=b58decode(ix["data"])
-                except Exception: continue
-                if data.startswith(DISCRIMINATOR):
-                    account_keys=[keys[i] if isinstance(i,int) else i for i in ix.get("accounts",[])]
-                    found.append({"accounts":account_keys,"account_count":len(account_keys),
-                      "instruction_data_hex":data.hex(),"instruction_data_length":len(data)})
-            if found:
-                rows.append({"signature":item["signature"],"slot":item.get("slot"),
-                  "block_time":item.get("blockTime"),"meta_err":tx.get("meta",{}).get("err"),
-                  "borrow_principal_instructions":found,"log_messages":(tx.get("meta",{}).get("logMessages") or [])[-40:]})
-        except Exception as e:
-            rows.append({"signature":item["signature"],"error":str(e)})
+            response=rpc.s.post(rpc.url,json=payload,timeout=(8,45))
+            response.raise_for_status()
+            decoded={x.get("id"):x.get("result") for x in response.json()}
+            for i,item in enumerate(batch,1):
+                inspect_tx(item,decoded.get(i))
+        except Exception:
+            for item in batch:
+                try:
+                    tx=rpc.call("getTransaction",[item["signature"],{"encoding":"json","commitment":"finalized","maxSupportedTransactionVersion":0}])
+                    inspect_tx(item,tx)
+                except Exception as e:
+                    rows.append({"signature":item["signature"],"error":str(e)})
     result={"scope":"read-only finalized RPC history; no transactions submitted",
       "loan":a.loan,"signatures_checked":len(candidates),"matching_transactions":len(rows),
       "rpc_used":rpc.url,"transactions":rows}
