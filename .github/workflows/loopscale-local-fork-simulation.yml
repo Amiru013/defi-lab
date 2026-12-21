@@ -78,3 +78,5 @@ jobs:
           path: artifacts/loopscale/local_fork/
           if-no-files-found: warn
           retention-days: 30
+
+# Audit rerun marker: isolated local-fork baseline validation, 2026-12-21.
