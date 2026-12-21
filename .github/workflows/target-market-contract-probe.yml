@@ -51,7 +51,7 @@ jobs:
             meta_oracle: "0x938d2edb20425cf80f008e7ec314eb456940da15"
             primary: "0x03dfca9a320ca88fa6a0a132f34822e4b13d6fa0"
             backup: "0xa38dc080a6617cf0fd985aff3189397861d8a47d"
-            threshold: 10000000000000000
+            threshold: "10000000000000000"
             challenge_delay: 57600
             healing_delay: 86400
           - name: PT-USDat-Monad
@@ -79,4 +79,4 @@ jobs:
           EXPECTED_THRESHOLD: ${{ matrix.threshold }}
           EXPECTED_CHALLENGE_DELAY: ${{ matrix.challenge_delay }}
           EXPECTED_HEALING_DELAY: ${{ matrix.healing_delay }}
-        run: forge test --match-contract MetaOracleForkProbe -vvv
+        run: forge test --rpc-url "$RPC_URL" --match-contract MetaOracleForkProbe -vvv
