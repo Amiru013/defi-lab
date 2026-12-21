@@ -50,7 +50,6 @@ def main():
       AccountMeta(token_program,False,False),
       AccountMeta(system_program,False,False),
       AccountMeta(protocol_admin_state,False,False),
-      AccountMeta(market,False,False), # remaining-account market information
       AccountMeta(principal_oracle,False,False),
       AccountMeta(collateral_oracle,False,False)
     ]
@@ -59,9 +58,7 @@ def main():
       ("principal_then_collateral",bytes([m["principal_asset_index"],m["collateral_asset_index"]])),
       ("collateral_then_principal",bytes([m["collateral_asset_index"],m["principal_asset_index"]])),
       ("five_collateral_slots",bytes([m["collateral_asset_index"],0,0,0,0])),
-      ("principal_plus_five_slots",bytes([m["principal_asset_index"],m["collateral_asset_index"],0,0,0,0])),
-      ("five_slots_empty_255",bytes([m["collateral_asset_index"],255,255,255,255])),
-      ("principal_plus_five_empty_255",bytes([m["principal_asset_index"],m["collateral_asset_index"],255,255,255,255]))
+      ("principal_plus_five_slots",bytes([m["principal_asset_index"],m["collateral_asset_index"],0,0,0,0]))
     ]
     if a.duration_index>=0:
         durations=[a.duration_index]
