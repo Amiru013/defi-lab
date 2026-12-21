@@ -50,6 +50,9 @@ def main():
       AccountMeta(token_program,False,False),
       AccountMeta(system_program,False,False),
       AccountMeta(protocol_admin_state,False,False),
+      # The on-chain BorrowPrincipal handler consumes MarketInformation
+      # as the first remaining account, in addition to the typed context.
+      AccountMeta(market,False,False),
       AccountMeta(principal_oracle,False,False),
       AccountMeta(collateral_oracle,False,False)
     ]
