@@ -13,7 +13,9 @@ from solders.hash import Hash
 PROGRAM="So1endDq2YkqhipRh3WViPa8hdiSpxWy6z3Z6tMCpAo"
 RESERVES={
  "SOL":{"reserve":"8PbodeaosQP19SjYFx855UMqWxH2HynZLdBXmsrbac36","pyth":"7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE","switchboard":"GvDMxPzN1sCj7L26YDK2HnMRXEQmQ2aemov8YBtPS7vR"},
- "USDT":{"reserve":"8K9WC8xoh2rtQNY7iEGXtPvfbDCi563SdWhCAhuMP2xE","pyth":"HT2PLQBcG5EiCcNSaMHAjSgd9F98ecpATbk4Sk5oYuM","switchboard":"ETAaeeuQBwsh9mC2gCov9WdhJENZuffRMXY2HgjCcSL9"}
+ "USDT":{"reserve":"8K9WC8xoh2rtQNY7iEGXtPvfbDCi563SdWhCAhuMP2xE","pyth":"HT2PLQBcG5EiCcNSaMHAjSgd9F98ecpATbk4Sk5oYuM","switchboard":"ETAaeeuQBwsh9mC2gCov9WdhJENZuffRMXY2HgjCcSL9"},
+ "USDC":{"reserve":"BgxfHJDzm44T7XG68MYKx7YisTjZu73tVovyZSjJMpmw","pyth":"Dpw1EAVrSB1ibxiDQyTAW6Zip3J4Btk2x4SgApQCeFbX","switchboard":"nu11111111111111111111111111111111111111111"},
+ "ETH":{"reserve":"CPDiKagfozERtJ33p7HHhEfJERjvfk1VAjMXAFLrvrKP","pyth":"nu11111111111111111111111111111111111111111","switchboard":"HNStfhaLnqwF2ZtJUizaA9uHDAVB976r2AgTUx9LrdEo"}
 }
 B58="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 def rpc(s,url,method,params):
