@@ -1,0 +1,38 @@
+name: Round 8 Jupiter Oracle source graph decode
+
+on:
+  push:
+    branches: [research/round6-deep-exploitability]
+    paths:
+      - "scripts/probe_jupiter_oracle_configs.py"
+      - ".github/workflows/round8-jupiter-oracle-configs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: round8-jupiter-oracle-configs
+  cancel-in-progress: false
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install RPC and public-key libraries
+        run: python -m pip install requests solders
+      - name: Decode Oracle account source vectors and fetch source owners
+        run: python scripts/probe_jupiter_oracle_configs.py
+      - name: Upload oracle graph evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: round8-jupiter-oracle-configs-${{ github.run_id }}
+          path: artifacts/round8/jupiter/jupiter_oracle_configs.json
+          if-no-files-found: warn
+          retention-days: 30
