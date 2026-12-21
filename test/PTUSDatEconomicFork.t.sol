@@ -13,6 +13,7 @@ interface VmPT {
 
 interface IERC20PT {
     function balanceOf(address account) external view returns(uint256);
+    function totalSupply() external view returns(uint256);
     function transfer(address to,uint256 amount) external returns(bool);
     function approve(address spender,uint256 amount) external returns(bool);
 }
@@ -92,6 +93,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     event PTAcquisitionImpact(uint256 usdcSpent,uint256 usdatReceived,uint256 syMinted,uint256 sySpentToBuyPt,uint256 syReceivedFromSale,uint256 usdatRedeemed,uint256 usdcReturned,uint256 spotBefore,uint256 spotAfterBuy,uint256 spotAfterSale,uint256 twapAfter900);
     event CurveExit(uint256 usdatReserve,uint256 usdcReserve,uint256 usdatActual,uint256 usdcActual,uint256 quotedUsdc,uint256 actualUsdc);
     event CurveBaseline(uint256 internalUsdat,uint256 internalUsdc,uint256 actualUsdat,uint256 actualUsdc);
+    event CurrentLiquiditySnapshot(uint256 blockNumber,uint256 timestamp,uint256 curveUsdatInternal,uint256 curveUsdcInternal,uint256 curveUsdatActual,uint256 curveUsdcActual,uint256 ptTotalSupply,uint256 ptInPendleMarket,uint256 ptInMorpho,uint256 ptInPendleRouter,uint256 ptInCurve,uint256 ptInSY);
     event SYMetadata(uint8 assetType,address assetAddress,uint8 assetDecimals,uint8 syDecimals,string sySymbol,bool usdcValid,uint256 usdcPreview);
     event LiquidationImpact(uint256 ptManipulation,uint256 syFromManipulation,uint256 debtRepaid,uint256 collateralSeized,uint256 syFromSeizedCollateral,uint256 usdatOut,uint256 usdcOut,uint256 collateralLeft,uint256 debtSharesLeft);
     event SpotImpact(uint256 ptIn,uint256 syOut,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 metaBefore,uint256 metaAfter);
@@ -206,6 +208,25 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         uint256 usdcReturned = ICurveStablePT(CURVE_USDAT_USDC).exchange(0,1,usdatRedeemed,0);
         emit PTAcquisitionImpact(usdcInput,usdatReceived,syMinted,sySpent,syReceivedFromSale,usdatRedeemed,usdcReturned,spotBefore,spotAfterBuy,spotAfterSale,twapAfter900);
         require(usdatReceived > 0 && syMinted > 0 && sySpent > 0 && syReceivedFromSale > 0,"PT acquisition route failed");
+    }
+
+    function testCurrentLiquidityAndPTInventorySnapshot() public view {
+        ICurveStablePT curve = ICurveStablePT(CURVE_USDAT_USDC);
+        require(curve.coins(0) == US_DAT && curve.coins(1) == loanTokenAddress(),"unexpected Curve coin ordering");
+        emit CurrentLiquiditySnapshot(
+            block.number,
+            block.timestamp,
+            curve.balances(0),
+            curve.balances(1),
+            IERC20PT(US_DAT).balanceOf(CURVE_USDAT_USDC),
+            IERC20PT(loanTokenAddress()).balanceOf(CURVE_USDAT_USDC),
+            IERC20PT(PT).totalSupply(),
+            IERC20PT(PT).balanceOf(MARKET),
+            IERC20PT(PT).balanceOf(MORPHO),
+            IERC20PT(PT).balanceOf(0x888888888889758F76e7103c6CbF23ABbF58F946),
+            IERC20PT(PT).balanceOf(CURVE_USDAT_USDC),
+            IERC20PT(PT).balanceOf(syToken)
+        );
     }
 
     function testSYRedemptionRoutesAndUSDCExit() public {
