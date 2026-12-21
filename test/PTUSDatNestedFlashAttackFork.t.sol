@@ -99,7 +99,7 @@ contract PTUSDatNestedFlashAttackFork {
         targetPtAmount = ptAmount;
         targetBufferUsdc = bufferUsdc;
         targetOuterUsdc = outerAmount;
-        attackerSeed = 20 * 1e6;
+        attackerSeed = 1_000 * 1e6;
         _mintForkOnlyUSDC(attackerSeed);
         uint256 initial = IERC20NestedFlash(USDC).balanceOf(address(this));
         uint256 morphoUsdcBefore = IERC20NestedFlash(USDC).balanceOf(MORPHO);
