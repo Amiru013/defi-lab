@@ -30,6 +30,8 @@ jobs:
       - name: Prepare finalized account clone manifest from public RPC
         run: python scripts/prepare_loopscale_local_fork.py --out artifacts/loopscale/local_fork/fork_manifest.json
       - name: Inspect historical BorrowPrincipal transactions (read-only)
+        timeout-minutes: 4
+        continue-on-error: true
         run: python scripts/inspect_loopscale_borrow_history.py --loan 6CFE7Pxb2gJuETY65GYdaADPpaSak3Axow5kWQy6J4WT --limit 500 --out artifacts/loopscale/local_fork/borrow_history.json
       - name: Install Solana test validator
         shell: bash
