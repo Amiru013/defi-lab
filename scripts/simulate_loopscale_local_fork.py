@@ -55,7 +55,11 @@ def main():
       AccountMeta(collateral_oracle,False,False)
     ]
     guidance=bytes([m["principal_asset_index"],m["collateral_asset_index"]])
-    durations=[a.duration_index] if a.duration_index>=0 else list(range(5))
+    if a.duration_index>=0:
+        durations=[a.duration_index]
+    else:
+        supported=m.get("strategy_details",{}).get("supported_duration_indices_for_collateral_asset") or []
+        durations=supported if supported else list(range(5))
     simulations=[]
     session=requests.Session()
     slot=rpc(session,a.local_rpc,"getSlot",[{"commitment":"processed"}])
