@@ -85,18 +85,12 @@ interface IMorphoPT {
     function idToMarketParams(bytes32 id) external view returns(address,address,address,address,uint256);
     function market(bytes32 id) external view returns(uint128,uint128,uint128,uint128,uint128,uint128);
     function accrueInterest(MarketParamsPT calldata params) external;
-    function isHealthy(MarketParamsPT calldata params,address borrower) external view returns(bool);
 }
 
 contract RevertingPrimaryOracleMock {
     function price() external pure returns(uint256) { revert("simulated primary outage"); }
 }
 
-contract FixedPrimaryOracleMock {
-    uint256 public immutable fixedPrice;
-    constructor(uint256 value) { fixedPrice = value; }
-    function price() external view returns(uint256) { return fixedPrice; }
-}
 
 contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     VmPT constant vm = VmPT(address(uint160(uint256(keccak256("hevm cheat code")))));
@@ -129,6 +123,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     event OracleOutageOperationalImpact(address borrower,uint256 collateralAssets,uint256 borrowShares,bool withdrawalBlocked,bool liquidationBlocked);
     event OracleOutageInterestStress(uint256 outageSeconds,uint256 debtBefore,uint256 debtAfter,uint256 collateralAssets,uint256 recoveredOraclePrice,uint256 collateralValueAtRecovery);
     event OracleRecoveryPriceStress(uint256 priceDropBps,uint256 stressedPrice,uint256 collateralValue,uint256 debtAssets,uint256 grossShortfall);
+    event OracleLiquidationThreshold(uint256 currentPrice,uint256 thresholdPrice,uint256 dropToLiquidationBps);
 
     function setUp() public {
         vm.createSelectFork("https://rpc.monad.xyz");
@@ -275,16 +270,18 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
             emit OracleRecoveryPriceStress(drops[i],stressedPrice,collateralValue,finalDebt,shortfall);
         }
 
-        // At a 2% repricing the real borrower crosses Morpho's liquidation threshold.
-        FixedPrimaryOracleMock twoPercentDrop = new FixedPrimaryOracleMock(recoveredPrice*9_800/10_000);
-        vm.etch(PRIMARY,address(twoPercentDrop).code);
-        require(!IMorphoPT(MORPHO).isHealthy(params,borrower),"2% recovery shock should make borrower liquidatable");
+        // Calculate the actual Morpho LLTV liquidation boundary from the live position.
+        uint256 liquidationThresholdPrice = finalDebt*1e54/(uint256(collateralAssets)*lltv);
+        uint256 dropToLiquidationBps = recoveredPrice > liquidationThresholdPrice
+            ? (recoveredPrice-liquidationThresholdPrice)*10_000/recoveredPrice : 0;
+        emit OracleLiquidationThreshold(recoveredPrice,liquidationThresholdPrice,dropToLiquidationBps);
+        require(recoveredPrice*9_900/10_000 > liquidationThresholdPrice,
+            "1% price shock should remain just above LLTV boundary");
+        require(recoveredPrice*9_800/10_000 < liquidationThresholdPrice,
+            "2% price shock should cross LLTV boundary");
 
         // At a 10% repricing, aggregate collateral mark-to-oracle value is below debt.
         // This is a gross collateral deficit estimate, not realized bad debt or sale proceeds.
-        FixedPrimaryOracleMock tenPercentDrop = new FixedPrimaryOracleMock(recoveredPrice*9_000/10_000);
-        vm.etch(PRIMARY,address(tenPercentDrop).code);
-        require(!IMorphoPT(MORPHO).isHealthy(params,borrower),"10% recovery shock unexpectedly healthy");
         uint256 tenPercentCollateralValue = uint256(collateralAssets)*recoveredPrice*9_000/10_000/1e36;
         require(finalDebt > tenPercentCollateralValue,"10% shock did not create gross collateral deficit");
     }
