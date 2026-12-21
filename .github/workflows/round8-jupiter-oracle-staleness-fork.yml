@@ -34,13 +34,13 @@ jobs:
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
           "$HOME/.local/share/solana/install/active_release/bin/solana-test-validator" --version
       - name: Prepare local-only stale Chainlink fixture
-        run: python scripts/prepare_jupiter_stale_chainlink_account.py --out artifacts/round8/jupiter/chainlink_stale_account.json --slot-out artifacts/round8/jupiter/local_base_slot.txt --age-slots 3000
+        run: python scripts/prepare_jupiter_stale_chainlink_account.py --out artifacts/round8/jupiter/chainlink_stale_account.json --slot-out artifacts/round8/jupiter/local_base_slot.txt --age-slots 20000
       - name: Start local fork with a locally stale Chainlink feed fixture
         shell: bash
         run: |
           mkdir -p artifacts/round8/jupiter
           FINALIZED_SLOT=$(cat artifacts/round8/jupiter/local_base_slot.txt)
-          echo "Starting clone at slot $FINALIZED_SLOT with Chainlink transmission aged by 3000 slots"
+          echo "Starting clone at slot $FINALIZED_SLOT with Chainlink transmission aged by 20000 slots"
           TARGET_SLOT="$FINALIZED_SLOT"
           nohup solana-test-validator --reset --url https://api.mainnet-beta.solana.com \
             --warp-slot "$TARGET_SLOT" --limit-ledger-size 50 \
