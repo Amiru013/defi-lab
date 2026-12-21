@@ -42,6 +42,7 @@ interface ISYPT {
     function getTokensIn() external view returns(address[] memory);
     function getTokensOut() external view returns(address[] memory);
     function previewRedeem(address tokenOut,uint256 amountSharesToRedeem) external view returns(uint256);
+    function redeem(address receiver,uint256 amountSharesToRedeem,address tokenOut,uint256 minTokenOut,bool burnFromInternalBalance) external returns(uint256);
     function isValidTokenOut(address token) external view returns(bool);
     function decimals() external view returns(uint8);
     function symbol() external view returns(string memory);
