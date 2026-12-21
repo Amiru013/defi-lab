@@ -57,7 +57,7 @@ contract PTUSDatFlashLoanFork {
     uint256 public usdatOut;
 
     event FlashLoanExecuted(address indexed token,uint256 amount,uint256 morphoBalanceBefore,uint256 morphoBalanceAfter,uint256 timestampBefore,uint256 timestampAfter);
-    event FlashLoanRoundTrip(uint256 flashBorrowed,uint256 attackerSeed,uint256 usdatFromCurve,uint256 syMinted,uint256 sySpentToBuyPt,uint256 syReceivedFromSale,uint256 usdatRedeemed,uint256 usdcReturned,uint256 attackerBalanceAfter,uint256 netAttackerPnl,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 elapsedSeconds);
+    event FlashLoanRoundTrip(uint256 flashBorrowed,uint256 attackerSeed,uint256 usdatFromCurve,uint256 syMinted,uint256 sySpentToBuyPt,uint256 syReceivedFromSale,uint256 usdatRedeemed,uint256 usdcReturned,uint256 attackerBalanceAfter,int256 netAttackerPnl,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 elapsedSeconds);
 
     function setUp() public {
         vm.createSelectFork("https://rpc.monad.xyz");
