@@ -1,0 +1,43 @@
+name: Round 8 Solana candidate live account probe
+
+on:
+  push:
+    branches: [research/round6-deep-exploitability]
+    paths:
+      - "scripts/discover_solana_lending_candidates.py"
+      - ".github/workflows/round8-solana-candidate-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: round8-solana-candidate-probe
+  cancel-in-progress: false
+
+jobs:
+  read-only-candidate-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install read-only RPC client
+        run: python -m pip install requests
+      - name: Compile discovery script
+        run: python -m py_compile scripts/discover_solana_lending_candidates.py
+      - name: Probe current Solana candidate programs and known market accounts
+        run: |
+          python scripts/discover_solana_lending_candidates.py \
+            --db /tmp/solana-candidate-probe.sqlite \
+            --out-dir artifacts/round8/solana-candidates
+      - name: Upload candidate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: round8-solana-candidate-probe-${{ github.run_id }}
+          path: artifacts/round8/solana-candidates/
+          if-no-files-found: warn
+          retention-days: 30
