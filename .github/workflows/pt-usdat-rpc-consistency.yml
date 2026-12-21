@@ -1,0 +1,30 @@
+name: PT-USDat Monad RPC consensus and transaction audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/audit_pt_usdat_rpc_consistency.py"
+      - ".github/workflows/pt-usdat-rpc-consistency.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Keccak dependency
+        run: pip install "eth-hash[pycryptodome]"
+      - name: Compare public RPC chain state and decode transaction logs
+        run: python scripts/audit_pt_usdat_rpc_consistency.py
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pt-usdat-rpc-consistency
+          path: artifacts/pt_usdat_rpc_consistency.json
+          if-no-files-found: warn
