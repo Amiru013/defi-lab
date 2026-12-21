@@ -8,6 +8,8 @@ interface VmPT {
     function expectRevert() external;
     function warp(uint256 newTimestamp) external;
     function log_named_uint(string calldata key,uint256 value) external;
+    function load(address target,bytes32 slot) external view returns(bytes32);
+    function store(address target,bytes32 slot,bytes32 value) external;
 }
 
 interface IERC20PT { function transfer(address to,uint256 amount) external returns(bool); }
@@ -85,8 +87,8 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         require(feed.decimals() == 18, "unexpected feed decimals");
 
         (uint80 roundId,int256 answer,,uint256 updatedAt,uint80 answeredInRound) = feed.latestRoundData();
-        require(roundId > 0 && answeredInRound >= roundId, "invalid feed round");
-        require(answer > 0 && updatedAt <= block.timestamp, "invalid feed answer");
+        // This Chainlink-compatible adapter intentionally returns roundId=0 and answeredInRound=0.
+        require(answer > 0 && updatedAt > 0 && updatedAt <= block.timestamp, "invalid feed answer");
         uint256 directRate = IPendleOraclePT(PENDLE_ORACLE).getPtToAssetRate(MARKET,900);
         require(uint256(answer) == directRate, "feed answer differs from Pendle 900s rate");
 
@@ -118,7 +120,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         // A fork-local PT balance is used only to measure the AMM's mechanical price
         // impact. It is not treated as attacker funding or as a profit result.
         uint256 ptIn = 10_000 * 1e6;
-        vm.deal(PT,address(this),ptIn);
+        _mintForkOnlyPT(ptIn);
         (uint256 syOut,) = IPendleMarketPT(MARKET).swapExactPtForSy(address(this),ptIn,"");
         require(syOut > 0, "Pendle swap returned no SY");
 
@@ -138,6 +140,25 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         vm.log_named_uint("twap_before_1e18",twapBefore);
         vm.log_named_uint("twap_after_900s_1e18",twapAfterWindow);
         vm.log_named_uint("morpho_oracle_price_before",IMetaPT(META).price());
+    }
+
+    function _mintForkOnlyPT(uint256 amount) internal {
+        // PendleERC20 layout from verified source: balances mapping at slot 0;
+        // totalSupply(uint248) and reentrancy status(uint8) packed in slot 2.
+        bytes32 balanceSlot = keccak256(abi.encode(address(this),uint256(0)));
+        uint256 oldBalance = uint256(vm.load(PT,balanceSlot));
+        vm.store(PT,balanceSlot,bytes32(oldBalance + amount));
+        uint256 packed = uint256(vm.load(PT,bytes32(uint256(2))));
+        uint248 supply = uint248(packed);
+        uint8 status = uint8(packed >> 248);
+        vm.store(PT,bytes32(uint256(2)),bytes32(uint256(uint248(supply + uint248(amount))) | (uint256(status) << 248)));
+        require(_balanceOf(PT,address(this)) == oldBalance + amount,"fork PT balance injection failed");
+    }
+
+    function _balanceOf(address token,address account) internal view returns(uint256 value) {
+        (bool ok,bytes memory data) = token.staticcall(abi.encodeWithSignature("balanceOf(address)",account));
+        require(ok,"balanceOf failed");
+        value = abi.decode(data,(uint256));
     }
 
     function swapCallback(int256 ptToAccount,int256 syToAccount,bytes calldata) external {
