@@ -36,7 +36,11 @@ jobs:
         shell: bash
         run: |
           mkdir -p artifacts/round8/save
+          WARP_SLOT=$(curl -sf https://api.mainnet-beta.solana.com -H 'Content-Type: application/json' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"getSlot","params":[{"commitment":"finalized"}]}' | python -c "import json,sys; print(json.load(sys.stdin)['result'])")
+          echo "Warping local validator clock to finalized Mainnet slot $WARP_SLOT"
           nohup solana-test-validator --reset --url https://api.mainnet-beta.solana.com \
+            --warp-slot "$WARP_SLOT" --limit-ledger-size 50 \
             --rpc-port 8899 --ledger /tmp/round8-save-local-fork \
             --clone-upgradeable-program So1endDq2YkqhipRh3WViPa8hdiSpxWy6z3Z6tMCpAo \
             --clone 8PbodeaosQP19SjYFx855UMqWxH2HynZLdBXmsrbac36 \
