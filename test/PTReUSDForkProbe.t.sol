@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 interface VmPTReUSD {
     function createSelectFork(string calldata urlOrAlias) external returns (uint256);
     function envString(string calldata key) external returns (string memory);
-    function deal(address token,address to,uint256 amount) external;
+    function deal(address token,address to,uint256 amount,bool adjust) external;
 }
 interface IERC20PTReUSD {
     function balanceOf(address) external view returns (uint256);
@@ -103,7 +103,7 @@ contract PTReUSDForkProbe {
         uint256 beforePrice = IOraclePTReUSD(ORACLE).price();
         uint256 syAmount = 1_000_000e18;
         uint256 ptAmount = 100_000e18;
-        vm.deal(SY_TOKEN,address(this),syAmount);
+        vm.deal(SY_TOKEN,address(this),syAmount,true);
         uint256 syBefore = IERC20PTReUSD(SY_TOKEN).balanceOf(address(this));
         IPendleMarketPTReUSD(PENDLE_MARKET).swapSyForExactPt(address(this),ptAmount,bytes("probe"));
         uint256 syAfter = IERC20PTReUSD(SY_TOKEN).balanceOf(address(this));
