@@ -73,7 +73,7 @@ contract PTUSDatFlashLoanFork {
         uint256 lenderBefore = IERC20Flash(PT).balanceOf(MORPHO);
         require(lenderBefore >= amount,"Morpho PT inventory below test amount");
         uint256 tsBefore = block.timestamp;
-        IMorphoFlash(MORPHO).flashLoan(PT,amount,abi.encode(uint8(0)));
+        IMorphoFlash(MORPHO).flashLoan(PT,amount,abi.encode(uint8(0),uint256(0)));
         uint256 lenderAfter = IERC20Flash(PT).balanceOf(MORPHO);
         require(lenderAfter == lenderBefore,"PT flash loan not fully repaid");
         require(callbackStartTimestamp == tsBefore && callbackEndTimestamp == tsBefore,"PT flashloan callback was not atomic");
@@ -86,7 +86,7 @@ contract PTUSDatFlashLoanFork {
         uint256 lenderBefore = IERC20Flash(USDC).balanceOf(MORPHO);
         require(lenderBefore >= amount,"Morpho USDC inventory below test amount");
         uint256 tsBefore = block.timestamp;
-        IMorphoFlash(MORPHO).flashLoan(USDC,amount,abi.encode(uint8(0)));
+        IMorphoFlash(MORPHO).flashLoan(USDC,amount,abi.encode(uint8(0),uint256(0)));
         uint256 lenderAfter = IERC20Flash(USDC).balanceOf(MORPHO);
         require(lenderAfter == lenderBefore,"USDC flash loan not fully repaid");
         require(callbackStartTimestamp == tsBefore && callbackEndTimestamp == tsBefore,"USDC flashloan callback was not atomic");
