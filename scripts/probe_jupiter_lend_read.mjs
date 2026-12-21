@@ -1,5 +1,7 @@
 import fs from "node:fs/promises";
 import { Client } from "@jup-ag/lend-read";
+import { Connection, PublicKey } from "@solana/web3.js";
+import { createHash } from "node:crypto";
 
 const rpc = process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
 const client = new Client(rpc);
@@ -26,6 +28,16 @@ try {
   const vaults = await client.vault.getAllVaults();
   results.vault_count = vaults.length;
   results.vaults = normalize(vaults);
+  const keys = [...new Set(vaults.flatMap(v => [v.configs?.oracle, v.constantViews?.liquidity]).filter(Boolean))];
+  const connection = new Connection(rpc, "confirmed");
+  const infos = await connection.getMultipleAccountsInfo(keys.map(k => new PublicKey(k)));
+  results.vault_dependencies = keys.map((address, i) => {
+    const info = infos[i];
+    return { address, exists: !!info, owner: info?.owner?.toBase58() ?? null,
+      executable: info?.executable ?? null, lamports: info?.lamports ?? null,
+      data_length: info?.data?.length ?? null,
+      data_sha256: info?.data ? createHash("sha256").update(info.data).digest("hex") : null };
+  });
 } catch (e) {
   errors.push({ stage: "vault.getAllVaults", error: String(e?.stack || e) });
 }
