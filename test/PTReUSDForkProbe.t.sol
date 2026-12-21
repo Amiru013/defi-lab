@@ -8,6 +8,7 @@ interface VmPTReUSD {
 interface IERC20PTReUSD {
     function balanceOf(address) external view returns (uint256);
     function decimals() external view returns (uint8);
+    function transfer(address,uint256) external returns (bool);
 }
 interface IMorphoPTReUSD {
     function idToMarketParams(bytes32 id) external view returns (address,address,address,address,uint256);
@@ -31,6 +32,8 @@ interface IPendleMarketPTReUSD {
     function expiry() external view returns (uint256);
     function readTokens() external view returns (address,address,address);
     function observe(uint32[] calldata secondsAgos) external view returns (uint216[] memory);
+    function _storage() external view returns (int128 totalPt,int128 totalSy,uint96 lastLnImpliedRate,uint16 observationIndex,uint16 observationCardinality,uint16 observationCardinalityNext);
+    function swapExactPtForSy(address receiver,uint256 exactPtIn,bytes calldata data) external returns (uint256,uint256);
 }
 interface ISYPTReUSD { function exchangeRate() external view returns (uint256); }
 interface IPYIndexPTReUSD {
@@ -52,6 +55,7 @@ contract PTReUSDForkProbe {
     uint256 constant LLTV = 0.915e18;
     uint256 internal callbackCount;
     address internal expectedFlashLoanToken;
+    error OracleSnapshot(uint256 price,uint96 spotLnRate);
 
     event ForkMarketSnapshot(uint256 indexed blockNumber,address loanToken,address collateralToken,address oracle,uint256 lltv,uint256 oraclePrice,uint256 supplyAssets,uint256 borrowAssets,uint256 lastUpdate,uint256 morphoUsdtBalance);
     event OracleFeedSnapshot(address indexed feed,uint8 decimals,uint80 roundId,int256 answer,uint256 startedAt,uint256 updatedAt,uint80 answeredInRound,uint256 blockTimestamp,uint256 ageSeconds,bool timestampMissing,bool timestampInFuture);
@@ -60,6 +64,7 @@ contract PTReUSDForkProbe {
     event PendleTwapSnapshot(uint32 secondsAgo,uint216 cumulativeNow,uint216 cumulativePast,uint256 avgLnRate);
     event OjoDependencySnapshot(address feed1,address feed2,address activeOracle,uint256 stalenessThreshold,int256 answer1,int256 answer2,int256 wrapperAnswer);
     event FlashLoanInventorySnapshot(address indexed token,uint256 lenderBalance,uint256 requestedAmount,bool attempted,bool repaid);
+    event SpotSensitivitySnapshot(uint256 ptSold,uint256 oraclePriceBefore,uint256 oraclePriceAfter,uint96 spotLnRateAfter,uint256 oracleDeltaBps);
 
     function setUp() public {
         vm.createSelectFork(vm.envString("RPC_URL"));
@@ -104,6 +109,40 @@ contract PTReUSDForkProbe {
         _tryFlashLoan(PT_REUSD,1_000e18);
         _tryFlashLoan(SY_TOKEN,1_000e18);
         _tryFlashLoan(USDT,100_000e6);
+    }
+
+    function testPendleSpotManipulationDoesNotMoveOracleWithinFlashloan() public {
+        _probeSpot(10_000e18);
+        _probeSpot(100_000e18);
+        _probeSpot(250_000e18);
+    }
+
+    function _probeSpot(uint256 ptAmount) internal {
+        uint256 priceBefore = IOraclePTReUSD(ORACLE).price();
+        (bool ok,bytes memory result) = address(this).call(
+            abi.encodeWithSelector(this.probeSellPT.selector,ptAmount)
+        );
+        require(!ok,"probe transaction unexpectedly completed");
+        require(result.length == 68,"unexpected OracleSnapshot revert payload");
+        bytes4 selector;
+        uint256 priceAfter;
+        uint96 spotLnRateAfter;
+        assembly {
+            selector := mload(add(result,32))
+            priceAfter := mload(add(result,36))
+            spotLnRateAfter := mload(add(result,68))
+        }
+        require(selector == OracleSnapshot.selector,"unexpected probe revert selector");
+        uint256 deltaBps = priceBefore == 0 ? 0 :
+            (priceAfter > priceBefore ? (priceAfter-priceBefore)*10_000/priceBefore : (priceBefore-priceAfter)*10_000/priceBefore);
+        emit SpotSensitivitySnapshot(ptAmount,priceBefore,priceAfter,spotLnRateAfter,deltaBps);
+    }
+
+    function probeSellPT(uint256 ptAmount) external {
+        require(msg.sender == address(this),"self-call only");
+        expectedFlashLoanToken = PT_REUSD;
+        IMorphoPTReUSD(MORPHO).flashLoan(PT_REUSD,ptAmount,abi.encode(uint8(1)));
+        revert("expected diagnostic rollback");
     }
 
     function _tryFlashLoan(address token,uint256 amount) internal {
@@ -166,12 +205,32 @@ contract PTReUSDForkProbe {
         emit FlashLoanRepaid(amount,lenderBefore,lenderAfter);
     }
 
-    function onMorphoFlashLoan(uint256 assets,bytes calldata) external {
+    function onMorphoFlashLoan(uint256 assets,bytes calldata data) external {
         require(msg.sender == MORPHO, "unauthorized callback");
         callbackCount++;
+        if (data.length != 0 && abi.decode(data,(uint8)) == 1) {
+            IPendleMarketPTReUSD(PENDLE_MARKET).swapExactPtForSy(address(this),assets,bytes("spot-probe"));
+            (,,uint96 spotLnRate,,,,) = _readPendleStorage();
+            revert OracleSnapshot(IOraclePTReUSD(ORACLE).price(),spotLnRate);
+        }
         address token = expectedFlashLoanToken == address(0) ? USDT : expectedFlashLoanToken;
         (bool ok,bytes memory result) = token.call(abi.encodeWithSelector(bytes4(keccak256("approve(address,uint256)")),MORPHO,assets));
         require(ok, "flashloan approval call failed");
         require(result.length == 0 || (result.length >= 32 && abi.decode(result,(bool))), "flashloan approval rejected");
+    }
+
+    function swapCallback(int256 ptToAccount,int256,bytes calldata) external {
+        require(msg.sender == PENDLE_MARKET,"unauthorized Pendle callback");
+        if (ptToAccount < 0) {
+            uint256 amount = uint256(-ptToAccount);
+            (bool ok,bytes memory result) = PT_REUSD.call(
+                abi.encodeWithSelector(bytes4(keccak256("transfer(address,uint256)")),PENDLE_MARKET,amount)
+            );
+            require(ok && (result.length == 0 || (result.length >= 32 && abi.decode(result,(bool)))),"PT transfer failed");
+        }
+    }
+
+    function _readPendleStorage() internal view returns (int128,int128,uint96,uint16,uint16,uint16) {
+        return IPendleMarketPTReUSD(PENDLE_MARKET)._storage();
     }
 }
