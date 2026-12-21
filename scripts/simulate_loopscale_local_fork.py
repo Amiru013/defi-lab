@@ -50,20 +50,15 @@ def main():
       AccountMeta(token_program,False,False),
       AccountMeta(system_program,False,False),
       AccountMeta(protocol_admin_state,False,False),
-      # Anchor IDL includes event authority and the program as fixed accounts.
-      AccountMeta(Pubkey.find_program_address([b"__event_authority"],program)[0],False,False),
-      AccountMeta(program,False,False),
-      # Oracle receivers are appended only after all fixed IDL accounts.
+      # Deployed BorrowPrincipal handler consumes MarketInformation first in remaining accounts.
+      AccountMeta(market,False,False),
       AccountMeta(principal_oracle,False,False),
       AccountMeta(collateral_oracle,False,False)
     ]
-    # BorrowPrincipal's pricing path consumes the principal index first,
-    # then the collateral index. Avoid arbitrary byte-pattern probing.
+    # One-byte collateral-slot guidance advanced past index validation; the
+    # principal-prefixed form failed with InvalidAssetIndex (6066).
     guidance_candidates=[
-      # IDL/API convention: one oracle asset index per occupied collateral slot.
-      ("collateral_slot_only",bytes([m["collateral_asset_index"]])),
-      # Alternate documented-handler interpretation: principal index then collateral slot.
-      ("principal_then_collateral",bytes([m["principal_asset_index"],m["collateral_asset_index"]]))
+      ("collateral_slot_only",bytes([m["collateral_asset_index"]]))
     ]
     if a.duration_index>=0:
         durations=[a.duration_index]
