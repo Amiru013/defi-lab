@@ -69,6 +69,15 @@ interface IPYIndexPTReUSD {
 }
 
 contract PTReUSDForkProbe {
+    struct TokenizationSnapshot {
+        uint256 flashloanAmount;
+        uint256 returnedAmount;
+        uint256 syOut;
+        uint256 pyMinted;
+        uint96 spotAfter;
+        uint256 oracleAfter;
+        bool routerSucceeded;
+    }
     VmPTReUSD constant vm = VmPTReUSD(address(uint160(uint256(keccak256("hevm cheat code")))));
     address constant MORPHO = 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb;
     address constant USDT = 0xdAC17F958D2ee523a2206206994597C13D831ec7;
@@ -104,7 +113,8 @@ contract PTReUSDForkProbe {
     event SpotSensitivitySnapshot(uint256 ptSold,uint256 oraclePriceBefore,uint256 oraclePriceAfter,uint96 spotLnRateAfter,uint256 oracleDeltaBps);
     event SYInputTokenSnapshot(address indexed token,uint8 decimals,uint256 morphoBalance,uint256 previewSharesFor1000Tokens);
     event ReUSDTokenizationRoundTrip(uint256 flashloanAmount,uint256 syMinted,uint256 pyMinted,uint256 syRedeemed,uint256 reUsdReturned,int256 netDelta);
-    event ReUSDPTYTRouteSnapshot(uint256 flashloanAmount,uint256 reUsdReturned,uint256 syOut,uint256 pyMinted,uint96 spotLnRateBefore,uint96 spotLnRateAfter,uint256 oraclePriceBefore,uint256 oraclePriceAfter,bool routerSucceeded);
+    event ReUSDPTYTRouteResult(uint256 flashloanAmount,uint256 reUsdReturned,uint256 syOut,uint256 pyMinted,bool routerSucceeded);
+    event ReUSDPTYTRouteOracle(uint96 spotLnRateBefore,uint96 spotLnRateAfter,uint256 oraclePriceBefore,uint256 oraclePriceAfter);
 
     function setUp() public {
         vm.createSelectFork(vm.envString("RPC_URL"));
@@ -314,38 +324,33 @@ contract PTReUSDForkProbe {
 
     function testReUSDFlashloanPTYTSellRouteEconomics() public {
         uint256 amount = 100_000e18;
-        uint256 oracleBefore = IOraclePTReUSD(ORACLE).price();
-        (,,uint96 spotBefore,,,) = _readPendleStorage();
+        probeOraclePrice = IOraclePTReUSD(ORACLE).price();
+        (,,probeSpotLnRate,,,) = _readPendleStorage();
         (bool ok,bytes memory result) = address(this).call(
             abi.encodeWithSelector(this.probeReUSDSellPY.selector,amount)
         );
         require(!ok,"diagnostic probe should roll back");
         require(result.length == 228,"unexpected tokenization snapshot payload");
         bytes4 selector;
-        uint256 returnedAmount;
-        uint256 syOut;
-        uint256 pyMinted;
-        uint96 spotAfter;
-        uint256 oracleAfter;
-        bool routerSucceeded;
-        assembly {
-            selector := mload(add(result,32))
-            returnedAmount := mload(add(result,68))
-            syOut := mload(add(result,100))
-            pyMinted := mload(add(result,132))
-            spotAfter := mload(add(result,164))
-            oracleAfter := mload(add(result,196))
-            routerSucceeded := iszero(iszero(mload(add(result,228))))
-        }
+        assembly { selector := mload(add(result,32)) }
         require(selector == TokenizationAttackSnapshot.selector,"unexpected tokenization snapshot selector");
-        emit ReUSDPTYTRouteSnapshot(amount,returnedAmount,syOut,pyMinted,spotBefore,spotAfter,oracleBefore,oracleAfter,routerSucceeded);
+        bytes memory payload = new bytes(224);
+        assembly {
+            let src := add(result,36)
+            let dst := add(payload,32)
+            for { let i := 0 } lt(i,224) { i := add(i,32) } {
+                mstore(add(dst,i),mload(add(src,i)))
+            }
+        }
+        TokenizationSnapshot memory snap = abi.decode(payload,(TokenizationSnapshot));
+        require(snap.flashloanAmount == amount,"snapshot amount mismatch");
+        emit ReUSDPTYTRouteResult(snap.flashloanAmount,snap.returnedAmount,snap.syOut,snap.pyMinted,snap.routerSucceeded);
+        emit ReUSDPTYTRouteOracle(probeSpotLnRate,snap.spotAfter,probeOraclePrice,snap.oracleAfter);
     }
 
     function probeReUSDSellPY(uint256 amount) external {
         require(msg.sender == address(this),"self-call only");
         expectedFlashLoanToken = REUSD;
-        probeOraclePrice = IOraclePTReUSD(ORACLE).price();
-        (,,probeSpotLnRate,,,) = _readPendleStorage();
         IMorphoPTReUSD(MORPHO).flashLoan(REUSD,amount,abi.encode(uint8(3)));
         revert TokenizationAttackSnapshot(amount,probeReUsdReturned,probeSyOut,probePyMinted,probeSpotLnRate,probeOraclePrice,probeRouterSucceeded);
     }
