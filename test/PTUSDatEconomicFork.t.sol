@@ -132,12 +132,12 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         require(twapAfterWindow != twapBefore, "900s TWAP did not reflect sustained spot shift");
 
         vm.log_named_uint("pt_in_raw_6_decimals",ptIn);
-        emit log_named_uint("sy_out_raw",syOut);
-        emit log_named_uint("spot_before_1e18",spotBefore);
-        emit log_named_uint("spot_after_1e18",spotAfter);
-        emit log_named_uint("twap_before_1e18",twapBefore);
-        emit log_named_uint("twap_after_900s_1e18",twapAfterWindow);
-        emit log_named_uint("morpho_oracle_price_before",IMetaPT(META).price());
+        vm.log_named_uint("sy_out_raw",syOut);
+        vm.log_named_uint("spot_before_1e18",spotBefore);
+        vm.log_named_uint("spot_after_1e18",spotAfter);
+        vm.log_named_uint("twap_before_1e18",twapBefore);
+        vm.log_named_uint("twap_after_900s_1e18",twapAfterWindow);
+        vm.log_named_uint("morpho_oracle_price_before",IMetaPT(META).price());
     }
 
     function swapCallback(int256 ptToAccount,int256 syToAccount,bytes calldata) external {
