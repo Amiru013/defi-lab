@@ -89,8 +89,9 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     address internal syToken;
     event SYTokenRoute(address sy,address token,bool validOut,uint256 previewAmount);
     event SelfFundedManipulation(uint256 usdcInput,uint256 usdatReceived,uint256 ptBought,uint256 sySpent,uint256 syFromSale,uint256 priceBefore,uint256 priceAfter,uint256 twapAfter900);
-    event PTAcquisitionImpact(uint256 usdcSpent,uint256 usdatReceived,uint256 syMinted,uint256 sySpentToBuyPt,uint256 syReceivedFromSale,uint256 spotBefore,uint256 spotAfterBuy,uint256 spotAfterSale,uint256 twapAfter900);
+    event PTAcquisitionImpact(uint256 usdcSpent,uint256 usdatReceived,uint256 syMinted,uint256 sySpentToBuyPt,uint256 syReceivedFromSale,uint256 usdatRedeemed,uint256 usdcReturned,uint256 spotBefore,uint256 spotAfterBuy,uint256 spotAfterSale,uint256 twapAfter900);
     event CurveExit(uint256 usdatReserve,uint256 usdcReserve,uint256 usdatActual,uint256 usdcActual,uint256 quotedUsdc,uint256 actualUsdc);
+    event CurveBaseline(uint256 internalUsdat,uint256 internalUsdc,uint256 actualUsdat,uint256 actualUsdc);
     event SYMetadata(uint8 assetType,address assetAddress,uint8 assetDecimals,uint8 syDecimals,string sySymbol,bool usdcValid,uint256 usdcPreview);
     event LiquidationImpact(uint256 ptManipulation,uint256 syFromManipulation,uint256 debtRepaid,uint256 collateralSeized,uint256 syFromSeizedCollateral,uint256 usdatOut,uint256 usdcOut,uint256 collateralLeft,uint256 debtSharesLeft);
     event SpotImpact(uint256 ptIn,uint256 syOut,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 metaBefore,uint256 metaAfter);
@@ -199,7 +200,11 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         uint256 spotAfterSale = IPendleOraclePT(PENDLE_ORACLE).getPtToAssetRate(MARKET,0);
         vm.warp(block.timestamp + 900);
         uint256 twapAfter900 = IPendleOraclePT(PENDLE_ORACLE).getPtToAssetRate(MARKET,900);
-        emit PTAcquisitionImpact(usdcInput,usdatReceived,syMinted,sySpent,syReceivedFromSale,spotBefore,spotAfterBuy,spotAfterSale,twapAfter900);
+        uint256 remainingSy = IERC20PT(syToken).balanceOf(address(this));
+        uint256 usdatRedeemed = ISYPT(syToken).redeem(address(this),remainingSy,US_DAT,0,false);
+        require(IERC20PT(US_DAT).approve(CURVE_USDAT_USDC,type(uint256).max),"USDat exit approval failed");
+        uint256 usdcReturned = ICurveStablePT(CURVE_USDAT_USDC).exchange(0,1,usdatRedeemed,0);
+        emit PTAcquisitionImpact(usdcInput,usdatReceived,syMinted,sySpent,syReceivedFromSale,usdatRedeemed,usdcReturned,spotBefore,spotAfterBuy,spotAfterSale,twapAfter900);
         require(usdatReceived > 0 && syMinted > 0 && sySpent > 0 && syReceivedFromSale > 0,"PT acquisition route failed");
     }
 
@@ -207,6 +212,8 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         ISYPT sy = ISYPT(syToken);
         address[] memory tokensOut = sy.getTokensOut();
         (uint8 assetType,address assetAddress,uint8 assetDecimals) = sy.assetInfo();
+        ICurveStablePT curve = ICurveStablePT(CURVE_USDAT_USDC);
+        emit CurveBaseline(curve.balances(0),curve.balances(1),IERC20PT(US_DAT).balanceOf(CURVE_USDAT_USDC),IERC20PT(loanTokenAddress()).balanceOf(CURVE_USDAT_USDC));
         uint256 probeShares = 1_000 * 1e6;
         for (uint256 i=0;i<tokensOut.length;i++) {
             emit SYTokenRoute(syToken,tokensOut[i],true,sy.previewRedeem(tokensOut[i],probeShares));
