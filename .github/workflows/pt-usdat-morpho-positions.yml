@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Install Keccak helper
+        run: python3 -m pip install --user 'eth-hash[pycryptodome]'
       - name: Enumerate borrower positions and verify wallet PT balances
         run: python3 scripts/probe_pt_usdat_morpho_borrowers.py
       - name: Upload borrower map
