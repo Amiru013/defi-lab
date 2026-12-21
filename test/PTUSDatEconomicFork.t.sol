@@ -47,6 +47,12 @@ interface ISYPT {
     function symbol() external view returns(string memory);
     function assetInfo() external view returns(uint8,address,uint8);
 }
+interface ICurveStablePT {
+    function coins(uint256 i) external view returns(address);
+    function balances(uint256 i) external view returns(uint256);
+    function get_dy(int128 i,int128 j,uint256 dx) external view returns(uint256);
+    function exchange(int128 i,int128 j,uint256 dx,uint256 minDy) external returns(uint256);
+}
 interface IPendleMarketPT {
     function readTokens() external view returns(address,address,address);
     function expiry() external view returns(uint256);
@@ -70,6 +76,8 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     address constant FEED = 0x5346c2C152e471Daad390224491Acd8f6B860977;
     address constant PENDLE_ORACLE = 0x5542be50420E88dd7D5B4a3D488FA6ED82F6DAc2;
     address constant MARKET = 0x88C5D8A908834E44B421CB67aEc9A931782f9538;
+    address constant US_DAT = 0x0Bb150DFa86EA5d7742F07FEfCD8E8edA81D64eF;
+    address constant CURVE_USDAT_USDC = 0xfd945d71d4e9609a1fab0ae9c30da8088e7aee1e;
     address constant PT = 0xa08A69aB9Dd3B04D0992BC7aFb2c0b907bbdc147;
     address constant ATTACKER = address(0xA771AC);
     bytes32 constant MARKET_ID = 0x093bd94086b08a013c96dc0776ebf663e9300e742a2c14479211cc35da6c3439;
@@ -77,7 +85,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     address internal syToken;
     event SYTokenRoute(address sy,address token,bool validOut,uint256 previewAmount);
     event SYMetadata(uint8 assetType,address assetAddress,uint8 assetDecimals,uint8 syDecimals,string sySymbol,bool usdcValid,uint256 usdcPreview);
-    event LiquidationImpact(uint256 ptManipulation,uint256 syFromManipulation,uint256 debtRepaid,uint256 collateralSeized,uint256 syFromSeizedCollateral,uint256 collateralLeft,uint256 debtSharesLeft);
+    event LiquidationImpact(uint256 ptManipulation,uint256 syFromManipulation,uint256 debtRepaid,uint256 collateralSeized,uint256 syFromSeizedCollateral,uint256 usdatOut,uint256 usdcOut,uint256 collateralLeft,uint256 debtSharesLeft);
     event SpotImpact(uint256 ptIn,uint256 syOut,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 metaBefore,uint256 metaAfter);
 
     function setUp() public {
@@ -128,8 +136,8 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         for (uint256 i=0;i<tokensOut.length;i++) {
             emit SYTokenRoute(syToken,tokensOut[i],true,sy.previewRedeem(tokensOut[i],probeShares));
         }
-        emit SYTokenRoute(syToken,loanTokenAddress(),sy.isValidTokenOut(loanTokenAddress()),sy.previewRedeem(loanTokenAddress(),probeShares));
-        emit SYMetadata(assetType,assetAddress,assetDecimals,sy.decimals(),sy.symbol(),sy.isValidTokenOut(loanTokenAddress()),sy.previewRedeem(loanTokenAddress(),probeShares));
+        emit SYTokenRoute(syToken,loanTokenAddress(),sy.isValidTokenOut(loanTokenAddress()),0);
+        emit SYMetadata(assetType,assetAddress,assetDecimals,sy.decimals(),sy.symbol(),sy.isValidTokenOut(loanTokenAddress()),0);
     }
 
     function testMorphoMarketUsesExpectedPTOracleAndLLTV() public view {
@@ -239,8 +247,16 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         (,uint128 debtSharesLeft,) = _position();
         uint256 syFromSeized;
         if (seized > 0) (syFromSeized,) = IPendleMarketPT(MARKET).swapExactPtForSy(address(this),seized,hex"01");
+        uint256 totalSy = syFromManipulation + syFromSeized;
+        uint256 usdatOut = ISYPT(syToken).redeem(address(this),totalSy,US_DAT,0,false);
+        require(IERC20PT(US_DAT).approve(CURVE_USDAT_USDC,type(uint256).max),"USDat approval failed");
+        ICurveStablePT curve = ICurveStablePT(CURVE_USDAT_USDC);
+        require(curve.coins(0) == US_DAT && curve.coins(1) == loanTokenAddress(),"unexpected Curve coin ordering");
+        uint256 usdcQuote = curve.get_dy(0,1,usdatOut);
+        uint256 usdcOut = curve.exchange(0,1,usdatOut,0);
+        require(usdcOut > 0 && usdcOut <= usdcQuote,"Curve USDat-USDC output invalid");
 
-        emit LiquidationImpact(ptForManipulation,syFromManipulation,repaid,seized,syFromSeized,collateralLeft,debtSharesLeft);
+        emit LiquidationImpact(ptForManipulation,syFromManipulation,repaid,seized,syFromSeized,usdatOut,usdcOut,collateralLeft,debtSharesLeft);
         require(debtSharesLeft == 0,"debt shares remain after full-share liquidation");
         require(collateralLeft + seized == collateralBefore,"collateral accounting mismatch");
         require(spotBefore > 0 && supplyShares == 0,"unexpected test state");
