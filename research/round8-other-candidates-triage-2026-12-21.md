@@ -204,3 +204,13 @@ Jupiter artifact: https://github.com/Amiru013/defi-lab/actions/runs/50742021226/
 3. Compound V3: continue heartbeat-aware oracle testing across the 20 verified Comet deployments.
 
 None of these results demonstrates a permissionless attacker profit. Save currently shows a strong liveness risk; Jupiter remains a high-priority oracle / liquidation candidate pending deployed-binary verification.
+### Save fork confirmation update
+
+The corrected follow-up run [50742652873](https://github.com/Amiru013/defi-lab/actions/runs/50742652873) added the ETH reserve with the actual Pyth account from the live Reserve data. The result is now **4/4 materially borrowed Main-pool reserves failing RefreshReserve**:
+
+- SOL: Pyth PriceTooOld; Switchboard stale.
+- USDT: Pyth PriceTooOld; Switchboard stale.
+- USDC: Pyth PriceTooOld; null Switchboard fallback, then InvalidOracleConfig.
+- ETH: Pyth PriceTooOld; Switchboard stale.
+
+All four return Custom 42 (InvalidOracleConfig) from the cloned deployed Save program. This materially strengthens the market-liveness concern. The test does not establish that an attacker caused the stale feeds; it establishes that at the tested finalized snapshot the configured oracle paths could not refresh these reserves. The result should be time-bounded and rechecked against a fresh slot before any public incident claim.
