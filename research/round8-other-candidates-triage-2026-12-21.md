@@ -150,3 +150,57 @@ These vaults have high collateral factors and a large position count in the SOL/
 - Jupiter SDK artifact: [17412099532](https://github.com/Amiru013/defi-lab/actions/runs/50740884182/artifacts/17412099532)
 
 **Final tranche verdict:** Save/Solend and Jupiter Lend are confirmed live candidates with decoded market/reserve state. Their oracle and liquidation surfaces warrant local-fork tests. No confirmed permissionless exploit or positive attacker P&L has been found in this tranche.
+
+## Addendum — local-fork and snapshot corrections (2026-12-21)
+
+### Save / Solend: actual deployed-program fork result
+
+The local-fork workflow cloned the deployed Mainnet Save program binary plus live reserve/oracle accounts, warped the local clock to the finalized Mainnet slot, and simulated the actual RefreshReserve instruction. No transaction was submitted.
+
+- SOL reserve: failed with Custom 42 (InvalidOracleConfig). Logs: Pyth PriceTooOld, then Switchboard price stale.
+- USDT reserve: same failure and same Pyth/Switchboard stale logs.
+- USDC reserve: same failure; Pyth PriceTooOld, and its configured Switchboard key is the null sentinel, so no fallback feed is available.
+- ETH was included in a subsequent run after correcting its Pyth account key; that result is pending and is not included in the 3/3 result.
+
+This is direct evidence that the tested Main-pool reserves could not refresh at the captured snapshot. It is an oracle-availability / market-liveness failure, not a demonstrated permissionless price manipulation or profitable exploit. Solend source also requires reserves to be refreshed in the current slot before obligation refresh and borrow; this implies those paths are blocked while reserve refresh fails. A full obligation/liquidation transaction simulation has not yet been completed.
+
+The Save website still displayed the Main Pool and material balances around the same period, including approximately $13.5m USDC debt and $2.45m USDT debt, so this should not be dismissed as a merely archived market. Exact timestamped feed ages and the corrected ETH result remain follow-up items.
+
+Run: https://github.com/Amiru013/defi-lab/actions/runs/50742349263
+
+### Jupiter Lend: latest SDK snapshot and source review
+
+The latest read-only SDK run 50742021226 returned 3 vaults and 48 listed token mints. A nearby earlier SDK run returned a different vault set, so this enumerator is not yet treated as a complete canonical snapshot; a raw getProgramAccounts cross-check at one fixed slot is still required.
+
+Latest run vaults:
+
+| Vault ID | Collateral mint | Debt mint | Positions | Collateral factor | Liquidation threshold | Max limit | Liquidation penalty |
+|---:|---|---|---:|---:|---:|---:|---:|
+| 1 | SOL | USDC | 11,625 | 80% | 85% | 90% | 1% |
+| 73 | BDsEuxFWznAP5cUCannnfjyjDtTwqN57CkGfDbjx2nNZ | SOL | 8 | 87% | 88% | 95% | 1% |
+| 113 | sctmB7GPi5L2Q5G9tUSzXvhZ4YiDMEGcRov9KfArQpx | 72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu | 2 | 75% | 80% | 90% | 5% |
+
+The three Oracle accounts are owned by the Jupiter Oracle program and each is 279 bytes. The shared Liquidity account is owned by the Liquidity program and is 74 bytes. The account hashes and source-vector decoding are being cross-checked before the feed graph is treated as complete.
+
+The public Fluid Solana source currently reviewed has:
+- Pyth PriceUpdateV2 Full-verification requirement.
+- Operate max age 600 seconds and liquidation max age 7,200 seconds.
+- Pyth confidence bounds of 2% for operate and 4% for liquidation.
+- Redstone and Chainlink publish-time / slot freshness checks.
+- Up to four source hops per Oracle account. These are chained rate transformations, not automatically a median or quorum of four independent sources.
+- Vaults operate requests both operate and liquidation rates; the liquidation path separately requests the liquidation rate.
+
+The 2025 Offside Labs audit listed one High, two Medium and one Low finding, with the High sentinel issue and Medium oracle freshness issue marked fixed. The 2025 Certora review lists rounding, flashloan, oracle and accounting findings; its summary marks most issues fixed, with one informational rent issue acknowledged. These historical fixes must be checked against the current deployed binaries before being considered closed for the live deployment.
+
+The source review reveals an availability asymmetry worth testing: the Vaults operate safety check requests both the operate and liquidation rates, while the liquidation path separately requests the liquidation rate. A source outage older than the 10-minute operate limit but younger than the 2-hour liquidation limit may therefore allow liquidation while blocking ordinary position operations; the exact deployed binary and account set must be verified.
+
+Jupiter run: https://github.com/Amiru013/defi-lab/actions/runs/50742021226
+Jupiter artifact: https://github.com/Amiru013/defi-lab/actions/runs/50742021226/artifacts/17412343853
+
+### Corrected priority
+
+1. Jupiter Lend: decode the three Oracle accounts, verify the feed graph, and run operate-vs-liquidate freshness simulations on a local fork.
+2. Save / Solend: investigate the observed 3/3 reserve-refresh failures, confirm the ETH result, then quantify whether live obligations and liquidations are blocked and for how long.
+3. Compound V3: continue heartbeat-aware oracle testing across the 20 verified Comet deployments.
+
+None of these results demonstrates a permissionless attacker profit. Save currently shows a strong liveness risk; Jupiter remains a high-priority oracle / liquidation candidate pending deployed-binary verification.
