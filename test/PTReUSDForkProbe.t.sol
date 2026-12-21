@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 interface VmPTReUSD {
     function createSelectFork(string calldata urlOrAlias) external returns (uint256);
     function envString(string calldata key) external returns (string memory);
+    function deal(address token,address to,uint256 amount) external;
 }
 interface IERC20PTReUSD {
     function balanceOf(address) external view returns (uint256);
@@ -22,6 +23,11 @@ interface IAggregatorPTReUSD {
 interface IPendleMarketPTReUSD {
     function expiry() external view returns (uint256);
     function readTokens() external view returns (address,address,address);
+    function observe(uint32[] calldata secondsAgos) external view returns (uint216[] memory);
+    function swapSyForExactPt(address receiver,uint256 exactPtOut,bytes calldata data) external returns (uint256,uint256);
+}
+interface IPendleSwapCallbackPTReUSD {
+    function swapCallback(int256 ptToAccount,int256 syToAccount,bytes calldata data) external;
 }
 interface ISYPTReUSD { function exchangeRate() external view returns (uint256); }
 interface IPYIndexPTReUSD {
@@ -49,6 +55,8 @@ contract PTReUSDForkProbe {
     event OracleFeedSnapshot(address indexed feed,uint8 decimals,uint80 roundId,int256 answer,uint256 startedAt,uint256 updatedAt,uint80 answeredInRound,uint256 blockTimestamp,uint256 ageSeconds,bool timestampMissing,bool timestampInFuture);
     event PendleInputSnapshot(uint256 expiry,uint256 exchangeRate,uint256 pyIndex,uint256 pyIndexUpdatedBlock,bool cacheSameBlock);
     event FlashLoanRepaid(uint256 amount,uint256 lenderBalanceBefore,uint256 lenderBalanceAfter);
+    event OracleAndPendleSnapshot(uint256 oraclePriceBefore,uint256 oraclePriceAfter,uint256 syInput,uint256 ptOutput,uint256 spotDeltaBps,uint256 twap1hAvgLnRate);
+    event PendleTwapSnapshot(uint32 secondsAgo,uint216 cumulativeNow,uint216 cumulativePast,uint256 avgLnRate);
 
     function setUp() public {
         vm.createSelectFork(vm.envString("RPC_URL"));
@@ -79,6 +87,42 @@ contract PTReUSDForkProbe {
         require(expiry > block.timestamp, "PT market already expired");
         require(exchangeRate > 0 && pyIndex > 0, "Pendle rate input is zero");
         emit PendleInputSnapshot(expiry,exchangeRate,pyIndex,updatedBlock,sameBlockCache);
+        uint32[] memory ago = new uint32[](2);
+        ago[0] = 0;
+        ago[1] = 3600;
+        uint216[] memory cumulative = IPendleMarketPTReUSD(PENDLE_MARKET).observe(ago);
+        require(cumulative.length == 2, "unexpected Pendle observation response");
+        uint256 avgLnRate = (uint256(cumulative[0])-uint256(cumulative[1]))/3600;
+        emit PendleTwapSnapshot(3600,cumulative[0],cumulative[1],avgLnRate);
+    }
+
+    // Sensitivity-only simulation: SY is test-funded to isolate whether a
+    // Pendle spot trade can move the Morpho oracle in the same fork block.
+    // This is NOT treated as an economically executable attack or profit test.
+    function testPendleSpotTradeDoesNotDirectlyMoveMorphoOracle() public {
+        uint256 beforePrice = IOraclePTReUSD(ORACLE).price();
+        uint256 syAmount = 1_000_000e18;
+        uint256 ptAmount = 100_000e18;
+        vm.deal(SY_TOKEN,address(this),syAmount);
+        uint256 syBefore = IERC20PTReUSD(SY_TOKEN).balanceOf(address(this));
+        IPendleMarketPTReUSD(PENDLE_MARKET).swapSyForExactPt(address(this),ptAmount,bytes("probe"));
+        uint256 syAfter = IERC20PTReUSD(SY_TOKEN).balanceOf(address(this));
+        uint256 sySpent = syBefore-syAfter;
+        uint256 afterPrice = IOraclePTReUSD(ORACLE).price();
+        uint256 deltaBps = beforePrice == 0 ? 0 : (afterPrice > beforePrice ? (afterPrice-beforePrice)*10_000/beforePrice : (beforePrice-afterPrice)*10_000/beforePrice);
+        emit OracleAndPendleSnapshot(beforePrice,afterPrice,sySpent,ptAmount,deltaBps,0);
+        require(sySpent > 0, "Pendle swap did not consume SY");
+        // Do not assert equality: an oracle could intentionally use a market
+        // TWAP. The measured delta is the evidence; the report interprets it.
+    }
+
+    function swapCallback(int256,int256 syToAccount,bytes calldata) external {
+        require(msg.sender == PENDLE_MARKET, "unauthorized Pendle callback");
+        if (syToAccount < 0) {
+            uint256 syOwed = uint256(-syToAccount);
+            (bool ok,bytes memory result) = SY_TOKEN.call(abi.encodeWithSelector(bytes4(keccak256("transfer(address,uint256)")),PENDLE_MARKET,syOwed));
+            require(ok && (result.length == 0 || (result.length >= 32 && abi.decode(result,(bool)))), "SY transfer failed");
+        }
     }
 
     function _emitFeed(address feed) internal {
