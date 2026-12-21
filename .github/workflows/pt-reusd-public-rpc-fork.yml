@@ -35,7 +35,7 @@ jobs:
           for RPC in "${RPCS[@]}"; do
             echo "=== Trying free RPC: $RPC ==="
             export RPC_URL="$RPC"
-            forge test --match-contract PTReUSDForkProbe -vvvv 2>&1 | tee "artifacts/pt_reusd_fork_$(echo "$RPC" | sed 's#https://##;s#[^a-zA-Z0-9]#_#g').log"
+            forge test --via-ir --match-contract PTReUSDForkProbe -vvvv 2>&1 | tee "artifacts/pt_reusd_fork_$(echo "$RPC" | sed 's#https://##;s#[^a-zA-Z0-9]#_#g').log"
             STATUS=${PIPESTATUS[0]}
             if [ "$STATUS" -eq 0 ]; then
               echo "$RPC" > artifacts/pt_reusd_selected_rpc.txt
