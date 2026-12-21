@@ -1,23 +1,23 @@
 {
   "backupOracle": "0x995aed0fa3dbe02fa1efa50f65ea57dc0b3dcf6a",
-  "backupPrice": "999972950000000000000000",
+  "backupPrice": "999656040000000000000000",
   "backup_oracle": {
     "address": "0x995aed0fa3dbe02fa1efa50f65ea57dc0b3dcf6a",
     "base_feed_1": "0x790181e93e9f4eedb5b864860c12e4d2cfffe73b",
     "base_feed_1_data": {
       "address": "0x790181e93e9f4eedb5b864860c12e4d2cfffe73b",
-      "age_seconds": 1895,
+      "age_seconds": 2431,
       "answer_positive": true,
-      "answer_raw": "99997295",
-      "answered_in_round": "36893488147419104658",
+      "answer_raw": "99965604",
+      "answered_in_round": "36893488147419104682",
       "code_bytes": 9571,
       "decimals": 8,
       "has_code": true,
       "round_complete": true,
-      "round_id": "36893488147419104658",
+      "round_id": "36893488147419104682",
       "sha256": "53ca1c4d67c7b092f36c66e575874226de7e8eaada554f445f43fe2779743ec1",
-      "started_at": 1797766431,
-      "updated_at": 1797766443
+      "started_at": 1797852884,
+      "updated_at": 1797852897
     },
     "base_feed_2": "0x0000000000000000000000000000000000000000",
     "base_feed_2_data": null,
@@ -29,7 +29,7 @@
       "has_code": true,
       "sha256": "19b3ca271cf43e5a0b30f2f67b262cb71d4231978a4f99c7c7a704bdbc087231"
     },
-    "price_raw": "999972950000000000000000",
+    "price_raw": "999656040000000000000000",
     "quote_feed_1": "0x0000000000000000000000000000000000000000",
     "quote_feed_1_data": null,
     "quote_feed_2": "0x0000000000000000000000000000000000000000",
@@ -43,31 +43,31 @@
     "full_match_http_status": 404,
     "partial_match_http_status": 404
   },
-  "block_number": 72889812,
-  "block_time_utc": "2026-12-20T12:05:38+00:00",
-  "block_timestamp": 1797768338,
+  "block_number": 73324765,
+  "block_time_utc": "2026-12-21T12:15:28+00:00",
+  "block_timestamp": 1797855328,
   "canAcceptChallenge": false,
   "canAcceptHealing": false,
   "chain_id": 8453,
   "challengeExpiresAt": "0",
   "challengeTimelockDuration": "57600",
-  "completed_at": "2026-12-20T12:07:09.697196+00:00",
+  "completed_at": "2026-12-21T12:17:38.174047+00:00",
   "currentOracle": "0xf243538bc89634b0abb5686a5b72e21282a54695",
   "deviationThreshold": "5000000000000000",
   "deviation_reconstruction": {
-    "average_denominator": "27050365856198",
-    "backup_denominator": "27050731722293",
-    "deviation_pct": "0.002705073172229300",
+    "average_denominator": "344019164415896",
+    "backup_denominator": "344078349188987",
+    "deviation_pct": "0.034407834918898700",
     "matches_average_denominator": false,
     "matches_backup_denominator": true,
-    "onchain_getDeviation": "27050731722293",
+    "onchain_getDeviation": "344078349188987",
     "threshold_pct": "0.500"
   },
   "event_history": {
     "challenge_or_healing_event_count": 0,
     "events": [],
     "from_block": 51477448,
-    "to_block": 72889812
+    "to_block": 73324765
   },
   "expected_oracle": "0xf4b17c79492d68775e22e8dd0a2bb22854a39a47",
   "failures": [
@@ -151,7 +151,7 @@
     },
     {
       "component": "event_logs",
-      "error": "https://mainnet.base.org: HTTPError: 413 Client Error: Payload Too Large for url: https://mainnet.base.org/",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
       "from_block": 52777448,
       "to_block": 52877447
     },
@@ -565,7 +565,7 @@
     },
     {
       "component": "event_logs",
-      "error": "https://mainnet.base.org: HTTPError: 413 Client Error: Payload Too Large for url: https://mainnet.base.org/",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
       "from_block": 59677448,
       "to_block": 59777447
     },
@@ -1003,7 +1003,7 @@
     },
     {
       "component": "event_logs",
-      "error": "https://mainnet.base.org: HTTPError: 413 Client Error: Payload Too Large for url: https://mainnet.base.org/",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
       "from_block": 66977448,
       "to_block": 67077447
     },
@@ -1354,9 +1354,33 @@
       "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
       "from_block": 72777448,
       "to_block": 72877447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 72877448,
+      "to_block": 72977447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 72977448,
+      "to_block": 73077447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 73077448,
+      "to_block": 73177447
+    },
+    {
+      "component": "event_logs",
+      "error": "https://mainnet.base.org: HTTPError: 429 Client Error: Too Many Requests for url: https://mainnet.base.org/",
+      "from_block": 73177448,
+      "to_block": 73277447
     }
   ],
-  "getDeviation": "27050731722293",
+  "getDeviation": "344078349188987",
   "hasChallengeExpired": false,
   "hasHealingExpired": false,
   "healingExpiresAt": "0",
@@ -1381,23 +1405,23 @@
   "market_collateral_history": {
     "collateral_token": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
     "collateral_token_decimals": 18,
-    "collateral_token_price": "0.999889433",
+    "collateral_token_price": "0.99955459725",
     "collateral_token_price_provider": "defillama",
-    "collateral_token_price_timestamp": "1797768297",
+    "collateral_token_price_timestamp": "1797855286",
     "collateral_token_price_url": "https://api.morpho.org/v0/tokens/8453:0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34/price",
-    "history_index_lag_blocks": -2,
-    "last_indexed_block": 72889814,
+    "history_index_lag_blocks": -3,
+    "last_indexed_block": 73324768,
     "latest_history_point": {
-      "timestamp": 1797768320,
-      "total_borrow_assets": "214088562120496",
-      "total_borrow_shares": "209089531948885579970",
-      "total_collateral_assets": "254674923089150407102725257",
-      "total_supply_assets": "243026109365689",
-      "total_supply_shares": "237978720306233249892"
+      "timestamp": 1797855320,
+      "total_borrow_assets": "223262763021071",
+      "total_borrow_shares": "218025323991153313717",
+      "total_collateral_assets": "253619137284461547405254221",
+      "total_supply_assets": "248402079659579",
+      "total_supply_shares": "243219075007172152116"
     },
     "market_state_history_url": "https://api.morpho.org/v0/blue/markets/8453:0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354/state/history?lookback=one_day",
-    "total_collateral_assets_human": "254674923.089150407102725257",
-    "total_collateral_usd_estimate": "254646764.446929209009663129976509281",
+    "total_collateral_assets_human": "253619137.284461547405254221",
+    "total_collateral_usd_estimate": "253506174.62326242069977066540551749225",
     "valuation_note": "Latest sampled market-history collateral amount multiplied by the current token price; not a block-atomic historical USD value. The latest history point may lag current state."
   },
   "market_id": "0x54cf9be57fdfa6457a660991907434ff9d295c465a603a50126ff647d50b7354",
@@ -1411,17 +1435,17 @@
     "oracle": "0xf4b17c79492d68775e22e8dd0a2bb22854a39a47"
   },
   "market_state_onchain": {
-    "available_cash": "28937547.245193",
+    "available_cash": "25139316.638508",
     "fee_raw": "0",
-    "last_update": 1797768252,
+    "last_update": 1797855253,
     "loan_token_decimals": 6,
-    "total_borrow_assets": "214088543.83849",
-    "total_borrow_assets_raw": "214088543838490",
-    "total_borrow_shares_raw": "209089531948885579970",
-    "total_supply_assets": "243026091.083683",
-    "total_supply_assets_raw": "243026091083683",
-    "total_supply_shares_raw": "237978720306233249892",
-    "utilization_pct": "88.09282282566577720858708444540552237395420095523978370479846618703730"
+    "total_borrow_assets": "223262743.979184",
+    "total_borrow_assets_raw": "223262743979184",
+    "total_borrow_shares_raw": "218025323991153313717",
+    "total_supply_assets": "248402060.617692",
+    "total_supply_assets_raw": "248402060617692",
+    "total_supply_shares_raw": "243219075007172152116",
+    "utilization_pct": "89.87958611293520953380509224700014548899468117378695408726154990796469"
   },
   "morpho_blue": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
   "oracle_code": {
@@ -1476,6 +1500,6 @@
     "pre_audit_commit": "b14f2c689ecb4497271c9b1d87112997feb609b5",
     "pre_audit_formula": "abs(primary-backup)*1e18/backupPrice"
   },
-  "started_at": "2026-12-20T12:05:37.749723+00:00",
+  "started_at": "2026-12-21T12:15:28.440749+00:00",
   "status": "completed_with_warnings"
 }

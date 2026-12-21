@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-20T12:07:15.223163+00:00",
-  "completed_at": "2026-12-20T12:08:16.824257+00:00",
+  "started_at": "2026-12-21T12:17:43.392486+00:00",
+  "completed_at": "2026-12-21T12:18:40.866692+00:00",
   "markets": 9,
   "successful_markets": 9,
   "failed_markets": 0,
@@ -19,7 +19,7 @@
   "ratio_provider_rows_missing_cap_reconstruction": 0,
   "reserve_rows_with_base_to_usd_aggregator": 41,
   "unique_underlying_feed_addresses": 41,
-  "underlying_feed_rows": 46,
+  "underlying_feed_rows": 48,
   "reserve_rows_without_latest_round_data": 121,
   "fallback_oracles": [],
   "chains": {
