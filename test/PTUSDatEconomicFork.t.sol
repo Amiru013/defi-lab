@@ -117,7 +117,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     event CurrentLiquiditySnapshot(uint256 blockNumber,uint256 timestamp,uint256 curveUsdatInternal,uint256 curveUsdcInternal,uint256 curveUsdatActual,uint256 curveUsdcActual,uint256 ptTotalSupply,uint256 ptInPendleMarket,uint256 ptInMorpho,uint256 ptInPendleRouter,uint256 ptInCurve,uint256 ptInSY);
     event SYMetadata(uint8 assetType,address assetAddress,uint8 assetDecimals,uint8 syDecimals,string sySymbol,bool usdcValid,uint256 usdcPreview);
     event LiquidationImpact(uint256 ptManipulation,uint256 syFromManipulation,uint256 debtRepaid,uint256 collateralSeized,uint256 syFromSeizedCollateral,uint256 usdatOut,uint256 usdcOut,uint256 collateralLeft,uint256 debtSharesLeft);
-    event SpotImpact(uint256 ptIn,uint256 syOut,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 metaBefore,uint256 metaAfter);
+    event SpotImpact(uint256 ptIn,uint256 syOut,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 metaBefore,uint256 metaAfter);\n    event OracleOutageOperationalImpact(address borrower,uint256 collateralAssets,uint256 borrowShares,bool withdrawalBlocked,bool liquidationBlocked);
 
     function setUp() public {
         vm.createSelectFork("https://rpc.monad.xyz");
@@ -184,6 +184,39 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         vm.etch(PRIMARY, address(reverting).code);
         vm.expectRevert();
         meta.price();
+    }
+
+    // Fork-only operational impact: simulate a primary-source outage while the configured
+    // backup still resolves through that same primary. No live chain state is changed.
+    function testSharedOracleOutageBlocksMorphoWithdrawAndThirdPartyLiquidation() public {
+        address borrower = 0x46e449074b7a2287048e8b770cf866ed6afd1bd1;
+        (address loan,address collateral,address oracle,address irm,uint256 lltv) =
+            IMorphoPT(MORPHO).idToMarketParams(MARKET_ID);
+        require(loan == loanTokenAddress() && collateral == PT && oracle == META && lltv == 0.915e18,
+            "unexpected Morpho market configuration");
+        MarketParamsPT memory params = MarketParamsPT(loan,collateral,oracle,irm,lltv);
+        (,,uint128 collateralAssets) = IMorphoPT(MORPHO).position(MARKET_ID,borrower);
+        (,uint128 borrowShares,) = IMorphoPT(MORPHO).position(MARKET_ID,borrower);
+        require(collateralAssets > 0 && borrowShares > 0, "selected live borrower has no active position");
+
+        // Replace only the primary oracle bytecode in this fork. The backup router still
+        // calls PRIMARY, so MetaOracle.price() must fail through both configured paths.
+        RevertingPrimaryOracleMock reverting = new RevertingPrimaryOracleMock();
+        vm.etch(PRIMARY, address(reverting).code);
+        vm.expectRevert();
+        IMetaPT(META).price();
+
+        // The borrower cannot safely withdraw collateral while Morpho cannot value it.
+        vm.prank(borrower);
+        vm.expectRevert();
+        IMorphoActionsPT(MORPHO).withdrawCollateral(params,1,borrower,borrower);
+
+        // A permissionless liquidator also cannot complete a liquidation without a price.
+        vm.prank(ATTACKER);
+        vm.expectRevert();
+        IMorphoActionsPT(MORPHO).liquidate(params,borrower,0,borrowShares,"");
+
+        emit OracleOutageOperationalImpact(borrower,collateralAssets,borrowShares,true,true);
     }
 
     function testLiveBackupRouteAndOwnerAuthorization() public {
