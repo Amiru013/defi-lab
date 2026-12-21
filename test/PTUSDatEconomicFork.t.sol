@@ -86,6 +86,10 @@ interface IMorphoPT {
     function market(bytes32 id) external view returns(uint128,uint128,uint128,uint128,uint128,uint128);
 }
 
+contract RevertingPrimaryOracleMock {
+    function price() external pure returns(uint256) { revert("simulated primary outage"); }
+}
+
 contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     VmPT constant vm = VmPT(address(uint160(uint256(keccak256("hevm cheat code")))));
     address constant MORPHO = 0xD5D960E8C380B724a48AC59E2DfF1b2CB4a1eAee;
