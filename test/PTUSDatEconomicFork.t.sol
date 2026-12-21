@@ -126,7 +126,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         require(meta.deviationThreshold() == EXPECTED_DEVIATION_THRESHOLD, "unexpected deviation threshold");
         require(meta.challengeTimelockDuration() == EXPECTED_CHALLENGE_DELAY, "unexpected challenge delay");
         require(meta.healingTimelockDuration() == EXPECTED_HEALING_DELAY, "unexpected healing delay");
-        uint256 primaryPrice = meta.primaryOracle() == PRIMARY ? IPendleFeedPT(FEED).latestRoundDataPrice() : 0;
+        (,int256 primaryAnswer,,,) = IPendleFeedPT(FEED).latestRoundData();\n        uint256 primaryPrice = primaryAnswer > 0 ? uint256(primaryAnswer) : 0;
         uint256 backupPrice = IRouterBackupPT(BACKUP).oracle() == address(0) ? 0 : IMetaPT(IRouterBackupPT(BACKUP).oracle()).price();
         uint256 deviation = meta.getDeviation();
         require(meta.price() > 0 && primaryPrice > 0 && backupPrice > 0, "oracle route returned zero");
