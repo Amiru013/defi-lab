@@ -58,7 +58,7 @@ contract PTReUSDForkProbe {
     event PendleInputSnapshot(uint256 expiry,uint256 exchangeRate,uint256 pyIndex,uint256 pyIndexUpdatedBlock,bool cacheSameBlock);
     event FlashLoanRepaid(uint256 amount,uint256 lenderBalanceBefore,uint256 lenderBalanceAfter);
     event PendleTwapSnapshot(uint32 secondsAgo,uint216 cumulativeNow,uint216 cumulativePast,uint256 avgLnRate);
-    event OjoDependencySnapshot(address feed1,address feed2,address activeOracle,uint256 stalenessThreshold,int256 answer1,int256 answer2,uint256 updatedAt1,uint256 updatedAt2,int256 wrapperAnswer,uint256 wrapperUpdatedAt);
+    event OjoDependencySnapshot(address feed1,address feed2,address activeOracle,uint256 stalenessThreshold,int256 answer1,int256 answer2,int256 wrapperAnswer);
     event FlashLoanInventorySnapshot(address indexed token,uint256 lenderBalance,uint256 requestedAmount,bool attempted,bool repaid);
 
     function setUp() public {
@@ -80,20 +80,7 @@ contract PTReUSDForkProbe {
     }
 
     function testOracleFeedFreshnessAndPendleRateInputs() public {
-        IOjoPTFeedReUSD ojo = IOjoPTFeedReUSD(0xCC84c47214fa4e0945B1C467DcB6B0B144F5e329);
-        address feed1 = ojo.FEED_1();
-        address feed2 = ojo.FEED_2();
-        require(feed1 != address(0) && feed2 != address(0), "Ojo dependency address is zero");
-        require(ojo.STALENESS_THRESHOLD() == 24 hours, "unexpected Ojo staleness threshold");
-        _emitFeed(feed1);
-        _emitFeed(feed2);
-        (uint80 wrapperRound,int256 wrapperAnswer,,uint256 wrapperUpdated,uint80 wrapperAnswered) = ojo.latestRoundData();
-        (uint80 r1,int256 a1,,uint256 u1,) = IAggregatorPTReUSD(feed1).latestRoundData();
-        (uint80 r2,int256 a2,,uint256 u2,) = IAggregatorPTReUSD(feed2).latestRoundData();
-        require(ojo.getActiveOracle() == (a1 <= a2 ? feed1 : feed2), "Ojo active feed mismatch");
-        require(wrapperAnswer == (a1 <= a2 ? a1 : a2), "Ojo minimum-price selection mismatch");
-        emit OjoDependencySnapshot(feed1,feed2,ojo.getActiveOracle(),ojo.STALENESS_THRESHOLD(),a1,a2,u1,u2,wrapperAnswer,wrapperUpdated);
-        wrapperRound; wrapperAnswered; r1; r2;
+        _checkOjoDependencies();
         uint256 expiry = IPendleMarketPTReUSD(PENDLE_MARKET).expiry();
         uint256 exchangeRate = ISYPTReUSD(SY_TOKEN).exchangeRate();
         uint256 pyIndex = IPYIndexPTReUSD(PY_INDEX).pyIndexStored();
@@ -136,6 +123,23 @@ contract PTReUSDForkProbe {
         require(borrowerAfter == borrowerBefore,"borrower retained flashloan funds");
         expectedFlashLoanToken = address(0);
         emit FlashLoanInventorySnapshot(token,lenderBefore,amount,true,true);
+    }
+
+    function _checkOjoDependencies() internal {
+        IOjoPTFeedReUSD ojo = IOjoPTFeedReUSD(0xCC84c47214fa4e0945B1C467DcB6B0B144F5e329);
+        address feed1 = ojo.FEED_1();
+        address feed2 = ojo.FEED_2();
+        require(feed1 != address(0) && feed2 != address(0), "Ojo dependency address is zero");
+        require(ojo.STALENESS_THRESHOLD() == 24 hours, "unexpected Ojo staleness threshold");
+        _emitFeed(feed1);
+        _emitFeed(feed2);
+        (,int256 answer1,,,) = IAggregatorPTReUSD(feed1).latestRoundData();
+        (,int256 answer2,,,) = IAggregatorPTReUSD(feed2).latestRoundData();
+        (,int256 wrapperAnswer,,,) = ojo.latestRoundData();
+        address active = ojo.getActiveOracle();
+        require(active == (answer1 <= answer2 ? feed1 : feed2), "Ojo active feed mismatch");
+        require(wrapperAnswer == (answer1 <= answer2 ? answer1 : answer2), "Ojo minimum-price selection mismatch");
+        emit OjoDependencySnapshot(feed1,feed2,active, ojo.STALENESS_THRESHOLD(),answer1,answer2,wrapperAnswer);
     }
 
     function _emitFeed(address feed) internal {
