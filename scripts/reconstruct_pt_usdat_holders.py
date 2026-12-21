@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read-only reconstruction of PT-USDat holders from ERC-20 Transfer logs on Monad."""
-import json, time, urllib.request
+import json, os, time, urllib.request, urllib.parse
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -73,10 +73,34 @@ def main():
     holders=set()
     balances=defaultdict(int)
     transfer_count=0
-    chunk=max(1,selected['max_tested_range'])
-    cursor=start
+    api_key=os.environ.get("ETHERSCAN_API_KEY","").strip()
+    if api_key:
+        page=1; page_size=1000
+        while True:
+            params=urllib.parse.urlencode({"chainid":"143","module":"token","action":"tokenholderlist",
+                "contractaddress":TOKEN,"page":page,"offset":page_size,"apikey":api_key})
+            req=urllib.request.Request("https://api.etherscan.io/v2/api?"+params,
+                headers={"User-Agent":"defi-lab-readonly-holder-audit/1.0"})
+            with urllib.request.urlopen(req,timeout=40) as res: payload=json.loads(res.read().decode())
+            if payload.get("status")!="1":
+                raise RuntimeError("Etherscan tokenholderlist API failed: "+str(payload.get("message"))+" "+str(payload.get("result")))
+            rows=payload.get("result") or []
+            for row in rows:
+                address=row.get("TokenHolderAddress","").lower()
+                raw=int(row.get("TokenHolderQuantity","0"))
+                if address and raw>0:
+                    holders.add(address); balances[address]=raw
+            print(json.dumps({"progress":"indexed_holders","page":page,"rows":len(rows),"holders":len(holders)}),flush=True)
+            if len(rows)<page_size: break
+            page+=1
+        transfer_count=None
+        holder_source="Etherscan/MonadScan indexed tokenholderlist API"
+    else:
+        holder_source="Transfer-log reconstruction"
+        chunk=max(1,selected['max_tested_range'])
+        cursor=start
     scanned_to=start-1
-    while cursor<=head:
+    while not api_key and cursor<=head:
         end=min(head,cursor+chunk-1)
         try:
             logs=call("eth_getLogs",[{"address":TOKEN,"fromBlock":hex(cursor),"toBlock":hex(end),"topics":[TRANSFER_TOPIC]}])
@@ -119,11 +143,11 @@ def main():
       "generated_at":datetime.now(timezone.utc).isoformat(),"chain_id":143,"rpc":RPC,
       "token":TOKEN,"deployment_tx":DEPLOY_TX,"deployment_block":start,"snapshot_block":head,
       "decimals":dec,"total_supply":supply/(10**dec),"total_supply_raw":str(supply),
-      "transfer_event_count":transfer_count,"unique_addresses_seen":len(holders),
+      "transfer_event_count":transfer_count,"holder_source":holder_source,"unique_addresses_seen":len(holders),
       "positive_balance_holders":len(holder_rows),"sum_positive_balances":verified_sum/(10**dec),
       "supply_reconciliation_delta":(supply-verified_sum)/(10**dec),
       "holders_top_100":holder_rows[:100],"known_contracts":KNOWN,"errors":errors,
-      "method":"Reconstructed from complete ERC-20 Transfer event history since deployment; each positive balance re-queried by eth_call at the snapshot block. Read-only; no transactions."
+      "method":holder_source+"; each positive balance re-queried by eth_call at the snapshot block. Read-only; no transactions."
     }
     Path("artifacts").mkdir(exist_ok=True)
     Path("artifacts/pt_usdat_holder_reconstruction.json").write_text(json.dumps(report,indent=2)+"\n")
