@@ -17,6 +17,8 @@ ADDR = {
  "market_oracle":"0x597921a5b5AD74A0Bf573fD7B58F80c383DCdAB2",
  "primary":"0x67cd0fc83d3eb39808bd3e686d18324dd269ed6c",
  "backup_router":"0x313c14e7262b59a9366b59692a4e0b140427a723",
+ "primary_feed":"0x5346c2c152e471daad390224491acd8f6b860977",
+ "pendle_oracle":"0x5542be50420e88dd7d5b4a3d488fa6ed82f6dac2",
  "pendle_market":"0x88c5d8a908834e44b421cb67aec9a931782f9538",
  "pt":"0xa08a69ab9dd3b04d0992bc7afb2c0b907bbdc147",
  "usdc":"0x754704bc059f8c67012fed69bc8a327a5aafb603",
@@ -29,9 +31,11 @@ def rpc(url, method, params):
  if "error" in out: raise RuntimeError(out["error"])
  return out["result"]
 def selector(sig): return "0x"+keccak(sig.encode())[:4].hex()
-def call(url,to,data,block):
+def call(url,to,data,block,from_addr=None):
  try:
-  raw=rpc(url,"eth_call",[{"to":to,"data":data},hex(block)])
+  tx={"to":to,"data":data}
+  if from_addr: tx["from"]=from_addr
+  raw=rpc(url,"eth_call",[tx,hex(block)])
   return {"ok":True,"raw":raw,"words":[raw[i:i+64] for i in range(2,len(raw),64)]}
  except Exception as e: return {"ok":False,"error":str(e)[:300]}
 def wordint(x): return int(x,16)
@@ -73,7 +77,9 @@ def main():
  probes={
   "metaoracle":(ADDR["market_oracle"],["primaryOracle()","backupOracle()","currentOracle()","price()","primaryPrice()","backupPrice()","getDeviation()","deviationThreshold()","challengeExpiresAt()","healingExpiresAt()"]),
   "pendle_market":(ADDR["pendle_market"],["expiry()","readTokens()","getPtToAssetRate(uint32)","getPtToAssetRateRaw(uint32)","getOracleState(uint32)","getMarketState()","totalSupply()"]),
-  "morpho":(ADDR["morpho"],["idToMarket(bytes32)"]),
+  "primary_feed":(ADDR["primary_feed"],["latestRoundData()","latestAnswer()","latestTimestamp()","decimals()","description()","version()","owner()","market()","pendleMarket()","twapDuration()","twapWindow()","asset()","base()","quote()","oracle()","aggregator()"]),
+  "pendle_oracle":(ADDR["pendle_oracle"],["getPtToAssetRate(address,uint32)","getPtToSyRate(address,uint32)","getOracleState(address,uint32)"]),
+  "morpho":(ADDR["morpho"],["idToMarket(bytes32)","market(bytes32)","idToMarketParams(bytes32)"]),
  }
  out["contracts"]={}
  for name,(a,sigs) in probes.items():
@@ -83,7 +89,8 @@ def main():
    if sig=="getPtToAssetRate(uint32)": arg += (900).to_bytes(32,"big").hex()
    elif sig=="getPtToAssetRateRaw(uint32)": arg += (900).to_bytes(32,"big").hex()
    elif sig=="getOracleState(uint32)": arg += (900).to_bytes(32,"big").hex()
-   elif sig=="idToMarket(bytes32)": arg += bytes.fromhex("093bd94086b08a013c96dc0776ebf663e9300e742a2c14479211cc35da6c3439").hex()
+   elif sig in ["idToMarket(bytes32)","market(bytes32)","idToMarketParams(bytes32)"]: arg += bytes.fromhex("093bd94086b08a013c96dc0776ebf663e9300e742a2c14479211cc35da6c3439").hex()
+   elif sig in ["getPtToAssetRate(address,uint32)","getPtToSyRate(address,uint32)","getOracleState(address,uint32)"]: arg += ADDR["pendle_market"][2:].lower().rjust(64,"0") + (900).to_bytes(32,"big").hex()
    out["contracts"][name]["calls"][sig]=call(url,a,arg,B)
  # Also direct ERC20 metadata and balances of pool tokens.
  for name in ["pt","usdc"]:
@@ -91,6 +98,12 @@ def main():
   out.setdefault("tokens",{})[name]={"address":a,"calls":{}}
   for sig in ["name()","symbol()","decimals()","totalSupply()"]:
    out["tokens"][name]["calls"][sig]=call(url,a,selector(sig),B)
+ # Simulated setter calls are eth_call only; all state changes are discarded.
+ out["backup_router_admin_simulations"]={}
+ for sig in ["setOracle(address)","setTarget(address)","transferOwnership(address)","renounceOwnership()"]:
+  arg=selector(sig)
+  if sig.endswith("(address)"): arg += ADDR["primary"][2:].lower().rjust(64,"0")
+  out["backup_router_admin_simulations"][sig]={"attacker_sender":call(url,router,arg,B),"owner_safe_sender":call(url,router,arg,B,from_addr=safe)}
  Path("artifacts/pt_usdat_live_state.json").parent.mkdir(exist_ok=True)
  Path("artifacts/pt_usdat_live_state.json").write_text(json.dumps(out,indent=2)+"\n")
  print(json.dumps(out,sort_keys=True),flush=True)
