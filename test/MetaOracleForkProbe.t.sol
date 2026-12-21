@@ -5,6 +5,7 @@ interface Vm {
     function createSelectFork(string calldata urlOrAlias) external returns (uint256);
     function envString(string calldata key) external returns (string memory);
     function envUint(string calldata key) external returns (uint256);
+    function envAddress(string calldata key) external returns (address);
     function load(address target, bytes32 slot) external view returns (bytes32);
     function store(address target, bytes32 slot, bytes32 value) external;
     function etch(address target, bytes calldata code) external;
