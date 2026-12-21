@@ -343,6 +343,9 @@ contract PTReUSDForkProbe {
         _probeReUSDRoute(1_000_000e18);
         _probeReUSDRoute(2_000_000e18);
         _probeReUSDRoute(3_000_000e18);
+        _probeReUSDRoute(3_500_000e18);
+        _probeReUSDRoute(4_000_000e18);
+        _probeReUSDRoute(4_500_000e18);
         _probeReUSDRoute(5_000_000e18);
     }
 
