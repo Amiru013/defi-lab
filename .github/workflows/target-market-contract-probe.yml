@@ -20,7 +20,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Probe public RPCs and target contract bytecode (read-only)
+      - name: Install Ethereum ABI selector helper
+        run: python -m pip install "eth-hash[pycryptodome]"
+      - name: Probe public RPCs, Morpho markets and oracle state (read-only)
         run: python scripts/probe_target_market_rpcs.py
       - name: Upload RPC and contract evidence
         if: always()
