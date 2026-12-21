@@ -55,10 +55,11 @@ def main():
       AccountMeta(principal_oracle,False,False),
       AccountMeta(collateral_oracle,False,False)
     ]
-    # The current handler may consume collateral guidance before principal;
-    # test the only remaining two-index ordering, using the verified market/oracle accounts.
+    # Loan has five collateral slots. Test the six-byte form (principal plus
+    # five slot indices), with empty slots encoded as zero or the u8 sentinel.
     guidance_candidates=[
-      ("collateral_then_principal",bytes([m["collateral_asset_index"],m["principal_asset_index"]]))
+      ("principal_then_five_slots_zero_fill",bytes([m["principal_asset_index"],m["collateral_asset_index"],0,0,0,0])),
+      ("principal_then_five_slots_sentinel_fill",bytes([m["principal_asset_index"],m["collateral_asset_index"],255,255,255,255]))
     ]
     if a.duration_index>=0:
         durations=[a.duration_index]
