@@ -1,0 +1,38 @@
+name: Round 8 Jupiter Lend read-only market discovery
+
+on:
+  push:
+    branches: [research/round6-deep-exploitability]
+    paths:
+      - "scripts/probe_jupiter_lend_read.mjs"
+      - ".github/workflows/round8-jupiter-lend-read.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: round8-jupiter-lend-read
+  cancel-in-progress: false
+
+jobs:
+  read-only-sdk-discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned read-only SDK
+        run: npm install --no-save --ignore-scripts @jup-ag/lend-read@0.0.14
+      - name: Run read-only vault and token discovery
+        run: node scripts/probe_jupiter_lend_read.mjs
+      - name: Upload Jupiter market evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: round8-jupiter-lend-read-${{ github.run_id }}
+          path: artifacts/round8/jupiter/
+          if-no-files-found: warn
+          retention-days: 30
