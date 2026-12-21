@@ -163,11 +163,12 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
 
     function swapCallback(int256 ptToAccount,int256 syToAccount,bytes calldata) external {
         require(msg.sender == MARKET, "callback caller is not Pendle market");
-        if (ptToAccount < 0) {
-            require(IERC20PT(PT).transfer(MARKET,uint256(-ptToAccount)),"PT transfer failed");
+        // Pendle callback signs are positive for amounts owed by the caller.
+        if (ptToAccount > 0) {
+            require(IERC20PT(PT).transfer(MARKET,uint256(ptToAccount)),"PT transfer failed");
         }
-        if (syToAccount < 0) {
-            require(IERC20PT(syToken).transfer(MARKET,uint256(-syToAccount)),"SY transfer failed");
+        if (syToAccount > 0) {
+            require(IERC20PT(syToken).transfer(MARKET,uint256(syToAccount)),"SY transfer failed");
         }
     }
 }
