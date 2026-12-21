@@ -1,0 +1,73 @@
+name: Round 8 Save Solend local-fork reserve refresh simulation
+
+on:
+  push:
+    branches: [research/round6-deep-exploitability]
+    paths:
+      - "scripts/simulate_save_refresh_local_fork.py"
+      - ".github/workflows/round8-save-refresh-fork.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: round8-save-refresh-fork
+  cancel-in-progress: false
+
+jobs:
+  local-fork-refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install local simulation dependencies
+        run: python -m pip install requests solders
+      - name: Install Solana test validator
+        shell: bash
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/share/solana/install/active_release/bin/solana-test-validator" --version
+      - name: Start isolated local fork with deployed Save program and live oracle accounts
+        shell: bash
+        run: |
+          mkdir -p artifacts/round8/save
+          nohup solana-test-validator --reset --url https://api.mainnet-beta.solana.com \
+            --rpc-port 8899 --ledger /tmp/round8-save-local-fork \
+            --clone-upgradeable-program So1endDq2YkqhipRh3WViPa8hdiSpxWy6z3Z6tMCpAo \
+            --clone 8PbodeaosQP19SjYFx855UMqWxH2HynZLdBXmsrbac36 \
+            --clone 7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE \
+            --clone GvDMxPzN1sCj7L26YDK2HnMRXEQmQ2aemov8YBtPS7vR \
+            --clone 8K9WC8xoh2rtQNY7iEGXtPvfbDCi563SdWhCAhuMP2xE \
+            --clone HT2PLQBcG5EiCcNSaMHAjSgd9F98ecpATbk4Sk5oYuM \
+            --clone ETAaeeuQBwsh9mC2gCov9WdhJENZuffRMXY2HgjCcSL9 \
+            > artifacts/round8/save/validator.log 2>&1 &
+          echo $! > artifacts/round8/save/validator.pid
+          for i in $(seq 1 180); do
+            if curl -sf http://127.0.0.1:8899 -H 'Content-Type: application/json' \
+              -d '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' | grep -q '"ok"'; then
+              echo "Local validator is healthy."
+              exit 0
+            fi
+            sleep 2
+          done
+          tail -200 artifacts/round8/save/validator.log
+          exit 1
+      - name: Simulate actual RefreshReserve instructions without submission
+        run: python scripts/simulate_save_refresh_local_fork.py --local-rpc http://127.0.0.1:8899 --out artifacts/round8/save/save_refresh_simulation.json
+      - name: Stop local validator
+        if: always()
+        run: |
+          if [ -f artifacts/round8/save/validator.pid ]; then kill "$(cat artifacts/round8/save/validator.pid)" 2>/dev/null || true; fi
+      - name: Upload local fork evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: round8-save-refresh-local-fork-${{ github.run_id }}
+          path: artifacts/round8/save/
+          if-no-files-found: warn
+          retention-days: 30
