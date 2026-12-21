@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read-only search for successful historical BorrowPrincipal instructions for a Loopscale loan."""
-import argparse, concurrent.futures, json, requests, time
+import argparse, json, requests
 from pathlib import Path
 
 PROGRAM="1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78"
@@ -42,10 +42,11 @@ def main():
     rpc=RPC()
     sigs=rpc.call("getSignaturesForAddress",[a.loan,{"limit":min(max(a.limit,1),1000),"commitment":"finalized"}])
     candidates=[x for x in sigs if x.get("err") is None]
-    def get_tx(item):
+    rows=[]
+    for item in candidates:
         try:
             tx=rpc.call("getTransaction",[item["signature"],{"encoding":"json","commitment":"finalized","maxSupportedTransactionVersion":0}])
-            if not tx: return None
+            if not tx: continue
             msg=tx["transaction"]["message"]
             keys=[x["pubkey"] if isinstance(x,dict) else x for x in msg.get("accountKeys",[])]
             found=[]
@@ -59,16 +60,12 @@ def main():
                     account_keys=[keys[i] if isinstance(i,int) else i for i in ix.get("accounts",[])]
                     found.append({"accounts":account_keys,"account_count":len(account_keys),
                       "instruction_data_hex":data.hex(),"instruction_data_length":len(data)})
-            if not found: return None
-            return {"signature":item["signature"],"slot":item.get("slot"),
-              "block_time":item.get("blockTime"),"meta_err":tx.get("meta",{}).get("err"),
-              "borrow_principal_instructions":found,"log_messages":(tx.get("meta",{}).get("logMessages") or [])[-40:]}
+            if found:
+                rows.append({"signature":item["signature"],"slot":item.get("slot"),
+                  "block_time":item.get("blockTime"),"meta_err":tx.get("meta",{}).get("err"),
+                  "borrow_principal_instructions":found,"log_messages":(tx.get("meta",{}).get("logMessages") or [])[-40:]})
         except Exception as e:
-            return {"signature":item["signature"],"error":str(e)}
-    rows=[]
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
-        for row in ex.map(get_tx,candidates):
-            if row: rows.append(row)
+            rows.append({"signature":item["signature"],"error":str(e)})
     result={"scope":"read-only finalized RPC history; no transactions submitted",
       "loan":a.loan,"signatures_checked":len(candidates),"matching_transactions":len(rows),
       "rpc_used":rpc.url,"transactions":rows}
