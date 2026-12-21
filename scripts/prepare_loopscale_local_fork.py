@@ -67,6 +67,9 @@ def main():
       "loan_collateral_ata":loan_collateral_ta
     }
     account_info={};failures=[];used_rpc=None;strategy_details=None
+    market_asset_data=[]
+    principal_asset_index=0
+    collateral_asset_index=7
     for label,address in addresses.items():
         try:
             value,url,errs=rpc(session,urls,"getAccountInfo",[address,{"encoding":"base64","commitment":"finalized"}])
@@ -90,10 +93,34 @@ def main():
                   "active_loan_count":int.from_bytes(raw[260:268],"little"),
                   "market_information":b58encode(raw[268:300]),
                   "collateral_map_row_for_asset_index_7":list(map(str,rows[7])),
-                  "supported_duration_indices_for_asset_7":[j for j,v in enumerate(rows[7]) if v>0],
-                  "supported_asset_indices_by_duration":{str(j):[i for i in range(200) if rows[i][j]>0] for j in range(5)}}
+                  "supported_duration_indices_for_asset_7":[j for j,v in enumerate(rows[7]) if v not in (0,18446744073709551615)],
+                  "supported_asset_indices_by_duration":{str(j):[i for i in range(200) if rows[i][j] not in (0,18446744073709551615)] for j in range(5)}}
+            elif label=="market_information" and len(raw)>=25704:
+                # MarketInformation: discriminator + 3 pubkeys, then 200 fixed 128-byte AssetData rows.
+                for idx in range(200):
+                    off=104+idx*128
+                    identifier=b58encode(raw[off:off+32])
+                    quote_mint=b58encode(raw[off+32:off+64])
+                    oracle=b58encode(raw[off+64:off+96])
+                    if identifier!="1"*32 or oracle!="1"*32:
+                        market_asset_data.append({"index":idx,"asset_identifier":identifier,
+                          "quote_mint":quote_mint,"oracle_account":oracle,
+                          "oracle_type":raw[off+96],
+                          "max_uncertainty_raw":int.from_bytes(raw[off+97:off+101],"little"),
+                          "max_age_raw":int.from_bytes(raw[off+101:off+103],"little"),
+                          "decimals":raw[off+103],
+                          "ltv_raw":int.from_bytes(raw[off+104:off+108],"little"),
+                          "liquidation_threshold_raw":int.from_bytes(raw[off+108:off+112],"little")})
         except Exception as e:
             account_info[label]={"address":address,"exists":False,"error":str(e)}
+    principal_matches=[x for x in market_asset_data if x["oracle_account"]==PRINCIPAL_ORACLE]
+    collateral_matches=[x for x in market_asset_data if x["oracle_account"]==COLLATERAL_ORACLE]
+    if principal_matches: principal_asset_index=principal_matches[0]["index"]
+    if collateral_matches: collateral_asset_index=collateral_matches[0]["index"]
+    if strategy_details:
+        by_duration=strategy_details.get("supported_asset_indices_by_duration",{})
+        strategy_details["supported_duration_indices_for_collateral_asset"]=[
+          int(d) for d,indices in by_duration.items() if collateral_asset_index in indices]
     clone_accounts=[];clone_upgradeable=[]
     loader_upgradeable="BPFLoaderUpgradeab1e11111111111111111111111"
     for label,row in account_info.items():
@@ -112,9 +139,12 @@ def main():
       "program_id":LOOPSCALE_PROGRAM,"selected_loan":LOAN,"borrower":BORROWER,"strategy":STRATEGY,
       "market_information":MARKET,"principal_mint":USDC,"collateral_mint":COLLATERAL_MINT,
       "principal_oracle":PRINCIPAL_ORACLE,"collateral_oracle":COLLATERAL_ORACLE,
-      "principal_asset_index":0,"collateral_slot_index":0,"collateral_asset_index":7,"max_age_raw":900,
+      "principal_asset_index":principal_asset_index,"collateral_slot_index":0,
+      "collateral_asset_index":collateral_asset_index,
+      "max_age_raw":next((x["max_age_raw"] for x in market_asset_data if x["index"]==collateral_asset_index),900),
       "borrower_principal_ata":borrower_ta,"strategy_principal_ata":strategy_ta,
-      "loan_collateral_ata":loan_collateral_ta,"accounts":account_info,"strategy_details":strategy_details,
+      "loan_collateral_ata":loan_collateral_ta,"accounts":account_info,
+      "market_asset_data":market_asset_data,"strategy_details":strategy_details,
       "clone_accounts":sorted(set(clone_accounts)),"clone_upgradeable_programs":sorted(set(clone_upgradeable)),
       "failures":failures}
     Path(a.out).parent.mkdir(parents=True,exist_ok=True)
@@ -123,6 +153,9 @@ def main():
       "accounts_found":sum(x.get("exists") is True for x in account_info.values()),
       "clone_accounts":len(manifest["clone_accounts"]),
       "clone_upgradeable_programs":manifest["clone_upgradeable_programs"],
+      "principal_asset_index":principal_asset_index,"collateral_asset_index":collateral_asset_index,
+      "collateral_supported_durations":(strategy_details or {}).get("supported_duration_indices_for_collateral_asset",[]),
+      "oracle_asset_matches":{"principal":len(principal_matches),"collateral":len(collateral_matches)},
       "missing":[k for k,v in account_info.items() if not v.get("exists")],
       "mainnet_rpc_used":used_rpc},indent=2))
     return 0 if account_info.get("loopscale_program",{}).get("exists") and account_info.get("loan",{}).get("exists") else 2
