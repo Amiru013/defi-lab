@@ -37,12 +37,10 @@ jobs:
         shell: bash
         run: |
           mkdir -p artifacts/round8/jupiter
-          FEED_SLOT=$(python scripts/read_chainlink_feed_slot.py --rpc https://api.mainnet-beta.solana.com | tail -n 1)
           FINALIZED_SLOT=$(curl -sf https://api.mainnet-beta.solana.com -H 'Content-Type: application/json' \
             -d '{"jsonrpc":"2.0","id":1,"method":"getSlot","params":[{"commitment":"finalized"}]}' | python -c "import json,sys; print(json.load(sys.stdin)['result'])")
-          BASE_SLOT=$(( FEED_SLOT > FINALIZED_SLOT ? FEED_SLOT : FINALIZED_SLOT ))
-          TARGET_SLOT=$((BASE_SLOT + 1800))
-          echo "Feed slot $FEED_SLOT; finalized slot $FINALIZED_SLOT; local test clock target $TARGET_SLOT"
+          echo "Starting clone at finalized slot $FINALIZED_SLOT"
+          TARGET_SLOT="$FINALIZED_SLOT"
           nohup solana-test-validator --reset --url https://api.mainnet-beta.solana.com \
             --warp-slot "$TARGET_SLOT" --limit-ledger-size 50 \
             --rpc-port 8899 --ledger /tmp/round8-jupiter-stale-fork \
@@ -59,6 +57,14 @@ jobs:
             fi
             sleep 2
           done
+          FEED_SLOT=$(python scripts/read_chainlink_feed_slot.py --rpc http://127.0.0.1:8899 | tail -n 1)
+          LOCAL_TARGET=$((FEED_SLOT + 1800))
+          echo "Cloned feed latest slot $FEED_SLOT; warping local validator to $LOCAL_TARGET"
+          curl -sf http://127.0.0.1:8899 -H 'Content-Type: application/json' \
+            -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"warpSlot\",\"params\":[${LOCAL_TARGET}]}" | tee artifacts/round8/jupiter/warp_slot_result.json
+          LOCAL_SLOT=$(curl -sf http://127.0.0.1:8899 -H 'Content-Type: application/json' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"getSlot","params":[{"commitment":"confirmed"}]}' | python -c "import json,sys; print(json.load(sys.stdin)['result'])")
+          echo "Local validator slot after warp: $LOCAL_SLOT"
           tail -200 artifacts/round8/jupiter/validator.log
           exit 1
       - name: Simulate operate, liquidation and combined oracle paths
