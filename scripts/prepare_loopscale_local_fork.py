@@ -84,7 +84,7 @@ def main():
                 account_info[label]["raw_data_base64"]=__import__("base64").b64encode(raw).decode()
             if label.endswith("_program") and raw:
                 account_info[label]["raw_data_base64"]=__import__("base64").b64encode(raw).decode()
-                if len(raw)==36 and raw[:4]==b"\\x02\\x00\\x00\\x00":
+                if len(raw)==36 and raw[:4]==bytes([2,0,0,0]):
                     account_info[label]["programdata_address"]=b58encode(raw[4:36])
             if label=="strategy" and len(raw)>=8460:
                 rows=[[int.from_bytes(raw[300+(i*5+j)*8:308+(i*5+j)*8],"little") for j in range(5)] for i in range(200)]
