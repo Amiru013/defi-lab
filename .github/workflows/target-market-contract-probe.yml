@@ -5,6 +5,8 @@ on:
     paths:
       - "scripts/probe_target_market_rpcs.py"
       - "scripts/probe_metaoracle_exact_state.py"
+      - "test/MetaOracleForkProbe.t.sol"
+      - "foundry.toml"
       - ".github/workflows/target-market-contract-probe.yml"
   workflow_dispatch:
 permissions:
@@ -35,3 +37,46 @@ jobs:
           path: artifacts/
           if-no-files-found: warn
           retention-days: 30
+
+  fork-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: wsrUSD-Ethereum
+            rpc_url: https://ethereum-rpc.publicnode.com
+            chain_id: 1
+            meta_oracle: "0x938d2edb20425cf80f008e7ec314eb456940da15"
+            primary: "0x03dfca9a320ca88fa6a0a132f34822e4b13d6fa0"
+            backup: "0xa38dc080a6617cf0fd985aff3189397861d8a47d"
+            threshold: 10000000000000000
+            challenge_delay: 57600
+            healing_delay: 86400
+          - name: PT-USDat-Monad
+            rpc_url: https://rpc1.monad.xyz
+            chain_id: 143
+            meta_oracle: "0x597921a5b5AD74A0Bf573fD7B58F80c383DCdAB2"
+            primary: "0x67cd0fc83d3eb39808bd3e686d18324dd269ed6c"
+            backup: "0x313c14e7262b59a9366b59692a4e0b140427a723"
+            threshold: 10000000000000000
+            challenge_delay: 14400
+            healing_delay: 43200
+    name: Fork scenarios - ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Run isolated fork tests
+        env:
+          RPC_URL: ${{ matrix.rpc_url }}
+          EXPECTED_CHAIN_ID: ${{ matrix.chain_id }}
+          META_ORACLE: ${{ matrix.meta_oracle }}
+          EXPECTED_PRIMARY: ${{ matrix.primary }}
+          EXPECTED_BACKUP: ${{ matrix.backup }}
+          EXPECTED_THRESHOLD: ${{ matrix.threshold }}
+          EXPECTED_CHALLENGE_DELAY: ${{ matrix.challenge_delay }}
+          EXPECTED_HEALING_DELAY: ${{ matrix.healing_delay }}
+        run: forge test --match-contract MetaOracleForkProbe -vvv
