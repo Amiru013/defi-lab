@@ -35,7 +35,11 @@ interface IPendleMarketPTReUSD {
     function _storage() external view returns (int128 totalPt,int128 totalSy,uint96 lastLnImpliedRate,uint16 observationIndex,uint16 observationCardinality,uint16 observationCardinalityNext);
     function swapExactPtForSy(address receiver,uint256 exactPtIn,bytes calldata data) external returns (uint256,uint256);
 }
-interface ISYPTReUSD { function exchangeRate() external view returns (uint256); }
+interface ISYPTReUSD {
+    function exchangeRate() external view returns (uint256);
+    function getTokensIn() external view returns (address[] memory);
+    function previewDeposit(address tokenIn,uint256 amountTokenToDeposit) external view returns (uint256);
+}
 interface IPYIndexPTReUSD {
     function pyIndexStored() external view returns (uint256);
     function pyIndexLastUpdatedBlock() external view returns (uint256);
@@ -65,6 +69,7 @@ contract PTReUSDForkProbe {
     event OjoDependencySnapshot(address feed1,address feed2,address activeOracle,uint256 stalenessThreshold,int256 answer1,int256 answer2,int256 wrapperAnswer);
     event FlashLoanInventorySnapshot(address indexed token,uint256 lenderBalance,uint256 requestedAmount,bool attempted,bool repaid);
     event SpotSensitivitySnapshot(uint256 ptSold,uint256 oraclePriceBefore,uint256 oraclePriceAfter,uint96 spotLnRateAfter,uint256 oracleDeltaBps);
+    event SYInputTokenSnapshot(address indexed token,uint8 decimals,uint256 morphoBalance,uint256 previewSharesFor1000Tokens);
 
     function setUp() public {
         vm.createSelectFork(vm.envString("RPC_URL"));
@@ -105,6 +110,19 @@ contract PTReUSDForkProbe {
 
     // Check whether Morpho itself has inventory that can fund atomic tests
     // using the target collateral or Pendle SY, without fabricating balances.
+    function testSYSupportedDepositAssetsAndFlashloanAvailability() public {
+        address[] memory tokensIn = ISYPTReUSD(SY_TOKEN).getTokensIn();
+        require(tokensIn.length != 0,"SY has no deposit assets");
+        for (uint256 i=0;i<tokensIn.length;i++) {
+            address token = tokensIn[i];
+            uint8 tokenDecimals = IERC20PTReUSD(token).decimals();
+            require(tokenDecimals <= 18,"unexpected token decimals");
+            uint256 amount = 1_000 * (10 ** tokenDecimals);
+            uint256 previewShares = ISYPTReUSD(SY_TOKEN).previewDeposit(token,amount);
+            emit SYInputTokenSnapshot(token,tokenDecimals,IERC20PTReUSD(token).balanceOf(MORPHO),previewShares);
+        }
+    }
+
     function testMorphoFlashLoanInventoryForPendleAssets() public {
         _tryFlashLoan(PT_REUSD,1_000e18);
         _tryFlashLoan(SY_TOKEN,1_000e18);
