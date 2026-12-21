@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "test/PTUSDatEconomicFork.t.sol"
+      - "scripts/reconstruct_pt_usdat_holders.py"
       - ".github/workflows/pt-usdat-economic-fork.yml"
   workflow_dispatch:
 permissions:
@@ -24,3 +25,14 @@ jobs:
         env:
           RPC_URL: https://rpc.monad.xyz
         run: FOUNDRY_VIA_IR=true forge test --rpc-url "$RPC_URL" --match-contract PTUSDatEconomicFork -vvvv
+      - name: Reconstruct PT-USDat holder balances from full Transfer history
+        run: python3 scripts/reconstruct_pt_usdat_holders.py
+      - name: Upload PT-USDat holder reconstruction
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pt-usdat-holder-reconstruction
+          path: |
+            artifacts/pt_usdat_holder_reconstruction.json
+            artifacts/pt_usdat_holder_reconstruction.md
+          if-no-files-found: warn
