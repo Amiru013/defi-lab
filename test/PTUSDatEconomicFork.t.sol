@@ -83,7 +83,7 @@ interface IPendleSwapCallbackPT {
 interface IMorphoPT {
     function position(bytes32 id,address user) external view returns(uint256,uint128,uint128);
     function idToMarketParams(bytes32 id) external view returns(address,address,address,address,uint256);
-    function market(bytes32 id) external view returns(uint128,uint128,uint128,uint128,uint128,uint128);
+    function market(bytes32 id) external view returns(uint128,uint128,uint128,uint128,uint128,uint128);\n    function accrueInterest(MarketParamsPT calldata params) external;
 }
 
 contract RevertingPrimaryOracleMock {
@@ -118,7 +118,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     event SYMetadata(uint8 assetType,address assetAddress,uint8 assetDecimals,uint8 syDecimals,string sySymbol,bool usdcValid,uint256 usdcPreview);
     event LiquidationImpact(uint256 ptManipulation,uint256 syFromManipulation,uint256 debtRepaid,uint256 collateralSeized,uint256 syFromSeizedCollateral,uint256 usdatOut,uint256 usdcOut,uint256 collateralLeft,uint256 debtSharesLeft);
     event SpotImpact(uint256 ptIn,uint256 syOut,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 metaBefore,uint256 metaAfter);
-    event OracleOutageOperationalImpact(address borrower,uint256 collateralAssets,uint256 borrowShares,bool withdrawalBlocked,bool liquidationBlocked);
+    event OracleOutageOperationalImpact(address borrower,uint256 collateralAssets,uint256 borrowShares,bool withdrawalBlocked,bool liquidationBlocked);\n    event OracleOutageInterestStress(uint256 outageSeconds,uint256 debtBefore,uint256 debtAfter,uint256 collateralAssets,uint256 recoveredOraclePrice,uint256 collateralValueAtRecovery);\n    event OracleRecoveryPriceStress(uint256 priceDropBps,uint256 stressedPrice,uint256 collateralValue,uint256 debtAssets,uint256 grossShortfall);
 
     function setUp() public {
         vm.createSelectFork("https://rpc.monad.xyz");
@@ -218,6 +218,52 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         IMorphoActionsPT(MORPHO).liquidate(params,borrower,0,borrowShares,"");
 
         emit OracleOutageOperationalImpact(borrower,collateralAssets,borrowShares,true,true);
+    }
+
+    // Quantify what accumulates while the oracle is unavailable, then stress recovery
+    // prices. Interest accrual is independent of the oracle; no synthetic borrower funds
+    // or live-chain state changes are used.
+    function testOracleOutageDurationInterestAndRecoveryPriceStress() public {
+        address borrower = 0x46e449074B7A2287048E8b770cF866Ed6aFD1bd1;
+        (address loan,address collateral,address oracle,address irm,uint256 lltv) =
+            IMorphoPT(MORPHO).idToMarketParams(MARKET_ID);
+        MarketParamsPT memory params = MarketParamsPT(loan,collateral,oracle,irm,lltv);
+        (,,uint128 collateralAssets) = IMorphoPT(MORPHO).position(MARKET_ID,borrower);
+        (,uint128 borrowShares,) = IMorphoPT(MORPHO).position(MARKET_ID,borrower);
+        require(collateralAssets > 0 && borrowShares > 0, "borrower position missing");
+        uint256 recoveredPrice = IMetaPT(META).price();
+
+        (,,uint128 debtAssetsBefore,uint128 debtSharesBefore,,) = IMorphoPT(MORPHO).market(MARKET_ID);
+        uint256 debtBefore = (uint256(borrowShares)*debtAssetsBefore + debtSharesBefore - 1)/debtSharesBefore;
+
+        RevertingPrimaryOracleMock reverting = new RevertingPrimaryOracleMock();
+        vm.etch(PRIMARY,address(reverting).code);
+        vm.expectRevert();
+        IMetaPT(META).price();
+
+        uint256[4] memory durations = [uint256(1 hours),uint256(4 hours),uint256(12 hours),uint256(24 hours)];
+        for (uint256 i=0;i<durations.length;i++) {
+            vm.warp(block.timestamp + durations[i] - (i == 0 ? 0 : durations[i-1]));
+            IMorphoPT(MORPHO).accrueInterest(params);
+            (,,uint128 debtAssetsAfter,uint128 debtSharesAfter,,) = IMorphoPT(MORPHO).market(MARKET_ID);
+            uint256 debtAfter = (uint256(borrowShares)*debtAssetsAfter + debtSharesAfter - 1)/debtSharesAfter;
+            emit OracleOutageInterestStress(durations[i],debtBefore,debtAfter,collateralAssets,recoveredPrice,
+                uint256(collateralAssets)*recoveredPrice/1e36);
+            require(debtAfter >= debtBefore,"debt unexpectedly decreased during outage");
+        }
+
+        // Hypothetical price deterioration during the outage, recognized when the
+        // source recovers. This is a valuation stress, not a claim that the outage
+        // itself changes PT's market price or that this amount is realized bad debt.
+        (,,uint128 finalDebtAssets,uint128 finalDebtShares,,) = IMorphoPT(MORPHO).market(MARKET_ID);
+        uint256 finalDebt = (uint256(borrowShares)*finalDebtAssets + finalDebtShares - 1)/finalDebtShares;
+        uint256[5] memory drops = [uint256(100),uint256(200),uint256(500),uint256(1000),uint256(1500)];
+        for (uint256 i=0;i<drops.length;i++) {
+            uint256 stressedPrice = recoveredPrice*(10_000-drops[i])/10_000;
+            uint256 collateralValue = uint256(collateralAssets)*stressedPrice/1e36;
+            uint256 shortfall = finalDebt > collateralValue ? finalDebt-collateralValue : 0;
+            emit OracleRecoveryPriceStress(drops[i],stressedPrice,collateralValue,finalDebt,shortfall);
+        }
     }
 
     function testLiveBackupRouteAndOwnerAuthorization() public {
