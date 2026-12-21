@@ -117,7 +117,8 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     event CurrentLiquiditySnapshot(uint256 blockNumber,uint256 timestamp,uint256 curveUsdatInternal,uint256 curveUsdcInternal,uint256 curveUsdatActual,uint256 curveUsdcActual,uint256 ptTotalSupply,uint256 ptInPendleMarket,uint256 ptInMorpho,uint256 ptInPendleRouter,uint256 ptInCurve,uint256 ptInSY);
     event SYMetadata(uint8 assetType,address assetAddress,uint8 assetDecimals,uint8 syDecimals,string sySymbol,bool usdcValid,uint256 usdcPreview);
     event LiquidationImpact(uint256 ptManipulation,uint256 syFromManipulation,uint256 debtRepaid,uint256 collateralSeized,uint256 syFromSeizedCollateral,uint256 usdatOut,uint256 usdcOut,uint256 collateralLeft,uint256 debtSharesLeft);
-    event SpotImpact(uint256 ptIn,uint256 syOut,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 metaBefore,uint256 metaAfter);\n    event OracleOutageOperationalImpact(address borrower,uint256 collateralAssets,uint256 borrowShares,bool withdrawalBlocked,bool liquidationBlocked);
+    event SpotImpact(uint256 ptIn,uint256 syOut,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 metaBefore,uint256 metaAfter);
+    event OracleOutageOperationalImpact(address borrower,uint256 collateralAssets,uint256 borrowShares,bool withdrawalBlocked,bool liquidationBlocked);
 
     function setUp() public {
         vm.createSelectFork("https://rpc.monad.xyz");
