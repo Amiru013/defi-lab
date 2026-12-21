@@ -87,18 +87,16 @@ def main():
             rows=payload.get("result") or []
             for row in rows:
                 address=row.get("TokenHolderAddress","").lower()
-                raw=int(row.get("TokenHolderQuantity","0"))
-                if address and raw>0:
-                    holders.add(address); balances[address]=raw
+                if address:
+                    # Enumerate addresses only; independently verify balances with eth_call.
+                    holders.add(address)
             print(json.dumps({"progress":"indexed_holders","page":page,"rows":len(rows),"holders":len(holders)}),flush=True)
             if len(rows)<page_size: break
             page+=1
         transfer_count=None
         holder_source="Etherscan/MonadScan indexed tokenholderlist API"
     else:
-        holder_source="Transfer-log reconstruction"
-        chunk=max(1,selected['max_tested_range'])
-        cursor=start
+        raise RuntimeError("ETHERSCAN_API_KEY is not configured. Monad public RPCs cap eth_getLogs at 500 blocks and returned HTTP 429 during historical scan; add a Standard-plan Etherscan API key as GitHub Actions secret ETHERSCAN_API_KEY, then dispatch PT-USDat holder reconstruction.")
     scanned_to=start-1
     while not api_key and cursor<=head:
         end=min(head,cursor+chunk-1)
@@ -134,7 +132,7 @@ def main():
         reconstructed=balances[address]
         row={"address":address,"reconstructed_raw":str(reconstructed),"balance_raw":str(actual) if actual is not None else None,
              "balance":(actual/(10**dec)) if actual is not None else None,
-             "reconstructed_balance":reconstructed/(10**dec),"label":KNOWN.get(address,"")}
+             "reconstructed_balance":(reconstructed/(10**dec)) if not api_key else None,"label":KNOWN.get(address,"")}
         if actual is not None and actual>0: holder_rows.append(row)
         if n%100==0: print(json.dumps({"progress":"balances","checked":n+1,"total":len(holders)}),flush=True)
     holder_rows.sort(key=lambda x:int(x["balance_raw"] or "0"),reverse=True)
