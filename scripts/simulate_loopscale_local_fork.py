@@ -45,23 +45,19 @@ def main():
       AccountMeta(market,False,True),
       AccountMeta(principal_mint,False,False),
       AccountMeta(borrower_ta,False,True),
-      AccountMeta(strategy_ta,False,True),
       AccountMeta(ata_program,False,False),
       AccountMeta(token_program,False,False),
       AccountMeta(system_program,False,False),
       AccountMeta(protocol_admin_state,False,False),
-      # The on-chain BorrowPrincipal handler consumes MarketInformation
-      # as the first remaining account, in addition to the typed context.
-      AccountMeta(market,False,False),
+      AccountMeta(strategy_ta,False,True),
+      # Oracle accounts are remaining accounts, after the 13 typed accounts.
       AccountMeta(principal_oracle,False,False),
       AccountMeta(collateral_oracle,False,False)
     ]
+    # BorrowPrincipal's pricing path consumes the principal index first,
+    # then the collateral index. Avoid arbitrary byte-pattern probing.
     guidance_candidates=[
-      ("collateral_only",bytes([m["collateral_asset_index"]])),
-      ("principal_then_collateral",bytes([m["principal_asset_index"],m["collateral_asset_index"]])),
-      ("collateral_then_principal",bytes([m["collateral_asset_index"],m["principal_asset_index"]])),
-      ("five_collateral_slots",bytes([m["collateral_asset_index"],0,0,0,0])),
-      ("principal_plus_five_slots",bytes([m["principal_asset_index"],m["collateral_asset_index"],0,0,0,0]))
+      ("principal_then_collateral",bytes([m["principal_asset_index"],m["collateral_asset_index"]]))
     ]
     if a.duration_index>=0:
         durations=[a.duration_index]
