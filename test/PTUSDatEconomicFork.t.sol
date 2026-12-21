@@ -210,7 +210,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         require(usdatReceived > 0 && syMinted > 0 && sySpent > 0 && syReceivedFromSale > 0,"PT acquisition route failed");
     }
 
-    function testCurrentLiquidityAndPTInventorySnapshot() public view {
+    function testCurrentLiquidityAndPTInventorySnapshot() public {
         ICurveStablePT curve = ICurveStablePT(CURVE_USDAT_USDC);
         require(curve.coins(0) == US_DAT && curve.coins(1) == loanTokenAddress(),"unexpected Curve coin ordering");
         emit CurrentLiquiditySnapshot(
