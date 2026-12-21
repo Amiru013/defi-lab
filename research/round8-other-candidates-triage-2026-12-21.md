@@ -214,3 +214,21 @@ The corrected follow-up run [50742652873](https://github.com/Amiru013/defi-lab/a
 - ETH: Pyth PriceTooOld; Switchboard stale.
 
 All four return Custom 42 (InvalidOracleConfig) from the cloned deployed Save program. This materially strengthens the market-liveness concern. The test does not establish that an attacker caused the stale feeds; it establishes that at the tested finalized snapshot the configured oracle paths could not refresh these reserves. The result should be time-bounded and rechecked against a fresh slot before any public incident claim.
+### Jupiter Oracle graph decode and baseline local-fork queries
+
+Focused decoding of the live 279-byte Oracle accounts found the following source chains:
+
+| Oracle account | Vaults observed | Source graph |
+|---|---|---|
+| 6uU9EvKL1rSTyw3ZqKz4hMNEB4NBCo3D3rg3n13fymHm | Vault 1 and Vault 6 | One Chainlink source: CH31Xns5z3M1cTAbKW34jcxPPciazARpijcHj9rxtemt |
+| EP5krxdhV5DtNdnKtLkLG94BhQqmvBFGwBhPg9oxsBg8 | Vault 86 (0 positions in that SDK snapshot) | Two InfPool source entries, then the same Chainlink feed |
+| GaDTdKQ4ccNvGpJDifQPftrjGwmdnQdSnDifhNdhf9tF | Vault 113 | StakePool source pyZMBjpWsVjKANAYK5mpNbKiws2krjRPZ2N2UYCSnbP, then the same Chainlink feed |
+
+The Chainlink feed account CH31X... exists, is 248 bytes, and is owned by Chainlink program HEvSKofvBgfaexv23kMabbYqxasxU3mQ4ibBMEmJWHny. The StakePool account is owned by the Solana stake-pool program. The InfPool source accounts exist and are owned by their expected protocol/token programs. These source vectors are sequential conversions, not independent price feeds being medianed.
+
+An isolated local-fork simulation cloned the deployed Jupiter Oracle program, the three Oracle config accounts, and their source accounts. At the captured fresh snapshot, get_exchange_rate (operate), get_exchange_rate_liquidate, and get_both_exchange_rate all succeeded for the SOL/USDC Chainlink oracle, the SinglePool conversion oracle from the earlier SDK snapshot, and the StakePool+Chainlink oracle. Operate and liquidation rates were identical at that snapshot. The raw fixed-point results were respectively 59.3545065, 1.460552568032789 and 66.06705592367009 at 1e15 scale.
+
+Run: https://github.com/Amiru013/defi-lab/actions/runs/50743161785
+Artifact: https://github.com/Amiru013/defi-lab/actions/runs/50743161785/artifacts/17413690804
+
+The subsequent 1,501-slot freshness-window test is still being repaired after a test-script indentation error; no result is claimed for the stale-window scenario yet.
