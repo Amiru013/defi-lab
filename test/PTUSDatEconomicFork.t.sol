@@ -12,6 +12,7 @@ interface VmPT {
 }
 
 interface IERC20PT {
+    function balanceOf(address account) external view returns(uint256);
     function transfer(address to,uint256 amount) external returns(bool);
     function approve(address spender,uint256 amount) external returns(bool);
 }
@@ -85,7 +86,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
 
     address internal syToken;
     event SYTokenRoute(address sy,address token,bool validOut,uint256 previewAmount);
-    event CurveExit(uint256 usdatReserve,uint256 usdcReserve,uint256 quotedUsdc,uint256 actualUsdc);
+    event CurveExit(uint256 usdatReserve,uint256 usdcReserve,uint256 usdatActual,uint256 usdcActual,uint256 quotedUsdc,uint256 actualUsdc);
     event SYMetadata(uint8 assetType,address assetAddress,uint8 assetDecimals,uint8 syDecimals,string sySymbol,bool usdcValid,uint256 usdcPreview);
     event LiquidationImpact(uint256 ptManipulation,uint256 syFromManipulation,uint256 debtRepaid,uint256 collateralSeized,uint256 syFromSeizedCollateral,uint256 usdatOut,uint256 usdcOut,uint256 collateralLeft,uint256 debtSharesLeft);
     event SpotImpact(uint256 ptIn,uint256 syOut,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 metaBefore,uint256 metaAfter);
@@ -258,7 +259,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         uint256 usdcReserve = curve.balances(1);
         uint256 usdcQuote = curve.get_dy(0,1,usdatOut);
         uint256 usdcOut = curve.exchange(0,1,usdatOut,0);
-        emit CurveExit(usdatReserve,usdcReserve,usdcQuote,usdcOut);
+        emit CurveExit(usdatReserve,usdcReserve,IERC20PT(US_DAT).balanceOf(CURVE_USDAT_USDC),IERC20PT(loanTokenAddress()).balanceOf(CURVE_USDAT_USDC),usdcQuote,usdcOut);
         require(usdcOut > 0 && usdcOut <= usdcQuote,"Curve USDat-USDC output invalid");
 
         emit LiquidationImpact(ptForManipulation,syFromManipulation,repaid,seized,syFromSeized,usdatOut,usdcOut,collateralLeft,debtSharesLeft);
