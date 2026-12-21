@@ -18,6 +18,31 @@ def rpc(url,method,params):
     with urllib.request.urlopen(req,timeout=30) as res: body=json.loads(res.read().decode())
     if body.get("error"): raise RuntimeError(body["error"])
     return body["result"]
+def safe_probe(rpc_url,address):
+    def data(sig,args=""):
+        return "0x"+keccak(sig.encode())[:4].hex()+args
+    def call(sig,args=""):
+        return rpc(rpc_url,"eth_call",[{"to":address,"data":data(sig,args)},"latest"])
+    out={}
+    try:
+        raw=call("getOwners()")[2:]
+        offset=int(raw[:64],16)*2
+        count=int(raw[offset:offset+64],16)
+        out["owners"]=["0x"+raw[offset+64+i*64+24:offset+64+(i+1)*64] for i in range(count)]
+    except Exception as e: out["owners_error"]=str(e)
+    try: out["threshold"]=int(call("getThreshold()"),16)
+    except Exception as e: out["threshold_error"]=str(e)
+    try: out["guard"]="0x"+call("getGuard()")[-40:]
+    except Exception as e: out["guard_error"]=str(e)
+    try:
+        args=("0x"+"0"*39+"1").rjust(64,"0")+hex(10)[2:].rjust(64,"0")
+        raw=call("getModulesPaginated(address,uint256)",args)[2:]
+        offset=int(raw[:64],16)*2
+        count=int(raw[offset:offset+64],16)
+        out["modules"]=["0x"+raw[offset+64+i*64+24:offset+64+(i+1)*64] for i in range(count)]
+    except Exception as e: out["modules_error"]=str(e)
+    return out
+
 def main():
     rows=[]; cursor=None; indexed_block=None; page=0
     while True:
@@ -53,8 +78,10 @@ def main():
         coll=int(p["collateral_assets"])
         debt=int(p["borrow_assets"])
         health=(coll*oracle_price/1e36*(lltv/1e18)/debt) if debt else None
-        holders.append({"borrower":address,"borrower_type":"contract" if code_bytes and code_bytes>0 else "EOA" if code_bytes==0 else "unknown",
-                        "code_bytes":code_bytes,"collateral_pt":coll/(10**dec),"collateral_raw":str(coll),
+        kind="contract" if code_bytes and code_bytes>0 else "EOA" if code_bytes==0 else "unknown"
+        safe=safe_probe(rpc_url,address) if kind=="contract" else None
+        holders.append({"borrower":address,"borrower_type":kind,"code_bytes":code_bytes,"safe_probe":safe,
+                        "collateral_pt":coll/(10**dec),"collateral_raw":str(coll),
                         "borrow_usdc":debt/1e6,"borrow_raw":str(debt),"health_factor":health,
                         "wallet_pt_balance":balance/(10**dec) if balance is not None else None,
                         "wallet_pt_balance_raw":str(balance) if balance is not None else None})
