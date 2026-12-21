@@ -82,6 +82,10 @@ def main():
               "lamports":account.get("lamports") if account else None,"data_length":len(raw)}
             if label=="loan" and raw:
                 account_info[label]["raw_data_base64"]=__import__("base64").b64encode(raw).decode()
+            if label.endswith("_program") and raw:
+                account_info[label]["raw_data_base64"]=__import__("base64").b64encode(raw).decode()
+                if len(raw)==36 and raw[:4]==b"\\x02\\x00\\x00\\x00":
+                    account_info[label]["programdata_address"]=b58encode(raw[4:36])
             if label=="strategy" and len(raw)>=8460:
                 rows=[[int.from_bytes(raw[300+(i*5+j)*8:308+(i*5+j)*8],"little") for j in range(5)] for i in range(200)]
                 strategy_details={"version":raw[8],"originations_enabled":bool(raw[106]),
@@ -115,6 +119,22 @@ def main():
                           "liquidation_threshold_raw":int.from_bytes(raw[off+108:off+112],"little")})
         except Exception as e:
             account_info[label]={"address":address,"exists":False,"error":str(e)}
+    programdata_addresses={}
+    for label,row in list(account_info.items()):
+        programdata=row.get("programdata_address")
+        if not programdata: continue
+        try:
+            value,url,errs=rpc(session,urls,"getAccountInfo",[programdata,{"encoding":"base64","commitment":"finalized"}])
+            used_rpc=url
+            account=value.get("value") if value else None
+            raw_pd=__import__("base64").b64decode(account["data"][0]) if account and account.get("data") else b""
+            account_info[label+"_programdata"]={"address":programdata,"exists":account is not None,
+              "owner":account.get("owner") if account else None,"executable":account.get("executable") if account else None,
+              "lamports":account.get("lamports") if account else None,"data_length":len(raw_pd)}
+            if account is not None: programdata_addresses[label]=programdata
+            if errs: failures.extend(errs)
+        except Exception as e:
+            account_info[label+"_programdata"]={"address":programdata,"exists":False,"error":str(e)}
     principal_matches=[x for x in market_asset_data if x["oracle_account"]==PRINCIPAL_ORACLE]
     collateral_matches=[x for x in market_asset_data if x["oracle_account"]==COLLATERAL_ORACLE]
     loan_raw=__import__("base64").b64decode(account_info.get("loan",{}).get("raw_data_base64","") or "")
@@ -157,6 +177,7 @@ def main():
       "loan_collateral_ata":loan_collateral_ta,"accounts":account_info,
       "market_asset_data":market_asset_data,"strategy_details":strategy_details,
       "clone_accounts":sorted(set(clone_accounts)),"clone_upgradeable_programs":sorted(set(clone_upgradeable)),
+      "programdata_accounts":programdata_addresses,
       "failures":failures}
     Path(a.out).parent.mkdir(parents=True,exist_ok=True)
     Path(a.out).write_text(json.dumps(manifest,indent=2),encoding="utf-8")
