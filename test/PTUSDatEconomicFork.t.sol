@@ -77,7 +77,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     address constant PENDLE_ORACLE = 0x5542be50420E88dd7D5B4a3D488FA6ED82F6DAc2;
     address constant MARKET = 0x88C5D8A908834E44B421CB67aEc9A931782f9538;
     address constant US_DAT = 0x0Bb150DFa86EA5d7742F07FEfCD8E8edA81D64eF;
-    address constant CURVE_USDAT_USDC = 0xfd945d71d4e9609a1fab0ae9c30da8088e7aee1e;
+    address constant CURVE_USDAT_USDC = 0xFd945d71D4E9609a1FAb0aE9c30dA8088E7AEE1E;
     address constant PT = 0xa08A69aB9Dd3B04D0992BC7aFb2c0b907bbdc147;
     address constant ATTACKER = address(0xA771AC);
     bytes32 constant MARKET_ID = 0x093bd94086b08a013c96dc0776ebf663e9300e742a2c14479211cc35da6c3439;
