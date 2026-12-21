@@ -4,16 +4,11 @@ pragma solidity ^0.8.24;
 interface VmPTReUSD {
     function createSelectFork(string calldata urlOrAlias) external returns (uint256);
     function envString(string calldata key) external returns (string memory);
-    function envUint(string calldata key) external returns (uint256);
-    function chainId(uint256 newChainId) external;
-    function log_named_uint(string calldata key, uint256 value) external;
-    function log_named_address(string calldata key, address value) external;
 }
 
 interface IERC20PTReUSD {
     function balanceOf(address) external view returns (uint256);
     function decimals() external view returns (uint8);
-    function approve(address spender, uint256 amount) external returns (bool);
 }
 
 interface IMorphoPTReUSD {
@@ -39,9 +34,21 @@ contract PTReUSDForkProbe {
 
     uint256 internal callbackCount;
 
+    event ForkMarketSnapshot(
+        uint256 indexed blockNumber,
+        address loanToken,
+        address collateralToken,
+        address oracle,
+        uint256 lltv,
+        uint256 oraclePrice,
+        uint256 supplyAssets,
+        uint256 borrowAssets,
+        uint256 lastUpdate
+    );
+    event FlashLoanRepaid(uint256 amount, uint256 lenderBalanceBefore, uint256 lenderBalanceAfter);
+
     function setUp() public {
-        string memory rpc = vm.envString("RPC_URL");
-        vm.createSelectFork(rpc);
+        vm.createSelectFork(vm.envString("RPC_URL"));
         require(block.chainid == 1, "wrong chain");
     }
 
@@ -55,15 +62,12 @@ contract PTReUSDForkProbe {
         require(IERC20PTReUSD(USDT).decimals() == 6, "USDT decimals mismatch");
         uint256 oraclePrice = IOraclePTReUSD(ORACLE).price();
         require(oraclePrice > 0, "oracle returned zero");
-        (uint128 supplyAssets,,,uint128 borrowShares,uint128 lastUpdate,) =
+        (uint128 supplyAssets,,uint128 borrowAssets,,uint128 lastUpdate,) =
             IMorphoPTReUSD(MORPHO).market(MARKET_ID);
-        vm.log_named_address("PT-reUSD collateral", collateral);
-        vm.log_named_address("PT-reUSD oracle", oracle);
-        vm.log_named_uint("oracle price raw", oraclePrice);
-        vm.log_named_uint("market supply assets raw", supplyAssets);
-        vm.log_named_uint("market borrow shares raw", borrowShares);
-        vm.log_named_uint("market last update", lastUpdate);
-        vm.log_named_uint("fork block", block.number);
+        emit ForkMarketSnapshot(
+            block.number, loan, collateral, oracle, lltv, oraclePrice,
+            supplyAssets, borrowAssets, lastUpdate
+        );
     }
 
     function testMorphoUSDTFlashLoanCanBeRepaidAtomically() public {
@@ -77,14 +81,18 @@ contract PTReUSDForkProbe {
         require(callbackCount == 1, "flashloan callback not observed");
         require(lenderAfter == lenderBefore, "flashloan lender balance not restored");
         require(borrowerAfter == borrowerBefore, "borrower retained flashloan funds");
-        vm.log_named_uint("flashloan USDT amount", amount);
-        vm.log_named_uint("Morpho USDT balance before", lenderBefore);
-        vm.log_named_uint("Morpho USDT balance after", lenderAfter);
+        emit FlashLoanRepaid(amount, lenderBefore, lenderAfter);
     }
 
     function onMorphoFlashLoan(uint256 assets, bytes calldata) external {
         require(msg.sender == MORPHO, "unauthorized callback");
         callbackCount++;
-        require(IERC20PTReUSD(USDT).approve(MORPHO, assets), "repayment approval failed");
+        // USDT's approve implementation may return no data; accept either empty
+        // return data or an ABI-encoded true, while still rejecting call failures.
+        (bool ok, bytes memory result) = USDT.call(
+            abi.encodeWithSelector(bytes4(keccak256("approve(address,uint256)")), MORPHO, assets)
+        );
+        require(ok, "USDT approval call failed");
+        require(result.length == 0 || (result.length >= 32 && abi.decode(result, (bool))), "USDT approval rejected");
     }
 }
