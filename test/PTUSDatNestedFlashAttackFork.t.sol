@@ -45,7 +45,7 @@ contract PTUSDatNestedFlashAttackFork {
     address constant PENDLE_MARKET = 0x88C5D8A908834E44B421CB67aEc9A931782f9538;
     address constant PENDLE_ORACLE = 0x5542be50420E88dd7D5B4a3D488FA6ED82F6DAc2;
     bytes32 constant MARKET_ID = 0x093bd94086b08a013c96dc0776ebf663e9300e742a2c14479211cc35da6c3439;
-    address constant TOP_BORROWER = 0x46e449074b7a2287048e8b770cf866ed6afd1bd1;
+    address constant TOP_BORROWER = 0x46e449074B7A2287048E8b770cF866Ed6aFD1bd1;
 
     address internal syToken;
     bool public liquidationSucceeded;
