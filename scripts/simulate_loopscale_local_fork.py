@@ -55,11 +55,11 @@ def main():
       AccountMeta(principal_oracle,False,False),
       AccountMeta(collateral_oracle,False,False)
     ]
-    # Loan has five collateral slots. Test the six-byte form (principal plus
-    # five slot indices), with empty slots encoded as zero or the u8 sentinel.
+    # Compare slot-only five-byte guidance and a collateral-first six-byte form.
+    # These are schema-shaped variants, not arbitrary byte fuzzing.
     guidance_candidates=[
-      ("principal_then_five_slots_zero_fill",bytes([m["principal_asset_index"],m["collateral_asset_index"],0,0,0,0])),
-      ("principal_then_five_slots_sentinel_fill",bytes([m["principal_asset_index"],m["collateral_asset_index"],255,255,255,255]))
+      ("five_collateral_slots",bytes([m["collateral_asset_index"],0,0,0,0])),
+      ("collateral_then_principal_plus_slots",bytes([m["collateral_asset_index"],m["principal_asset_index"],0,0,0,0]))
     ]
     if a.duration_index>=0:
         durations=[a.duration_index]
