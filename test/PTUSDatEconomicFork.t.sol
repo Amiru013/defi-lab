@@ -7,6 +7,7 @@ interface VmPT {
     function prank(address sender) external;
     function expectRevert() external;
     function warp(uint256 newTimestamp) external;
+    function log_named_uint(string calldata key,uint256 value) external;
 }
 
 interface IERC20PT { function transfer(address to,uint256 amount) external returns(bool); }
@@ -101,7 +102,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         require(collateral == PT, "collateral mismatch");
         require(oracle == META, "Morpho oracle mismatch");
         require(lltv == 0.915e18, "LLTV mismatch");
-        (uint128 supplyAssets,,uint128 borrowAssets,,,,) = _marketState();
+        (uint128 supplyAssets,,uint128 borrowAssets,,,) = _marketState();
         require(supplyAssets > borrowAssets, "unexpected market accounting");
     }
 
@@ -130,7 +131,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         uint256 twapAfterWindow = oracle.getPtToAssetRate(MARKET,900);
         require(twapAfterWindow != twapBefore, "900s TWAP did not reflect sustained spot shift");
 
-        emit log_named_uint("pt_in_raw_6_decimals",ptIn);
+        vm.log_named_uint("pt_in_raw_6_decimals",ptIn);
         emit log_named_uint("sy_out_raw",syOut);
         emit log_named_uint("spot_before_1e18",spotBefore);
         emit log_named_uint("spot_after_1e18",spotAfter);
