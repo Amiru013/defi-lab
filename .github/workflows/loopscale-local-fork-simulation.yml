@@ -5,7 +5,8 @@ on:
   push:
     paths:
       - "scripts/prepare_loopscale_local_fork.py"
-      - "scripts/simulate_loopscale_local_fork.py"\n      - "scripts/inspect_loopscale_borrow_history.py"
+      - "scripts/simulate_loopscale_local_fork.py"
+      - "scripts/inspect_loopscale_borrow_history.py"
       - ".github/workflows/loopscale-local-fork-simulation.yml"
 
 permissions:
@@ -28,7 +29,9 @@ jobs:
         run: python -m pip install --upgrade requests solders
       - name: Prepare finalized account clone manifest from public RPC
         run: python scripts/prepare_loopscale_local_fork.py --out artifacts/loopscale/local_fork/fork_manifest.json
-      - name: Inspect historical BorrowPrincipal transactions (read-only)\n        run: python scripts/inspect_loopscale_borrow_history.py --loan 6CFE7Pxb2gJuETY65GYdaADPpaSak3Axow5kWQy6J4WT --limit 120 --out artifacts/loopscale/local_fork/borrow_history.json\n      - name: Install Solana test validator
+      - name: Inspect historical BorrowPrincipal transactions (read-only)
+        run: python scripts/inspect_loopscale_borrow_history.py --loan 6CFE7Pxb2gJuETY65GYdaADPpaSak3Axow5kWQy6J4WT --limit 120 --out artifacts/loopscale/local_fork/borrow_history.json
+      - name: Install Solana test validator
         shell: bash
         run: |
           sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
