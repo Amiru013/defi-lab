@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 interface VmPT {
     function createSelectFork(string calldata urlOrAlias) external returns (uint256);
-    function deal(address token, address to, uint256 give) external;
+    function deal(address token, address to, uint256 give, bool adjust) external;
     function prank(address sender) external;
     function expectRevert() external;
     function warp(uint256 newTimestamp) external;
@@ -207,7 +207,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         require(borrowShares > 0 && collateralBefore == collateralAmount,"borrower position mismatch");
 
         uint256 debtToRepay = borrowAmount + 10_000; // cushion for share rounding/interest
-        vm.deal(loan,address(this),debtToRepay);
+        vm.deal(loan,address(this),debtToRepay,true);
         require(IERC20PT(loan).approve(MORPHO,type(uint256).max),"USDC approval failed");
 
         (uint256 seized,uint256 repaid) =
