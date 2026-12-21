@@ -25,6 +25,7 @@ def main():
  ap=argparse.ArgumentParser()
  ap.add_argument("--local-rpc",default="http://127.0.0.1:8899")
  ap.add_argument("--out",default="artifacts/round8/jupiter/jupiter_oracle_staleness.json")
+ ap.add_argument("--age-slots",type=int,default=2000)
  a=ap.parse_args()
  if not a.local_rpc.startswith(("http://127.0.0.1","http://localhost")):
   raise SystemExit("Refusing to simulate anywhere except local test-validator")
@@ -56,7 +57,7 @@ def main():
     "logs":v.get("logs",[]),"units_consumed":v.get("unitsConsumed"),"context_slot":sim.get("context",{}).get("slot")})
  report={"scope":"local Solana test-validator fork only; simulateTransaction; no transaction submitted",
   "program_id":PROGRAM,"oracle":ORACLE,"chainlink_feed":CHAINLINK,"nonce":NONCE,"local_clock_slot":clock_slot,"local_feed_latest_slot":feed_slot,"local_feed_age_slots":feed_age_slots,
-  "expected_behavior":{"operate":"rejects >600s old feed","liquidate":"accepts <=7200s old feed","both":"fails if either path fails"},
+  "requested_age_slots":a.age_slots,"expected_behavior":({"operate":"rejects >600s old feed","liquidate":"accepts <=7200s old feed","both":"fails if either path fails"} if a.age_slots<18000 else {"operate":"rejects >600s old feed","liquidate":"rejects >7200s old feed","both":"fails if either path fails"}),
   "results":results}
  Path(a.out).parent.mkdir(parents=True,exist_ok=True);Path(a.out).write_text(json.dumps(report,indent=2))
  print(json.dumps({"out":a.out,"results":[{"mode":x["mode"],"error":x["error"],"return_data":x["return_data"],"units":x["units_consumed"],"logs_tail":x["logs"][-5:]} for x in results]},indent=2))
@@ -64,7 +65,13 @@ def main():
  liquidate=next(x for x in results if x["mode"]=="liquidate")
  both=next(x for x in results if x["mode"]=="both")
  # Require the exact intended asymmetry; fail closed if live account timing differs.
- if feed_age_slots < 1800 or operate["error"] is None or liquidate["error"] is not None or both["error"] is None:
+ if feed_age_slots < a.age_slots - 10:
   return 1
+ if a.age_slots < 18000:
+  if operate["error"] is None or liquidate["error"] is not None or both["error"] is None:
+   return 1
+ else:
+  if operate["error"] is None or liquidate["error"] is None or both["error"] is None:
+   return 1
  return 0
 if __name__=="__main__":sys.exit(main())
