@@ -83,7 +83,8 @@ interface IPendleSwapCallbackPT {
 interface IMorphoPT {
     function position(bytes32 id,address user) external view returns(uint256,uint128,uint128);
     function idToMarketParams(bytes32 id) external view returns(address,address,address,address,uint256);
-    function market(bytes32 id) external view returns(uint128,uint128,uint128,uint128,uint128,uint128);\n    function accrueInterest(MarketParamsPT calldata params) external;
+    function market(bytes32 id) external view returns(uint128,uint128,uint128,uint128,uint128,uint128);
+    function accrueInterest(MarketParamsPT calldata params) external;
 }
 
 contract RevertingPrimaryOracleMock {
@@ -118,7 +119,9 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     event SYMetadata(uint8 assetType,address assetAddress,uint8 assetDecimals,uint8 syDecimals,string sySymbol,bool usdcValid,uint256 usdcPreview);
     event LiquidationImpact(uint256 ptManipulation,uint256 syFromManipulation,uint256 debtRepaid,uint256 collateralSeized,uint256 syFromSeizedCollateral,uint256 usdatOut,uint256 usdcOut,uint256 collateralLeft,uint256 debtSharesLeft);
     event SpotImpact(uint256 ptIn,uint256 syOut,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 metaBefore,uint256 metaAfter);
-    event OracleOutageOperationalImpact(address borrower,uint256 collateralAssets,uint256 borrowShares,bool withdrawalBlocked,bool liquidationBlocked);\n    event OracleOutageInterestStress(uint256 outageSeconds,uint256 debtBefore,uint256 debtAfter,uint256 collateralAssets,uint256 recoveredOraclePrice,uint256 collateralValueAtRecovery);\n    event OracleRecoveryPriceStress(uint256 priceDropBps,uint256 stressedPrice,uint256 collateralValue,uint256 debtAssets,uint256 grossShortfall);
+    event OracleOutageOperationalImpact(address borrower,uint256 collateralAssets,uint256 borrowShares,bool withdrawalBlocked,bool liquidationBlocked);
+    event OracleOutageInterestStress(uint256 outageSeconds,uint256 debtBefore,uint256 debtAfter,uint256 collateralAssets,uint256 recoveredOraclePrice,uint256 collateralValueAtRecovery);
+    event OracleRecoveryPriceStress(uint256 priceDropBps,uint256 stressedPrice,uint256 collateralValue,uint256 debtAssets,uint256 grossShortfall);
 
     function setUp() public {
         vm.createSelectFork("https://rpc.monad.xyz");
