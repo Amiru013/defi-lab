@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+interface VmPT {
+    function createSelectFork(string calldata urlOrAlias) external returns (uint256);
+    function deal(address token, address to, uint256 give) external;
+    function prank(address sender) external;
+    function expectRevert() external;
+    function warp(uint256 newTimestamp) external;
+}
+
+interface IERC20PT { function transfer(address to,uint256 amount) external returns(bool); }
+interface IRouterBackupPT {
+    function owner() external view returns(address);
+    function oracle() external view returns(address);
+    function setOracle(address next) external;
+}
+interface IMetaPT { function price() external view returns(uint256); }
+interface IPendleFeedPT {
+    function latestRoundData() external view returns(uint80,int256,uint256,uint256,uint80);
+    function decimals() external view returns(uint8);
+    function market() external view returns(address);
+    function twapDuration() external view returns(uint32);
+}
+interface IPendleOraclePT {
+    function getPtToAssetRate(address market,uint32 duration) external view returns(uint256);
+    function getOracleState(address market,uint32 duration) external view returns(bool,uint16,bool);
+}
+interface IPendleMarketPT {
+    function readTokens() external view returns(address,address,address);
+    function expiry() external view returns(uint256);
+    function swapExactPtForSy(address receiver,uint256 exactPtIn,bytes calldata data) external returns(uint256,uint256);
+}
+interface IPendleSwapCallbackPT {
+    function swapCallback(int256 ptToAccount,int256 syToAccount,bytes calldata data) external;
+}
+interface IMorphoPT {
+    function idToMarketParams(bytes32 id) external view returns(address,address,address,address,uint256);
+    function market(bytes32 id) external view returns(uint128,uint128,uint128,uint128,uint128,uint128);
+}
+
+contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
+    VmPT constant vm = VmPT(address(uint160(uint256(keccak256("hevm cheat code")))));
+    address constant MORPHO = 0xd5D960E8C380B724a48AC59E2DfF1b2CB4a1eAee;
+    address constant META = 0x597921a5b5AD74A0Bf573fD7B58F80c383DCdAB2;
+    address constant PRIMARY = 0x67cd0fc83d3eb39808bd3e686d18324dd269ed6c;
+    address constant BACKUP = 0x313c14e7262b59a9366b59692a4e0b140427a723;
+    address constant FEED = 0x5346c2c152e471daad390224491acd8f6b860977;
+    address constant PENDLE_ORACLE = 0x5542be50420e88dd7d5b4a3d488fa6ed82f6dac2;
+    address constant MARKET = 0x88c5d8a908834e44b421cb67aec9a931782f9538;
+    address constant PT = 0xa08a69ab9dd3b04d0992bc7afb2c0b907bbdc147;
+    address constant ATTACKER = address(0xA771AC);
+    bytes32 constant MARKET_ID = 0x093bd94086b08a013c96dc0776ebf663e9300e742a2c14479211cc35da6c3439;
+
+    address internal syToken;
+
+    function setUp() public {
+        vm.createSelectFork("https://rpc.monad.xyz");
+        require(block.chainid == 143, "not Monad mainnet fork");
+        (syToken,,) = IPendleMarketPT(MARKET).readTokens();
+    }
+
+    function testLiveBackupRouteAndOwnerAuthorization() public {
+        IRouterBackupPT router = IRouterBackupPT(BACKUP);
+        address owner = router.owner();
+        require(owner == 0x9bec4dbade98251cc20d3c15c27bfdaa45434d4a, "unexpected router owner");
+        require(router.oracle() == PRIMARY, "backup no longer routes to primary");
+
+        vm.prank(ATTACKER);
+        vm.expectRevert();
+        router.setOracle(address(0xBEEF));
+
+        // This impersonation exists only in this local fork test. It proves the owner gate,
+        // not that the Safe owner can be bypassed or that a public attacker can sign as the Safe.
+        vm.prank(owner);
+        router.setOracle(address(0xBEEF));
+        require(router.oracle() == address(0xBEEF), "owner setter simulation failed");
+    }
+
+    function testPrimaryFeedIsPendleMarket900SecondTwap() public view {
+        IPendleFeedPT feed = IPendleFeedPT(FEED);
+        require(feed.market() == MARKET, "feed market mismatch");
+        require(feed.twapDuration() == 900, "feed TWAP window mismatch");
+        require(feed.decimals() == 18, "unexpected feed decimals");
+
+        (uint80 roundId,int256 answer,,uint256 updatedAt,uint80 answeredInRound) = feed.latestRoundData();
+        require(roundId > 0 && answeredInRound >= roundId, "invalid feed round");
+        require(answer > 0 && updatedAt <= block.timestamp, "invalid feed answer");
+        uint256 directRate = IPendleOraclePT(PENDLE_ORACLE).getPtToAssetRate(MARKET,900);
+        require(uint256(answer) == directRate, "feed answer differs from Pendle 900s rate");
+
+        (bool increaseRequired,uint16 cardinality,bool oldestSatisfied) =
+            IPendleOraclePT(PENDLE_ORACLE).getOracleState(MARKET,900);
+        require(!increaseRequired && oldestSatisfied && cardinality >= 2, "900s TWAP not ready");
+    }
+
+    function testMorphoMarketUsesExpectedPTOracleAndLLTV() public view {
+        (address loan,address collateral,address oracle,,uint256 lltv) =
+            IMorphoPT(MORPHO).idToMarketParams(MARKET_ID);
+        require(loan == 0x754704bc059f8c67012fed69bc8a327a5aafb603, "loan token mismatch");
+        require(collateral == PT, "collateral mismatch");
+        require(oracle == META, "Morpho oracle mismatch");
+        require(lltv == 0.915e18, "LLTV mismatch");
+        (uint128 supplyAssets,,uint128 borrowAssets,,,,) = _marketState();
+        require(supplyAssets > borrowAssets, "unexpected market accounting");
+    }
+
+    function _marketState() internal view returns(uint128,uint128,uint128,uint128,uint128,uint128) {
+        return IMorphoPT(MORPHO).market(MARKET_ID);
+    }
+
+    function testPendleSpotCanMoveBut900SecondTwapNeedsTime() public {
+        IPendleOraclePT oracle = IPendleOraclePT(PENDLE_ORACLE);
+        uint256 twapBefore = oracle.getPtToAssetRate(MARKET,900);
+        uint256 spotBefore = oracle.getPtToAssetRate(MARKET,0);
+
+        // A fork-local PT balance is used only to measure the AMM's mechanical price
+        // impact. It is not treated as attacker funding or as a profit result.
+        uint256 ptIn = 10_000 * 1e6;
+        vm.deal(PT,address(this),ptIn);
+        (uint256 syOut,) = IPendleMarketPT(MARKET).swapExactPtForSy(address(this),ptIn,"");
+        require(syOut > 0, "Pendle swap returned no SY");
+
+        uint256 spotAfter = oracle.getPtToAssetRate(MARKET,0);
+        uint256 twapSameBlock = oracle.getPtToAssetRate(MARKET,900);
+        require(spotAfter != spotBefore, "spot did not move after PT sale");
+        require(twapSameBlock == twapBefore, "900s TWAP moved immediately");
+
+        vm.warp(block.timestamp + 900);
+        uint256 twapAfterWindow = oracle.getPtToAssetRate(MARKET,900);
+        require(twapAfterWindow != twapBefore, "900s TWAP did not reflect sustained spot shift");
+
+        emit log_named_uint("pt_in_raw_6_decimals",ptIn);
+        emit log_named_uint("sy_out_raw",syOut);
+        emit log_named_uint("spot_before_1e18",spotBefore);
+        emit log_named_uint("spot_after_1e18",spotAfter);
+        emit log_named_uint("twap_before_1e18",twapBefore);
+        emit log_named_uint("twap_after_900s_1e18",twapAfterWindow);
+        emit log_named_uint("morpho_oracle_price_before",IMetaPT(META).price());
+    }
+
+    function swapCallback(int256 ptToAccount,int256 syToAccount,bytes calldata) external {
+        require(msg.sender == MARKET, "callback caller is not Pendle market");
+        if (ptToAccount < 0) {
+            require(IERC20PT(PT).transfer(MARKET,uint256(-ptToAccount)),"PT transfer failed");
+        }
+        if (syToAccount < 0) {
+            require(IERC20PT(syToken).transfer(MARKET,uint256(-syToAccount)),"SY transfer failed");
+        }
+    }
+}
