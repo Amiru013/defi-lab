@@ -42,14 +42,14 @@ interface IMorphoPT {
 
 contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     VmPT constant vm = VmPT(address(uint160(uint256(keccak256("hevm cheat code")))));
-    address constant MORPHO = 0xd5D960E8C380B724a48AC59E2DfF1b2CB4a1eAee;
-    address constant META = 0x597921a5b5AD74A0Bf573fD7B58F80c383DCdAB2;
-    address constant PRIMARY = 0x67cd0fc83d3eb39808bd3e686d18324dd269ed6c;
-    address constant BACKUP = 0x313c14e7262b59a9366b59692a4e0b140427a723;
-    address constant FEED = 0x5346c2c152e471daad390224491acd8f6b860977;
-    address constant PENDLE_ORACLE = 0x5542be50420e88dd7d5b4a3d488fa6ed82f6dac2;
-    address constant MARKET = 0x88c5d8a908834e44b421cb67aec9a931782f9538;
-    address constant PT = 0xa08a69ab9dd3b04d0992bc7afb2c0b907bbdc147;
+    address constant MORPHO = 0xD5D960E8C380B724a48AC59E2DfF1b2CB4a1eAee;
+    address constant META = 0x597921a5b5aD74A0Bf573fD7B58F80c383DCdAB2;
+    address constant PRIMARY = 0x67cD0fc83D3Eb39808BD3e686d18324Dd269ED6C;
+    address constant BACKUP = 0x313C14e7262B59A9366B59692A4e0b140427a723;
+    address constant FEED = 0x5346c2C152e471Daad390224491Acd8f6B860977;
+    address constant PENDLE_ORACLE = 0x5542be50420E88dd7D5B4a3D488FA6ED82F6DAc2;
+    address constant MARKET = 0x88C5D8A908834E44B421CB67aEc9A931782f9538;
+    address constant PT = 0xa08A69aB9Dd3B04D0992BC7aFb2c0b907bbdc147;
     address constant ATTACKER = address(0xA771AC);
     bytes32 constant MARKET_ID = 0x093bd94086b08a013c96dc0776ebf663e9300e742a2c14479211cc35da6c3439;
 
@@ -64,7 +64,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     function testLiveBackupRouteAndOwnerAuthorization() public {
         IRouterBackupPT router = IRouterBackupPT(BACKUP);
         address owner = router.owner();
-        require(owner == 0x9bec4dbade98251cc20d3c15c27bfdaa45434d4a, "unexpected router owner");
+        require(owner == 0x9BEc4DbAdE98251CC20d3C15C27bfdaA45434d4A, "unexpected router owner");
         require(router.oracle() == PRIMARY, "backup no longer routes to primary");
 
         vm.prank(ATTACKER);
@@ -98,7 +98,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     function testMorphoMarketUsesExpectedPTOracleAndLLTV() public view {
         (address loan,address collateral,address oracle,,uint256 lltv) =
             IMorphoPT(MORPHO).idToMarketParams(MARKET_ID);
-        require(loan == 0x754704bc059f8c67012fed69bc8a327a5aafb603, "loan token mismatch");
+        require(loan == 0x754704Bc059F8C67012fEd69BC8A327a5aafb603, "loan token mismatch");
         require(collateral == PT, "collateral mismatch");
         require(oracle == META, "Morpho oracle mismatch");
         require(lltv == 0.915e18, "LLTV mismatch");
