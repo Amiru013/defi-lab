@@ -4,7 +4,6 @@ pragma solidity ^0.8.24;
 interface VmPTReUSD {
     function createSelectFork(string calldata urlOrAlias) external returns (uint256);
     function envString(string calldata key) external returns (string memory);
-    function deal(address token,address to,uint256 amount,bool adjust) external;
 }
 interface IERC20PTReUSD {
     function balanceOf(address) external view returns (uint256);
@@ -32,10 +31,6 @@ interface IPendleMarketPTReUSD {
     function expiry() external view returns (uint256);
     function readTokens() external view returns (address,address,address);
     function observe(uint32[] calldata secondsAgos) external view returns (uint216[] memory);
-    function swapSyForExactPt(address receiver,uint256 exactPtOut,bytes calldata data) external returns (uint256,uint256);
-}
-interface IPendleSwapCallbackPTReUSD {
-    function swapCallback(int256 ptToAccount,int256 syToAccount,bytes calldata data) external;
 }
 interface ISYPTReUSD { function exchangeRate() external view returns (uint256); }
 interface IPYIndexPTReUSD {
@@ -62,10 +57,8 @@ contract PTReUSDForkProbe {
     event OracleFeedSnapshot(address indexed feed,uint8 decimals,uint80 roundId,int256 answer,uint256 startedAt,uint256 updatedAt,uint80 answeredInRound,uint256 blockTimestamp,uint256 ageSeconds,bool timestampMissing,bool timestampInFuture);
     event PendleInputSnapshot(uint256 expiry,uint256 exchangeRate,uint256 pyIndex,uint256 pyIndexUpdatedBlock,bool cacheSameBlock);
     event FlashLoanRepaid(uint256 amount,uint256 lenderBalanceBefore,uint256 lenderBalanceAfter);
-    event OracleAndPendleSnapshot(uint256 oraclePriceBefore,uint256 oraclePriceAfter,uint256 syInput,uint256 ptOutput,uint256 spotDeltaBps,uint256 twap1hAvgLnRate);
     event PendleTwapSnapshot(uint32 secondsAgo,uint216 cumulativeNow,uint216 cumulativePast,uint256 avgLnRate);
     event OjoDependencySnapshot(address feed1,address feed2,address activeOracle,uint256 stalenessThreshold,int256 answer1,int256 answer2,uint256 updatedAt1,uint256 updatedAt2,int256 wrapperAnswer,uint256 wrapperUpdatedAt);
-    event FeedDescription(address indexed feed,string description,uint8 decimals,uint80 roundId,int256 answer,uint256 updatedAt,uint80 answeredInRound);
     event FlashLoanInventorySnapshot(address indexed token,uint256 lenderBalance,uint256 requestedAmount,bool attempted,bool repaid);
 
     function setUp() public {
@@ -91,6 +84,7 @@ contract PTReUSDForkProbe {
         address feed1 = ojo.FEED_1();
         address feed2 = ojo.FEED_2();
         require(feed1 != address(0) && feed2 != address(0), "Ojo dependency address is zero");
+        require(ojo.STALENESS_THRESHOLD() == 24 hours, "unexpected Ojo staleness threshold");
         _emitFeed(feed1);
         _emitFeed(feed2);
         (uint80 wrapperRound,int256 wrapperAnswer,,uint256 wrapperUpdated,uint80 wrapperAnswered) = ojo.latestRoundData();
