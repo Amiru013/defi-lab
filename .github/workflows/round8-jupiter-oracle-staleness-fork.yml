@@ -34,7 +34,7 @@ jobs:
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
           "$HOME/.local/share/solana/install/active_release/bin/solana-test-validator" --version
       - name: Prepare local-only stale Chainlink fixture
-        run: python scripts/prepare_jupiter_stale_chainlink_account.py --out artifacts/round8/jupiter/chainlink_stale_account.json --slot-out artifacts/round8/jupiter/local_base_slot.txt --age-slots 6001
+        run: python scripts/prepare_jupiter_stale_chainlink_account.py --out artifacts/round8/jupiter/chainlink_stale_account.json --slot-out artifacts/round8/jupiter/local_base_slot.txt --age-slots 4501
       - name: Start local fork with a locally stale Chainlink feed fixture
         shell: bash
         run: |
