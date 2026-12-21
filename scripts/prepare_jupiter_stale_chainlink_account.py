@@ -33,8 +33,6 @@ def main():
  base_slot=max(original_slot,finalized_slot)
  modified_slot=base_slot-a.age_slots
  raw[offset:offset+8]=modified_slot.to_bytes(8,"little")
- modified_timestamp=1
- raw[offset+8:offset+12]=modified_timestamp.to_bytes(4,"little")
  value=dict(info)
  value["data"]=[base64.b64encode(raw).decode(),"base64"]
  out={"pubkey":FEED,"account":value}
@@ -43,7 +41,7 @@ def main():
  Path(a.slot_out).write_text(str(base_slot))
  print(json.dumps({"feed":FEED,"account_owner":info["owner"],"data_length":len(raw),
   "original_transmission_slot":original_slot,"finalized_slot":finalized_slot,
-  "base_slot":base_slot,"modified_local_only_transmission_slot":modified_slot,"modified_local_only_timestamp":modified_timestamp,
+  "base_slot":base_slot,"modified_local_only_transmission_slot":modified_slot,
   "age_slots":a.age_slots,"age_seconds":a.age_slots*0.4,
   "out":a.out,"slot_out":a.slot_out},indent=2))
 if __name__=="__main__":main()
