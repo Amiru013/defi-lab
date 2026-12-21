@@ -320,7 +320,7 @@ contract PTReUSDForkProbe {
             abi.encodeWithSelector(this.probeReUSDSellPY.selector,amount)
         );
         require(!ok,"diagnostic probe should roll back");
-        require(result.length == 196,"unexpected tokenization snapshot payload");
+        require(result.length == 228,"unexpected tokenization snapshot payload");
         bytes4 selector;
         uint256 returnedAmount;
         uint256 syOut;
@@ -330,12 +330,12 @@ contract PTReUSDForkProbe {
         bool routerSucceeded;
         assembly {
             selector := mload(add(result,32))
-            returnedAmount := mload(add(result,36))
-            syOut := mload(add(result,68))
-            pyMinted := mload(add(result,100))
-            spotAfter := mload(add(result,132))
-            oracleAfter := mload(add(result,164))
-            routerSucceeded := iszero(iszero(mload(add(result,196))))
+            returnedAmount := mload(add(result,68))
+            syOut := mload(add(result,100))
+            pyMinted := mload(add(result,132))
+            spotAfter := mload(add(result,164))
+            oracleAfter := mload(add(result,196))
+            routerSucceeded := iszero(iszero(mload(add(result,228))))
         }
         require(selector == TokenizationAttackSnapshot.selector,"unexpected tokenization snapshot selector");
         emit ReUSDPTYTRouteSnapshot(amount,returnedAmount,syOut,pyMinted,spotBefore,spotAfter,oracleBefore,oracleAfter,routerSucceeded);
