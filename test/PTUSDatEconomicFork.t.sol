@@ -9,6 +9,7 @@ interface VmPT {
     function log_named_uint(string calldata key,uint256 value) external;
     function load(address target,bytes32 slot) external view returns(bytes32);
     function store(address target,bytes32 slot,bytes32 value) external;
+    function etch(address target,bytes calldata code) external;
 }
 
 interface IERC20PT {
@@ -129,10 +130,16 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         require(meta.deviationThreshold() == EXPECTED_DEVIATION_THRESHOLD, "unexpected deviation threshold");
         require(meta.challengeTimelockDuration() == EXPECTED_CHALLENGE_DELAY, "unexpected challenge delay");
         require(meta.healingTimelockDuration() == EXPECTED_HEALING_DELAY, "unexpected healing delay");
+        require(IRouterBackupPT(BACKUP).oracle() == PRIMARY, "backup route changed");
         uint256 primaryPrice = IMetaPT(PRIMARY).price();
         uint256 backupPrice = IMetaPT(BACKUP).price();
         uint256 deviation = meta.getDeviation();
         require(meta.price() > 0 && primaryPrice > 0 && backupPrice > 0, "oracle route returned zero");
+        require(primaryPrice == backupPrice && deviation == 0, "backup is no longer the same underlying source");
+        vm.prank(ATTACKER);
+        vm.expectRevert();
+        IRouterBackupPT(BACKUP).setOracle(address(0xBEEF));
+        require(IRouterBackupPT(BACKUP).oracle() == PRIMARY, "unprivileged caller changed backup route");
         require(deviation <= 1e18, "deviation out of expected bounds");
 
         if (meta.currentOracle() == PRIMARY) {
@@ -161,6 +168,18 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
             meta.challenge();
         }
         emit SpotImpact(0,0,primaryPrice,backupPrice,deviation,meta.price(),meta.currentOracle() == BACKUP ? 1 : 0,0);
+    }
+
+    // Fork-only fault injection: the backup router points to PRIMARY,
+    // so a primary outage also disables the supposed backup.
+    function testMetaOracleBackupFailsWithSameUnderlyingPrimaryOutage() public {
+        IMetaPT meta = IMetaPT(META);
+        require(meta.primaryOracle() == PRIMARY && meta.backupOracle() == BACKUP, "unexpected MetaOracle sources");
+        require(IRouterBackupPT(BACKUP).oracle() == PRIMARY, "backup no longer wraps primary");
+        RevertingPrimaryOracleMock reverting = new RevertingPrimaryOracleMock();
+        vm.etch(PRIMARY, address(reverting).code);
+        vm.expectRevert();
+        meta.price();
     }
 
     function testLiveBackupRouteAndOwnerAuthorization() public {
