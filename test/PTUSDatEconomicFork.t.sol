@@ -121,7 +121,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         // impact. It is not treated as attacker funding or as a profit result.
         uint256 ptIn = 10_000 * 1e6;
         _mintForkOnlyPT(ptIn);
-        (uint256 syOut,) = IPendleMarketPT(MARKET).swapExactPtForSy(address(this),ptIn,"");
+        (uint256 syOut,) = IPendleMarketPT(MARKET).swapExactPtForSy(address(this),ptIn,hex"01");
         require(syOut > 0, "Pendle swap returned no SY");
 
         uint256 spotAfter = oracle.getPtToAssetRate(MARKET,0);
@@ -163,12 +163,12 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
 
     function swapCallback(int256 ptToAccount,int256 syToAccount,bytes calldata) external {
         require(msg.sender == MARKET, "callback caller is not Pendle market");
-        // Pendle callback signs are positive for amounts owed by the caller.
-        if (ptToAccount > 0) {
-            require(IERC20PT(PT).transfer(MARKET,uint256(ptToAccount)),"PT transfer failed");
+        // In Pendle's callback convention, negative values are amounts owed by caller.
+        if (ptToAccount < 0) {
+            require(IERC20PT(PT).transfer(MARKET,uint256(-ptToAccount)),"PT transfer failed");
         }
-        if (syToAccount > 0) {
-            require(IERC20PT(syToken).transfer(MARKET,uint256(syToAccount)),"SY transfer failed");
+        if (syToAccount < 0) {
+            require(IERC20PT(syToken).transfer(MARKET,uint256(-syToAccount)),"SY transfer failed");
         }
     }
 }
