@@ -105,7 +105,7 @@ contract PTReUSDForkProbe {
 
     event ForkMarketSnapshot(uint256 indexed blockNumber,address loanToken,address collateralToken,address oracle,uint256 lltv,uint256 oraclePrice,uint256 supplyAssets,uint256 borrowAssets,uint256 lastUpdate,uint256 morphoUsdtBalance);
     event OracleFeedSnapshot(address indexed feed,uint8 decimals,uint80 roundId,int256 answer,uint256 startedAt,uint256 updatedAt,uint80 answeredInRound,uint256 blockTimestamp,uint256 ageSeconds,bool timestampMissing,bool timestampInFuture);
-    event FeedMeta(address indexed feed,string description);
+    event FeedMeta(address indexed feed,bool descriptionAvailable,string description);
     event PendleInputSnapshot(uint256 expiry,uint256 exchangeRate,uint256 pyIndex,uint256 pyIndexUpdatedBlock,bool cacheSameBlock);
     event FlashLoanRepaid(uint256 amount,uint256 lenderBalanceBefore,uint256 lenderBalanceAfter);
     event PendleTwapSnapshot(uint32 secondsAgo,uint216 cumulativeNow,uint216 cumulativePast,uint256 avgLnRate);
@@ -258,7 +258,17 @@ contract PTReUSDForkProbe {
         uint256 pyMinted = IYieldTokenPTReUSD(YT_TOKEN).mintPY(address(this),address(this));
         (ok,ret) = PT_REUSD.call(abi.encodeWithSelector(bytes4(keccak256("transfer(address,uint256)")),PENDLE_MARKET,pyMinted));
         require(ok && (ret.length == 0 || (ret.length >= 32 && abi.decode(ret,(bool)))),"PT transfer to Pendle market failed");
-        IPendleMarketPTReUSD(PENDLE_MARKET).swapExactPtForSy(address(this),pyMinted,bytes(""));
+        (bool ptSwapOk,) = PENDLE_MARKET.call(
+            abi.encodeWithSelector(IPendleMarketPTReUSD.swapExactPtForSy.selector,address(this),pyMinted,bytes(""))
+        );
+        if (!ptSwapOk) {
+            (,,uint96 failedSpot,,,) = _readPendleStorage();
+            TokenizationSnapshot memory failedSnapshot = TokenizationSnapshot(
+                reUsdAmount,0,IERC20PTReUSD(SY_TOKEN).balanceOf(address(this)),pyMinted,failedSpot,
+                IOraclePTReUSD(ORACLE).price(),false
+            );
+            revert TokenizationAttackSnapshot(failedSnapshot);
+        }
         (ok,ret) = YT_TOKEN.call(abi.encodeWithSelector(bytes4(keccak256("approve(address,uint256)")),PENDLE_ROUTER,pyMinted));
         require(ok && (ret.length == 0 || (ret.length >= 32 && abi.decode(ret,(bool)))),"YT router approval failed");
         PendleFillOrderPTReUSD[] memory emptyNormal = new PendleFillOrderPTReUSD[](0);
@@ -321,11 +331,19 @@ contract PTReUSDForkProbe {
         bool future = updatedAt > block.timestamp;
         uint256 age = (missing || future) ? type(uint256).max : block.timestamp-updatedAt;
         emit OracleFeedSnapshot(feed,agg.decimals(),roundId,answer,startedAt,updatedAt,answeredInRound,block.timestamp,age,missing,future);
-        emit FeedMeta(feed,agg.description());
+        (bool metaOk,bytes memory metaData) = feed.staticcall(abi.encodeWithSignature("description()"));
+        string memory feedDescription = "";
+        if (metaOk && metaData.length >= 64) feedDescription = abi.decode(metaData,(string));
+        emit FeedMeta(feed,metaOk,feedDescription);
     }
 
     function testReUSDFlashloanPTYTSellRouteEconomics() public {
-        uint256 amount = 100_000e18;
+        _probeReUSDRoute(100_000e18);
+        _probeReUSDRoute(500_000e18);
+        _probeReUSDRoute(1_000_000e18);
+    }
+
+    function _probeReUSDRoute(uint256 amount) internal {
         probeOraclePrice = IOraclePTReUSD(ORACLE).price();
         (,,probeSpotLnRate,,,) = _readPendleStorage();
         (bool ok,bytes memory result) = address(this).call(
