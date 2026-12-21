@@ -18,6 +18,14 @@ interface IMorphoPTReUSD {
 interface IOraclePTReUSD { function price() external view returns (uint256); }
 interface IAggregatorPTReUSD {
     function decimals() external view returns (uint8);
+    function description() external view returns (string memory);
+    function latestRoundData() external view returns (uint80,int256,uint256,uint256,uint80);
+}
+interface IOjoPTFeedReUSD {
+    function FEED_1() external view returns (address);
+    function FEED_2() external view returns (address);
+    function getActiveOracle() external view returns (address);
+    function STALENESS_THRESHOLD() external view returns (uint256);
     function latestRoundData() external view returns (uint80,int256,uint256,uint256,uint80);
 }
 interface IPendleMarketPTReUSD {
@@ -42,14 +50,13 @@ contract PTReUSDForkProbe {
     address constant USDT = 0xdAC17F958D2ee523a2206206994597C13D831ec7;
     address constant PT_REUSD = 0x5fa2b8E778eefC416811cD13322faC6eB36f29E0;
     address constant ORACLE = 0x500c08C14004dc62934be8923db02B47bA07E27f;
-    address constant FEED_A = 0xCC84c47214fa4e0945B1C467DcB6B0B144F5e329;
-    address constant FEED_B = 0xfaE81a758CdcaB6Ca2F4C61A691f4B124892781C;
     address constant PENDLE_MARKET = 0x081e16e607D66C87066Ec56aa82dc98844BCB411;
     address constant SY_TOKEN = 0xE57Ba57c2392C89cbf04eA24a53308daD964AE1E;
     address constant PY_INDEX = 0x953eF92d2FbFdB204f3004Ed6E45a7a45e63b58D;
     bytes32 constant MARKET_ID = 0xcafdf03ed1f5eeb2cce2107dd0ba55faa56b86757b8b4737dccc3b0734acf7ec;
     uint256 constant LLTV = 0.915e18;
     uint256 internal callbackCount;
+    address internal expectedFlashLoanToken;
 
     event ForkMarketSnapshot(uint256 indexed blockNumber,address loanToken,address collateralToken,address oracle,uint256 lltv,uint256 oraclePrice,uint256 supplyAssets,uint256 borrowAssets,uint256 lastUpdate,uint256 morphoUsdtBalance);
     event OracleFeedSnapshot(address indexed feed,uint8 decimals,uint80 roundId,int256 answer,uint256 startedAt,uint256 updatedAt,uint80 answeredInRound,uint256 blockTimestamp,uint256 ageSeconds,bool timestampMissing,bool timestampInFuture);
@@ -57,6 +64,9 @@ contract PTReUSDForkProbe {
     event FlashLoanRepaid(uint256 amount,uint256 lenderBalanceBefore,uint256 lenderBalanceAfter);
     event OracleAndPendleSnapshot(uint256 oraclePriceBefore,uint256 oraclePriceAfter,uint256 syInput,uint256 ptOutput,uint256 spotDeltaBps,uint256 twap1hAvgLnRate);
     event PendleTwapSnapshot(uint32 secondsAgo,uint216 cumulativeNow,uint216 cumulativePast,uint256 avgLnRate);
+    event OjoDependencySnapshot(address feed1,address feed2,address activeOracle,uint256 stalenessThreshold,int256 answer1,int256 answer2,uint256 updatedAt1,uint256 updatedAt2,int256 wrapperAnswer,uint256 wrapperUpdatedAt);
+    event FeedDescription(address indexed feed,string description,uint8 decimals,uint80 roundId,int256 answer,uint256 updatedAt,uint80 answeredInRound);
+    event FlashLoanInventorySnapshot(address indexed token,uint256 lenderBalance,uint256 requestedAmount,bool attempted,bool repaid);
 
     function setUp() public {
         vm.createSelectFork(vm.envString("RPC_URL"));
@@ -77,8 +87,19 @@ contract PTReUSDForkProbe {
     }
 
     function testOracleFeedFreshnessAndPendleRateInputs() public {
-        _emitFeed(FEED_A);
-        _emitFeed(FEED_B);
+        IOjoPTFeedReUSD ojo = IOjoPTFeedReUSD(0xcc84c47214fa4e0945b1c467dcb6b0b144f5e329);
+        address feed1 = ojo.FEED_1();
+        address feed2 = ojo.FEED_2();
+        require(feed1 != address(0) && feed2 != address(0), "Ojo dependency address is zero");
+        _emitFeed(feed1);
+        _emitFeed(feed2);
+        (uint80 wrapperRound,int256 wrapperAnswer,,uint256 wrapperUpdated,uint80 wrapperAnswered) = ojo.latestRoundData();
+        (uint80 r1,int256 a1,,uint256 u1,) = IAggregatorPTReUSD(feed1).latestRoundData();
+        (uint80 r2,int256 a2,,uint256 u2,) = IAggregatorPTReUSD(feed2).latestRoundData();
+        require(ojo.getActiveOracle() == (a1 <= a2 ? feed1 : feed2), "Ojo active feed mismatch");
+        require(wrapperAnswer == (a1 <= a2 ? a1 : a2), "Ojo minimum-price selection mismatch");
+        emit OjoDependencySnapshot(feed1,feed2,ojo.getActiveOracle(),ojo.STALENESS_THRESHOLD(),a1,a2,u1,u2,wrapperAnswer,wrapperUpdated);
+        wrapperRound; wrapperAnswered; r1; r2;
         uint256 expiry = IPendleMarketPTReUSD(PENDLE_MARKET).expiry();
         uint256 exchangeRate = ISYPTReUSD(SY_TOKEN).exchangeRate();
         uint256 pyIndex = IPYIndexPTReUSD(PY_INDEX).pyIndexStored();
@@ -89,40 +110,38 @@ contract PTReUSDForkProbe {
         emit PendleInputSnapshot(expiry,exchangeRate,pyIndex,updatedBlock,sameBlockCache);
         uint32[] memory ago = new uint32[](2);
         ago[0] = 0;
-        ago[1] = 3600;
+        ago[1] = 900;
         uint216[] memory cumulative = IPendleMarketPTReUSD(PENDLE_MARKET).observe(ago);
         require(cumulative.length == 2, "unexpected Pendle observation response");
-        uint256 avgLnRate = (uint256(cumulative[0])-uint256(cumulative[1]))/3600;
-        emit PendleTwapSnapshot(3600,cumulative[0],cumulative[1],avgLnRate);
+        uint256 avgLnRate = (uint256(cumulative[0])-uint256(cumulative[1]))/900;
+        emit PendleTwapSnapshot(900,cumulative[0],cumulative[1],avgLnRate);
     }
 
-    // Sensitivity-only simulation: SY is test-funded to isolate whether a
-    // Pendle spot trade can move the Morpho oracle in the same fork block.
-    // This is NOT treated as an economically executable attack or profit test.
-    function testPendleSpotTradeDoesNotDirectlyMoveMorphoOracle() public {
-        uint256 beforePrice = IOraclePTReUSD(ORACLE).price();
-        uint256 syAmount = 1_000_000e18;
-        uint256 ptAmount = 100_000e18;
-        vm.deal(SY_TOKEN,address(this),syAmount,true);
-        uint256 syBefore = IERC20PTReUSD(SY_TOKEN).balanceOf(address(this));
-        IPendleMarketPTReUSD(PENDLE_MARKET).swapSyForExactPt(address(this),ptAmount,bytes("probe"));
-        uint256 syAfter = IERC20PTReUSD(SY_TOKEN).balanceOf(address(this));
-        uint256 sySpent = syBefore-syAfter;
-        uint256 afterPrice = IOraclePTReUSD(ORACLE).price();
-        uint256 deltaBps = beforePrice == 0 ? 0 : (afterPrice > beforePrice ? (afterPrice-beforePrice)*10_000/beforePrice : (beforePrice-afterPrice)*10_000/beforePrice);
-        emit OracleAndPendleSnapshot(beforePrice,afterPrice,sySpent,ptAmount,deltaBps,0);
-        require(sySpent > 0, "Pendle swap did not consume SY");
-        // Do not assert equality: an oracle could intentionally use a market
-        // TWAP. The measured delta is the evidence; the report interprets it.
+    // Check whether Morpho itself has inventory that can fund atomic tests
+    // using the target collateral or Pendle SY, without fabricating balances.
+    function testMorphoFlashLoanInventoryForPendleAssets() public {
+        _tryFlashLoan(PT_REUSD,1_000e18);
+        _tryFlashLoan(SY_TOKEN,1_000e18);
+        _tryFlashLoan(USDT,100_000e6);
     }
 
-    function swapCallback(int256,int256 syToAccount,bytes calldata) external {
-        require(msg.sender == PENDLE_MARKET, "unauthorized Pendle callback");
-        if (syToAccount < 0) {
-            uint256 syOwed = uint256(-syToAccount);
-            (bool ok,bytes memory result) = SY_TOKEN.call(abi.encodeWithSelector(bytes4(keccak256("transfer(address,uint256)")),PENDLE_MARKET,syOwed));
-            require(ok && (result.length == 0 || (result.length >= 32 && abi.decode(result,(bool)))), "SY transfer failed");
+    function _tryFlashLoan(address token,uint256 amount) internal {
+        uint256 lenderBefore = IERC20PTReUSD(token).balanceOf(MORPHO);
+        if (lenderBefore < amount) {
+            emit FlashLoanInventorySnapshot(token,lenderBefore,amount,false,false);
+            return;
         }
+        uint256 borrowerBefore = IERC20PTReUSD(token).balanceOf(address(this));
+        uint256 callbacksBefore = callbackCount;
+        expectedFlashLoanToken = token;
+        IMorphoPTReUSD(MORPHO).flashLoan(token,amount,bytes(""));
+        uint256 lenderAfter = IERC20PTReUSD(token).balanceOf(MORPHO);
+        uint256 borrowerAfter = IERC20PTReUSD(token).balanceOf(address(this));
+        require(callbackCount == callbacksBefore+1,"flashloan callback not observed");
+        require(lenderAfter == lenderBefore,"flashloan lender balance not restored");
+        require(borrowerAfter == borrowerBefore,"borrower retained flashloan funds");
+        expectedFlashLoanToken = address(0);
+        emit FlashLoanInventorySnapshot(token,lenderBefore,amount,true,true);
     }
 
     function _emitFeed(address feed) internal {
@@ -152,8 +171,9 @@ contract PTReUSDForkProbe {
     function onMorphoFlashLoan(uint256 assets,bytes calldata) external {
         require(msg.sender == MORPHO, "unauthorized callback");
         callbackCount++;
-        (bool ok,bytes memory result) = USDT.call(abi.encodeWithSelector(bytes4(keccak256("approve(address,uint256)")),MORPHO,assets));
-        require(ok, "USDT approval call failed");
-        require(result.length == 0 || (result.length >= 32 && abi.decode(result,(bool))), "USDT approval rejected");
+        address token = expectedFlashLoanToken == address(0) ? USDT : expectedFlashLoanToken;
+        (bool ok,bytes memory result) = token.call(abi.encodeWithSelector(bytes4(keccak256("approve(address,uint256)")),MORPHO,assets));
+        require(ok, "flashloan approval call failed");
+        require(result.length == 0 || (result.length >= 32 && abi.decode(result,(bool))), "flashloan approval rejected");
     }
 }
