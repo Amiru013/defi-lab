@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only public Morpho API enumeration of PT-USDat/USDC borrower collateral."""
 import json, urllib.request
+from eth_hash.auto import keccak
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -37,7 +38,7 @@ def main():
     if not rpc_url: raise RuntimeError("No Monad RPC available for independent PT balanceOf checks")
     dec=int(rpc(rpc_url,"eth_call",[{"to":TOKEN,"data":"0x313ce567"},"latest"]),16)
     oracle="0x597921a5b5ad74a0bf573fd7b58f80c383dcdab2"
-    oracle_price=int(rpc(rpc_url,"eth_call",[{"to":oracle,"data":"0x3f50e3a7"},"latest"]),16)
+    oracle_price=int(rpc(rpc_url,"eth_call",[{"to":oracle,"data":"0x"+keccak(b"price()")[:4].hex()},"latest"]),16)
     lltv=915000000000000000
     holders=[]
     for i,p in enumerate(rows):
