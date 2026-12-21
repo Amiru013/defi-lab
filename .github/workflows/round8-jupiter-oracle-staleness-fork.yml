@@ -5,6 +5,7 @@ on:
     branches: [research/round6-deep-exploitability]
     paths:
       - "scripts/simulate_jupiter_oracle_staleness_local_fork.py"
+      - "scripts/read_chainlink_feed_slot.py"
       - ".github/workflows/round8-jupiter-oracle-staleness-fork.yml"
   workflow_dispatch:
 
@@ -32,14 +33,16 @@ jobs:
           sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
           "$HOME/.local/share/solana/install/active_release/bin/solana-test-validator" --version
-      - name: Start local fork at finalized slot plus 1503 slots
+      - name: Start local fork 1800 slots after the live Chainlink transmission
         shell: bash
         run: |
           mkdir -p artifacts/round8/jupiter
-          WARP_SLOT=$(curl -sf https://api.mainnet-beta.solana.com -H 'Content-Type: application/json' \
+          FEED_SLOT=$(python scripts/read_chainlink_feed_slot.py --rpc https://api.mainnet-beta.solana.com | tail -n 1)
+          FINALIZED_SLOT=$(curl -sf https://api.mainnet-beta.solana.com -H 'Content-Type: application/json' \
             -d '{"jsonrpc":"2.0","id":1,"method":"getSlot","params":[{"commitment":"finalized"}]}' | python -c "import json,sys; print(json.load(sys.stdin)['result'])")
-          TARGET_SLOT=$((WARP_SLOT + 1503))
-          echo "Finalized slot $WARP_SLOT; local test clock target $TARGET_SLOT"
+          BASE_SLOT=$(( FEED_SLOT > FINALIZED_SLOT ? FEED_SLOT : FINALIZED_SLOT ))
+          TARGET_SLOT=$((BASE_SLOT + 1800))
+          echo "Feed slot $FEED_SLOT; finalized slot $FINALIZED_SLOT; local test clock target $TARGET_SLOT"
           nohup solana-test-validator --reset --url https://api.mainnet-beta.solana.com \
             --warp-slot "$TARGET_SLOT" --limit-ledger-size 50 \
             --rpc-port 8899 --ledger /tmp/round8-jupiter-stale-fork \
