@@ -45,10 +45,16 @@ def main():
         data="0x70a08231"+address[2:].rjust(64,"0")
         try: balance=int(rpc(rpc_url,"eth_call",[{"to":TOKEN,"data":data},"latest"]),16)
         except Exception as e: balance=None
+        try:
+            code=rpc(rpc_url,"eth_getCode",[address,"latest"])
+            code_bytes=max(0,(len(code)-2)//2)
+        except Exception: code_bytes=None
         coll=int(p["collateral_assets"])
         debt=int(p["borrow_assets"])
-        holders.append({"borrower":address,"collateral_pt":coll/(10**dec),"collateral_raw":str(coll),
-                        "borrow_usdc":debt/1e6,"borrow_raw":str(debt),
+        health=(coll*oracle_price/1e36*(lltv/1e18)/debt) if debt else None
+        holders.append({"borrower":address,"borrower_type":"contract" if code_bytes and code_bytes>0 else "EOA" if code_bytes==0 else "unknown",
+                        "code_bytes":code_bytes,"collateral_pt":coll/(10**dec),"collateral_raw":str(coll),
+                        "borrow_usdc":debt/1e6,"borrow_raw":str(debt),"health_factor":health,
                         "wallet_pt_balance":balance/(10**dec) if balance is not None else None,
                         "wallet_pt_balance_raw":str(balance) if balance is not None else None})
         if (i+1)%100==0: print(json.dumps({"progress":"balance_checks","checked":i+1,"total":len(rows)}),flush=True)
@@ -56,23 +62,26 @@ def main():
     sum_coll=sum(int(x["collateral_raw"]) for x in holders)
     out={"generated_at":datetime.now(timezone.utc).isoformat(),"chain_id":143,"market_id":MARKET,
          "token":TOKEN,"morpho_api":MORPHO_API,"morpho_last_indexed_block":indexed_block,
-         "rpc":rpc_url,"rpc_snapshot_block":head,"decimals":dec,"active_borrower_count":len(holders),
+         "rpc":rpc_url,"rpc_snapshot_block":head,"oracle_price_raw":str(oracle_price),"oracle_price":oracle_price/1e36,
+         "lltv":lltv/1e18,"decimals":dec,"active_borrower_count":len(holders),
          "sum_borrower_collateral_pt":sum_coll/(10**dec),"borrowers":holders,
          "method":"Public Morpho Read API paginated borrower positions; borrower wallet PT balances independently read by eth_call. Read-only."}
     Path("artifacts").mkdir(exist_ok=True)
     Path("artifacts/pt_usdat_morpho_borrowers.json").write_text(json.dumps(out,indent=2)+"\n")
     md=["# PT-USDat Morpho borrower collateral map","",f"- Morpho indexed block: {indexed_block}",
         f"- RPC snapshot block: {head}",f"- Active borrowers: {len(holders)}",
-        f"- Sum borrower collateral: {sum_coll/(10**dec):,.6f} PT","",
-        "| Rank | Borrower | Collateral PT | Debt USDC | Wallet PT balance |",
-        "|---:|---|---:|---:|---:|"]
+        f"- Sum borrower collateral: {sum_coll/(10**dec):,.6f} PT",
+        f"- Oracle price: {oracle_price/1e36:.12f} USDC/PT",f"- LLTV: {lltv/1e18:.1%}","",
+        "| Rank | Borrower | Type | Collateral PT | Debt USDC | Health | Wallet PT |",
+        "|---:|---|---|---:|---:|---:|---:|"]
     for i,x in enumerate(holders,1):
-        md.append(f"| {i} | {x['borrower']} | {x['collateral_pt']:,.6f} | {x['borrow_usdc']:,.6f} | {x['wallet_pt_balance'] if x['wallet_pt_balance'] is not None else 'RPC error'} |")
+        md.append(f"| {i} | {x['borrower']} | {x['borrower_type']} | {x['collateral_pt']:,.6f} | {x['borrow_usdc']:,.6f} | {x['health_factor']:.6f} | {x['wallet_pt_balance'] if x['wallet_pt_balance'] is not None else 'RPC error'} |")
     md += ["","## Interpretation","Borrower collateral is held by Morpho as pledged collateral and is not freely transferable by an outside attacker. Wallet PT balances are separate and do not include collateral held by Morpho."]
     Path("artifacts/pt_usdat_morpho_borrowers.md").write_text("\n".join(md)+"\n")
     print("MORPHO_BORROWER_SUMMARY")
     print(json.dumps({"indexed_block":indexed_block,"rpc_block":head,"borrowers":len(holders),
-       "sum_collateral_pt":sum_coll/(10**dec),"top_10":holders[:10]},indent=2))
+       "sum_collateral_pt":sum_coll/(10**dec),"oracle_price":oracle_price/1e36,
+       "top_10":holders[:10],"all_borrowers":holders},indent=2))
 if __name__=="__main__":
     import urllib.parse
     main()
