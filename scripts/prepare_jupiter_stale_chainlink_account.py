@@ -17,7 +17,7 @@ def main():
  ap.add_argument("--slot-out",default="artifacts/round8/jupiter/local_base_slot.txt")
  ap.add_argument("--age-slots",type=int,default=2000)
  a=ap.parse_args()
- if a.age_slots<1503 or a.age_slots>=18000:raise SystemExit("age-slots must be >600s and <2h at 400ms/slot")
+ if a.age_slots<1503:raise SystemExit("age-slots must exceed 600s at 400ms/slot")
  s=requests.Session()
  info=rpc(s,a.rpc,"getAccountInfo",[FEED,{"encoding":"base64","commitment":"finalized"}])["value"]
  if not info:raise RuntimeError("Chainlink feed account not found")
