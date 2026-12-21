@@ -43,6 +43,7 @@ interface ISYPT {
     function getTokensIn() external view returns(address[] memory);
     function getTokensOut() external view returns(address[] memory);
     function previewRedeem(address tokenOut,uint256 amountSharesToRedeem) external view returns(uint256);
+    function deposit(address receiver,address tokenIn,uint256 amountTokenToDeposit,uint256 minSharesOut) external payable returns(uint256);
     function redeem(address receiver,uint256 amountSharesToRedeem,address tokenOut,uint256 minTokenOut,bool burnFromInternalBalance) external returns(uint256);
     function isValidTokenOut(address token) external view returns(bool);
     function decimals() external view returns(uint8);
@@ -56,6 +57,7 @@ interface ICurveStablePT {
     function exchange(int128 i,int128 j,uint256 dx,uint256 minDy) external returns(uint256);
 }
 interface IPendleMarketPT {
+    function swapSyForExactPt(address receiver,uint256 exactPtOut,bytes calldata data) external returns(uint256,uint256);
     function readTokens() external view returns(address,address,address);
     function expiry() external view returns(uint256);
     function swapExactPtForSy(address receiver,uint256 exactPtIn,bytes calldata data) external returns(uint256,uint256);
@@ -86,6 +88,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
 
     address internal syToken;
     event SYTokenRoute(address sy,address token,bool validOut,uint256 previewAmount);
+    event PTAcquisitionImpact(uint256 usdcSpent,uint256 usdatReceived,uint256 syMinted,uint256 sySpentToBuyPt,uint256 syReceivedFromSale,uint256 spotBefore,uint256 spotAfterBuy,uint256 spotAfterSale,uint256 twapAfter900);
     event CurveExit(uint256 usdatReserve,uint256 usdcReserve,uint256 usdatActual,uint256 usdcActual,uint256 quotedUsdc,uint256 actualUsdc);
     event SYMetadata(uint8 assetType,address assetAddress,uint8 assetDecimals,uint8 syDecimals,string sySymbol,bool usdcValid,uint256 usdcPreview);
     event LiquidationImpact(uint256 ptManipulation,uint256 syFromManipulation,uint256 debtRepaid,uint256 collateralSeized,uint256 syFromSeizedCollateral,uint256 usdatOut,uint256 usdcOut,uint256 collateralLeft,uint256 debtSharesLeft);
@@ -129,6 +132,29 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         (bool increaseRequired,uint16 cardinality,bool oldestSatisfied) =
             IPendleOraclePT(PENDLE_ORACLE).getOracleState(MARKET,900);
         require(!increaseRequired && oldestSatisfied && cardinality >= 2, "900s TWAP not ready");
+    }
+
+    function testAcquireAndRoundTripPTWithRealCurveAndPendleLiquidity() public {
+        uint256 usdcInput = 1_000 * 1e6;
+        uint256 ptAmount = 500 * 1e6;
+        _mintForkOnlyUSDC(usdcInput);
+        ICurveStablePT curve = ICurveStablePT(CURVE_USDAT_USDC);
+        require(curve.coins(0) == US_DAT && curve.coins(1) == loanTokenAddress(),"unexpected Curve coin ordering");
+        require(IERC20PT(loanTokenAddress()).approve(CURVE_USDAT_USDC,type(uint256).max),"USDC Curve approval failed");
+        uint256 usdatReceived = curve.exchange(1,0,usdcInput,0);
+
+        require(IERC20PT(US_DAT).approve(syToken,type(uint256).max),"USDat SY approval failed");
+        uint256 syMinted = ISYPT(syToken).deposit(address(this),US_DAT,usdatReceived,0);
+        uint256 spotBefore = IPendleOraclePT(PENDLE_ORACLE).getPtToAssetRate(MARKET,0);
+        require(IERC20PT(syToken).approve(MARKET,type(uint256).max),"SY Pendle approval failed");
+        (uint256 sySpent,) = IPendleMarketPT(MARKET).swapSyForExactPt(address(this),ptAmount,hex"01");
+        uint256 spotAfterBuy = IPendleOraclePT(PENDLE_ORACLE).getPtToAssetRate(MARKET,0);
+        (uint256 syReceivedFromSale,) = IPendleMarketPT(MARKET).swapExactPtForSy(address(this),ptAmount,hex"01");
+        uint256 spotAfterSale = IPendleOraclePT(PENDLE_ORACLE).getPtToAssetRate(MARKET,0);
+        vm.warp(block.timestamp + 900);
+        uint256 twapAfter900 = IPendleOraclePT(PENDLE_ORACLE).getPtToAssetRate(MARKET,900);
+        emit PTAcquisitionImpact(usdcInput,usdatReceived,syMinted,sySpent,syReceivedFromSale,spotBefore,spotAfterBuy,spotAfterSale,twapAfter900);
+        require(usdatReceived > 0 && syMinted > 0 && sySpent > 0 && syReceivedFromSale > 0,"PT acquisition route failed");
     }
 
     function testSYRedemptionRoutesAndUSDCExit() public {
