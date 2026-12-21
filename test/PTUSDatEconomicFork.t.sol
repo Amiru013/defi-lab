@@ -3,7 +3,6 @@ pragma solidity ^0.8.24;
 
 interface VmPT {
     function createSelectFork(string calldata urlOrAlias) external returns (uint256);
-    function deal(address token, address to, uint256 give, bool adjust) external;
     function prank(address sender) external;
     function expectRevert() external;
     function warp(uint256 newTimestamp) external;
@@ -207,7 +206,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         require(borrowShares > 0 && collateralBefore == collateralAmount,"borrower position mismatch");
 
         uint256 debtToRepay = borrowAmount + 10_000; // cushion for share rounding/interest
-        vm.deal(loan,address(this),debtToRepay,true);
+        _mintForkOnlyUSDC(debtToRepay);
         require(IERC20PT(loan).approve(MORPHO,type(uint256).max),"USDC approval failed");
 
         (uint256 seized,uint256 repaid) =
@@ -226,6 +225,21 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
 
     function _position() internal view returns(uint256,uint128,uint128) {
         return IMorphoPT(MORPHO).position(MARKET_ID,address(this));
+    }
+
+    function _mintForkOnlyUSDC(uint256 amount) internal {
+        // Circle FiatTokenV2.2 official storage tests: balanceAndBlacklistStates mapping slot 9,
+        // totalSupply slot 11. Mutations are isolated to this local fork.
+        bytes32 balanceSlot = keccak256(abi.encode(address(this),uint256(9)));
+        uint256 oldBalance = uint256(vm.load(loanTokenAddress(),balanceSlot));
+        vm.store(loanTokenAddress(),balanceSlot,bytes32(oldBalance + amount));
+        uint256 supply = uint256(vm.load(loanTokenAddress(),bytes32(uint256(11))));
+        vm.store(loanTokenAddress(),bytes32(uint256(11)),bytes32(supply + amount));
+        require(_balanceOf(loanTokenAddress(),address(this)) == oldBalance + amount,"fork USDC balance injection failed");
+    }
+
+    function loanTokenAddress() internal pure returns(address) {
+        return 0x754704Bc059F8C67012fEd69BC8A327a5aafb603;
     }
 
     function _mintForkOnlyPT(uint256 amount) internal {
