@@ -85,10 +85,17 @@ interface IMorphoPT {
     function idToMarketParams(bytes32 id) external view returns(address,address,address,address,uint256);
     function market(bytes32 id) external view returns(uint128,uint128,uint128,uint128,uint128,uint128);
     function accrueInterest(MarketParamsPT calldata params) external;
+    function isHealthy(MarketParamsPT calldata params,address borrower) external view returns(bool);
 }
 
 contract RevertingPrimaryOracleMock {
     function price() external pure returns(uint256) { revert("simulated primary outage"); }
+}
+
+contract FixedPrimaryOracleMock {
+    uint256 public immutable fixedPrice;
+    constructor(uint256 value) { fixedPrice = value; }
+    function price() external view returns(uint256) { return fixedPrice; }
 }
 
 contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
@@ -267,6 +274,19 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
             uint256 shortfall = finalDebt > collateralValue ? finalDebt-collateralValue : 0;
             emit OracleRecoveryPriceStress(drops[i],stressedPrice,collateralValue,finalDebt,shortfall);
         }
+
+        // At a 2% repricing the real borrower crosses Morpho's liquidation threshold.
+        FixedPrimaryOracleMock twoPercentDrop = new FixedPrimaryOracleMock(recoveredPrice*9_800/10_000);
+        vm.etch(PRIMARY,address(twoPercentDrop).code);
+        require(!IMorphoPT(MORPHO).isHealthy(params,borrower),"2% recovery shock should make borrower liquidatable");
+
+        // At a 10% repricing, aggregate collateral mark-to-oracle value is below debt.
+        // This is a gross collateral deficit estimate, not realized bad debt or sale proceeds.
+        FixedPrimaryOracleMock tenPercentDrop = new FixedPrimaryOracleMock(recoveredPrice*9_000/10_000);
+        vm.etch(PRIMARY,address(tenPercentDrop).code);
+        require(!IMorphoPT(MORPHO).isHealthy(params,borrower),"10% recovery shock unexpectedly healthy");
+        uint256 tenPercentCollateralValue = uint256(collateralAssets)*recoveredPrice*9_000/10_000/1e36;
+        require(finalDebt > tenPercentCollateralValue,"10% shock did not create gross collateral deficit");
     }
 
     function testLiveBackupRouteAndOwnerAuthorization() public {
