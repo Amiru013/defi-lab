@@ -57,7 +57,9 @@ def main():
     guidance_candidates=[
       ("collateral_only",bytes([m["collateral_asset_index"]])),
       ("principal_then_collateral",bytes([m["principal_asset_index"],m["collateral_asset_index"]])),
-      ("collateral_then_principal",bytes([m["collateral_asset_index"],m["principal_asset_index"]]))
+      ("collateral_then_principal",bytes([m["collateral_asset_index"],m["principal_asset_index"]])),
+      ("five_collateral_slots",bytes([m["collateral_asset_index"],0,0,0,0])),
+      ("principal_plus_five_slots",bytes([m["principal_asset_index"],m["collateral_asset_index"],0,0,0,0]))
     ]
     if a.duration_index>=0:
         durations=[a.duration_index]
