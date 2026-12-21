@@ -49,6 +49,10 @@ jobs:
             --clone 8K9WC8xoh2rtQNY7iEGXtPvfbDCi563SdWhCAhuMP2xE \
             --clone HT2PLQBcG5EiCcNSaMHAjSgd9F98ecpATbk4Sk5oYuM \
             --clone ETAaeeuQBwsh9mC2gCov9WdhJENZuffRMXY2HgjCcSL9 \
+            --clone BgxfHJDzm44T7XG68MYKx7YisTjZu73tVovyZSjJMpmw \
+            --clone Dpw1EAVrSB1ibxiDQyTAW6Zip3J4Btk2x4SgApQCeFbX \
+            --clone CPDiKagfozERtJ33p7HHhEfJERjvfk1VAjMXAFLrvrKP \
+            --clone HNStfhaLnqwF2ZtJUizaA9uHDAVB976r2AgTUx9LrdEo \
             > artifacts/round8/save/validator.log 2>&1 &
           echo $! > artifacts/round8/save/validator.pid
           for i in $(seq 1 180); do
