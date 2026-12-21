@@ -74,12 +74,22 @@ def main():
     if dsol_price<=0 or sol_price<=0: raise SystemExit("Invalid reserve-derived spot price")
 
     shocks=[D(x.strip()) for x in a.shocks.split(",") if x.strip()]
-    candidates=[]; by_shock={str(x):{"valid_positions":0,"crossing_positions":0,"dsol_collateral_usd":D(0),"sol_debt_usd":D(0),"modeled_deficit_usd":D(0)} for x in shocks}
+    candidates=[]
+    pair_diag={"active_debt_obligations":0,"with_dsol_collateral":0,"with_sol_debt":0,"with_both":0,
+      "both_elevation_groups":{},"both_stale_flag_clear":0,"both_within_5000_slots":0,
+      "both_debt_reconciled_1pct":0,"both_unhealthy_reconciled_1pct":0,"both_fresh_reconciled":0}
+    by_shock={str(x):{"valid_positions":0,"crossing_positions":0,"dsol_collateral_usd":D(0),"sol_debt_usd":D(0),"modeled_deficit_usd":D(0)} for x in shocks}
     for ob in obligations:
         if not ob["has_debt"] or not ob["borrows"]: continue
+        pair_diag["active_debt_obligations"]+=1
         dsol_deposits=[x for x in ob["deposits"] if x["reserve"]==DSOL_RESERVE]
         sol_borrows=[x for x in ob["borrows"] if x["reserve"]==SOL_RESERVE]
+        if dsol_deposits: pair_diag["with_dsol_collateral"]+=1
+        if sol_borrows: pair_diag["with_sol_debt"]+=1
         if not dsol_deposits or not sol_borrows: continue
+        pair_diag["with_both"]+=1
+        group_key=str(ob["elevation_group"])
+        pair_diag["both_elevation_groups"][group_key]=pair_diag["both_elevation_groups"].get(group_key,0)+1
         debt=D(ob["borrow_factor_adjusted_debt_usd"])
         unhealthy=D(ob["unhealthy_borrow_value_usd"])
         calc_debt=sum((D(x["borrow_factor_adjusted_market_value_usd"]) for x in ob["borrows"]),D(0))
@@ -102,7 +112,13 @@ def main():
         unhealthy_err=abs(calc_unhealthy-unhealthy)/max(unhealthy,D(1))
         age=int(slot)-int(ob["last_update_slot"]) if slot is not None else None
         fresh=age is not None and 0<=age<=5000 and ob["last_update_stale"]==0
-        valid=fresh and debt_err<=D("0.01") and unhealthy_err<=D("0.01") and target_unhealthy>0
+        if ob["last_update_stale"]==0: pair_diag["both_stale_flag_clear"]+=1
+        if age is not None and 0<=age<=5000: pair_diag["both_within_5000_slots"]+=1
+        if debt_err<=D("0.01"): pair_diag["both_debt_reconciled_1pct"]+=1
+        if unhealthy_err<=D("0.01"): pair_diag["both_unhealthy_reconciled_1pct"]+=1
+        if fresh and debt_err<=D("0.01") and unhealthy_err<=D("0.01"):
+            pair_diag["both_fresh_reconciled"]+=1
+        valid=fresh and debt_err<=D("0.01") and unhealthy_err<=D("0.01") and target_unhealthy>0 and int(ob["elevation_group"])==2
         if not valid: continue
         dsol_value=sum((D(x["market_value_usd"]) for x in dsol_deposits),D(0))
         sol_debt=sum((D(x["borrow_factor_adjusted_market_value_usd"]) for x in sol_borrows),D(0))
@@ -136,7 +152,7 @@ def main():
         return {"mint":st.get("token"),"supply_usd":st.get("totalSupplyUsd"),"borrow_usd":st.get("totalBorrowUsd"),
                 "raw_liquidity_usd":st.get("liquidityAvailableUsd"),"cap_aware_borrowable_usd":st.get("actualAvailableLiquidityUsd"),
                 "max_ltv":st.get("maxLTV"),"liquidation_ltv":st.get("liqLTV"),
-                "flash_loan_fee_sf":raw.get("flashLoanFeeSf"),"oracle_status":st.get("oracleStatus"),
+                "flash_loan_fee_sf":st.get("flashLoanFeeSf"),"oracle_status":st.get("oracleStatus"),
                 "oracle":st.get("oracle")}
     summary={"started_at":base.now(),"market":a.market,"market_name":meta.get("name"),
       "rpc_endpoint":endpoint,"rpc_slot":slot,"obligation_accounts_returned":len(accounts),
@@ -145,7 +161,8 @@ def main():
       "elevation_group":2,"verified_liquidation_ltv_dsol_to_sol":str(group_ltv),
       "dsol_price_usd_from_reserve_totals":str(dsol_price),"sol_price_usd_from_reserve_totals":str(sol_price),
       "dsol_reserve_state":compact_reserve(ds),"sol_reserve_state":compact_reserve(ss),
-      "fresh_reconciled_positions_with_dsol_collateral_and_sol_debt":len(candidates),
+      "pair_position_diagnostics":pair_diag,
+      "fresh_reconciled_group2_positions_with_dsol_collateral_and_sol_debt":len(candidates),
       "stress_summary":[{"dsol_price_shock_pct":str(D(k)*100),**{x:str(v) if isinstance(v,D) else v for x,v in val.items()}} for k,val in by_shock.items()],
       "position_rows":candidates,"dsol_oracle_trace_rows":trace_rows,"dsol_oracle_trees":trees,
       "rpc_failures":failures,
@@ -154,7 +171,18 @@ def main():
     with (out/"kamino_dsol_sol_positions.csv").open("w",newline="",encoding="utf-8") as f:
         cols=list(candidates[0].keys()) if candidates else ["obligation"]
         w=csv.DictWriter(f,fieldnames=cols); w.writeheader(); w.writerows(candidates)
+    # Emit the exact live dSOL/SOL Scope tree in compact form so the account-backed
+    # stake-pool mapping and its stored rate can be audited without stablecoin branches.
+    def compact_tree(node):
+        if not isinstance(node,dict): return node
+        return {k:node.get(k) for k in ("entry_id","oracle_type_name","mapping_identifier","price_decimal",
+          "age_seconds","decoded","source_spread_bps","source_divergence_pass","recomputed_price",
+          "recomputed_matches_stored","pyth_lazer_stored","chainlink_observations_timestamp") if k in node} | {
+          "children":[compact_tree(x) for x in node.get("children",[]) if isinstance(x,dict)]}
+    summary["dsol_oracle_tree_summary"]=[{"chain_kind":x["chain_kind"],"root_entry":x["root_entry"],
+      "tree":compact_tree(x["tree"])} for x in trees]
+    (out/"kamino_dsol_sol_obligation_stress.json").write_text(json.dumps(summary,indent=2))
     print(json.dumps({k:v for k,v in summary.items() if k not in ("position_rows","dsol_oracle_trees")},indent=2))
-    return 0 if trace_rows and candidates else 2
+    return 0 if trace_rows else 2
 
-if __name__=="__main__": main()
+if __name__=="__main__": raise SystemExit(main())
