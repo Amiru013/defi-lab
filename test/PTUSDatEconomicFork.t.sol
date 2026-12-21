@@ -190,7 +190,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     // Fork-only operational impact: simulate a primary-source outage while the configured
     // backup still resolves through that same primary. No live chain state is changed.
     function testSharedOracleOutageBlocksMorphoWithdrawAndThirdPartyLiquidation() public {
-        address borrower = 0x46e449074b7a2287048e8b770cf866ed6afd1bd1;
+        address borrower = 0x46e449074B7A2287048E8b770cF866Ed6aFD1bd1;
         (address loan,address collateral,address oracle,address irm,uint256 lltv) =
             IMorphoPT(MORPHO).idToMarketParams(MARKET_ID);
         require(loan == loanTokenAddress() && collateral == PT && oracle == META && lltv == 0.915e18,
