@@ -53,10 +53,11 @@ jobs:
             if curl -sf http://127.0.0.1:8899 -H 'Content-Type: application/json' \
               -d '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' | grep -q '"ok"'; then
               echo "Local validator is healthy."
-              exit 0
+              break
             fi
             sleep 2
           done
+          if ! curl -sf http://127.0.0.1:8899 -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' | grep -q '"ok"'; then tail -200 artifacts/round8/jupiter/validator.log; exit 1; fi
           FEED_SLOT=$(python scripts/read_chainlink_feed_slot.py --rpc http://127.0.0.1:8899 | tail -n 1)
           LOCAL_TARGET=$((FEED_SLOT + 1800))
           echo "Cloned feed latest slot $FEED_SLOT; warping local validator to $LOCAL_TARGET"
@@ -65,8 +66,6 @@ jobs:
           LOCAL_SLOT=$(curl -sf http://127.0.0.1:8899 -H 'Content-Type: application/json' \
             -d '{"jsonrpc":"2.0","id":1,"method":"getSlot","params":[{"commitment":"confirmed"}]}' | python -c "import json,sys; print(json.load(sys.stdin)['result'])")
           echo "Local validator slot after warp: $LOCAL_SLOT"
-          tail -200 artifacts/round8/jupiter/validator.log
-          exit 1
       - name: Simulate operate, liquidation and combined oracle paths
         run: python scripts/simulate_jupiter_oracle_staleness_local_fork.py --local-rpc http://127.0.0.1:8899 --out artifacts/round8/jupiter/jupiter_oracle_staleness.json
       - name: Stop local validator
