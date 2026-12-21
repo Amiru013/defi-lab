@@ -45,11 +45,11 @@ def main():
       AccountMeta(market,False,True),
       AccountMeta(principal_mint,False,False),
       AccountMeta(borrower_ta,False,True),
+      AccountMeta(strategy_ta,False,True),
       AccountMeta(ata_program,False,False),
       AccountMeta(token_program,False,False),
       AccountMeta(system_program,False,False),
       AccountMeta(protocol_admin_state,False,False),
-      AccountMeta(strategy_ta,False,True),
       # Oracle accounts are remaining accounts, after the 13 typed accounts.
       AccountMeta(principal_oracle,False,False),
       AccountMeta(collateral_oracle,False,False)
