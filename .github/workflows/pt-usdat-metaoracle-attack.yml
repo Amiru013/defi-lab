@@ -23,4 +23,4 @@ jobs:
       - name: Test real PT-USDat MetaOracle challenge from an unprivileged caller
         env:
           RPC_URL: https://rpc.monad.xyz
-        run: FOUNDRY_VIA_IR=true forge test --rpc-url "$RPC_URL" --match-contract PTUSDatEconomicFork --match-test testRealMetaOraclePermissionlessChallengeAndTimelock -vvvv
+        run: FOUNDRY_VIA_IR=true forge test --rpc-url "$RPC_URL" --match-contract PTUSDatEconomicFork --match-test 'test(RealMetaOraclePermissionlessChallengeAndTimelock|MetaOracleBackupFailsWithSameUnderlyingPrimaryOutage)' -vvvv
