@@ -30,14 +30,40 @@ def eth_call(to,data,block):
 def main():
     global RPC
     errors=[]
+    candidates=[]
     for url in RPCS:
         try:
             cid=call_with_url(url,"eth_chainId")
             if int(cid,16)==143:
-                RPC=url; break
+                head_candidate=quantity(call_with_url(url,"eth_blockNumber"))
+                candidates.append((url,head_candidate))
         except Exception as e: errors.append({"rpc":url,"error":str(e)})
-    if not RPC: raise RuntimeError("No Monad RPC passed chainId=143: "+json.dumps(errors))
-    head=quantity(call("eth_blockNumber",[]))
+    if not candidates: raise RuntimeError("No Monad RPC passed chainId=143: "+json.dumps(errors))
+    # Probe provider-specific eth_getLogs range limits near the head and select the
+    # endpoint with the largest accepted range. Some public Monad RPCs cap ranges
+    # unusually tightly; do not assume one provider's limit applies to all.
+    probes=[]
+    for url,head_candidate in candidates:
+        max_range=0
+        for size in [50000,20000,10000,5000,1000,500,250,100,25,1]:
+            lo=max(0,head_candidate-size+1)
+            try:
+                call_with_url(url,"eth_getLogs") if False else None
+                payload=json.dumps({"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{"address":TOKEN,"fromBlock":hex(lo),"toBlock":hex(head_candidate),"topics":[TRANSFER_TOPIC]}]}).encode()
+                req=urllib.request.Request(url,data=payload,headers={"Content-Type":"application/json","User-Agent":"defi-lab-readonly-holder-audit/1.0"})
+                with urllib.request.urlopen(req,timeout=35) as res: body=json.loads(res.read().decode())
+                if body.get("error"): raise RuntimeError(body["error"])
+                max_range=size
+                break
+            except Exception as e:
+                last_error=str(e)
+        probes.append({"rpc":url,"head":head_candidate,"max_tested_range":max_range,"last_error":last_error if not max_range else None})
+    viable=[p for p in probes if p["max_tested_range"]>0]
+    if not viable: raise RuntimeError("No Monad RPC supports eth_getLogs even for one block: "+json.dumps(probes))
+    selected=max(viable,key=lambda x:x["max_tested_range"])
+    RPC=selected["rpc"]
+    head=selected["head"]
+    print(json.dumps({"rpc_log_range_probes":probes,"selected_rpc":RPC,"selected_range":selected["max_tested_range"]}),flush=True)
     receipt=call("eth_getTransactionReceipt",[DEPLOY_TX])
     if not receipt: raise RuntimeError("PT deployment transaction receipt unavailable")
     start=quantity(receipt["blockNumber"])
@@ -47,7 +73,7 @@ def main():
     holders=set()
     balances=defaultdict(int)
     transfer_count=0
-    chunk=20000
+    chunk=max(1,selected['max_tested_range'])
     cursor=start
     scanned_to=start-1
     while cursor<=head:
@@ -71,7 +97,7 @@ def main():
             transfer_count+=1
         scanned_to=end
         cursor=end+1
-        if chunk<20000 and cursor<=head: chunk=min(20000,chunk*2)
+        if chunk<selected['max_tested_range'] and cursor<=head: chunk=min(selected['max_tested_range'],chunk*2)
         print(json.dumps({"progress":"logs","from":start,"to":scanned_to,"head":head,"events":transfer_count,"holders":len(holders)}),flush=True)
     # Verify event-reconstructed supply and query balances for every address seen.
     holder_rows=[]
