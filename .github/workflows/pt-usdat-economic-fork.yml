@@ -1,0 +1,26 @@
+name: PT-USDat isolated economic fork tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - "test/PTUSDatEconomicFork.t.sol"
+      - ".github/workflows/pt-usdat-economic-fork.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pt-usdat-economic-fork
+  cancel-in-progress: false
+jobs:
+  monad-fork:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Run PT-USDat and Pendle economic fork scenarios
+        env:
+          RPC_URL: https://rpc.monad.xyz
+        run: forge test --rpc-url "$RPC_URL" --match-contract PTUSDatEconomicFork -vvv
