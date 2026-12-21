@@ -80,7 +80,7 @@ contract PTReUSDForkProbe {
     }
 
     function testOracleFeedFreshnessAndPendleRateInputs() public {
-        IOjoPTFeedReUSD ojo = IOjoPTFeedReUSD(0xcc84c47214fa4e0945b1c467dcb6b0b144f5e329);
+        IOjoPTFeedReUSD ojo = IOjoPTFeedReUSD(0xCC84c47214fa4e0945B1C467DcB6B0B144F5e329);
         address feed1 = ojo.FEED_1();
         address feed2 = ojo.FEED_2();
         require(feed1 != address(0) && feed2 != address(0), "Ojo dependency address is zero");
