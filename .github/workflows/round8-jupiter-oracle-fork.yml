@@ -1,0 +1,78 @@
+name: Round 8 Jupiter Oracle local-fork query simulation
+
+on:
+  push:
+    branches: [research/round6-deep-exploitability]
+    paths:
+      - "scripts/simulate_jupiter_oracle_queries_local_fork.py"
+      - ".github/workflows/round8-jupiter-oracle-fork.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: round8-jupiter-oracle-fork
+  cancel-in-progress: false
+
+jobs:
+  local-fork-oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install local simulation dependencies
+        run: python -m pip install requests solders
+      - name: Install Solana test validator
+        shell: bash
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/share/solana/install/active_release/bin/solana-test-validator" --version
+      - name: Read finalized slot and start isolated Jupiter Oracle fork
+        shell: bash
+        run: |
+          mkdir -p artifacts/round8/jupiter
+          WARP_SLOT=$(curl -sf https://api.mainnet-beta.solana.com -H 'Content-Type: application/json' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"getSlot","params":[{"commitment":"finalized"}]}' | python -c "import json,sys; print(json.load(sys.stdin)['result'])")
+          echo "Warping local validator clock to finalized Mainnet slot $WARP_SLOT"
+          nohup solana-test-validator --reset --url https://api.mainnet-beta.solana.com \
+            --warp-slot "$WARP_SLOT" --limit-ledger-size 50 \
+            --rpc-port 8899 --ledger /tmp/round8-jupiter-oracle-fork \
+            --clone-upgradeable-program jupnw4B6Eqs7ft6rxpzYLJZYSnrpRgPcr589n5Kv4oc \
+            --clone 6uU9EvKL1rSTyw3ZqKz4hMNEB4NBCo3D3rg3n13fymHm \
+            --clone 4Bd5Dd4uyYexbDPTNwAh6nbJiPjApRYDn8xyWRTTtgMc \
+            --clone GaDTdKQ4ccNvGpJDifQPftrjGwmdnQdSnDifhNdhf9tF \
+            --clone CH31Xns5z3M1cTAbKW34jcxPPciazARpijcHj9rxtemt \
+            --clone JE7CsEaRLg9qe4Ny9j6DQeXKNA9xrpxRkXEE5y9JzVbb \
+            --clone BDsEuxFWznAP5cUCannnfjyjDtTwqN57CkGfDbjx2nNZ \
+            --clone pyZMBjpWsVjKANAYK5mpNbKiws2krjRPZ2N2UYCSnbP \
+            > artifacts/round8/jupiter/validator.log 2>&1 &
+          echo $! > artifacts/round8/jupiter/validator.pid
+          for i in $(seq 1 180); do
+            if curl -sf http://127.0.0.1:8899 -H 'Content-Type: application/json' \
+              -d '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' | grep -q '"ok"'; then
+              echo "Local validator is healthy."
+              exit 0
+            fi
+            sleep 2
+          done
+          tail -200 artifacts/round8/jupiter/validator.log
+          exit 1
+      - name: Simulate Oracle operate and liquidation query paths without submission
+        run: python scripts/simulate_jupiter_oracle_queries_local_fork.py --local-rpc http://127.0.0.1:8899 --out artifacts/round8/jupiter/jupiter_oracle_queries.json
+      - name: Stop local validator
+        if: always()
+        run: |
+          if [ -f artifacts/round8/jupiter/validator.pid ]; then kill "$(cat artifacts/round8/jupiter/validator.pid)" 2>/dev/null || true; fi
+      - name: Upload Jupiter local-fork evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: round8-jupiter-oracle-local-fork-${{ github.run_id }}
+          path: artifacts/round8/jupiter/
+          if-no-files-found: warn
+          retention-days: 30
