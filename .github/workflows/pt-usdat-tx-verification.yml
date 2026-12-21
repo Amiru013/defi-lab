@@ -1,0 +1,30 @@
+name: PT-USDat transaction and wallet verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/decode_pt_usdat_morpho_tx.py"
+      - ".github/workflows/pt-usdat-tx-verification.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Keccak dependency
+        run: pip install "eth-hash[pycryptodome]"
+      - name: Decode transaction and verify balances
+        run: python scripts/decode_pt_usdat_morpho_tx.py
+      - name: Upload verification
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pt-usdat-tx-verification
+          path: artifacts/pt_usdat_tx_decode.json
+          if-no-files-found: warn
