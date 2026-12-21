@@ -5,7 +5,7 @@ on:
     branches: [research/round6-deep-exploitability]
     paths:
       - "scripts/simulate_jupiter_oracle_staleness_local_fork.py"
-      - "scripts/read_chainlink_feed_slot.py"
+      - "scripts/prepare_jupiter_stale_chainlink_account.py"
       - ".github/workflows/round8-jupiter-oracle-staleness-fork.yml"
   workflow_dispatch:
 
@@ -33,20 +33,21 @@ jobs:
           sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
           "$HOME/.local/share/solana/install/active_release/bin/solana-test-validator" --version
-      - name: Start local fork 1800 slots after the live Chainlink transmission
+      - name: Prepare local-only stale Chainlink fixture
+        run: python scripts/prepare_jupiter_stale_chainlink_account.py --out artifacts/round8/jupiter/chainlink_stale_account.json --slot-out artifacts/round8/jupiter/local_base_slot.txt --age-slots 2000
+      - name: Start local fork with a locally stale Chainlink feed fixture
         shell: bash
         run: |
           mkdir -p artifacts/round8/jupiter
-          FINALIZED_SLOT=$(curl -sf https://api.mainnet-beta.solana.com -H 'Content-Type: application/json' \
-            -d '{"jsonrpc":"2.0","id":1,"method":"getSlot","params":[{"commitment":"finalized"}]}' | python -c "import json,sys; print(json.load(sys.stdin)['result'])")
-          echo "Starting clone at finalized slot $FINALIZED_SLOT"
+          FINALIZED_SLOT=$(cat artifacts/round8/jupiter/local_base_slot.txt)
+          echo "Starting clone at slot $FINALIZED_SLOT with Chainlink transmission aged by 2000 slots"
           TARGET_SLOT="$FINALIZED_SLOT"
           nohup solana-test-validator --reset --url https://api.mainnet-beta.solana.com \
             --warp-slot "$TARGET_SLOT" --limit-ledger-size 50 \
             --rpc-port 8899 --ledger /tmp/round8-jupiter-stale-fork \
             --clone-upgradeable-program jupnw4B6Eqs7ft6rxpzYLJZYSnrpRgPcr589n5Kv4oc \
             --clone 6uU9EvKL1rSTyw3ZqKz4hMNEB4NBCo3D3rg3n13fymHm \
-            --clone CH31Xns5z3M1cTAbKW34jcxPPciazARpijcHj9rxtemt \
+            --account CH31Xns5z3M1cTAbKW34jcxPPciazARpijcHj9rxtemt artifacts/round8/jupiter/chainlink_stale_account.json \
             > artifacts/round8/jupiter/validator.log 2>&1 &
           echo $! > artifacts/round8/jupiter/validator.pid
           for i in $(seq 1 180); do
