@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Focused non-stablecoin risk model for Kamino SOL/BTC market dSOL collateral / SOL debt.
+Read-only RPC enumeration plus offline stress analysis. No transaction submission.
+"""
+from __future__ import annotations
+import argparse, csv, json, sys
+from collections import defaultdict
+from decimal import Decimal
+from pathlib import Path
+import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import analyze_kamino_obligations as base
+
+MARKET = "7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF"
+DSOL_RESERVE = "StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB"
+SOL_RESERVE = "d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q"
+DSOL_MINT = "Dso1bDeDjCQxTrWHqUUi63oBvV7Mdm6WaobLbQ7gnPQ"
+SOL_MINT = "So11111111111111111111111111111111111111112"
+D = Decimal
+
+def read_csv(path):
+    p=Path(path)
+    if not p.exists(): return []
+    with p.open(newline="",encoding="utf-8") as f: return list(csv.DictReader(f))
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--market",default=MARKET)
+    ap.add_argument("--metadata",default="artifacts/solana/kamino_markets_batch_metadata.json")
+    ap.add_argument("--stats",default="artifacts/solana/kamino_reserves_batch_stats.json")
+    ap.add_argument("--oracle-traces",default="artifacts/solana/kamino_scope_reserve_traces.csv")
+    ap.add_argument("--oracle-trees",default="artifacts/solana/kamino_scope_entry_trees.csv")
+    ap.add_argument("--out-dir",default="artifacts/solana/nonstable-solbtc")
+    ap.add_argument("--shocks",default="0.01,0.02,0.05,0.10,0.20,0.30,0.40,0.50")
+    a=ap.parse_args()
+    out=Path(a.out_dir); out.mkdir(parents=True,exist_ok=True)
+    metadata=json.loads(Path(a.metadata).read_text())
+    stats=json.loads(Path(a.stats).read_text())
+    meta=metadata.get(a.market)
+    if not meta: raise SystemExit("Target market absent from refreshed metadata")
+    reserves=set(meta.get("reserves") or [])
+    if DSOL_RESERVE not in reserves or SOL_RESERVE not in reserves:
+        raise SystemExit("Expected dSOL and SOL reserves not both present in target market")
+    ds=stats.get(DSOL_RESERVE); ss=stats.get(SOL_RESERVE)
+    if not ds or not ss: raise SystemExit("Missing dSOL/SOL reserve stats")
+    if ds.get("token") != DSOL_MINT or ss.get("token") != SOL_MINT:
+        raise SystemExit("Reserve-to-mint mapping changed; refusing to run against stale assumptions")
+
+    # Use public RPC failover with PublicNode first, then Solana mainnet-beta, then dRPC.
+    base.RPCS=["https://solana-rpc.publicnode.com","https://api.mainnet-beta.solana.com","https://solana.drpc.org"]
+    failures=[]
+    endpoint,slot,accounts=base.get_program_accounts(requests.Session(),a.market,failures)
+    if not accounts: raise SystemExit(json.dumps({"error":"No obligation accounts returned","failures":failures}))
+    obligations=[]; decode_failures=0; owner_mismatches=0
+    for item in accounts:
+        acc=item.get("account") or {}
+        if acc.get("owner") != base.KLEND_PROGRAM:
+            owner_mismatches += 1
+            continue
+        try: obligations.append(base.parse_obligation(item["pubkey"],acc,a.market))
+        except Exception: decode_failures += 1
+
+    # Elevation group 2 has a reserve/debt-specific liquidation LTV.
+    group_ltv=None
+    for term in ds.get("elevationGroups") or []:
+        if int(term.get("elevationGroup") or 0)==2 and term.get("debtReserve")==SOL_RESERVE:
+            group_ltv=D(str(term.get("liquidationLtv")))
+            break
+    if group_ltv is None:
+        raise SystemExit("Could not verify dSOL->SOL elevation-group liquidation LTV")
+    dsol_price=D(str(ds.get("totalSupplyUsd") or "0"))/max(D(str(ds.get("totalSupply") or "0")),D("1e-30"))
+    sol_price=D(str(ss.get("totalSupplyUsd") or "0"))/max(D(str(ss.get("totalSupply") or "0")),D("1e-30"))
+    if dsol_price<=0 or sol_price<=0: raise SystemExit("Invalid reserve-derived spot price")
+
+    shocks=[D(x.strip()) for x in a.shocks.split(",") if x.strip()]
+    candidates=[]; by_shock={str(x):{"valid_positions":0,"crossing_positions":0,"dsol_collateral_usd":D(0),"sol_debt_usd":D(0),"modeled_deficit_usd":D(0)} for x in shocks}
+    for ob in obligations:
+        if not ob["has_debt"] or not ob["borrows"]: continue
+        dsol_deposits=[x for x in ob["deposits"] if x["reserve"]==DSOL_RESERVE]
+        sol_borrows=[x for x in ob["borrows"] if x["reserve"]==SOL_RESERVE]
+        if not dsol_deposits or not sol_borrows: continue
+        debt=D(ob["borrow_factor_adjusted_debt_usd"])
+        unhealthy=D(ob["unhealthy_borrow_value_usd"])
+        calc_debt=sum((D(x["borrow_factor_adjusted_market_value_usd"]) for x in ob["borrows"]),D(0))
+        calc_unhealthy=D(0)
+        target_unhealthy=D(0)
+        for dep in ob["deposits"]:
+            reserve_stats=stats.get(dep["reserve"],{})
+            ltv=D(str(reserve_stats.get("liqLTV") or "0"))
+            if dep["reserve"]==DSOL_RESERVE:
+                ltv=group_ltv
+            elif int(ob["elevation_group"])>0:
+                matches=[D(str(t.get("liquidationLtv") or "0")) for t in (reserve_stats.get("elevationGroups") or [])
+                         if int(t.get("elevationGroup") or 0)==int(ob["elevation_group"])
+                         and any(t.get("debtReserve")==b["reserve"] for b in ob["borrows"])]
+                if matches: ltv=min(matches)
+            contribution=D(dep["market_value_usd"])*ltv
+            calc_unhealthy+=contribution
+            if dep["reserve"]==DSOL_RESERVE: target_unhealthy+=contribution
+        debt_err=abs(calc_debt-debt)/max(debt,D(1))
+        unhealthy_err=abs(calc_unhealthy-unhealthy)/max(unhealthy,D(1))
+        age=int(slot)-int(ob["last_update_slot"]) if slot is not None else None
+        fresh=age is not None and 0<=age<=5000 and ob["last_update_stale"]==0
+        valid=fresh and debt_err<=D("0.01") and unhealthy_err<=D("0.01") and target_unhealthy>0
+        if not valid: continue
+        dsol_value=sum((D(x["market_value_usd"]) for x in dsol_deposits),D(0))
+        sol_debt=sum((D(x["borrow_factor_adjusted_market_value_usd"]) for x in sol_borrows),D(0))
+        row={"obligation":item.get("pubkey") if False else ob["obligation"],"elevation_group":ob["elevation_group"],
+             "slot_age":age,"health_factor_current":str(unhealthy/debt if debt else D(0)),
+             "dsol_collateral_usd":str(dsol_value),"sol_debt_adjusted_usd":str(sol_debt),
+             "all_debt_adjusted_usd":str(debt),"dsol_liquidation_value_usd":str(target_unhealthy),
+             "debt_reconciliation_error_pct":str(debt_err*100),
+             "unhealthy_reconciliation_error_pct":str(unhealthy_err*100)}
+        for shock in shocks:
+            stressed=(unhealthy-target_unhealthy*shock)/debt if debt else D(0)
+            deficit=max(D(0),debt-(unhealthy-target_unhealthy*shock))
+            agg=by_shock[str(shock)]
+            agg["valid_positions"]+=1
+            agg["dsol_collateral_usd"]+=dsol_value
+            agg["sol_debt_usd"]+=sol_debt
+            if stressed<1:
+                agg["crossing_positions"]+=1
+                agg["modeled_deficit_usd"]+=deficit
+            row["hf_after_dsol_shock_"+str(shock)]=str(stressed)
+        candidates.append(row)
+
+    trace_rows=[x for x in read_csv(a.oracle_traces) if x.get("reserve")==DSOL_RESERVE]
+    trees=[]
+    for x in read_csv(a.oracle_trees):
+        if x.get("reserve")==DSOL_RESERVE:
+            try: trees.append({"chain_kind":x.get("chain_kind"),"root_entry":x.get("root_entry"),"tree":json.loads(x.get("tree_json") or "{}")})
+            except Exception: pass
+    def compact_reserve(st):
+        raw=st.get("raw") or {}
+        return {"mint":st.get("token"),"supply_usd":st.get("totalSupplyUsd"),"borrow_usd":st.get("totalBorrowUsd"),
+                "raw_liquidity_usd":st.get("liquidityAvailableUsd"),"cap_aware_borrowable_usd":st.get("actualAvailableLiquidityUsd"),
+                "max_ltv":st.get("maxLTV"),"liquidation_ltv":st.get("liqLTV"),
+                "flash_loan_fee_sf":raw.get("flashLoanFeeSf"),"oracle_status":st.get("oracleStatus"),
+                "oracle":st.get("oracle")}
+    summary={"started_at":base.now(),"market":a.market,"market_name":meta.get("name"),
+      "rpc_endpoint":endpoint,"rpc_slot":slot,"obligation_accounts_returned":len(accounts),
+      "decoded_obligations":len(obligations),"decode_failures":decode_failures,"owner_mismatches":owner_mismatches,
+      "dsol_reserve":DSOL_RESERVE,"sol_reserve":SOL_RESERVE,"dsol_mint":DSOL_MINT,"sol_mint":SOL_MINT,
+      "elevation_group":2,"verified_liquidation_ltv_dsol_to_sol":str(group_ltv),
+      "dsol_price_usd_from_reserve_totals":str(dsol_price),"sol_price_usd_from_reserve_totals":str(sol_price),
+      "dsol_reserve_state":compact_reserve(ds),"sol_reserve_state":compact_reserve(ss),
+      "fresh_reconciled_positions_with_dsol_collateral_and_sol_debt":len(candidates),
+      "stress_summary":[{"dsol_price_shock_pct":str(D(k)*100),**{x:str(v) if isinstance(v,D) else v for x,v in val.items()}} for k,val in by_shock.items()],
+      "position_rows":candidates,"dsol_oracle_trace_rows":trace_rows,"dsol_oracle_trees":trees,
+      "rpc_failures":failures,
+      "methodology":"Only obligations with dSOL collateral and SOL debt are included. Positions must be non-stale, within 5,000 slots of the query context, and reconcile debt and liquidation value within 1%. Stress changes only dSOL USD value while holding SOL/USD constant. This is a conditional offline sensitivity model, not an on-chain liquidation or proof of exploitability."}
+    (out/"kamino_dsol_sol_obligation_stress.json").write_text(json.dumps(summary,indent=2))
+    with (out/"kamino_dsol_sol_positions.csv").open("w",newline="",encoding="utf-8") as f:
+        cols=list(candidates[0].keys()) if candidates else ["obligation"]
+        w=csv.DictWriter(f,fieldnames=cols); w.writeheader(); w.writerows(candidates)
+    print(json.dumps({k:v for k,v in summary.items() if k not in ("position_rows","dsol_oracle_trees")},indent=2))
+    return 0 if trace_rows and candidates else 2
+
+if __name__=="__main__": main()
