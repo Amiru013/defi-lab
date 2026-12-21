@@ -29,7 +29,20 @@ interface IRouterBackupPT {
     function oracle() external view returns(address);
     function setOracle(address next) external;
 }
-interface IMetaPT { function price() external view returns(uint256); }
+interface IMetaPT {
+    function price() external view returns(uint256);
+    function primaryOracle() external view returns(address);
+    function backupOracle() external view returns(address);
+    function currentOracle() external view returns(address);
+    function deviationThreshold() external view returns(uint256);
+    function challengeTimelockDuration() external view returns(uint256);
+    function healingTimelockDuration() external view returns(uint256);
+    function getDeviation() external view returns(uint256);
+    function isDeviant() external view returns(bool);
+    function challengeExpiresAt() external view returns(uint256);
+    function challenge() external;
+    function acceptChallenge() external;
+}
 interface IPendleFeedPT {
     function latestRoundData() external view returns(uint80,int256,uint256,uint256,uint80);
     function decimals() external view returns(uint8);
@@ -84,7 +97,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     address constant US_DAT = 0x0Bb150DFa86EA5d7742F07FEfCD8E8edA81D64eF;
     address constant CURVE_USDAT_USDC = 0xFd945d71D4E9609a1FAb0aE9c30dA8088E7AEE1E;
     address constant PT = 0xa08A69aB9Dd3B04D0992BC7aFb2c0b907bbdc147;
-    address constant ATTACKER = address(0xA771AC);
+    address constant ATTACKER = address(0xA771AC);\n    uint256 constant EXPECTED_DEVIATION_THRESHOLD = 0.01e18;\n    uint256 constant EXPECTED_CHALLENGE_DELAY = 14_400;\n    uint256 constant EXPECTED_HEALING_DELAY = 43_200;
     bytes32 constant MARKET_ID = 0x093bd94086b08a013c96dc0776ebf663e9300e742a2c14479211cc35da6c3439;
 
     address internal syToken;
@@ -102,6 +115,49 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         vm.createSelectFork("https://rpc.monad.xyz");
         require(block.chainid == 143, "not Monad mainnet fork");
         (syToken,,) = IPendleMarketPT(MARKET).readTokens();
+    }
+
+    // Exercise the real deployed MetaOracle as an unprivileged caller on a Monad fork.
+    // The test never alters oracle prices or impersonates an owner.
+    function testRealMetaOraclePermissionlessChallengeAndTimelock() public {
+        IMetaPT meta = IMetaPT(META);
+        require(meta.primaryOracle() == PRIMARY, "MetaOracle primary mismatch");
+        require(meta.backupOracle() == BACKUP, "MetaOracle backup mismatch");
+        require(meta.deviationThreshold() == EXPECTED_DEVIATION_THRESHOLD, "unexpected deviation threshold");
+        require(meta.challengeTimelockDuration() == EXPECTED_CHALLENGE_DELAY, "unexpected challenge delay");
+        require(meta.healingTimelockDuration() == EXPECTED_HEALING_DELAY, "unexpected healing delay");
+        uint256 primaryPrice = meta.primaryOracle() == PRIMARY ? IPendleFeedPT(FEED).latestRoundDataPrice() : 0;
+        uint256 backupPrice = IRouterBackupPT(BACKUP).oracle() == address(0) ? 0 : IMetaPT(IRouterBackupPT(BACKUP).oracle()).price();
+        uint256 deviation = meta.getDeviation();
+        require(meta.price() > 0 && primaryPrice > 0 && backupPrice > 0, "oracle route returned zero");
+        require(deviation <= 1e18, "deviation out of expected bounds");
+
+        if (meta.currentOracle() == PRIMARY) {
+            if (meta.isDeviant()) {
+                vm.prank(ATTACKER);
+                meta.challenge();
+                uint256 expiry = meta.challengeExpiresAt();
+                require(expiry == block.timestamp + EXPECTED_CHALLENGE_DELAY, "challenge expiry mismatch");
+                vm.prank(ATTACKER);
+                vm.expectRevert();
+                meta.acceptChallenge();
+                vm.warp(expiry);
+                vm.prank(ATTACKER);
+                meta.acceptChallenge();
+                require(meta.currentOracle() == BACKUP, "permissionless switch to backup failed");
+            } else {
+                vm.prank(ATTACKER);
+                vm.expectRevert();
+                meta.challenge();
+                require(meta.currentOracle() == PRIMARY, "attacker switched oracle without deviation");
+            }
+        } else {
+            require(meta.currentOracle() == BACKUP, "current oracle is neither configured source");
+            vm.prank(ATTACKER);
+            vm.expectRevert();
+            meta.challenge();
+        }
+        emit SpotImpact(0,0,primaryPrice,backupPrice,deviation,meta.price(),meta.currentOracle() == BACKUP ? 1 : 0,0);
     }
 
     function testLiveBackupRouteAndOwnerAuthorization() public {
