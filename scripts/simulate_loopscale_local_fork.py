@@ -60,6 +60,9 @@ def main():
     # BorrowPrincipal's pricing path consumes the principal index first,
     # then the collateral index. Avoid arbitrary byte-pattern probing.
     guidance_candidates=[
+      # IDL/API convention: one oracle asset index per occupied collateral slot.
+      ("collateral_slot_only",bytes([m["collateral_asset_index"]])),
+      # Alternate documented-handler interpretation: principal index then collateral slot.
       ("principal_then_collateral",bytes([m["principal_asset_index"],m["collateral_asset_index"]]))
     ]
     if a.duration_index>=0:
