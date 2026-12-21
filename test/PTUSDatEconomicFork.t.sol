@@ -38,6 +38,15 @@ interface IPendleOraclePT {
     function getPtToAssetRate(address market,uint32 duration) external view returns(uint256);
     function getOracleState(address market,uint32 duration) external view returns(bool,uint16,bool);
 }
+interface ISYPT {
+    function getTokensIn() external view returns(address[] memory);
+    function getTokensOut() external view returns(address[] memory);
+    function previewRedeem(address tokenOut,uint256 amountSharesToRedeem) external view returns(uint256);
+    function isValidTokenOut(address token) external view returns(bool);
+    function decimals() external view returns(uint8);
+    function symbol() external view returns(string memory);
+    function assetInfo() external view returns(uint8,address,uint8);
+}
 interface IPendleMarketPT {
     function readTokens() external view returns(address,address,address);
     function expiry() external view returns(uint256);
@@ -66,6 +75,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     bytes32 constant MARKET_ID = 0x093bd94086b08a013c96dc0776ebf663e9300e742a2c14479211cc35da6c3439;
 
     address internal syToken;
+    event SYTokenRoute(address sy,address token,bool validOut,uint256 previewAmount);
     event LiquidationImpact(uint256 ptManipulation,uint256 syFromManipulation,uint256 debtRepaid,uint256 collateralSeized,uint256 syFromSeizedCollateral,uint256 collateralLeft,uint256 debtSharesLeft);
     event SpotImpact(uint256 ptIn,uint256 syOut,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 metaBefore,uint256 metaAfter);
 
@@ -107,6 +117,22 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         (bool increaseRequired,uint16 cardinality,bool oldestSatisfied) =
             IPendleOraclePT(PENDLE_ORACLE).getOracleState(MARKET,900);
         require(!increaseRequired && oldestSatisfied && cardinality >= 2, "900s TWAP not ready");
+    }
+
+    function testSYRedemptionRoutesAndUSDCExit() public {
+        ISYPT sy = ISYPT(syToken);
+        address[] memory tokensOut = sy.getTokensOut();
+        emit log_named_uint("SY_decimals",sy.decimals());
+        emit log_named_string("SY_symbol",sy.symbol());
+        (uint8 assetType,address assetAddress,uint8 assetDecimals) = sy.assetInfo();
+        emit log_named_uint("SY_asset_type",assetType);
+        emit log_named_address("SY_asset_address",assetAddress);
+        emit log_named_uint("SY_asset_decimals",assetDecimals);
+        uint256 probeShares = 1_000 * 1e6;
+        for (uint256 i=0;i<tokensOut.length;i++) {
+            emit SYTokenRoute(syToken,tokensOut[i],true,sy.previewRedeem(tokensOut[i],probeShares));
+        }
+        emit SYTokenRoute(syToken,loanTokenAddress(),sy.isValidTokenOut(loanTokenAddress()),sy.previewRedeem(loanTokenAddress(),probeShares));
     }
 
     function testMorphoMarketUsesExpectedPTOracleAndLLTV() public view {
