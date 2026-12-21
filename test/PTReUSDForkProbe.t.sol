@@ -101,7 +101,7 @@ contract PTReUSDForkProbe {
     uint256 internal probeOraclePrice;
     bool internal probeRouterSucceeded;
     error OracleSnapshot(uint256 price,uint96 spotLnRate);
-    error TokenizationAttackSnapshot(uint256 flashloanAmount,uint256 reUsdReturned,uint256 syOut,uint256 pyMinted,uint96 spotLnRate,uint256 oraclePrice,bool routerSucceeded);
+    error TokenizationAttackSnapshot(TokenizationSnapshot snapshot);
 
     event ForkMarketSnapshot(uint256 indexed blockNumber,address loanToken,address collateralToken,address oracle,uint256 lltv,uint256 oraclePrice,uint256 supplyAssets,uint256 borrowAssets,uint256 lastUpdate,uint256 morphoUsdtBalance);
     event OracleFeedSnapshot(address indexed feed,uint8 decimals,uint80 roundId,int256 answer,uint256 startedAt,uint256 updatedAt,uint80 answeredInRound,uint256 blockTimestamp,uint256 ageSeconds,bool timestampMissing,bool timestampInFuture);
@@ -284,11 +284,11 @@ contract PTReUSDForkProbe {
         probeSpotLnRate = spotAfter;
         probeOraclePrice = oracleAfter;
         probeRouterSucceeded = routerOk;
-        if (!routerOk) {
-            revert TokenizationAttackSnapshot(reUsdAmount,0,syBalance,pyMinted,spotAfter,oracleAfter,false);
-        }
-        if (reUsdReturned < reUsdAmount) {
-            revert TokenizationAttackSnapshot(reUsdAmount,reUsdReturned,syBalance,pyMinted,spotAfter,oracleAfter,true);
+        if (!routerOk || reUsdReturned < reUsdAmount) {
+            TokenizationSnapshot memory snapshot = TokenizationSnapshot(
+                reUsdAmount,reUsdReturned,syBalance,pyMinted,spotAfter,oracleAfter,routerOk
+            );
+            revert TokenizationAttackSnapshot(snapshot);
         }
         (ok,ret) = REUSD.call(abi.encodeWithSelector(bytes4(keccak256("approve(address,uint256)")),MORPHO,reUsdAmount));
         require(ok && (ret.length == 0 || (ret.length >= 32 && abi.decode(ret,(bool)))),"reUSD Morpho repayment approval failed");
@@ -352,7 +352,10 @@ contract PTReUSDForkProbe {
         require(msg.sender == address(this),"self-call only");
         expectedFlashLoanToken = REUSD;
         IMorphoPTReUSD(MORPHO).flashLoan(REUSD,amount,abi.encode(uint8(3)));
-        revert TokenizationAttackSnapshot(amount,probeReUsdReturned,probeSyOut,probePyMinted,probeSpotLnRate,probeOraclePrice,probeRouterSucceeded);
+        TokenizationSnapshot memory snapshot = TokenizationSnapshot(
+            amount,probeReUsdReturned,probeSyOut,probePyMinted,probeSpotLnRate,probeOraclePrice,probeRouterSucceeded
+        );
+        revert TokenizationAttackSnapshot(snapshot);
     }
 
     function testReUSDFlashLoanSYMintPYRoundTrip() public {
