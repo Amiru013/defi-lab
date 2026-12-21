@@ -50,7 +50,10 @@ def main():
       AccountMeta(token_program,False,False),
       AccountMeta(system_program,False,False),
       AccountMeta(protocol_admin_state,False,False),
-      # Oracle accounts are remaining accounts, after the 13 typed accounts.
+      # Anchor IDL includes event authority and the program as fixed accounts.
+      AccountMeta(Pubkey.find_program_address([b"__event_authority"],program)[0],False,False),
+      AccountMeta(program,False,False),
+      # Oracle receivers are appended only after all fixed IDL accounts.
       AccountMeta(principal_oracle,False,False),
       AccountMeta(collateral_oracle,False,False)
     ]
