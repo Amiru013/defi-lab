@@ -70,6 +70,21 @@ def main():
     session=requests.Session()
     slot=rpc(session,a.local_rpc,"getSlot",[{"commitment":"processed"}])
     bh=rpc(session,a.local_rpc,"getLatestBlockhash",[{"commitment":"processed"}])["value"]["blockhash"]
+    # Verify the local upgradeable-loader linkage, not just Program.executable=true.
+    program_info=rpc(session,a.local_rpc,"getAccountInfo",[str(program),{"encoding":"base64","commitment":"processed"}])
+    expected_programdata=m.get("programdata_accounts",{}).get("loopscale_program")
+    program_raw=base64.b64decode(program_info["value"]["data"][0]) if program_info and program_info.get("value") else b""
+    linked_programdata=str(Pubkey.from_bytes(program_raw[4:36])) if len(program_raw)>=36 and program_raw[:4]==bytes([2,0,0,0]) else None
+    pd_info=rpc(session,a.local_rpc,"getAccountInfo",[expected_programdata,{"encoding":"base64","commitment":"processed"}]) if expected_programdata else None
+    pd_raw=base64.b64decode(pd_info["value"]["data"][0]) if pd_info and pd_info.get("value") else b""
+    program_deployment={"program_owner":program_info["value"].get("owner") if program_info and program_info.get("value") else None,
+      "program_executable":program_info["value"].get("executable") if program_info and program_info.get("value") else None,
+      "expected_programdata":expected_programdata,"linked_programdata":linked_programdata,
+      "programdata_present":bool(pd_info and pd_info.get("value")),
+      "programdata_owner":pd_info["value"].get("owner") if pd_info and pd_info.get("value") else None,
+      "programdata_data_length":len(pd_raw),
+      "programdata_state":int.from_bytes(pd_raw[:4],"little") if len(pd_raw)>=4 else None,
+      "programdata_link_matches":linked_programdata==expected_programdata}
     for guidance_name,guidance in guidance_candidates:
       for duration in durations:
         data=(bytes.fromhex("6a0a26cc8bbc7c32")+struct.pack("<Q",a.amount)+
@@ -96,7 +111,7 @@ def main():
       "principal_asset_index":m["principal_asset_index"],"collateral_asset_index":m["collateral_asset_index"],
       "max_age_raw":m["max_age_raw"],"amount_raw":a.amount,"expected_apy_raw":a.expected_apy,
       "guidance_candidates":[{"mode":name,"bytes":list(value)} for name,value in guidance_candidates],
-      "strategy_details":m.get("strategy_details"),
+      "strategy_details":m.get("strategy_details"),"program_deployment":program_deployment,
       "instruction_accounts":[{"pubkey":str(x.pubkey),"is_signer":x.is_signer,"is_writable":x.is_writable} for x in metas],
       "simulations":simulations}
     Path(a.out).parent.mkdir(parents=True,exist_ok=True)
