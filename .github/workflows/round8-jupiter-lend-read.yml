@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: "22"
       - name: Install pinned read-only SDK
-        run: npm install --no-save --ignore-scripts @jup-ag/lend-read@0.0.14
+        run: npm install --no-save --ignore-scripts --legacy-peer-deps --no-audit --no-fund @jup-ag/lend-read@0.0.14
       - name: Run read-only vault and token discovery
         run: node scripts/probe_jupiter_lend_read.mjs
       - name: Upload Jupiter market evidence
