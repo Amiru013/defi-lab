@@ -1,0 +1,89 @@
+name: Audit RPC failover probe
+on:
+  push:
+    branches:
+      - "audit/**"
+    paths:
+      - ".github/workflows/audit-rpc-failover.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: audit-rpc-failover
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe public Ethereum and Solana RPCs
+        run: |
+          python3 - <<'PY'
+          import json, time, urllib.request, urllib.error
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          EVM = [
+            "https://ethereum-rpc.publicnode.com",
+            "https://eth.drpc.org",
+            "https://1rpc.io/eth",
+            "https://cloudflare-eth.com",
+            "https://eth.llamarpc.com",
+          ]
+          SOL = [
+            "https://solana-rpc.publicnode.com",
+            "https://api.mainnet-beta.solana.com",
+            "https://solana.drpc.org",
+            "https://rpc.ankr.com/solana",
+          ]
+          def post(url, payload):
+            req=urllib.request.Request(url, data=json.dumps(payload).encode(),
+              headers={"Content-Type":"application/json","User-Agent":"defi-lab-rpc-audit/1.0"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+              return json.loads(r.read().decode())
+          def evm_probe(url):
+            start=time.monotonic()
+            out={"url":url,"ok":False}
+            try:
+              cid=post(url,{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]})
+              block=post(url,{"jsonrpc":"2.0","id":2,"method":"eth_blockNumber","params":[]})
+              chain=int(cid["result"],16)
+              out.update(ok=(chain==1),chain_id=chain,latest_block=int(block["result"],16),
+                latency_ms=round((time.monotonic()-start)*1000,1))
+              if chain!=1: out["error"]="wrong chain id"
+            except Exception as e: out.update(error=f"{type(e).__name__}: {e}")
+            return out
+          def sol_probe(url):
+            start=time.monotonic()
+            out={"url":url,"ok":False}
+            try:
+              health=post(url,{"jsonrpc":"2.0","id":1,"method":"getHealth","params":[]})
+              slot=post(url,{"jsonrpc":"2.0","id":2,"method":"getSlot","params":[{"commitment":"confirmed"}]})
+              out.update(ok=("result" in health and "result" in slot),
+                health=health.get("result",health.get("error")),
+                slot=slot.get("result"),latency_ms=round((time.monotonic()-start)*1000,1))
+            except Exception as e: out.update(error=f"{type(e).__name__}: {e}")
+            return out
+          evm=[evm_probe(x) for x in EVM]
+          sol=[sol_probe(x) for x in SOL]
+          evm_ok=sorted([x for x in evm if x["ok"]],key=lambda x:x["latency_ms"])
+          sol_ok=sorted([x for x in sol if x["ok"]],key=lambda x:x["latency_ms"])
+          result={"checked_at":datetime.now(timezone.utc).isoformat(),
+            "purpose":"read-only public RPC health and chain identity checks; no transactions",
+            "ethereum":{"probes":evm,"preferred_rpc":evm_ok[0]["url"] if evm_ok else None},
+            "solana":{"probes":sol,"preferred_rpc":sol_ok[0]["url"] if sol_ok else None}}
+          Path("artifacts").mkdir(exist_ok=True)
+          Path("artifacts/audit_rpc_failover.json").write_text(json.dumps(result,indent=2)+"\n")
+          print(json.dumps(result,indent=2))
+          if not evm_ok: raise SystemExit("No working Ethereum mainnet RPC")
+          if not sol_ok: raise SystemExit("No working Solana mainnet RPC")
+          PY
+      - name: Upload RPC probe evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-rpc-failover-${{ github.run_id }}
+          path: artifacts/audit_rpc_failover.json
+          if-no-files-found: error
+          retention-days: 30
