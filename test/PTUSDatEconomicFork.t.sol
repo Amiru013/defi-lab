@@ -196,8 +196,8 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         uint256 borrowAmount = maxBorrow - 10_000;
         IMorphoActionsPT(MORPHO).borrow(params,borrowAmount,0,address(this),address(this));
 
-        (uint256 spotBefore,,,,) = (IPendleOraclePT(PENDLE_ORACLE).getPtToAssetRate(MARKET,0),0,0,0,0);
-        IPendleMarketPT(MARKET).swapExactPtForSy(address(this),ptForManipulation,hex"01");
+        uint256 spotBefore = IPendleOraclePT(PENDLE_ORACLE).getPtToAssetRate(MARKET,0);
+        (uint256 syFromManipulation,) = IPendleMarketPT(MARKET).swapExactPtForSy(address(this),ptForManipulation,hex"01");
         vm.warp(block.timestamp + 900);
         uint256 priceAfter = IMetaPT(META).price();
         require(priceAfter < priceBefore,"price did not fall");
@@ -218,7 +218,6 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         uint256 syFromSeized;
         if (seized > 0) (syFromSeized,) = IPendleMarketPT(MARKET).swapExactPtForSy(address(this),seized,hex"01");
 
-        uint256 syFromManipulation = 0;
         emit LiquidationImpact(ptForManipulation,syFromManipulation,repaid,seized,syFromSeized,collateralLeft,debtSharesLeft);
         require(debtSharesLeft == 0,"debt shares remain after full-share liquidation");
         require(collateralLeft + seized == collateralBefore,"collateral accounting mismatch");
