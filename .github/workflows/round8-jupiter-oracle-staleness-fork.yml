@@ -60,7 +60,7 @@ jobs:
           done
           if ! curl -sf http://127.0.0.1:8899 -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' | grep -q '"ok"'; then tail -200 artifacts/round8/jupiter/validator.log; exit 1; fi
       - name: Simulate operate, liquidation and combined oracle paths
-        run: python scripts/simulate_jupiter_oracle_staleness_local_fork.py --local-rpc http://127.0.0.1:8899 --out artifacts/round8/jupiter/jupiter_oracle_staleness.json
+        run: python scripts/simulate_jupiter_oracle_staleness_local_fork.py --local-rpc http://127.0.0.1:8899 --out artifacts/round8/jupiter/jupiter_oracle_staleness.json --age-slots 20000
       - name: Stop local validator
         if: always()
         run: |
