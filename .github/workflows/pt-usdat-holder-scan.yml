@@ -1,0 +1,27 @@
+name: PT-USDat holder reconstruction
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/reconstruct_pt_usdat_holders.py"
+      - ".github/workflows/pt-usdat-holder-scan.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reconstruct holders from Monad Transfer logs
+        run: python3 scripts/reconstruct_pt_usdat_holders.py
+      - name: Upload holder report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pt-usdat-holder-reconstruction
+          path: |
+            artifacts/pt_usdat_holder_reconstruction.json
+            artifacts/pt_usdat_holder_reconstruction.md
+          if-no-files-found: warn
