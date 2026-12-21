@@ -46,17 +46,17 @@ def main():
   v=sim.get("value",{})
   results.append({"mode":mode,"error":v.get("err"),"return_data":v.get("returnData"),
     "logs":v.get("logs",[]),"units_consumed":v.get("unitsConsumed"),"context_slot":sim.get("context",{}).get("slot")})
-report={"scope":"local Solana test-validator fork only; simulateTransaction; no transaction submitted",
- "program_id":PROGRAM,"oracle":ORACLE,"chainlink_feed":CHAINLINK,"nonce":NONCE,
- "expected_behavior":{"operate":"rejects >600s old feed","liquidate":"accepts <=7200s old feed","both":"fails if either path fails"},
- "results":results}
-Path(a.out).parent.mkdir(parents=True,exist_ok=True);Path(a.out).write_text(json.dumps(report,indent=2))
-print(json.dumps({"out":a.out,"results":[{"mode":x["mode"],"error":x["error"],"return_data":x["return_data"],"units":x["units_consumed"],"logs_tail":x["logs"][-5:]} for x in results]},indent=2))
-operate=next(x for x in results if x["mode"]=="operate")
-liquidate=next(x for x in results if x["mode"]=="liquidate")
-both=next(x for x in results if x["mode"]=="both")
-# Require the exact intended asymmetry; fail closed if live account timing differs.
-if operate["error"] is None or liquidate["error"] is not None or both["error"] is None:
- return 1
-return 0
+    report={"scope":"local Solana test-validator fork only; simulateTransaction; no transaction submitted",
+     "program_id":PROGRAM,"oracle":ORACLE,"chainlink_feed":CHAINLINK,"nonce":NONCE,
+     "expected_behavior":{"operate":"rejects >600s old feed","liquidate":"accepts <=7200s old feed","both":"fails if either path fails"},
+     "results":results}
+    Path(a.out).parent.mkdir(parents=True,exist_ok=True);Path(a.out).write_text(json.dumps(report,indent=2))
+    print(json.dumps({"out":a.out,"results":[{"mode":x["mode"],"error":x["error"],"return_data":x["return_data"],"units":x["units_consumed"],"logs_tail":x["logs"][-5:]} for x in results]},indent=2))
+    operate=next(x for x in results if x["mode"]=="operate")
+    liquidate=next(x for x in results if x["mode"]=="liquidate")
+    both=next(x for x in results if x["mode"]=="both")
+    # Require the exact intended asymmetry; fail closed if live account timing differs.
+    if operate["error"] is None or liquidate["error"] is not None or both["error"] is None:
+     return 1
+    return 0
 if __name__=="__main__":sys.exit(main())
