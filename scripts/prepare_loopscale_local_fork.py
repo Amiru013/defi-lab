@@ -80,6 +80,8 @@ def main():
             account_info[label]={"address":address,"exists":account is not None,
               "owner":account.get("owner") if account else None,"executable":account.get("executable") if account else None,
               "lamports":account.get("lamports") if account else None,"data_length":len(raw)}
+            if label=="loan" and raw:
+                account_info[label]["raw_data_base64"]=__import__("base64").b64encode(raw).decode()
             if label=="strategy" and len(raw)>=8460:
                 rows=[[int.from_bytes(raw[300+(i*5+j)*8:308+(i*5+j)*8],"little") for j in range(5)] for i in range(200)]
                 strategy_details={"version":raw[8],"originations_enabled":bool(raw[106]),
@@ -115,6 +117,15 @@ def main():
             account_info[label]={"address":address,"exists":False,"error":str(e)}
     principal_matches=[x for x in market_asset_data if x["oracle_account"]==PRINCIPAL_ORACLE]
     collateral_matches=[x for x in market_asset_data if x["oracle_account"]==COLLATERAL_ORACLE]
+    loan_raw=__import__("base64").b64decode(account_info.get("loan",{}).get("raw_data_base64","") or "")
+    loan_asset_indices_in_raw=[
+      x["index"] for x in market_asset_data
+      if bytes(Pubkey.from_string(x["asset_identifier"])) in loan_raw
+    ] if loan_raw else []
+    loan_expected_collateral_mint_present=(
+      bytes(Pubkey.from_string(COLLATERAL_MINT)) in loan_raw if loan_raw else False)
+    loan_borrower_matches=(
+      bytes(Pubkey.from_string(BORROWER)) in loan_raw if loan_raw else False)
     if principal_matches: principal_asset_index=principal_matches[0]["index"]
     if collateral_matches: collateral_asset_index=collateral_matches[0]["index"]
     if strategy_details:
@@ -156,6 +167,8 @@ def main():
       "principal_asset_index":principal_asset_index,"collateral_asset_index":collateral_asset_index,
       "collateral_supported_durations":(strategy_details or {}).get("supported_duration_indices_for_collateral_asset",[]),
       "oracle_asset_matches":{"principal":len(principal_matches),"collateral":len(collateral_matches)},
+      "loan_validation":{"expected_collateral_mint_present":loan_expected_collateral_mint_present,
+        "borrower_matches":loan_borrower_matches,"asset_identifier_indices_found_in_loan":loan_asset_indices_in_raw},
       "missing":[k for k,v in account_info.items() if not v.get("exists")],
       "mainnet_rpc_used":used_rpc},indent=2))
     return 0 if account_info.get("loopscale_program",{}).get("exists") and account_info.get("loan",{}).get("exists") else 2
