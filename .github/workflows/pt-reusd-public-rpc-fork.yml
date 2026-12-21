@@ -1,0 +1,58 @@
+name: PT-reUSD Ethereum public RPC fork probe
+on:
+  push:
+    branches: [audit/rpc-failover-probe-2026-12-21]
+    paths:
+      - "test/PTReUSDForkProbe.t.sol"
+      - ".github/workflows/pt-reusd-public-rpc-fork.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pt-reusd-public-rpc-fork
+  cancel-in-progress: false
+jobs:
+  fork-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Run PT-reUSD fork checks with free RPC failover
+        shell: bash
+        run: |
+          set +e
+          RPCS=(
+            "https://ethereum-rpc.publicnode.com"
+            "https://eth.drpc.org"
+            "https://1rpc.io/eth"
+            "https://cloudflare-eth.com"
+          )
+          mkdir -p artifacts
+          PASS=0
+          for RPC in "${RPCS[@]}"; do
+            echo "=== Trying free RPC: $RPC ==="
+            export RPC_URL="$RPC"
+            forge test --match-contract PTReUSDForkProbe -vvv 2>&1 | tee "artifacts/pt_reusd_fork_$(echo "$RPC" | sed 's#https://##;s#[^a-zA-Z0-9]#_#g').log"
+            STATUS=${PIPESTATUS[0]}
+            if [ "$STATUS" -eq 0 ]; then
+              echo "$RPC" > artifacts/pt_reusd_selected_rpc.txt
+              PASS=1
+              break
+            fi
+            echo "RPC failed for fork tests (exit $STATUS); trying next public endpoint."
+          done
+          if [ "$PASS" -ne 1 ]; then
+            echo "No tested public RPC completed the PT-reUSD fork probe."
+            exit 1
+          fi
+      - name: Upload fork evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pt-reusd-fork-probe-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
