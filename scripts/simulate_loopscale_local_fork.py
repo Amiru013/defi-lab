@@ -54,7 +54,11 @@ def main():
       AccountMeta(principal_oracle,False,False),
       AccountMeta(collateral_oracle,False,False)
     ]
-    guidance=bytes([m["principal_asset_index"],m["collateral_asset_index"]])
+    guidance_candidates=[
+      ("collateral_only",bytes([m["collateral_asset_index"]])),
+      ("principal_then_collateral",bytes([m["principal_asset_index"],m["collateral_asset_index"]])),
+      ("collateral_then_principal",bytes([m["collateral_asset_index"],m["principal_asset_index"]]))
+    ]
     if a.duration_index>=0:
         durations=[a.duration_index]
     else:
@@ -64,7 +68,8 @@ def main():
     session=requests.Session()
     slot=rpc(session,a.local_rpc,"getSlot",[{"commitment":"processed"}])
     bh=rpc(session,a.local_rpc,"getLatestBlockhash",[{"commitment":"processed"}])["value"]["blockhash"]
-    for duration in durations:
+    for guidance_name,guidance in guidance_candidates:
+      for duration in durations:
         data=(bytes.fromhex("6a0a26cc8bbc7c32")+struct.pack("<Q",a.amount)+
           struct.pack("<I",len(guidance))+guidance+bytes([duration])+
           struct.pack("<Q",a.expected_apy)+struct.pack("<5I",0,0,0,0,0)+bytes([0]))
@@ -76,7 +81,8 @@ def main():
           "commitment":"processed","accounts":{"encoding":"base64","addresses":[str(loan),str(market),str(strategy)]}
         }])
         value=sim.get("value",{})
-        simulations.append({"duration_index":duration,"instruction_data_hex":data.hex(),
+        simulations.append({"guidance_mode":guidance_name,"guidance_bytes":list(guidance),
+          "duration_index":duration,"instruction_data_hex":data.hex(),
           "simulation_error":value.get("err"),"logs":value.get("logs",[]),
           "units_consumed":value.get("unitsConsumed"),"return_data":value.get("returnData"),
           "post_simulation_accounts":value.get("accounts"),"simulation_context_slot":sim.get("context",{}).get("slot")})
@@ -87,7 +93,8 @@ def main():
       "principal_oracle":str(principal_oracle),"collateral_oracle":str(collateral_oracle),
       "principal_asset_index":m["principal_asset_index"],"collateral_asset_index":m["collateral_asset_index"],
       "max_age_raw":m["max_age_raw"],"amount_raw":a.amount,"expected_apy_raw":a.expected_apy,
-      "guidance_bytes":list(guidance),"strategy_details":m.get("strategy_details"),
+      "guidance_candidates":[{"mode":name,"bytes":list(value)} for name,value in guidance_candidates],
+      "strategy_details":m.get("strategy_details"),
       "instruction_accounts":[{"pubkey":str(x.pubkey),"is_signer":x.is_signer,"is_writable":x.is_writable} for x in metas],
       "simulations":simulations}
     Path(a.out).parent.mkdir(parents=True,exist_ok=True)
