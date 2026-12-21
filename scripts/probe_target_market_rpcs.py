@@ -44,6 +44,11 @@ def words(data):
 def as_int(word): return int(word,16)
 def as_addr(word): return "0x"+word[-40:]
 def eth_call(url,to,data): return rpc(url,"eth_call",[{"to":to,"data":data},"latest"])
+def proxy_implementation(code):
+ code=code.lower()
+ if len(code)==92 and code.startswith("0x363d3d373d3d3d363d73") and code.endswith("5af43d82803e903d91602b57fd5bf3"):
+  return "0x"+code[22:62]
+ return None
 
 def main():
  rows=[]; selected={}
@@ -90,6 +95,30 @@ def main():
      else: reads[signature]=as_int(ws[0])
     except Exception as exc: reads[signature]={"error":f"{type(exc).__name__}: {exc}"}
    snap["oracle_reads"]=reads
+   token_decimals={}
+   for label,token in [("loan_token",(snap.get("market_params") or {}).get("loan_token")),("collateral_token",(snap.get("market_params") or {}).get("collateral_token"))]:
+    if token:
+     try: token_decimals[label]=as_int(words(eth_call(url,token,selector("decimals()")))[0])
+     except Exception as exc: token_decimals[label]={"error":f"{type(exc).__name__}: {exc}"}
+   snap["token_decimals"]=token_decimals
+   source_oracles={}
+   for label in ["primaryOracle()","backupOracle()"]:
+    source=reads.get(label)
+    if isinstance(source,str) and source.startswith("0x"):
+     detail={"address":source}
+     try:
+      code=rpc(url,"eth_getCode",[source,blockhex])
+      detail["code_bytes"]=max(0,(len(code)-2)//2)
+      implementation=proxy_implementation(code)
+      if implementation:
+       detail["minimal_proxy_implementation"]=implementation
+       impl_code=rpc(url,"eth_getCode",[implementation,blockhex])
+       detail["implementation_code_bytes"]=max(0,(len(impl_code)-2)//2)
+      try: detail["price"]=as_int(words(eth_call(url,source,selector("price()")))[0])
+      except Exception as exc: detail["price_error"]=f"{type(exc).__name__}: {exc}"
+     except Exception as exc: detail["error"]=f"{type(exc).__name__}: {exc}"
+     source_oracles[label]=detail
+   snap["source_oracles"]=source_oracles
   except Exception as exc: snap["error"]=f"{type(exc).__name__}: {exc}"
   snapshots.append(snap); print(json.dumps(snap,sort_keys=True),flush=True)
 
