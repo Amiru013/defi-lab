@@ -39,6 +39,12 @@ interface ISYPTReUSD {
     function exchangeRate() external view returns (uint256);
     function getTokensIn() external view returns (address[] memory);
     function previewDeposit(address tokenIn,uint256 amountTokenToDeposit) external view returns (uint256);
+    function deposit(address receiver,address tokenIn,uint256 amountTokenToDeposit,uint256 minSharesOut) external returns (uint256);
+    function redeem(address receiver,uint256 amountShares,address tokenOut,uint256 minTokenOut,bool burnFromInternalBalance) external returns (uint256);
+}
+interface IYieldTokenPTReUSD is IERC20PTReUSD {
+    function mintPY(address receiverPT,address receiverYT) external returns (uint256);
+    function redeemPY(address receiver) external returns (uint256);
 }
 interface IPYIndexPTReUSD {
     function pyIndexStored() external view returns (uint256);
@@ -50,6 +56,8 @@ contract PTReUSDForkProbe {
     VmPTReUSD constant vm = VmPTReUSD(address(uint160(uint256(keccak256("hevm cheat code")))));
     address constant MORPHO = 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb;
     address constant USDT = 0xdAC17F958D2ee523a2206206994597C13D831ec7;
+    address constant REUSD = 0x5086bf358635B81D8C47C66d1C8b9E567Db70c72;
+    address constant YT_TOKEN = 0x953eF92d2FbFdB204f3004Ed6E45a7a45e63b58D;
     address constant PT_REUSD = 0x5fa2b8E778eefC416811cD13322faC6eB36f29E0;
     address constant ORACLE = 0x500c08C14004dc62934be8923db02B47bA07E27f;
     address constant PENDLE_MARKET = 0x081e16e607D66C87066Ec56aa82dc98844BCB411;
@@ -70,6 +78,7 @@ contract PTReUSDForkProbe {
     event FlashLoanInventorySnapshot(address indexed token,uint256 lenderBalance,uint256 requestedAmount,bool attempted,bool repaid);
     event SpotSensitivitySnapshot(uint256 ptSold,uint256 oraclePriceBefore,uint256 oraclePriceAfter,uint96 spotLnRateAfter,uint256 oracleDeltaBps);
     event SYInputTokenSnapshot(address indexed token,uint8 decimals,uint256 morphoBalance,uint256 previewSharesFor1000Tokens);
+    event ReUSDTokenizationRoundTrip(uint256 flashloanAmount,uint256 syMinted,uint256 pyMinted,uint256 syRedeemed,uint256 reUsdReturned,uint256 netDelta);
 
     function setUp() public {
         vm.createSelectFork(vm.envString("RPC_URL"));
@@ -126,6 +135,7 @@ contract PTReUSDForkProbe {
     function testMorphoFlashLoanInventoryForPendleAssets() public {
         _tryFlashLoan(PT_REUSD,1_000e18);
         _tryFlashLoan(SY_TOKEN,1_000e18);
+        _tryFlashLoan(REUSD,100_000e18);
         _tryFlashLoan(USDT,100_000e6);
     }
 
@@ -182,6 +192,24 @@ contract PTReUSDForkProbe {
         emit FlashLoanInventorySnapshot(token,lenderBefore,amount,true,true);
     }
 
+    function _tokenizeAndRedeemReUSD(uint256 reUsdAmount) internal {
+        (address sy,address pt,address yt) = IPendleMarketPTReUSD(PENDLE_MARKET).readTokens();
+        require(sy == SY_TOKEN && pt == PT_REUSD && yt == YT_TOKEN,"Pendle token map mismatch");
+        (bool ok,bytes memory ret) = REUSD.call(abi.encodeWithSelector(bytes4(keccak256("approve(address,uint256)")),SY_TOKEN,reUsdAmount));
+        require(ok && (ret.length == 0 || (ret.length >= 32 && abi.decode(ret,(bool)))),"reUSD SY approval failed");
+        uint256 syMinted = ISYPTReUSD(SY_TOKEN).deposit(address(this),REUSD,reUsdAmount,0);
+        (ok,ret) = SY_TOKEN.call(abi.encodeWithSelector(bytes4(keccak256("transfer(address,uint256)")),YT_TOKEN,syMinted));
+        require(ok && (ret.length == 0 || (ret.length >= 32 && abi.decode(ret,(bool)))),"SY transfer to YT failed");
+        uint256 pyMinted = IYieldTokenPTReUSD(YT_TOKEN).mintPY(address(this),address(this));
+        (ok,ret) = PT_REUSD.call(abi.encodeWithSelector(bytes4(keccak256("transfer(address,uint256)")),YT_TOKEN,pyMinted));
+        require(ok && (ret.length == 0 || (ret.length >= 32 && abi.decode(ret,(bool)))),"PT transfer to YT failed");
+        (ok,ret) = YT_TOKEN.call(abi.encodeWithSelector(bytes4(keccak256("transfer(address,uint256)")),YT_TOKEN,pyMinted));
+        require(ok && (ret.length == 0 || (ret.length >= 32 && abi.decode(ret,(bool)))),"YT transfer to itself failed");
+        uint256 syRedeemed = IYieldTokenPTReUSD(YT_TOKEN).redeemPY(address(this));
+        uint256 reUsdReturned = ISYPTReUSD(SY_TOKEN).redeem(address(this),syRedeemed,REUSD,0,false);
+        emit ReUSDTokenizationRoundTrip(reUsdAmount,syMinted,pyMinted,syRedeemed,reUsdReturned,int256(reUsdReturned)-int256(reUsdAmount));
+    }
+
     function _checkOjoDependencies() internal {
         IOjoPTFeedReUSD ojo = IOjoPTFeedReUSD(0xCC84c47214fa4e0945B1C467DcB6B0B144F5e329);
         address feed1 = ojo.FEED_1();
@@ -209,6 +237,19 @@ contract PTReUSDForkProbe {
         emit OracleFeedSnapshot(feed,agg.decimals(),roundId,answer,startedAt,updatedAt,answeredInRound,block.timestamp,age,missing,future);
     }
 
+    function testReUSDFlashLoanSYMintPYRoundTrip() public {
+        uint256 amount = 100_000e18;
+        uint256 lenderBefore = IERC20PTReUSD(REUSD).balanceOf(MORPHO);
+        uint256 borrowerBefore = IERC20PTReUSD(REUSD).balanceOf(address(this));
+        expectedFlashLoanToken = REUSD;
+        IMorphoPTReUSD(MORPHO).flashLoan(REUSD,amount,abi.encode(uint8(2)));
+        uint256 lenderAfter = IERC20PTReUSD(REUSD).balanceOf(MORPHO);
+        uint256 borrowerAfter = IERC20PTReUSD(REUSD).balanceOf(address(this));
+        require(lenderAfter == lenderBefore,"reUSD lender balance not restored");
+        require(borrowerAfter == borrowerBefore,"reUSD borrower balance not restored");
+        expectedFlashLoanToken = address(0);
+    }
+
     function testMorphoUSDTFlashLoanCanBeRepaidAtomically() public {
         uint256 amount = 1_000e6;
         uint256 lenderBefore = IERC20PTReUSD(USDT).balanceOf(MORPHO);
@@ -230,6 +271,9 @@ contract PTReUSDForkProbe {
             IPendleMarketPTReUSD(PENDLE_MARKET).swapExactPtForSy(address(this),assets,bytes("spot-probe"));
             (,,uint96 spotLnRate,,,) = _readPendleStorage();
             revert OracleSnapshot(IOraclePTReUSD(ORACLE).price(),spotLnRate);
+        }
+        if (data.length != 0 && abi.decode(data,(uint8)) == 2) {
+            _tokenizeAndRedeemReUSD(assets);
         }
         address token = expectedFlashLoanToken == address(0) ? USDT : expectedFlashLoanToken;
         (bool ok,bytes memory result) = token.call(abi.encodeWithSelector(bytes4(keccak256("approve(address,uint256)")),MORPHO,assets));
