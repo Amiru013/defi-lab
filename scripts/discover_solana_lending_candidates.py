@@ -130,7 +130,7 @@ def main():
     (out/"kamino_markets_raw.json").write_text(json.dumps(body,indent=2),encoding="utf-8")
     probes=[]
     for label,info in PROGRAMS.items():
-        for typ,address in [("program",info["program_id"]),("known_market",info.get("known_market")),("known_group",info.get("known_group"))]:
+        for typ,address in [("program",info["program_id"]),("known_market",info.get("known_market")),("known_group",info.get("known_group")),("market_owner",info.get("market_owner")),("vault",info.get("vault"))] + [("known_reserve",x) for x in info.get("known_reserves",[])]:
             if not address: continue
             result,errs=rpc_probe(session,address); result.update({"label":label,"probe_type":typ})
             for e in errs: failures.append({"source":"solana_rpc","error":json.dumps(e)})
