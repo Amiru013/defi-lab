@@ -56,6 +56,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     bytes32 constant MARKET_ID = 0x093bd94086b08a013c96dc0776ebf663e9300e742a2c14479211cc35da6c3439;
 
     address internal syToken;
+    event SpotImpact(uint256 ptIn,uint256 syOut,uint256 spotBefore,uint256 spotAfter,uint256 twapBefore,uint256 twapAfter,uint256 metaBefore,uint256 metaAfter);
 
     function setUp() public {
         vm.createSelectFork("https://rpc.monad.xyz");
@@ -116,6 +117,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         IPendleOraclePT oracle = IPendleOraclePT(PENDLE_ORACLE);
         uint256 twapBefore = oracle.getPtToAssetRate(MARKET,900);
         uint256 spotBefore = oracle.getPtToAssetRate(MARKET,0);
+        uint256 metaBefore = IMetaPT(META).price();
 
         // A fork-local PT balance is used only to measure the AMM's mechanical price
         // impact. It is not treated as attacker funding or as a profit result.
@@ -132,14 +134,9 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         vm.warp(block.timestamp + 900);
         uint256 twapAfterWindow = oracle.getPtToAssetRate(MARKET,900);
         require(twapAfterWindow != twapBefore, "900s TWAP did not reflect sustained spot shift");
-
-        vm.log_named_uint("pt_in_raw_6_decimals",ptIn);
-        vm.log_named_uint("sy_out_raw",syOut);
-        vm.log_named_uint("spot_before_1e18",spotBefore);
-        vm.log_named_uint("spot_after_1e18",spotAfter);
-        vm.log_named_uint("twap_before_1e18",twapBefore);
-        vm.log_named_uint("twap_after_900s_1e18",twapAfterWindow);
-        vm.log_named_uint("morpho_oracle_price_before",IMetaPT(META).price());
+        uint256 metaAfter = IMetaPT(META).price();
+        require(metaAfter != metaBefore, "Morpho oracle did not reflect sustained TWAP shift");
+        emit SpotImpact(ptIn,syOut,spotBefore,spotAfter,twapBefore,twapAfterWindow,metaBefore,metaAfter);
     }
 
     function _mintForkOnlyPT(uint256 amount) internal {
