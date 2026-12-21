@@ -53,6 +53,7 @@ jobs:
             --clone Dpw1EAVrSB1ibxiDQyTAW6Zip3J4Btk2x4SgApQCeFbX \
             --clone CPDiKagfozERtJ33p7HHhEfJERjvfk1VAjMXAFLrvrKP \
             --clone HNStfhaLnqwF2ZtJUizaA9uHDAVB976r2AgTUx9LrdEo \
+            --clone 42amVS4KgzR9rA28tkVYqVXjq9Qa8dcZQMbH5EYFX6XC \
             > artifacts/round8/save/validator.log 2>&1 &
           echo $! > artifacts/round8/save/validator.pid
           for i in $(seq 1 180); do
