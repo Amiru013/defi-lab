@@ -177,6 +177,43 @@ def main():
                            pd_info["programdata_owner"],pd_info["programdata_slot"],now(),json.dumps(pd_info,separators=(",",":"))))
                 except Exception as e:
                     result["programdata_decode_error"]=str(e)
+            if typ=="known_reserve" and result.get("status")=="account_found":
+                try:
+                    account=json.loads(result["raw_json"])
+                    raw=base64.b64decode(account["result"]["value"]["data"][0])
+                    if len(raw)!=619:
+                        raise ValueError(f"Unexpected reserve account length: {len(raw)}")
+                    decimals=raw[74]
+                    available=int.from_bytes(raw[171:179],"little")
+                    borrowed_wads=int.from_bytes(raw[179:195],"little")
+                    accrued_fees_wads=int.from_bytes(raw[373:389],"little")
+                    total_wads=available*(10**18)+borrowed_wads-accrued_fees_wads
+                    reserve={
+                      "layout":"p2p-org/solend token-lending Reserve::unpack_from_slice; 619-byte account",
+                      "version":raw[0],"last_update_slot":int.from_bytes(raw[1:9],"little"),
+                      "last_update_stale":bool(raw[9]),
+                      "lending_market":b58encode(raw[10:42]),
+                      "liquidity_mint":b58encode(raw[42:74]),"liquidity_decimals":decimals,
+                      "pyth_oracle":b58encode(raw[107:139]),
+                      "switchboard_oracle":b58encode(raw[139:171]),
+                      "available_amount_raw":str(available),
+                      "available_amount":available/(10**decimals),
+                      "borrowed_amount_wads":str(borrowed_wads),
+                      "borrowed_amount":borrowed_wads/(10**18)/(10**decimals),
+                      "accumulated_protocol_fees_wads":str(accrued_fees_wads),
+                      "utilization_pct":(borrowed_wads/(total_wads)*100) if total_wads>0 else 0,
+                      "market_price_wads":str(int.from_bytes(raw[211:227],"little")),
+                      "market_price":int.from_bytes(raw[211:227],"little")/(10**18),
+                      "collateral_mint":b58encode(raw[227:259]),
+                      "ltv_pct":raw[300],"liquidation_bonus_pct":raw[301],
+                      "liquidation_threshold_pct":raw[302],
+                      "flash_loan_fee_pct":int.from_bytes(raw[314:322],"little")/(10**18)*100,
+                      "deposit_limit_raw":str(int.from_bytes(raw[323:331],"little")),
+                      "borrow_limit_raw":str(int.from_bytes(raw[331:339],"little"))
+                    }
+                    result["reserve_decoded"]=reserve
+                except Exception as e:
+                    result["reserve_decode_error"]=str(e)
             probes.append(result)
             con.execute("""INSERT INTO solana_program_probes VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
               ON CONFLICT(label,address,probe_type) DO UPDATE SET rpc=excluded.rpc,status=excluded.status,
@@ -192,7 +229,7 @@ def main():
     with (out/"solana_program_probes.csv").open("w",newline="",encoding="utf-8") as f:
         cols=["label","address","probe_type","rpc","status","slot","owner","executable","lamports","data_length",
           "programdata_address","deployment_slot","upgrade_authority","immutable","programdata_owner","programdata_slot",
-          "programdata_state","programdata_data_sha256","retrieved_at"]
+          "programdata_state","programdata_data_sha256","reserve_decoded","reserve_decode_error","retrieved_at"]
         w=csv.DictWriter(f,fieldnames=cols); w.writeheader(); w.writerows([{k:p.get(k) for k in cols} for p in probes])
     report={"run_id":run_id,"started_at":started,"completed_at":completed,"network":"Solana Mainnet",
       "kamino_endpoint":KAMINO_URL,"kamino_status":kamino_status,"kamino_records":len(records),
