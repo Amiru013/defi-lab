@@ -79,4 +79,9 @@ jobs:
           EXPECTED_THRESHOLD: ${{ matrix.threshold }}
           EXPECTED_CHALLENGE_DELAY: ${{ matrix.challenge_delay }}
           EXPECTED_HEALING_DELAY: ${{ matrix.healing_delay }}
-        run: forge test --rpc-url "$RPC_URL" --match-contract MetaOracleForkProbe -vvv
+        run: |
+          if [ "$EXPECTED_CHAIN_ID" = "143" ]; then
+            forge test --rpc-url "$RPC_URL" --match-contract MetaOracleForkProbe -vvv
+          else
+            forge test --match-contract MetaOracleForkProbe -vvv
+          fi
