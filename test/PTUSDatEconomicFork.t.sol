@@ -88,6 +88,7 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
 
     address internal syToken;
     event SYTokenRoute(address sy,address token,bool validOut,uint256 previewAmount);
+    event SelfFundedManipulation(uint256 usdcInput,uint256 usdatReceived,uint256 ptBought,uint256 sySpent,uint256 syFromSale,uint256 priceBefore,uint256 priceAfter,uint256 twapAfter900);
     event PTAcquisitionImpact(uint256 usdcSpent,uint256 usdatReceived,uint256 syMinted,uint256 sySpentToBuyPt,uint256 syReceivedFromSale,uint256 spotBefore,uint256 spotAfterBuy,uint256 spotAfterSale,uint256 twapAfter900);
     event CurveExit(uint256 usdatReserve,uint256 usdcReserve,uint256 usdatActual,uint256 usdcActual,uint256 quotedUsdc,uint256 actualUsdc);
     event SYMetadata(uint8 assetType,address assetAddress,uint8 assetDecimals,uint8 syDecimals,string sySymbol,bool usdcValid,uint256 usdcPreview);
@@ -132,6 +133,51 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
         (bool increaseRequired,uint16 cardinality,bool oldestSatisfied) =
             IPendleOraclePT(PENDLE_ORACLE).getOracleState(MARKET,900);
         require(!increaseRequired && oldestSatisfied && cardinality >= 2, "900s TWAP not ready");
+    }
+
+    function testSelfFundedBuyThenSellCannotCreateLiquidation() public {
+        address borrower = address(0xB0B0);
+        uint256 collateralAmount = 500 * 1e6;
+        uint256 ptAmount = 500 * 1e6;
+
+        _mintForkOnlyPTTo(borrower,collateralAmount);
+        vm.prank(borrower);
+        require(IERC20PT(PT).approve(MORPHO,type(uint256).max),"borrower PT approval failed");
+        (address loan,address collateral,address oracle,address irm,uint256 lltv) =
+            IMorphoPT(MORPHO).idToMarketParams(MARKET_ID);
+        MarketParamsPT memory params = MarketParamsPT(loan,collateral,oracle,irm,lltv);
+        vm.prank(borrower);
+        IMorphoActionsPT(MORPHO).supplyCollateral(params,collateralAmount,borrower,"");
+
+        uint256 priceBefore = IMetaPT(META).price();
+        uint256 maxBorrow = (collateralAmount * priceBefore / 1e36) * lltv / 1e18;
+        uint256 borrowAmount = maxBorrow - 10_000;
+        vm.prank(borrower);
+        IMorphoActionsPT(MORPHO).borrow(params,borrowAmount,0,borrower,borrower);
+        (,uint128 borrowShares,) = IMorphoPT(MORPHO).position(MARKET_ID,borrower);
+
+        // Attacker buys PT using USDC -> Curve USDat -> Pendle SY -> PT.
+        uint256 usdcInput = 1_000 * 1e6;
+        _mintForkOnlyUSDC(usdcInput);
+        ICurveStablePT curve = ICurveStablePT(CURVE_USDAT_USDC);
+        require(IERC20PT(loanTokenAddress()).approve(CURVE_USDAT_USDC,type(uint256).max),"attacker USDC approval failed");
+        uint256 usdatReceived = curve.exchange(1,0,usdcInput,0);
+        require(IERC20PT(US_DAT).approve(syToken,type(uint256).max),"attacker USDat approval failed");
+        ISYPT(syToken).deposit(address(this),US_DAT,usdatReceived,0);
+        uint256 spotBefore = IPendleOraclePT(PENDLE_ORACLE).getPtToAssetRate(MARKET,0);
+        require(IERC20PT(syToken).approve(MARKET,type(uint256).max),"attacker SY approval failed");
+        (uint256 sySpent,) = IPendleMarketPT(MARKET).swapSyForExactPt(address(this),ptAmount,hex"01");
+        (uint256 syFromSale,) = IPendleMarketPT(MARKET).swapExactPtForSy(address(this),ptAmount,hex"01");
+        vm.warp(block.timestamp + 900);
+        uint256 priceAfter = IMetaPT(META).price();
+        uint256 twapAfter900 = IPendleOraclePT(PENDLE_ORACLE).getPtToAssetRate(MARKET,900);
+        emit SelfFundedManipulation(usdcInput,usdatReceived,ptAmount,sySpent,syFromSale,priceBefore,priceAfter,twapAfter900);
+
+        // A self-funded same-market buy/sell round trip must not lower the price enough
+        // to liquidate the victim. This checks the route without free PT balance injection.
+        require(priceAfter >= priceBefore,"same-market round trip unexpectedly lowered oracle");
+        vm.expectRevert();
+        IMorphoActionsPT(MORPHO).liquidate(params,borrower,0,borrowShares,"");
     }
 
     function testAcquireAndRoundTripPTWithRealCurveAndPendleLiquidity() public {
@@ -314,16 +360,20 @@ contract PTUSDatEconomicFork is IPendleSwapCallbackPT {
     }
 
     function _mintForkOnlyPT(uint256 amount) internal {
+        _mintForkOnlyPTTo(address(this),amount);
+    }
+
+    function _mintForkOnlyPTTo(address account,uint256 amount) internal {
         // PendleERC20 layout from verified source: balances mapping at slot 0;
         // totalSupply(uint248) and reentrancy status(uint8) packed in slot 2.
-        bytes32 balanceSlot = keccak256(abi.encode(address(this),uint256(0)));
+        bytes32 balanceSlot = keccak256(abi.encode(account,uint256(0)));
         uint256 oldBalance = uint256(vm.load(PT,balanceSlot));
         vm.store(PT,balanceSlot,bytes32(oldBalance + amount));
         uint256 packed = uint256(vm.load(PT,bytes32(uint256(2))));
         uint248 supply = uint248(packed);
         uint8 status = uint8(packed >> 248);
         vm.store(PT,bytes32(uint256(2)),bytes32(uint256(uint248(supply + uint248(amount))) | (uint256(status) << 248)));
-        require(_balanceOf(PT,address(this)) == oldBalance + amount,"fork PT balance injection failed");
+        require(_balanceOf(PT,account) == oldBalance + amount,"fork PT balance injection failed");
     }
 
     function _balanceOf(address token,address account) internal view returns(uint256 value) {
