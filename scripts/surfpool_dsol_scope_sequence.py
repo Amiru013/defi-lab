@@ -215,7 +215,7 @@ def main():
     refresh_ok=all(tx_info[name]["meta_err"] is None for name in refresh_names)
     liquidation_error=tx_info["liquidation_v2"]["meta_err"]
     liquidation_logs=tx_info["liquidation_v2"]["logs"]
-    liquidation_blocked=liquidation_error is not None
+    liquidation_blocked=(liquidation_error == {"InstructionError":[0,{"Custom":6016}]} and any("ObligationHealthy" in line for line in liquidation_logs))
 
     stake_after=account(STAKE_POOL)["raw"]
     prices_after=account(SCOPE_PRICES)["raw"]
@@ -228,8 +228,8 @@ def main():
     rate_after=u64(stake_after,258)/u64(stake_after,266)
     dsol_status={"slot":u64(dsol_after,16),"stale":dsol_after[24],"price_status":dsol_after[25]}
     sol_status={"slot":u64(sol_after,16),"stale":sol_after[24],"price_status":sol_after[25]}
-    debt=float(int.from_bytes(obligation_after[2208:2240],"little"))
-    unhealthy=float(int.from_bytes(obligation_after[2256:2288],"little"))
+    debt=float(int.from_bytes(obligation_after[2208:2224],"little"))
+    unhealthy=float(int.from_bytes(obligation_after[2256:2272],"little"))
     health_factor=(unhealthy/debt) if debt else None
 
     # Read flash-loan fee directly from the SOL reserve's ReserveConfig.
