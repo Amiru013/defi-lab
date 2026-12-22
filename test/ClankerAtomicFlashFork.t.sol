@@ -23,11 +23,11 @@ contract ClankerAtomicFlashForkTest is Test {
 
  function _usdToWeth(uint256 usd) internal view returns(uint256) {
    IUniPriceRead p=IUniPriceRead(WETH_USDC_POOL);
-   uint160 s=p.slot0().sqrtPriceX96;
-   uint256 ratio=uint256(s)*uint256(s)/(2**192);
+   (uint160 s,,,,,,)=p.slot0();
+   uint256 ratioX18=(uint256(s)*uint256(s)*1e18)>>192;
    uint256 ethUsd;
-   if(p.token0()==WETH) ethUsd=ratio*1e12;
-   else ethUsd=(1e36/ratio)*1e12/1e24; // inverse raw ratio, normalize decimals
+   if(p.token0()==WETH) ethUsd=ratioX18/1e6;
+   else ethUsd=1e30/ratioX18;
    return usd*1e18/ethUsd;
  }
  function _run(uint256 usd) internal {
