@@ -4,8 +4,9 @@ use klend_interface::{
 };
 use solana_client::rpc_client::RpcClient;
 use solana_pubkey::Pubkey;
+use solana_commitment_config::CommitmentConfig;
 use solana_sdk::{
-    commitment_config::CommitmentConfig,
+    
     signer::{keypair::Keypair, Signer},
     transaction::Transaction,
 };
