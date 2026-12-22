@@ -7,6 +7,7 @@ from pathlib import Path
 KLEND="KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"
 MARKET="7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF"
 DSOL_RESERVE="StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB"
+DSOL_MINT="Dso1bDeDjCQxTrWHqUUi63oBvV7Mdm6WaobLbQ7gnPQ"
 SOL_RESERVE="d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q"
 SCOPE_PROGRAM="HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ"
 SCOPE_PRICES="3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH"
@@ -199,7 +200,7 @@ def main():
         if scope_price_override is None:
             cmd += ["--clone",SCOPE_PRICES]
         if a.withdraw_probe:
-            cmd += ["--clone-upgradeable-program",ATA_PROGRAM_ID,"--clone",TOKEN_PROGRAM_ID]
+            cmd += ["--clone-upgradeable-program",ATA_PROGRAM_ID,"--clone",TOKEN_PROGRAM_ID,"--clone",DSOL_MINT]
         for item in overrides:
             cmd += ["--account",item["pubkey"],item["path"]]
         proc=None
