@@ -27,10 +27,16 @@ jobs:
         include:
           - scenario: baseline
             splstake_bps: 0
+            sol_usd_bps: 0
           - scenario: dsol-down-5pct
             splstake_bps: -500
+            sol_usd_bps: 0
           - scenario: dsol-up-7pct
             splstake_bps: 700
+            sol_usd_bps: 0
+          - scenario: sol-usd-down-5pct
+            splstake_bps: 0
+            sol_usd_bps: -500
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -47,6 +53,7 @@ jobs:
             --probe \
             --withdraw-authz-probe \
             --splstake-shock-bps ${{ matrix.splstake_bps }} \
+            --sol-usd-shock-bps ${{ matrix.sol_usd_bps }} \
             --probe-out artifacts/${{ matrix.scenario }}-refresh.json \
             --out artifacts/${{ matrix.scenario }}-fork.json
       - name: Assert non-owner cannot withdraw any tested amount
@@ -70,8 +77,15 @@ jobs:
             or any("ConstraintHasOne" in line for line in x.get("logs", []))
             for x in result["attempts"]
           ), "withdrawal failed for a reason other than the obligation-owner constraint"
+          probe=json.loads(pathlib.Path("artifacts/${{ matrix.scenario }}-refresh.json").read_text())
+          ages=fork.get("aligned_scope_price_ages_seconds",{})
+          assert ages and all(0 <= int(v) <= 120 for v in ages.values()), ages
+          assert probe["after_refresh"]["price_status"] == 63, probe
           print(json.dumps({
             "scenario":"${{ matrix.scenario }}",
+            "health_factor_after_refresh":probe["after_refresh"].get("health_factor_cached"),
+            "price_status_after_refresh":probe["after_refresh"].get("price_status"),
+            "aligned_scope_price_ages_seconds":ages,
             "payer_is_obligation_owner":result["payer_is_obligation_owner"],
             "attempts":len(result["attempts"]),
             "all_withdraw_simulations_rejected":True,
@@ -85,5 +99,62 @@ jobs:
         with:
           name: kamino-dsol-withdraw-authz-${{ matrix.scenario }}-${{ github.run_id }}
           path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
+
+  scan-dsol-sol-obligations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install read-only scan dependencies
+        run: python -m pip install requests
+      - name: Enumerate current dSOL-collateral / SOL-debt obligations
+        run: |
+          python scripts/analyze_kamino_obligations.py \
+            --market 7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF \
+            --out-dir artifacts/dsol-sol-obligation-scan \
+            --db /tmp/kamino-obligations.sqlite
+      - name: Rank fresh dSOL/SOL positions by health factor
+        run: |
+          python - <<'PY'
+          import csv, json, pathlib
+          p=pathlib.Path("artifacts/dsol-sol-obligation-scan/kamino_obligation_positions.csv")
+          rows=[]
+          for row in csv.DictReader(p.open(newline="",encoding="utf-8")):
+              deposits=json.loads(row["deposits"])
+              borrows=json.loads(row["borrows"])
+              dsol=sum(float(x.get("market_value_usd") or 0) for x in deposits
+                       if x.get("reserve")=="StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB")
+              sol=sum(float(x.get("borrow_factor_adjusted_market_value_usd") or 0) for x in borrows
+                      if x.get("reserve")=="d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q")
+              if dsol<=0 or sol<=0: continue
+              valid=str(row.get("scenario_model_valid","")).lower()=="true"
+              rows.append({
+                "obligation":row["obligation"],"health_factor":float(row["health_factor"]),
+                "scenario_model_valid":valid,"fresh_by_slot":row.get("fresh_by_slot"),
+                "last_update_stale":row.get("last_update_stale"),"price_status":row.get("price_status"),
+                "elevation_group":row.get("elevation_group"),"dsol_collateral_usd":dsol,
+                "sol_debt_adjusted_usd":sol,"slot_age":row.get("last_update_slot_age")
+              })
+          rows.sort(key=lambda x:x["health_factor"])
+          fresh=[x for x in rows if x["scenario_model_valid"]]
+          summary={"pair_positions":len(rows),"fresh_reconciled_positions":len(fresh),
+                   "lowest_hf_fresh":fresh[0] if fresh else None,
+                   "top_20_lowest_hf_fresh":fresh[:20],
+                   "method":"read-only getProgramAccounts; stored debt/unhealthy-value reconciliation; no transactions"}
+          out=pathlib.Path("artifacts/dsol-sol-obligation-scan/dsol-sol-ranked.json")
+          out.write_text(json.dumps(summary,indent=2))
+          print(json.dumps(summary,indent=2))
+          PY
+      - name: Upload dSOL/SOL obligation scan
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kamino-dsol-sol-obligation-scan-${{ github.run_id }}
+          path: artifacts/dsol-sol-obligation-scan/
           if-no-files-found: warn
           retention-days: 30
