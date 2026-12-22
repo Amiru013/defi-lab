@@ -109,12 +109,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let output = serde_json::json!({
         "status": "success",
         "rpc": rpc_url,
-        "market": market,
-        "obligation": obligation,
-        "dsol_reserve": dsol,
-        "sol_reserve": sol,
-        "deposit_reserves": obligation_info.deposit_reserves,
-        "borrow_reserves": obligation_info.borrow_reserves,
+        "market": market.to_string(),
+        "obligation": obligation.to_string(),
+        "dsol_reserve": dsol.to_string(),
+        "sol_reserve": sol.to_string(),
+        "deposit_reserves": obligation_info.deposit_reserves.iter().map(|p| p.to_string()).collect::<Vec<_>>(),
+        "borrow_reserves": obligation_info.borrow_reserves.iter().map(|p| p.to_string()).collect::<Vec<_>>(),
         "refresh_instruction_count": refresh_count,
         "refresh_transaction_signature_local_only": refresh_sig.to_string(),
         "slot_after_refresh": current_slot,
@@ -123,7 +123,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "after_refresh": after,
         "liquidation_instruction_built": true,
         "liquidation_instruction": {
-            "program_id": liquidation_ix.program_id,
+            "program_id": liquidation_ix.program_id.to_string(),
             "account_count": liquidation_ix.accounts.len(),
             "data_hex": hex(&liquidation_ix.data)
         },
