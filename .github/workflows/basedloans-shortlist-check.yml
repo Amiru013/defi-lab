@@ -1,0 +1,29 @@
+name: Based Loans shortlist check
+on:
+  push:
+    branches:
+      - research/basedloans-shortlist-check-2026-12-22
+    paths:
+      - .github/workflows/basedloans-shortlist-check.yml
+      - scripts/probe_basedloans_shortlist.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read-only market checks
+        run: |
+          python -m pip install --quiet "web3>=7,<8"
+          python scripts/probe_basedloans_shortlist.py | tee shortlist.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: basedloans-shortlist
+          path: shortlist.log
+          retention-days: 14
