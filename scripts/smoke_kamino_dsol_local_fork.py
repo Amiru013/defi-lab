@@ -62,7 +62,12 @@ def main():
     for source in RPCS:
         log_path=Path("/tmp/kamino-dsol-validator.log")
         log=log_path.open("w")
-        source_slot=rpc(source,"getSlot",[{"commitment":"finalized"}])
+        try:
+            source_slot=rpc(source,"getSlot",[{"commitment":"finalized"}])
+        except Exception as e:
+            records.append({"source_rpc":source,"error":f"source getSlot failed: {e}"})
+            log.close()
+            continue
         cmd=[a.solana_bin,"--reset","--quiet","--url",source,"--ledger",a.ledger,"--rpc-port","8899",
              "--warp-slot",str(source_slot),
              "--clone-upgradeable-program",KLEND,
