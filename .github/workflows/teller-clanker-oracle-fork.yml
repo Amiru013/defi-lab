@@ -36,3 +36,5 @@ jobs:
           retention-days: 30
 
 # Read-only probe extension: flash-source balances and pool inventory.
+
+# Trigger Aave reserve liquidity read.
