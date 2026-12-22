@@ -96,8 +96,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if refresh_count == 0 { return Err("builder returned no refresh instructions".into()); }
 
     let payer_bytes: Vec<u8> = serde_json::from_slice(&fs::read(&payer_path)?)?;
-    let payer = Keypair::from_bytes(&payer_bytes)
-        .map_err(|e| format!("cannot parse local fork payer keypair: {e}"))?;
+    if payer_bytes.len() != 64 { return Err(format!("expected 64-byte Solana keypair, got {}", payer_bytes.len()).into()); }
+    let payer_seed: [u8; 32] = payer_bytes[..32].try_into()?;
+    let payer = Keypair::new_from_array(payer_seed);
+    let expected_pubkey = Pubkey::new_from_array(payer_bytes[32..64].try_into()?);
+    if payer.pubkey() != expected_pubkey {
+        return Err("local payer keypair public key does not match preloaded account".into());
+    }
     let payer_balance = rpc.get_balance(&payer.pubkey())?;
     if payer_balance < 5_000_000_000 {
         return Err(format!("preloaded local payer balance too low: {payer_balance}").into());
