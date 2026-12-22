@@ -378,8 +378,11 @@ def main():
                   (manager_fee_account,token_program,"Stake Pool manager fee account")]
             verified=[]
             for address,owner,label in checks:
-                value=account(local,address)
-                if value.get("owner")!=owner: raise RuntimeError(f"{label} owner mismatch: {value.get('owner')}")
+                try:
+                    value=account(local,address)
+                except Exception as lookup_error:
+                    raise RuntimeError(f"{label} ({address}) missing or unreadable on local fork: {lookup_error}") from lookup_error
+                if value.get("owner")!=owner: raise RuntimeError(f"{label} ({address}) owner mismatch: {value.get('owner')}")
                 verified.append({"label":label,"address":address,"owner":value.get("owner"),"data_length":len(base64.b64decode(value["data"][0]))})
             donation_result=None
             if a.donation_probe:
