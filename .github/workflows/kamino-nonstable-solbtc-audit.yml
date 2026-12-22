@@ -7,6 +7,7 @@ on:
       - "scripts/analyze_kamino_nonstablecoin.py"
       - "scripts/analyze_kamino_obligations.py"
       - "scripts/trace_kamino_scope_oracles.py"
+      - "scripts/inspect_kamino_dsol_stake_pool.py"
       - ".github/workflows/kamino-nonstable-solbtc-audit.yml"
 permissions:
   contents: read
@@ -29,6 +30,8 @@ jobs:
           python scripts/enrich_kamino_markets.py --input artifacts/solana/kamino_markets_raw.json --out-dir artifacts/solana --pair-sample 15
       - name: Decode live Scope oracle accounts and price/TWAP trees
         run: python scripts/trace_kamino_scope_oracles.py --metadata artifacts/solana/kamino_markets_batch_metadata.json --stats artifacts/solana/kamino_reserves_batch_stats.json --out-dir artifacts/solana
+      - name: Validate dSOL SPL Stake Pool rate, epoch freshness and fee limits
+        run: python scripts/inspect_kamino_dsol_stake_pool.py --trees artifacts/solana/kamino_scope_entry_trees.csv --out artifacts/solana/nonstable-solbtc/kamino_dsol_stake_pool_validation.json
       - name: Analyze only non-stablecoin dSOL collateral and SOL debt obligations
         run: python scripts/analyze_kamino_nonstablecoin.py --metadata artifacts/solana/kamino_markets_batch_metadata.json --stats artifacts/solana/kamino_reserves_batch_stats.json --oracle-traces artifacts/solana/kamino_scope_reserve_traces.csv --oracle-trees artifacts/solana/kamino_scope_entry_trees.csv --out-dir artifacts/solana/nonstable-solbtc
       - name: Upload focused audit evidence
