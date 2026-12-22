@@ -30,7 +30,7 @@ jobs:
           python scripts/smoke_kamino_dsol_local_fork.py \
             --solana-bin solana-test-validator \
             --ledger /tmp/kamino-dsol-focused-ledger \
-            --obligation 7Y4SZCGeYwUSTmcTFwRgjzj6e7fnF741ehj43QY35ep6 \
+            --obligation HKnvCBatfDhLmaLxNKfF4mDWGntLmTkgjuEjvqFAm1RN \
             --probe \
             --probe-out artifacts/kamino_dsol_refresh_probe.json \
             --out artifacts/kamino_dsol_local_fork.json
