@@ -1,0 +1,80 @@
+name: Kamino dSOL/SOL non-owner withdrawal authorization tests
+
+on:
+  push:
+    branches:
+      - audit/kamino-dsol-authz-2026-12-22
+    paths:
+      - "scripts/smoke_kamino_dsol_local_fork.py"
+      - "tools/kamino_dsol_fork_probe/**"
+      - ".github/workflows/kamino-dsol-withdraw-authz.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  non-owner-withdraw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - scenario: baseline
+            splstake_bps: 0
+          - scenario: dsol-down-5pct
+            splstake_bps: -500
+          - scenario: dsol-up-7pct
+            splstake_bps: 700
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Solana CLI and local validator
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Build isolated fork and simulate unauthorized dSOL withdrawals
+        run: |
+          python scripts/smoke_kamino_dsol_local_fork.py \
+            --solana-bin solana-test-validator \
+            --ledger /tmp/kamino-dsol-authz-${{ matrix.scenario }}-ledger \
+            --obligation HKnvCBatfDhLmaLxNKfF4mDWGntLmTkgjuEjvqFAm1RN \
+            --probe \
+            --withdraw-authz-probe \
+            --splstake-shock-bps ${{ matrix.splstake_bps }} \
+            --probe-out artifacts/${{ matrix.scenario }}-refresh.json \
+            --out artifacts/${{ matrix.scenario }}-fork.json
+      - name: Assert non-owner cannot withdraw any tested amount
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          p=pathlib.Path("artifacts/${{ matrix.scenario }}-fork.json")
+          fork=json.loads(p.read_text())
+          assert fork["status"] == "success", fork
+          assert fork["mainnet_transaction_submitted"] is False
+          result=fork["withdraw_authz_probe"]
+          assert result is not None, "withdraw authz probe missing"
+          assert result["payer_is_obligation_owner"] is False, result
+          assert result["withdraw_instruction_submitted"] is False, result
+          assert result["mainnet_transaction_submitted"] is False, result
+          assert result["status"] == "no_withdraw_amount_accepted", result
+          assert result["attempts"], "no withdraw simulations recorded"
+          assert all(x["simulation_succeeded"] is False for x in result["attempts"]), result
+          print(json.dumps({
+            "scenario":"${{ matrix.scenario }}",
+            "payer_is_obligation_owner":result["payer_is_obligation_owner"],
+            "attempts":len(result["attempts"]),
+            "all_withdraw_simulations_rejected":True,
+            "withdraw_instruction_submitted":False,
+            "mainnet_transaction_submitted":False
+          }, indent=2))
+          PY
+      - name: Upload authorization evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kamino-dsol-withdraw-authz-${{ matrix.scenario }}-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
