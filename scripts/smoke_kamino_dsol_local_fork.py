@@ -278,14 +278,25 @@ def main():
                     address=info.get(key)
                     if address and address!="11111111111111111111111111111111" and address not in farm_accounts:
                         farm_accounts.append(address)
-            for clone_address in [
+            # Prefetch each state account through the same RPC client used by the
+            # probes, then inject it as a local account override. The validator's
+            # internal --clone fetch path can fail independently (403/429 or transient
+            # provider errors) even when getAccountInfo succeeds.
+            clone_addresses = [
                 withdraw_pda_info["liquidity_mint"],withdraw_pda_info["liquidity_token_program"],
                 withdraw_pda_info["collateral_supply_vault"],
                 withdraw_pda_info["collateral_mint"],
                 withdraw_pda_info["liquidity_supply_vault"],dsol_fee_vault,
                 sol_liquidity_mint,sol_liquidity_supply,sol_fee_vault,*farm_accounts
-            ]:
-                cmd += ["--clone",clone_address]
+            ]
+            for clone_address in dict.fromkeys(clone_addresses):
+                clone_value = account(source, clone_address)
+                clone_override = write_account_override(
+                    clone_address, clone_value,
+                    override_dir / f"clone-{clone_address}.json",
+                    lambda raw: None,
+                )
+                overrides.append(clone_override)
         if a.donation_probe:
             stake_program_info=account(source,STAKE_POOL_PROGRAM)
             if stake_program_info.get("owner")==LOADER:
