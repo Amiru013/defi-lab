@@ -99,7 +99,12 @@ def main():
     extra_health_margin=max(0,unhealthy_at_ceiling-CURRENT_DEBT_USD)
     max_withdraw_value_at_ceiling=extra_health_margin/GROUP2_LIQ_LTV
     max_withdraw_true_value=max_withdraw_value_at_ceiling/rate_ratio
+    twap_endpoint,twap_accounts=rpc("getProgramAccounts",[SCOPE,{"encoding":"base64","commitment":"finalized",
+      "filters":[{"memcmp":{"offset":8,"bytes":SCOPE_PRICES}},{"memcmp":{"offset":40,"bytes":SCOPE_MAPPINGS}}],
+      "dataSlice":{"offset":0,"length":8}}])
+    oracle_twaps=[{"pubkey":x["pubkey"],"data_length":x["account"].get("space")} for x in twap_accounts]
     result={"rpc":endpoint,"context_slot":res["context"]["slot"],"clock_unix_timestamp":now,
+      "oracle_twaps_lookup_rpc":twap_endpoint,"oracle_twaps_candidates":oracle_twaps,
       "scope_prices_owner":vals[0]["owner"],"scope_mappings_owner":vals[1]["owner"],
       "stake_pool_owner":vals[3]["owner"],"target_obligation_owner":vals[4]["owner"],
       "scope_program":"HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
@@ -110,7 +115,9 @@ def main():
       "stake_pool":{"total_lamports":total_lamports,"pool_token_supply":pool_token_supply,
         "total_lamports_sol":total_lamports/1e9,"pool_token_supply_tokens":pool_supply_tokens,
         "exchange_rate":total_lamports/pool_token_supply if pool_token_supply else None,
-        "reserve_stake_pubkey_bytes":reserve_stake.hex()},
+        "validator_list":b58_encode(stake[98:130]),"reserve_stake":b58_encode(reserve_stake),
+        "pool_mint":b58_encode(stake[162:194]),"manager_fee_account":b58_encode(stake[194:226]),
+        "token_program_id":b58_encode(stake[226:258])},
       "target_obligation":{"pubkey":TARGET_OBLIGATION,"dsol_deposited_amount_raw":dsol_amount,
         "dsol_tokens":dsol_tokens,"share_of_pool_token_supply":target_share,
         "current_dsol_collateral_value_usd":dsol_tokens*current_rate*sol_usd,
