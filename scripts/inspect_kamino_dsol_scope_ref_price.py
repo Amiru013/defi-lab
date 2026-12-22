@@ -6,7 +6,7 @@ import base64, json, struct, urllib.request
 RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com","https://solana.drpc.org"]
 SCOPE_PRICES="3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH"
 SCOPE_MAPPINGS="4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
-CLOCK="SysvarC1ock11111111111111111111111111111111"
+CLOCK="SysvarC1ock11111111111111111111111111111111"\nSCOPE="HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ"
 STAKE_POOL="9mhGNSPArRMHpLDMSmxAvuoizBqtBGqYdT8WGuqgxNdn"
 DSOL_RESERVE="StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB"
 TARGET_OBLIGATION="HKnvCBatfDhLmaLxNKfF4mDWGntLmTkgjuEjvqFAm1RN"
