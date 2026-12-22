@@ -45,7 +45,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dsol = Pubkey::from_str(DSOL_RESERVE)?;
     let sol = Pubkey::from_str(SOL_RESERVE)?;
     let market = Pubkey::from_str(MARKET)?;
-    let rpc = RpcClient::new_with_commitment(rpc_url.clone(), CommitmentConfig::confirmed());
+    let rpc = RpcClient::new_with_commitment(rpc_url.clone(), CommitmentConfig::processed());
 
     let obligation_account = rpc.get_account(&obligation)?;
     if obligation_account.owner != KLEND_PROGRAM_ID {
