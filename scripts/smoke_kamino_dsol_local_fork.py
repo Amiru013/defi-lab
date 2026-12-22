@@ -133,6 +133,8 @@ def main():
             return 0
         except Exception as e:
             final_error=str(e); records.append({"source_rpc":source,"error":final_error})
+            if a.probe:
+                break
         finally:
             if proc and proc.poll() is None:
                 proc.terminate()
