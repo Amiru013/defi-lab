@@ -21,7 +21,7 @@ def b58(data: bytes) -> str:
     n=int.from_bytes(data,"big"); out=""
     while n:
         n,rem=divmod(n,58); out=alphabet[rem]+out
-    pad=len(data)-len(data.lstrip(b"\\0"))
+    pad=len(data)-len(data.lstrip(b"\0"))
     return "1"*pad+(out or ("" if pad else "1"))
 
 def rpc(url, method, params=None):
