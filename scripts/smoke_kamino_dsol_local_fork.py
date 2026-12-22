@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Read-only local-fork smoke test for Kamino dSOL/SOL. No transaction is submitted."""
+from __future__ import annotations
+import argparse, base64, json, os, subprocess, time, urllib.request, urllib.error
+from pathlib import Path
+
+KLEND="KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"
+MARKET="7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF"
+DSOL_RESERVE="StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB"
+SOL_RESERVE="d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q"
+SCOPE_PROGRAM="HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ"
+SCOPE_PRICES="3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH"
+SCOPE_MAPPINGS="4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
+STAKE_POOL="9mhGNSPArRMHpLDMSmxAvuoizBqtBGqYdT8WGuqgxNdn"
+STAKE_POOL_PROGRAM="SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY"
+LOADER="BPFLoaderUpgradeab1e11111111111111111111111"
+RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com","https://solana.drpc.org"]
+
+def b58(data: bytes) -> str:
+    alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+    n=int.from_bytes(data,"big"); out=""
+    while n:
+        n,rem=divmod(n,58); out=alphabet[rem]+out
+    pad=len(data)-len(data.lstrip(b"\\0"))
+    return "1"*pad+(out or ("" if pad else "1"))
+
+def rpc(url, method, params=None):
+    body=json.dumps({"jsonrpc":"2.0","id":1,"method":method,"params":params or []}).encode()
+    req=urllib.request.Request(url,data=body,headers={"Content-Type":"application/json","User-Agent":"defi-lab-local-fork-smoke/1.0"})
+    with urllib.request.urlopen(req,timeout=20) as r: payload=json.loads(r.read())
+    if payload.get("error"): raise RuntimeError(json.dumps(payload["error"]))
+    return payload.get("result")
+
+def wait_health(url, proc, seconds=240):
+    deadline=time.time()+seconds
+    last=None
+    while time.time()<deadline:
+        if proc.poll() is not None: raise RuntimeError(f"validator exited {proc.returncode}")
+        try:
+            if rpc(url,"getHealth")== "ok": return
+        except Exception as e: last=str(e)
+        time.sleep(2)
+    raise TimeoutError(f"validator health timeout: {last}")
+
+def account(url,address):
+    result=rpc(url,"getAccountInfo",[address,{"encoding":"base64","commitment":"confirmed"}])
+    value=result.get("value") if result else None
+    if value is None: raise RuntimeError(f"missing fork account {address}")
+    return value
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--solana-bin",default=os.environ.get("SOLANA_BIN","solana-test-validator"))
+    ap.add_argument("--ledger",default="/tmp/kamino-dsol-fork-ledger")
+    ap.add_argument("--out",default="artifacts/solana/nonstable-solbtc/kamino_dsol_local_fork_smoke.json")
+    a=ap.parse_args()
+    Path(a.out).parent.mkdir(parents=True,exist_ok=True)
+    records=[]; final_error=None
+    for source in RPCS:
+        log_path=Path("/tmp/kamino-dsol-validator.log")
+        log=log_path.open("w")
+        cmd=[a.solana_bin,"--reset","--quiet","--url",source,"--ledger",a.ledger,"--rpc-port","8899",
+             "--clone-upgradeable-program",KLEND,
+             "--clone",MARKET,"--clone",DSOL_RESERVE,"--clone",SOL_RESERVE,
+             "--clone",SCOPE_PRICES,"--clone",SCOPE_MAPPINGS,"--clone",STAKE_POOL]
+        proc=None
+        try:
+            proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT)
+            local="http://127.0.0.1:8899"
+            wait_health(local,proc)
+            program=account(local,KLEND)
+            if not program.get("executable") or program.get("owner")!=LOADER:
+                raise RuntimeError("Kamino program clone is not executable under upgradeable loader")
+            program_raw=base64.b64decode(program["data"][0])
+            if len(program_raw)<36: raise RuntimeError("Kamino program account data too short")
+            programdata=b58(program_raw[4:36])
+            pd=account(local,programdata)
+            if pd.get("owner")!=LOADER or len(base64.b64decode(pd["data"][0]))<=45:
+                raise RuntimeError("Kamino ProgramData account missing or invalid")
+            checks=[
+              (MARKET,KLEND,"market"),
+              (DSOL_RESERVE,KLEND,"dSOL reserve"),
+              (SOL_RESERVE,KLEND,"SOL reserve"),
+              (SCOPE_PRICES,SCOPE_PROGRAM,"Scope OraclePrices"),
+              (SCOPE_MAPPINGS,SCOPE_PROGRAM,"Scope OracleMappings"),
+              (STAKE_POOL,STAKE_POOL_PROGRAM,"dSOL stake pool")
+            ]
+            verified=[]
+            for address,owner,label in checks:
+                value=account(local,address)
+                if value.get("owner")!=owner: raise RuntimeError(f"{label} owner mismatch: {value.get('owner')}")
+                verified.append({"label":label,"address":address,"owner":value.get("owner"),"data_length":len(base64.b64decode(value["data"][0]))})
+            result={"status":"success","source_rpc":source,"local_rpc":local,"local_slot":rpc(local,"getSlot",[{"commitment":"confirmed"}]),
+              "kamino_program":KLEND,"kamino_program_executable":True,"programdata":programdata,
+              "programdata_owner":pd.get("owner"),"programdata_length":len(base64.b64decode(pd["data"][0])),
+              "cloned_accounts":verified,"transaction_submitted":False,
+              "methodology":"Cloned the deployed Kamino program and the exact dSOL/SOL market, reserves, Scope oracle accounts and Sanctum stake pool into a local Solana test validator. This is fork availability/ownership verification only; no protocol instruction or transaction was executed."}
+            Path(a.out).write_text(json.dumps(result,indent=2))
+            print(json.dumps(result,indent=2))
+            return 0
+        except Exception as e:
+            final_error=str(e); records.append({"source_rpc":source,"error":final_error})
+        finally:
+            if proc and proc.poll() is None:
+                proc.terminate()
+                try: proc.wait(timeout=15)
+                except subprocess.TimeoutExpired: proc.kill(); proc.wait(timeout=5)
+            log.close()
+    result={"status":"failed","attempts":records,"transaction_submitted":False}
+    Path(a.out).write_text(json.dumps(result,indent=2))
+    print(json.dumps(result,indent=2))
+    return 2
+
+if __name__=="__main__": raise SystemExit(main())
