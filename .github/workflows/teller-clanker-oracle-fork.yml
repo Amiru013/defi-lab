@@ -52,3 +52,5 @@ jobs:
 # Read-only probe extension: flash-source balances and pool inventory.
 
 # Trigger Aave reserve liquidity read.
+
+# Re-run after CLANKER checksum correction.
