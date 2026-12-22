@@ -79,9 +79,13 @@ def main():
     by_shock={str(x):{"valid_positions":0,"crossing_positions":0,"dsol_collateral_usd":D(0),"sol_debt_usd":D(0),"modeled_deficit_usd":D(0)} for x in shocks}
     for ob in obligations:
         if not ob["has_debt"] or not ob["borrows"]: continue
+        diagnostics["active_debt_obligations"]+=1
         dsol_deposits=[x for x in ob["deposits"] if x["reserve"]==DSOL_RESERVE]
         sol_borrows=[x for x in ob["borrows"] if x["reserve"]==SOL_RESERVE]
+        if dsol_deposits: diagnostics["with_dsol_collateral"]+=1
+        if sol_borrows: diagnostics["with_sol_debt"]+=1
         if not dsol_deposits or not sol_borrows: continue
+        diagnostics["with_both_dsol_collateral_and_sol_debt"]+=1
         debt=D(ob["borrow_factor_adjusted_debt_usd"])
         unhealthy=D(ob["unhealthy_borrow_value_usd"])
         calc_debt=sum((D(x["borrow_factor_adjusted_market_value_usd"]) for x in ob["borrows"]),D(0))
@@ -104,6 +108,13 @@ def main():
         unhealthy_err=abs(calc_unhealthy-unhealthy)/max(unhealthy,D(1))
         age=int(slot)-int(ob["last_update_slot"]) if slot is not None else None
         fresh=age is not None and 0<=age<=5000 and ob["last_update_stale"]==0
+        if fresh: diagnostics["fresh_pair_positions"]+=1
+        else: diagnostics["rejected_stale_or_slot_age"]+=1
+        if debt_err<=D("0.01"): diagnostics["debt_reconciliation_pass"]+=1
+        else: diagnostics["rejected_debt_reconciliation"]+=1
+        if unhealthy_err<=D("0.01"): diagnostics["unhealthy_reconciliation_pass"]+=1
+        else: diagnostics["rejected_unhealthy_reconciliation"]+=1
+        if target_unhealthy>0: diagnostics["target_unhealthy_positive"]+=1
         valid=fresh and debt_err<=D("0.01") and unhealthy_err<=D("0.01") and target_unhealthy>0
         if not valid: continue
         dsol_value=sum((D(x["market_value_usd"]) for x in dsol_deposits),D(0))
