@@ -269,3 +269,5 @@ print(json.dumps(result.get("aave_flash_loan_readonly",{}),indent=2))
 # Re-run fork suite with forge-std installed.
 
 # Trigger corrected forge remapping.
+
+# Trigger checksum-corrected fork tests.
