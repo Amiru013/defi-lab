@@ -10,7 +10,8 @@ use klend_interface::{
         liquidate_obligation_and_redeem_reserve_collateral_v2,
         LiquidateObligationAndRedeemReserveCollateralV2Accounts,
     },
-    pda::{lending_market_authority, obligation_farm_user_state},
+    pda::lending_market_authority,
+    FARMS_PROGRAM_ID,
     state::{from_account_data, Obligation, Reserve},
     KLEND_PROGRAM_ID,
 };
@@ -24,6 +25,13 @@ use solana_sdk::{
     sysvar,
     transaction::Transaction,
 };
+
+fn obligation_farm_user_state(farm_state: &Pubkey, obligation: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(
+        &[b"user", farm_state.as_ref(), obligation.as_ref()],
+        &FARMS_PROGRAM_ID,
+    ).0
+}
 
 const DSOL_RESERVE: &str = "StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB";
 const SOL_RESERVE: &str = "d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q";
