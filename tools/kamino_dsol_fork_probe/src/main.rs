@@ -95,8 +95,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let refresh_count = instructions.len();
     if refresh_count == 0 { return Err("builder returned no refresh instructions".into()); }
 
-    let payer = read_keypair_file(&payer_path)
-        .map_err(|e| format!("cannot read local fork payer keypair: {e}"))?;
+    let payer_bytes: Vec<u8> = serde_json::from_slice(&fs::read(&payer_path)?)?;
+    let payer = Keypair::from_bytes(&payer_bytes)
+        .map_err(|e| format!("cannot parse local fork payer keypair: {e}"))?;
     let payer_balance = rpc.get_balance(&payer.pubkey())?;
     if payer_balance < 5_000_000_000 {
         return Err(format!("preloaded local payer balance too low: {payer_balance}").into());
