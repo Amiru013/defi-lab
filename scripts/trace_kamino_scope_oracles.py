@@ -326,14 +326,17 @@ def main():
         api_twap_ids=[int(x["priceId"]) for x in (api_oracle.get("twapChain") or []) if x.get("priceId") is not None]
         onchain_price_ids=[x for x in cfg["price_chain"] if x!=65535]
         onchain_twap_ids=[x for x in cfg["twap_chain"] if x!=65535]
-        price_root=next((json.loads(t["tree_json"]) for t in tree_rows
-          if t["reserve"]==reserve and t["chain_kind"]=="price"),None)
-        twap_root=next((json.loads(t["tree_json"]) for t in tree_rows
-          if t["reserve"]==reserve and t["chain_kind"]=="twap"),None)
-        live_price=Decimal(str(price_root.get("price_decimal"))) if price_root and price_root.get("price_decimal") else None
-        live_twap=Decimal(str(twap_root.get("price_decimal"))) if twap_root and twap_root.get("price_decimal") else None
-        live_price_age=price_root.get("age_seconds") if price_root else None
-        live_twap_age=twap_root.get("age_seconds") if twap_root else None
+        price_chain_trees=[json.loads(t["tree_json"]) for t in tree_rows
+          if t["reserve"]==reserve and t["chain_kind"]=="price" and t["root_entry"] in onchain_price_ids]
+        twap_chain_trees=[json.loads(t["tree_json"]) for t in tree_rows
+          if t["reserve"]==reserve and t["chain_kind"]=="twap" and t["root_entry"] in onchain_twap_ids]
+        def compose_scope_chain(nodes):
+            values=[Decimal(str(n["price_decimal"])) for n in nodes if n.get("price_decimal") is not None]
+            return (sum([],[]) if False else __import__("functools").reduce(lambda x,y:x*y,values,Decimal(1))) if values and len(values)==len(nodes) else None
+        live_price=compose_scope_chain(price_chain_trees)
+        live_twap=compose_scope_chain(twap_chain_trees)
+        live_price_age=max((int(n["age_seconds"]) for n in price_chain_trees if n.get("age_seconds") is not None),default=None)
+        live_twap_age=max((int(n["age_seconds"]) for n in twap_chain_trees if n.get("age_seconds") is not None),default=None)
         live_div_bps=(abs(live_price-live_twap)/live_price*Decimal(10000)) if live_price and live_twap else None
         exp=cfg["heuristic_exp"]
         lower=Decimal(cfg["heuristic_lower"])/(Decimal(10)**exp) if cfg["heuristic_lower"] else Decimal(0)
