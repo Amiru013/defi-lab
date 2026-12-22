@@ -110,8 +110,16 @@ def main():
       "filters":[{"memcmp":{"offset":8,"bytes":SCOPE_PRICES}},{"memcmp":{"offset":40,"bytes":SCOPE_MAPPINGS}}],
       "dataSlice":{"offset":0,"length":8}}])
     oracle_twaps=[{"pubkey":x["pubkey"],"data_length":x["account"].get("space")} for x in twap_accounts]
+    config_endpoint,config_accounts=rpc("getProgramAccounts",[SCOPE,{"encoding":"base64","commitment":"finalized",
+      "filters":[{"memcmp":{"offset":40,"bytes":SCOPE_MAPPINGS}},{"memcmp":{"offset":72,"bytes":SCOPE_PRICES}}],
+      "dataSlice":{"offset":104,"length":32}}])
+    config_twaps=[]
+    for x in config_accounts:
+        config_twaps.append({"configuration_pubkey":x["pubkey"],
+          "oracle_twaps_pubkey":b58_encode(base64.b64decode(x["account"]["data"][0]))})
     result={"rpc":endpoint,"context_slot":res["context"]["slot"],"clock_unix_timestamp":now,
       "oracle_twaps_lookup_rpc":twap_endpoint,"oracle_twaps_candidates":oracle_twaps,
+      "configuration_lookup_rpc":config_endpoint,"configuration_oracle_twaps":config_twaps,
       "scope_prices_owner":vals[0]["owner"],"scope_mappings_owner":vals[1]["owner"],
       "stake_pool_owner":vals[3]["owner"],"target_obligation_owner":vals[4]["owner"],
       "scope_program":"HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
