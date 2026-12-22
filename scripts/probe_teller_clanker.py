@@ -195,3 +195,7 @@ try:
     result["flash_size_stress_quotes"] = stress
 except Exception as e:
     result["flash_size_stress_quotes"]={"error":str(e)}
+
+# Persist the complete report including the stress-quote section added above.
+OUT.write_text(json.dumps(result,indent=2))
+print(json.dumps(result,indent=2))
