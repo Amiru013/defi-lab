@@ -205,8 +205,7 @@ def main():
         if scope_price_override is None:
             cmd += ["--clone",SCOPE_PRICES]
         if a.withdraw_probe:
-            cmd += ["--clone",ATA_PROGRAM_ID,
-              "--clone",TOKEN_PROGRAM_ID,"--clone",DSOL_MINT,
+            cmd += ["--clone",TOKEN_PROGRAM_ID,"--clone",DSOL_MINT,
               "--clone",withdraw_inventory["liquidity_supply_vault"],
               "--clone",withdraw_inventory["fee_vault"],
               "--clone",withdraw_inventory["collateral_mint"],
