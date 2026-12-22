@@ -184,6 +184,14 @@ def main():
              "--clone-upgradeable-program",KLEND,
              "--clone-upgradeable-program",SCOPE_PROGRAM,
              "--clone",MARKET,"--clone",SCOPE_MAPPINGS]
+        if a.donation_probe:
+            stake_program_info=account(source,STAKE_POOL_PROGRAM)
+            if stake_program_info.get("owner")==LOADER:
+                cmd += ["--clone-upgradeable-program",STAKE_POOL_PROGRAM]
+            else:
+                cmd += ["--clone",STAKE_POOL_PROGRAM]
+            for clone_address in [SCOPE_TWAPS,validator_list,reserve_stake,pool_mint,manager_fee_account,token_program]:
+                cmd += ["--clone",clone_address]
         if scope_price_override is None:
             cmd += ["--clone",SCOPE_PRICES]
         for item in overrides:
