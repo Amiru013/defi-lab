@@ -34,3 +34,5 @@ jobs:
           path: artifacts/
           if-no-files-found: warn
           retention-days: 30
+
+# Read-only probe extension: flash-source balances and pool inventory.
