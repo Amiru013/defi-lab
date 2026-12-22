@@ -169,19 +169,42 @@ def main():
             overrides.append(write_account_override(STAKE_POOL,source_values[2],override_dir/"dsol-stake-pool.json",normalize_stake_pool_epoch))
             if a.obligation:
                 overrides.append(write_account_override(a.obligation,source_values[3],override_dir/"target-obligation.json",normalize_last_update))
-            scope_price_override=None
-            if a.splstake_shock_bps or a.sol_usd_shock_bps:
-                scope_value=account(source,SCOPE_PRICES)
-                def apply_price_shocks(raw):
-                    for entry_id,bps in ((213,a.splstake_shock_bps),(3,a.sol_usd_shock_bps)):
-                        if not bps: continue
-                        off=40+56*entry_id
-                        old=struct.unpack_from("<Q",raw,off)[0]
-                        new=int(old*(10000+bps)/10000)
-                        if new<=0 or new>2**64-1: raise RuntimeError(f"invalid shocked price for entry {entry_id}")
-                        struct.pack_into("<Q",raw,off,new)
-                scope_price_override=write_account_override(SCOPE_PRICES,scope_value,override_dir/"scope-prices-shocked.json",apply_price_shocks)
-                overrides.append(scope_price_override)
+            # The local validator uses runner wall-clock time, which can differ
+            # from the source chain Clock. Shift only Scope timestamps by that
+            # clock delta so the local fork preserves source-relative oracle age.
+            clock_delta_seconds=int(time.time())-int(source_clock["unix_timestamp"])
+            scope_value=account(source,SCOPE_PRICES)
+            twap_value=account(source,SCOPE_TWAPS)
+            def align_scope_price_timestamps(raw):
+                if len(raw)<40 or (len(raw)-40)%56!=0:
+                    raise RuntimeError("unexpected Scope OraclePrices account layout")
+                for entry_id in range((len(raw)-40)//56):
+                    off=40+56*entry_id
+                    timestamp=struct.unpack_from("<Q",raw,off+24)[0]
+                    if timestamp:
+                        shifted=timestamp+clock_delta_seconds
+                        if shifted<0 or shifted>2**64-1: raise RuntimeError("Scope price timestamp overflow")
+                        struct.pack_into("<Q",raw,off+24,shifted)
+                for entry_id,bps in ((213,a.splstake_shock_bps),(3,a.sol_usd_shock_bps)):
+                    if not bps: continue
+                    off=40+56*entry_id
+                    old=struct.unpack_from("<Q",raw,off)[0]
+                    new=int(old*(10000+bps)/10000)
+                    if new<=0 or new>2**64-1: raise RuntimeError(f"invalid shocked price for entry {entry_id}")
+                    struct.pack_into("<Q",raw,off,new)
+            def align_scope_twap_timestamps(raw):
+                if len(raw)<72 or (len(raw)-72)%672!=0:
+                    raise RuntimeError("unexpected Scope OracleTwaps account layout")
+                for entry_id in range((len(raw)-72)//672):
+                    off=72+672*entry_id
+                    timestamp=struct.unpack_from("<Q",raw,off+8)[0]
+                    if timestamp:
+                        shifted=timestamp+clock_delta_seconds
+                        if shifted<0 or shifted>2**64-1: raise RuntimeError("Scope TWAP timestamp overflow")
+                        struct.pack_into("<Q",raw,off+8,shifted)
+            scope_price_override=write_account_override(SCOPE_PRICES,scope_value,override_dir/"scope-prices-local-clock.json",align_scope_price_timestamps)
+            scope_twap_override=write_account_override(SCOPE_TWAPS,twap_value,override_dir/"scope-twaps-local-clock.json",align_scope_twap_timestamps)
+            overrides.extend([scope_price_override,scope_twap_override])
         except Exception as e:
             records.append({"source_rpc":source,"error":f"source account normalization failed: {e}"})
             log.close()
@@ -209,10 +232,9 @@ def main():
                 cmd += ["--clone-upgradeable-program",STAKE_POOL_PROGRAM]
             else:
                 cmd += ["--clone",STAKE_POOL_PROGRAM]
-            for clone_address in [SCOPE_TWAPS,validator_list,reserve_stake,pool_mint,manager_fee_account,token_program]:
+            for clone_address in [validator_list,reserve_stake,pool_mint,manager_fee_account,token_program]:
                 cmd += ["--clone",clone_address]
-        if scope_price_override is None:
-            cmd += ["--clone",SCOPE_PRICES]
+        # Scope prices and TWAPs are timestamp-aligned local overrides above.
         for item in overrides:
             cmd += ["--account",item["pubkey"],item["path"]]
         proc=None
