@@ -77,6 +77,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err(format!("obligation owner mismatch: {}", obligation_account.owner).into());
     }
     let before = health(&obligation_account.data);
+    let obligation_owner = Pubkey::new_from_array(obligation_account.data[64..96].try_into()?);
+    let payer_is_obligation_owner = payer.pubkey() == obligation_owner;
     let obligation_info = ObligationInfo::from_account_data(obligation, &obligation_account.data)?;
     if !obligation_info.deposit_reserves.contains(&dsol_reserve) || !obligation_info.borrow_reserves.contains(&sol_reserve) {
         return Err("synthetic obligation is not dSOL-collateral/SOL-debt".into());
@@ -180,6 +182,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let output = serde_json::json!({
             "status":"withdraw_executed_on_local_fork",
             "payer":payer.pubkey().to_string(),
+            "obligation_owner":obligation_owner.to_string(),
+            "payer_is_obligation_owner":payer_is_obligation_owner,
             "obligation":obligation.to_string(),
             "dsol_mint":dsol_mint.to_string(),
             "destination_ata":ata.to_string(),
