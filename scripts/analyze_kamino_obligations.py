@@ -399,8 +399,8 @@ def main():
                 "floor_asset":item["floor_asset"],"elevation_groups":sorted(item["elevation_groups"])
             })
         return sorted(output,key=lambda x:Decimal(x["market_value_usd"]),reverse=True)
-    active_debt_collateral_exposure=exposure_by_reserve(deposits,"market_value_usd",True)
-    active_debt_borrow_exposure=exposure_by_reserve(borrows,"borrow_factor_adjusted_market_value_usd",False)
+    active_debt_collateral_exposure=exposure_by_reserve(deposit_rows,"market_value_usd",True)
+    active_debt_borrow_exposure=exposure_by_reserve(borrow_rows,"borrow_factor_adjusted_market_value_usd",False)
     summary={
       "started_at":started,"completed_at":now(),"market":a.market,"market_name":market_meta.get("name"),
       "rpc_endpoint":endpoint,"rpc_slot":slot,"obligation_accounts_returned":len(accounts),
