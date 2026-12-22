@@ -1,5 +1,6 @@
 use klend_interface::{
     helpers::{withdraw::withdraw, ObligationInfo, ReserveInfo},
+    state::{from_account_data, Reserve},
     KLEND_PROGRAM_ID,
 };
 use solana_client::rpc_client::RpcClient;
@@ -92,6 +93,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         reserve_infos.push(ReserveInfo::from_account_data(*address, &account.data)?);
     }
     let withdraw_reserve = reserve_infos.iter().find(|r| r.address == dsol_reserve).ok_or("dSOL reserve info missing")?;
+    let dsol_reserve_account = rpc.get_account(&dsol_reserve)?;
+    let dsol_reserve_state: &Reserve = from_account_data(&dsol_reserve_account.data)?;
     let dsol_mint = withdraw_reserve.liquidity_mint;
     let token_program = withdraw_reserve.liquidity_token_program;
     let ata = Pubkey::find_program_address(
@@ -141,10 +144,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for bps in bps_list {
         let collateral_amount = dsol_deposit_amount.saturating_mul(bps)/10000;
         if collateral_amount == 0 { continue; }
-        let instructions = withdraw(
+        let mut instructions = withdraw(
             payer.pubkey(), withdraw_reserve, &obligation_info, &reserve_infos,
             ata, collateral_amount, None,
         );
+        // klend-interface 0.13.0's high-level withdraw helper derives reserve vaults
+        // from PDAs. Existing Kamino reserves store their actual vault/mint addresses
+        // in the Reserve account; these can differ from derived addresses. Replace
+        // only the three reserve-account metas with the values decoded from live state.
+        let withdraw_ix = instructions.last_mut().ok_or("withdraw helper returned no instruction")?;
+        if withdraw_ix.program_id != KLEND_PROGRAM_ID || withdraw_ix.accounts.len() < 9 {
+            return Err("unexpected withdraw instruction layout".into());
+        }
+        withdraw_ix.accounts[6].pubkey = dsol_reserve_state.collateral.supply_vault;
+        withdraw_ix.accounts[7].pubkey = dsol_reserve_state.collateral.mint_pubkey;
+        withdraw_ix.accounts[8].pubkey = dsol_reserve_state.liquidity.supply_vault;
         let blockhash = rpc.get_latest_blockhash()?;
         let tx = Transaction::new_signed_with_payer(&instructions, Some(&payer.pubkey()), &[&payer], blockhash);
         let sim = rpc.simulate_transaction(&tx)?;
@@ -154,6 +168,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         attempts.push(serde_json::json!({
             "withdraw_bps":bps,
             "collateral_amount_raw":collateral_amount,
+            "reserve_source_collateral_used":dsol_reserve_state.collateral.supply_vault.to_string(),
+            "reserve_collateral_mint_used":dsol_reserve_state.collateral.mint_pubkey.to_string(),
+            "reserve_liquidity_supply_used":dsol_reserve_state.liquidity.supply_vault.to_string(),
             "simulation_succeeded":succeeded,
             "error":error,
             "logs":logs
