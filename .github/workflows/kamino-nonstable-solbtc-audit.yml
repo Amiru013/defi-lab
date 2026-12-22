@@ -56,14 +56,16 @@ jobs:
           eligible = [r for r in rows if r.get("pair_only_assets") == "True"
                       and r.get("elevation_group") == "2"
                       and r.get("health_factor_current")
+                      and Decimal(r.get("sol_debt_adjusted_usd") or "0") > 0
                       and not r.get("referrer")]
           if not eligible:
-              raise SystemExit("No pair-only elevation-group-2 dSOL/SOL obligation available")
-          eligible.sort(key=lambda r: Decimal(r["health_factor_current"]))
+              raise SystemExit("No positive-debt pair-only elevation-group-2 dSOL/SOL obligation without referrer")
+          # Prefer the largest cached debt so the refresh test covers the highest-value existing exposure.
+          eligible.sort(key=lambda r: Decimal(r["sol_debt_adjusted_usd"]), reverse=True)
           target = eligible[0]["obligation"]
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
               f.write(f"TARGET_OBLIGATION={target}\n")
-          print(f"Selected obligation for local refresh-only probe: {target}")
+          print(f"Selected obligation for local refresh-only probe: {target}; cached HF={eligible[0]['health_factor_current']}; cached SOL debt USD={eligible[0]['sol_debt_adjusted_usd']}")
           PY
       - name: Build and verify isolated dSOL/SOL local fork and refresh target obligation
         run: python scripts/smoke_kamino_dsol_local_fork.py --solana-bin solana-test-validator --ledger /tmp/kamino-dsol-fork-ledger --obligation "$TARGET_OBLIGATION" --probe --probe-out artifacts/solana/nonstable-solbtc/kamino_dsol_refresh_probe.json --out artifacts/solana/nonstable-solbtc/kamino_dsol_local_fork_smoke.json
