@@ -64,4 +64,9 @@ contract ClankerAtomicFlashForkTest is Test {
  function testFlash500k() public { _run(500000); }
  function testFlash750k() public { _run(750000); }
  function testFlash1m() public { _run(1000000); }
+ function testFlash100kWithoutSeedCannotRepay() public {
+   uint256 amount=_usdToWeth(100000);
+   vm.expectRevert();
+   probe.run(amount);
+ }
 }
