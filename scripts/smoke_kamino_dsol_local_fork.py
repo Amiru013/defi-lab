@@ -292,8 +292,17 @@ def main():
                 withdraw_pda_info["liquidity_supply_vault"],dsol_fee_vault,
                 sol_liquidity_mint,sol_liquidity_supply,sol_fee_vault,*farm_accounts
             ]
+            optional_farm_accounts = set(farm_accounts)
             for clone_address in dict.fromkeys(clone_addresses):
-                clone_value = account(source, clone_address)
+                try:
+                    clone_value = account(source, clone_address)
+                except RuntimeError as exc:
+                    # Farm user-state PDAs may legitimately be absent until a
+                    # position is enrolled in a farm. They are optional for the
+                    # non-owner authorization probe, which must fail at owner check.
+                    if clone_address in optional_farm_accounts and "missing fork account" in str(exc):
+                        continue
+                    raise
                 clone_override = write_account_override(
                     clone_address, clone_value,
                     override_dir / f"clone-{clone_address}.json",
