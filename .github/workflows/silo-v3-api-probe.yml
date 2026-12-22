@@ -21,6 +21,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: silo-v3-api-probe
-          path: |
-            silo-v3-api.log
-            silo-arbitrum-markets.json
+          path: silo-v3-api.log
