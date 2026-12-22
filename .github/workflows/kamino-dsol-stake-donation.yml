@@ -1,0 +1,62 @@
+name: Kamino dSOL/SOL stake-pool donation and Scope refresh probe
+
+on:
+  push:
+    branches:
+      - audit/kamino-dsol-authz-2026-12-22
+    paths:
+      - "scripts/smoke_kamino_dsol_local_fork.py"
+      - "tools/kamino_dsol_fork_probe/**"
+      - ".github/workflows/kamino-dsol-stake-donation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kamino-dsol-stake-donation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  donation-scope-refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Solana CLI and local validator
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Test donation, permissionless Stake Pool update, Scope refresh and Kamino repricing on an isolated fork
+        run: |
+          python scripts/smoke_kamino_dsol_local_fork.py \
+            --solana-bin solana-test-validator \
+            --ledger /tmp/kamino-dsol-donation-ledger \
+            --obligation HKnvCBatfDhLmaLxNKfF4mDWGntLmTkgjuEjvqFAm1RN \
+            --donation-probe \
+            --donation-target-ref-bps 900 \
+            --probe \
+            --liquidation-sim-probe \
+            --withdraw-authz-probe \
+            --out artifacts/donation-fork.json \
+            --probe-out artifacts/donation-refresh.json \
+            --donation-probe-out artifacts/donation-result.json
+      - name: Summarize local-only donation and oracle effects
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          for name in ("donation-fork.json","donation-result.json","donation-refresh.json"):
+              p=pathlib.Path("artifacts")/name
+              if p.exists():
+                  data=json.loads(p.read_text())
+                  print(json.dumps({"file":name,"data":data},indent=2))
+          PY
+      - name: Upload donation and refresh evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kamino-dsol-stake-donation-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
