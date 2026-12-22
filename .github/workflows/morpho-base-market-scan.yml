@@ -15,14 +15,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Scan Morpho public read API
+      - name: Scan and enrich Morpho markets
         run: |
-          pip install requests
-          python scripts/scan_morpho_base_markets.py | tee morpho-base-market-scan.log
+          pip install requests "web3>=7,<8"
+          python scripts/enrich_morpho_base_markets.py | tee morpho-base-market-enriched.log
       - name: Upload read-only results
         uses: actions/upload-artifact@v4
         with:
-          name: morpho-base-market-scan
+          name: morpho-base-market-enriched
           path: |
-            morpho-base-market-scan.json
-            morpho-base-market-scan.log
+            morpho-base-market-enriched.json
+            morpho-base-market-enriched.log
