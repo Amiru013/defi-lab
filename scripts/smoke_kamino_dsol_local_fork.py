@@ -68,6 +68,23 @@ def normalize_stake_pool_epoch(raw):
     if len(raw)<282: raise RuntimeError("Stake Pool account too short")
     raw[274:282]=struct.pack("<Q",0)
 
+def preflight_local_clock(solana_bin, source, slot, ledger):
+    """Measure the test-validator Clock after --warp-slot before building oracle overrides."""
+    url="http://127.0.0.1:8898"
+    cmd=[solana_bin,"--reset","--quiet","--url",source,"--ledger",ledger,
+         "--rpc-port","8898","--warp-slot",str(slot)]
+    proc=subprocess.Popen(cmd,stdout=subprocess.DEVNULL,stderr=subprocess.STDOUT)
+    try:
+        wait_health(url,proc)
+        return decode_clock(account(url,CLOCK_SYSVAR))
+    finally:
+        if proc.poll() is None:
+            proc.terminate()
+            try: proc.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=10)
+
 def wait_health(url, proc, seconds=240):
     deadline=time.time()+seconds
     last=None
@@ -188,10 +205,12 @@ def main():
             add_local_programdata_override(SCOPE_PROGRAM,"Scope")
             if a.donation_probe:
                 add_local_programdata_override(STAKE_POOL_PROGRAM,"StakePool")
-            # The local validator uses runner wall-clock time, which can differ
-            # from the source chain Clock. Shift only Scope timestamps by that
-            # clock delta so the local fork preserves source-relative oracle age.
-            clock_delta_seconds=int(time.time())-int(source_clock["unix_timestamp"])
+            # --warp-slot advances the local validator Clock from its own genesis
+            # epoch start. Measure that actual Clock instead of using runner time.time(),
+            # which can be ~10h different after warping to a high mainnet slot.
+            preflight_clock=preflight_local_clock(
+                a.solana_bin,source,source_context_slot,"/tmp/kamino-dsol-clock-preflight")
+            clock_delta_seconds=int(preflight_clock["unix_timestamp"])-int(source_clock["unix_timestamp"])
             scope_value=account(source,SCOPE_PRICES)
             twap_value=account(source,SCOPE_TWAPS)
             def align_scope_price_timestamps(raw):
@@ -338,10 +357,23 @@ def main():
             local_payer=account(local,payer_pubkey)
             local_slot=rpc(local,"getSlot",[{"commitment":"processed"}])
             local_clock=decode_clock(account(local,CLOCK_SYSVAR))
+            actual_clock_delta=int(local_clock["unix_timestamp"])-int(source_clock["unix_timestamp"])
+            if abs(actual_clock_delta-clock_delta_seconds)>90:
+                raise RuntimeError(f"local Clock drifted from preflight: expected delta {clock_delta_seconds}, got {actual_clock_delta}")
+            local_scope_raw=base64.b64decode(account(local,SCOPE_PRICES)["data"][0])
+            aligned_price_ages={}
+            for entry_id in (213,3):
+                off=40+56*entry_id
+                price_ts=struct.unpack_from("<q",local_scope_raw,off+24)[0]
+                aligned_price_ages[str(entry_id)]=int(local_clock["unix_timestamp"])-price_ts
+            if any(age<0 or age>120 for age in aligned_price_ages.values()):
+                raise RuntimeError(f"Scope spot prices are not fresh on local fork: {aligned_price_ages}")
             result={"status":"success","source_rpc":source,"source_context_slot":source_context_slot,"source_clock":source_clock,
+              "preflight_local_clock":preflight_clock,
               "local_rpc":local,"local_slot":local_slot,"local_clock":local_clock,
               "clock_alignment_delta_seconds":clock_delta_seconds,
-              "clock_timestamp_delta_seconds":local_clock["unix_timestamp"]-source_clock["unix_timestamp"],
+              "clock_timestamp_delta_seconds":actual_clock_delta,
+              "aligned_scope_price_ages_seconds":aligned_price_ages,
               "local_payer_pubkey":payer_pubkey,"local_payer_balance_lamports":local_payer.get("lamports"),
               "kamino_program":KLEND,"kamino_program_executable":True,"programdata":programdata,
               "programdata_owner":pd.get("owner"),"programdata_length":len(base64.b64decode(pd["data"][0])),
