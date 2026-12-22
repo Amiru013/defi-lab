@@ -23,4 +23,4 @@ jobs:
           name: silo-v3-api-probe
           path: |
             silo-v3-api.log
-            silo-arbitrum-markets.json
+            silo-multichain-markets.json
