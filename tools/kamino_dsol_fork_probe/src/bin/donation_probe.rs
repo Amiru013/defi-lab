@@ -53,7 +53,7 @@ fn send_confirm(rpc: &RpcClient, payer: &Keypair, instructions: &[Instruction]) 
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().collect();
-    if args.len() != 15 {
+    if args.len() != 16 {
         return Err("usage: donation_probe <rpc> <payer.json> <donation_lamports> <stake_pool> <stake_pool_program> <validator_list> <reserve_stake> <pool_mint> <manager_fee_account> <token_program> <scope_prices> <scope_mappings> <scope_twaps> <scope_program> <out.json>".into());
     }
     let rpc = RpcClient::new_with_commitment(args[1].clone(), CommitmentConfig::processed());
