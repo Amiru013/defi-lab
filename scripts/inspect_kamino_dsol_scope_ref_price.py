@@ -117,9 +117,18 @@ def main():
     for x in config_accounts:
         config_twaps.append({"configuration_pubkey":x["pubkey"],
           "oracle_twaps_pubkey":b58_encode(base64.b64decode(x["account"]["data"][0]))})
+    twap_pubkeys=[x["pubkey"] for x in oracle_twaps]+[x["oracle_twaps_pubkey"] for x in config_twaps]
+    twap_details=[]
+    if twap_pubkeys:
+        detail_endpoint,detail_res=rpc("getMultipleAccounts",[twap_pubkeys,{"encoding":"base64","commitment":"finalized"}])
+        for pubkey,acct in zip(twap_pubkeys,detail_res["value"]):
+            raw=base64.b64decode(acct["data"][0]) if acct else b""
+            twap_details.append({"pubkey":pubkey,"owner":acct.get("owner") if acct else None,
+              "space":len(raw),"first_72_bytes_hex":raw[:72].hex()})
     result={"rpc":endpoint,"context_slot":res["context"]["slot"],"clock_unix_timestamp":now,
       "oracle_twaps_lookup_rpc":twap_endpoint,"oracle_twaps_candidates":oracle_twaps,
       "configuration_lookup_rpc":config_endpoint,"configuration_oracle_twaps":config_twaps,
+      "oracle_twaps_account_details":twap_details,
       "scope_prices_owner":vals[0]["owner"],"scope_mappings_owner":vals[1]["owner"],
       "stake_pool_owner":vals[3]["owner"],"target_obligation_owner":vals[4]["owner"],
       "scope_program":"HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
