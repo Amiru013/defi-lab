@@ -50,7 +50,7 @@ def write_account_override(pubkey,value,path,mutator):
       "owner":value["owner"],"executable":value["executable"],
       "rentEpoch":value.get("rentEpoch",0)}}
     Path(path).write_text(json.dumps(account_json))
-    return {"pubkey":pubkey,"path":path,"data_length":len(raw),"owner":value["owner"]}
+    return {"pubkey":pubkey,"path":str(path),"data_length":len(raw),"owner":value["owner"]}
 
 def normalize_last_update(raw):
     if len(raw)<32: raise RuntimeError("Reserve/Obligation account too short for LastUpdate")
