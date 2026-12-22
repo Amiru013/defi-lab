@@ -205,7 +205,7 @@ def main():
         if scope_price_override is None:
             cmd += ["--clone",SCOPE_PRICES]
         if a.withdraw_probe:
-            cmd += ["--clone-upgradeable-program",ATA_PROGRAM_ID,
+            cmd += ["--clone",ATA_PROGRAM_ID,
               "--clone",TOKEN_PROGRAM_ID,"--clone",DSOL_MINT,
               "--clone",withdraw_inventory["liquidity_supply_vault"],
               "--clone",withdraw_inventory["fee_vault"],
@@ -305,7 +305,13 @@ def main():
             print(json.dumps(result,indent=2))
             return 0
         except Exception as e:
-            final_error=str(e); records.append({"source_rpc":source,"error":final_error})
+            final_error=str(e)
+            try:
+                log_path.seek(0)
+                validator_log_tail=log_path.read_text(errors="replace")[-6000:]
+            except Exception:
+                validator_log_tail=None
+            records.append({"source_rpc":source,"error":final_error,"validator_log_tail":validator_log_tail})
             if a.probe or a.withdraw_probe:
                 break
         finally:
