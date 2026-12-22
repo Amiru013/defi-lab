@@ -156,10 +156,11 @@ def main():
         raw_dsol_tokens=sum((D(x["deposited_amount"])/D(10**9) for x in dsol_deposits),D(0))
         dsol_tokens_after_exchange=raw_dsol_tokens*D(str(ds.get("tokensPerCToken") or "1"))
         current_dsol_value=dsol_tokens_after_exchange*dsol_price
-        raw_sol_debt=sum((D(x["borrowed_amount_sf"])/D(10**18) for x in sol_borrows),D(0))
-        current_sol_debt_value=raw_sol_debt*sol_price*position_sol_borrow_factor
+        raw_sol_debt_sf=sum((D(x["borrowed_amount_sf"]) for x in sol_borrows),D(0))
+        # The _sf amount is retained as a raw U68F60 fraction. Do not turn it into USD
+        # until reserve mint decimals and amount-unit semantics are reconciled on a refreshed fork.
         pair_only=(len(ob["deposits"])==len(dsol_deposits) and len(ob["borrows"])==len(sol_borrows))
-        current_pair_hf=(current_dsol_value*position_dsol_ltv/current_sol_debt_value) if current_sol_debt_value>0 else None
+        current_pair_hf=None
         row={"obligation":ob["obligation"],"elevation_group":ob["elevation_group"],
              "slot_age":age,"health_factor_current":str(unhealthy/debt if debt else D(0)),
              "dsol_collateral_usd":str(dsol_value),"sol_debt_adjusted_usd":str(sol_debt),
@@ -170,9 +171,10 @@ def main():
              "dsol_deposited_amount_raw":str(sum((D(x["deposited_amount"]) for x in dsol_deposits),D(0))),
              "dsol_underlying_tokens_estimate":str(dsol_tokens_after_exchange),
              "dsol_current_value_estimate_usd":str(current_dsol_value),
-             "sol_borrowed_amount_tokens_estimate":str(raw_sol_debt),
-             "sol_current_debt_estimate_usd_including_borrow_factor":str(current_sol_debt_value),
-             "current_pair_health_factor_estimate":str(current_pair_hf) if current_pair_hf is not None else None,
+             "sol_borrowed_amount_sf_fraction":str(raw_sol_debt_sf),
+             "sol_current_debt_estimate_usd_including_borrow_factor":None,
+             "current_pair_health_factor_estimate":None,
+             "amount_unit_status":"not converted to token/USD units; requires refreshed reserve-aware SDK reconciliation",
              "position_dsol_liquidation_ltv":str(position_dsol_ltv),
              "position_sol_borrow_factor":str(position_sol_borrow_factor),
              "deposit_reserves":";".join(x["reserve"] for x in ob["deposits"]),
@@ -220,7 +222,7 @@ def main():
       "stress_summary":[{"dsol_price_shock_pct":str(D(k)*100),**{x:str(v) if isinstance(v,D) else v for x,v in val.items()}} for k,val in by_shock.items()],
       "position_rows":candidates,"all_dsol_sol_pair_positions":pair_position_rows,"dsol_oracle_trace_rows":trace_rows,"dsol_oracle_trees":trees,
       "rpc_failures":failures,
-      "methodology":"Only obligations with dSOL collateral and SOL debt are included. Positions must be non-stale, within 5,000 slots of the query context, and reconcile debt and liquidation value within 1%. Stress changes only dSOL USD value while holding SOL/USD constant. This is a conditional offline sensitivity model, not an on-chain liquidation or proof of exploitability."}
+      "methodology":"Only obligations with dSOL collateral and SOL debt are enumerated. The cached position values are stale for all matched positions; no current health-factor or liquidation conclusion is drawn from them. _sf fields use U68F60 (2^60) scaling. Borrow amount units are not converted to USD until mint decimals and reserve-aware SDK reconciliation are completed. This is read-only enumeration, not an on-chain liquidation or proof of exploitability."}
     (out/"kamino_dsol_sol_obligation_stress.json").write_text(json.dumps(summary,indent=2))
     with (out/"kamino_dsol_sol_all_pair_positions.csv").open("w",newline="",encoding="utf-8") as f:
         cols=list(pair_position_rows[0].keys()) if pair_position_rows else ["obligation"]
@@ -229,6 +231,6 @@ def main():
         cols=list(candidates[0].keys()) if candidates else ["obligation"]
         w=csv.DictWriter(f,fieldnames=cols); w.writeheader(); w.writerows(candidates)
     print(json.dumps({k:v for k,v in summary.items() if k not in ("position_rows","dsol_oracle_trees")},indent=2))
-    return 0 if trace_rows and candidates else 2
+    return 0 if trace_rows else 2
 
 if __name__=="__main__": main()
