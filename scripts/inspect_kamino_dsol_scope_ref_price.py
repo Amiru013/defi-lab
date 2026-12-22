@@ -46,6 +46,12 @@ def b58_decode(s):
     raw=n.to_bytes((n.bit_length()+7)//8,"big") if n else b""
     return b"\0"*(len(s)-len(s.lstrip("1")))+raw
 
+def b58_encode(raw):
+    alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+    n=int.from_bytes(raw,"big"); out=""
+    while n: n,r=divmod(n,58); out=alphabet[r]+out
+    return "1"*(len(raw)-len(raw.lstrip(b"\\0")))+(out or ("1" if not raw else ""))
+
 def entry(mapping,prices,idx,now):
     typ=mapping[MAPPING_PRICE_TYPES+idx]&0x7f
     ref=u16(mapping,MAPPING_REF_PRICE+2*idx)
