@@ -10,7 +10,7 @@ use solana_sdk::{
     signer::{keypair::Keypair, Signer},
     transaction::Transaction,
 };
-use std::{env, fs, str::FromStr};
+use std::{env, fs, str::FromStr, thread, time::{Duration, Instant}};
 
 const MARKET: &str = "7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF";
 const DSOL_RESERVE: &str = "StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB";
@@ -96,8 +96,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let payer = Keypair::new();
     let airdrop_sig = rpc.request_airdrop(&payer.pubkey(), 5_000_000_000)?;
-    if !rpc.confirm_transaction(&airdrop_sig)? {
-        return Err("local validator airdrop was not confirmed".into());
+    let airdrop_deadline = Instant::now() + Duration::from_secs(30);
+    let mut payer_balance = 0u64;
+    while Instant::now() < airdrop_deadline {
+        payer_balance = rpc.get_balance(&payer.pubkey())?;
+        if payer_balance >= 5_000_000_000 { break; }
+        thread::sleep(Duration::from_millis(500));
+    }
+    if payer_balance < 5_000_000_000 {
+        return Err(format!("local validator airdrop balance timeout; signature={airdrop_sig}, balance={payer_balance}").into());
     }
     let blockhash = rpc.get_latest_blockhash()?;
     let tx = Transaction::new_signed_with_payer(&instructions, Some(&payer.pubkey()), &[&payer], blockhash);
@@ -117,6 +124,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "deposit_reserves": obligation_info.deposit_reserves.iter().map(|p| p.to_string()).collect::<Vec<_>>(),
         "borrow_reserves": obligation_info.borrow_reserves.iter().map(|p| p.to_string()).collect::<Vec<_>>(),
         "refresh_instruction_count": refresh_count,
+        "local_payer_balance_lamports": payer_balance,
+        "local_airdrop_signature": airdrop_sig.to_string(),
         "refresh_transaction_signature_local_only": refresh_sig.to_string(),
         "slot_after_refresh": current_slot,
         "obligation_after_refresh_slot_age": current_slot.saturating_sub(after_slot),
