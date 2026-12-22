@@ -53,12 +53,29 @@ def main():
     endpoint,slot,accounts=base.get_program_accounts(requests.Session(),a.market,failures)
     if not accounts: raise SystemExit(json.dumps({"error":"No obligation accounts returned","failures":failures}))
     obligations=[]; decode_failures=0; owner_mismatches=0
+    raw_layout={"has_debt_byte_nonzero":0,"nonzero_borrow_reserve_slots":0,"nonzero_deposit_reserve_slots":0,
+                "has_debt_but_no_borrow_slots":0,"borrow_slots_but_has_debt_zero":0,"samples_with_borrows":[]}
     for item in accounts:
         acc=item.get("account") or {}
         if acc.get("owner") != base.KLEND_PROGRAM:
             owner_mismatches += 1
             continue
-        try: obligations.append(base.parse_obligation(item["pubkey"],acc,a.market))
+        try:
+            raw=base.base64.b64decode((acc.get("data") or [])[0])
+            flag=raw[2287]
+            borrow_keys=[base.b58_encode(raw[1208+i*200:1240+i*200]) for i in range(5)
+                         if raw[1208+i*200:1240+i*200] != b"\\0"*32]
+            deposit_keys=[base.b58_encode(raw[96+i*136:128+i*136]) for i in range(8)
+                          if raw[96+i*136:128+i*136] != b"\\0"*32]
+            if flag: raw_layout["has_debt_byte_nonzero"]+=1
+            raw_layout["nonzero_borrow_reserve_slots"]+=len(borrow_keys)
+            raw_layout["nonzero_deposit_reserve_slots"]+=len(deposit_keys)
+            if flag and not borrow_keys: raw_layout["has_debt_but_no_borrow_slots"]+=1
+            if borrow_keys and not flag: raw_layout["borrow_slots_but_has_debt_zero"]+=1
+            if borrow_keys and len(raw_layout["samples_with_borrows"])<5:
+                raw_layout["samples_with_borrows"].append({"obligation":item.get("pubkey"),"has_debt_byte":flag,
+                    "deposit_reserves":deposit_keys,"borrow_reserves":borrow_keys})
+            obligations.append(base.parse_obligation(item["pubkey"],acc,a.market))
         except Exception: decode_failures += 1
 
     # Elevation group 2 has a reserve/debt-specific liquidation LTV.
@@ -160,6 +177,7 @@ def main():
       "dsol_reserve_state":compact_reserve(ds),"sol_reserve_state":compact_reserve(ss),
       "fresh_reconciled_positions_with_dsol_collateral_and_sol_debt":len(candidates),
       "pair_diagnostics":diagnostics,
+      "raw_layout_diagnostics":raw_layout,
       "stress_summary":[{"dsol_price_shock_pct":str(D(k)*100),**{x:str(v) if isinstance(v,D) else v for x,v in val.items()}} for k,val in by_shock.items()],
       "position_rows":candidates,"dsol_oracle_trace_rows":trace_rows,"dsol_oracle_trees":trees,
       "rpc_failures":failures,
