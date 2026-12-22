@@ -229,7 +229,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 amount,
                 None,
             );
-            let borrow_ix = borrow_instructions.last().ok_or("borrow helper returned no instruction")?;
+            let mut borrow_ix = borrow_instructions.last().ok_or("borrow helper returned no instruction")?.clone();
+            // The live reserve stores its authoritative vault addresses; use those rather than
+            // assuming the helper's PDA derivation matches this deployed reserve generation.
+            borrow_ix.accounts[6].pubkey = sol_state.liquidity.supply_vault;
+            borrow_ix.accounts[7].pubkey = sol_state.liquidity.fee_vault;
             println!("{}", json!({
                 "action":action,
                 "attacker":payer.pubkey().to_string(),
