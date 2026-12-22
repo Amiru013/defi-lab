@@ -90,7 +90,7 @@ def main():
     ap.add_argument("--ledger",default="/tmp/kamino-dsol-fork-ledger")
     ap.add_argument("--out",default="artifacts/solana/nonstable-solbtc/kamino_dsol_local_fork_smoke.json")
     ap.add_argument("--obligation",default=None)
-    ap.add_argument("--probe",action="store_true")
+    ap.add_argument("--probe",action="store_true")\n    ap.add_argument("--withdraw-authz-probe",action="store_true")
     ap.add_argument("--probe-out",default="artifacts/solana/nonstable-solbtc/kamino_dsol_refresh_probe.json")
     ap.add_argument("--splstake-shock-bps",type=int,default=0)
     ap.add_argument("--sol-usd-shock-bps",type=int,default=0)
@@ -260,6 +260,13 @@ def main():
                 probe_cmd=["tools/kamino_dsol_fork_probe/target/debug/kamino-dsol-fork-probe",local,a.obligation,a.probe_out,payer_keypair_path]
                 subprocess.run(probe_cmd,check=True)
                 probe_result=json.loads(Path(a.probe_out).read_text())
+            withdraw_authz_result=None
+            if a.withdraw_authz_probe:
+                if not a.obligation: raise RuntimeError("--withdraw-authz-probe requires --obligation")
+                withdraw_cmd=["tools/kamino_dsol_fork_probe/target/debug/withdraw_probe",local,payer_keypair_path,
+                  a.obligation,"10000",a.out+".withdraw-authz.json"]
+                subprocess.run(withdraw_cmd,check=True)
+                withdraw_authz_result=json.loads(Path(a.out+".withdraw-authz.json").read_text())
             local_payer=account(local,payer_pubkey)
             local_slot=rpc(local,"getSlot",[{"commitment":"processed"}])
             local_clock=decode_clock(account(local,CLOCK_SYSVAR))
