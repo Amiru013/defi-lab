@@ -100,7 +100,7 @@ DGQZWCY17gGtBUgdaFs1VreJWsodkjFxndPsskwFKGpp,twap,1,PythLazerEMA SOL/USD,PythLaz
 DaGyAQJrdkLCzYZiUWg49NV8vabDnhR7ETwLu5eQgL56,price,0,Fixed 1,FixedPrice,Scope,12,,Scope
 EAA3VVsxUuQB1Tm5x7TJkq9ATtiX5Qwq8ok7gXwim7oo,price,0,Most recent JLP/USD,MostRecentOf,Scope,416,MostRecentOf,Chainlink;Pyth;Scope
 EAA3VVsxUuQB1Tm5x7TJkq9ATtiX5Qwq8ok7gXwim7oo,twap,0,PythLazerEMA JLP.RR/USD,PythLazerEMA,Pyth,501,,Pyth
-EGPE45iPkme8G8C1xFDNZoZeHdP3aRYtaAfAQuuwrcGZ,price,0,"Most recent EURC/USD, Referenced by Fixed 1.12",MostRecentOf,Scope,249,MostRecentOf,Chainlink;Pyth;Scope
+EGPE45iPkme8G8C1xFDNZoZeHdP3aRYtaAfAQuuwrcGZ,price,0,"Most recent EURC/USD, Referenced by Fixed 1.07",MostRecentOf,Scope,249,MostRecentOf,Chainlink;Pyth;Scope
 EGPE45iPkme8G8C1xFDNZoZeHdP3aRYtaAfAQuuwrcGZ,twap,0,Most recent TWAP EURC/USD,MostRecentOf,Scope,250,MostRecentOf,Pyth;Scope
 ESCkPWKHmgNE7Msf77n9yzqJd5kQVWWGy3o5Mgxhvavp,price,0,Capped USDG/USD,CappedFloored,Scope,25,CappedFloored,Scope
 ESCkPWKHmgNE7Msf77n9yzqJd5kQVWWGy3o5Mgxhvavp,twap,0,PythLazerEMA USDG/USD,PythLazerEMA,Pyth,459,,Pyth
@@ -618,7 +618,7 @@ fmvkxEdTbsBBxDbsiJLxLaZ8nRp2XPvxMSfEU4GLUiw,price,0,"SPL Stake Rate JUPSOL/SOL, 
 fmvkxEdTbsBBxDbsiJLxLaZ8nRp2XPvxMSfEU4GLUiw,price,1,Most recent SOL/USD,MostRecentOf,Scope,3,MostRecentOf,Chainlink;Pyth;Scope
 fmvkxEdTbsBBxDbsiJLxLaZ8nRp2XPvxMSfEU4GLUiw,twap,0,"SPL Stake Rate JUPSOL/SOL, Referenced by Fixed 1.2",SplStake,Scope,224,,Scope
 fmvkxEdTbsBBxDbsiJLxLaZ8nRp2XPvxMSfEU4GLUiw,twap,1,PythLazerEMA SOL/USD,PythLazerEMA,Pyth,455,,Pyth
-FpBj2PbPYQSf8D7Pheto23ajzbsURceQG5z3hrqUX1Bd,price,0,"Most recent EUROP/USD, Referenced by Fixed 1.12",MostRecentOf,Scope,130,MostRecentOf,Chainlink;Scope
+FpBj2PbPYQSf8D7Pheto23ajzbsURceQG5z3hrqUX1Bd,price,0,"Most recent EUROP/USD, Referenced by Fixed 1.07",MostRecentOf,Scope,130,MostRecentOf,Chainlink;Scope
 FpBj2PbPYQSf8D7Pheto23ajzbsURceQG5z3hrqUX1Bd,twap,0,TWAP Most recent EUROP/USD,ScopeTwap1h,Scope,131,,Scope
 27M2q9kQfpbaTg9qm4gHQCvxSSdMoSuZVMNLtfCpeeBu,price,0,"Chainlink GBP/USD AllUpdates, Referenced by Fixed 1.3",ChainlinkRWA,Chainlink,452,,Chainlink
 27M2q9kQfpbaTg9qm4gHQCvxSSdMoSuZVMNLtfCpeeBu,twap,0,TWAP CL GBP/USD AllUpdates,ScopeTwap1h,Scope,453,,Scope
