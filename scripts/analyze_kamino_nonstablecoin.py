@@ -31,6 +31,7 @@ def main():
     ap.add_argument("--stats",default="artifacts/solana/kamino_reserves_batch_stats.json")
     ap.add_argument("--oracle-traces",default="artifacts/solana/kamino_scope_reserve_traces.csv")
     ap.add_argument("--oracle-trees",default="artifacts/solana/kamino_scope_entry_trees.csv")
+    ap.add_argument("--pairs",default="artifacts/solana/kamino_collateral_borrow_pairs_sample.csv")
     ap.add_argument("--out-dir",default="artifacts/solana/nonstable-solbtc")
     ap.add_argument("--shocks",default="0.01,0.02,0.05,0.10,0.20,0.30,0.40,0.50")
     a=ap.parse_args()
@@ -86,6 +87,20 @@ def main():
             break
     if group_ltv is None:
         raise SystemExit("Could not verify dSOL->SOL elevation-group liquidation LTV")
+    group_borrow_factor=None
+    for pair in read_csv(a.pairs):
+        if pair.get("collateral_reserve")!=DSOL_RESERVE: continue
+        try: terms=json.loads(pair.get("borrow_reserve_terms_json") or "[]")
+        except Exception: terms=[]
+        for term in terms:
+            if term.get("reserve")==SOL_RESERVE and int(term.get("elevationGroup") or 0)==2:
+                if term.get("borrowFactor") is not None:
+                    group_borrow_factor=D(str(term["borrowFactor"]))
+                    break
+        if group_borrow_factor is not None: break
+    if group_borrow_factor is None:
+        group_borrow_factor=D(str(ss.get("borrowFactor") or "1"))
+    group_borrow_factor_source="collateral_borrow_pair_terms" if group_borrow_factor!=D(str(ss.get("borrowFactor") or "1")) else "reserve_stats_fallback_or_same_value"
     dsol_price=D(str(ds.get("totalSupplyUsd") or "0"))/max(D(str(ds.get("totalSupply") or "0")),D("1e-30"))
     sol_price=D(str(ss.get("totalSupplyUsd") or "0"))/max(D(str(ss.get("totalSupply") or "0")),D("1e-30"))
     if dsol_price<=0 or sol_price<=0: raise SystemExit("Invalid reserve-derived spot price")
@@ -139,7 +154,7 @@ def main():
         dsol_tokens_after_exchange=raw_dsol_tokens*D(str(ds.get("tokensPerCToken") or "1"))
         current_dsol_value=dsol_tokens_after_exchange*dsol_price
         raw_sol_debt=sum((D(x["borrowed_amount_sf"])/D(10**18) for x in sol_borrows),D(0))
-        current_sol_debt_value=raw_sol_debt*sol_price*D(str(ss.get("borrowFactor") or "1"))
+        current_sol_debt_value=raw_sol_debt*sol_price*group_borrow_factor
         pair_only=(len(ob["deposits"])==len(dsol_deposits) and len(ob["borrows"])==len(sol_borrows))
         current_pair_hf=(current_dsol_value*group_ltv/current_sol_debt_value) if current_sol_debt_value>0 else None
         row={"obligation":ob["obligation"],"elevation_group":ob["elevation_group"],"
@@ -190,6 +205,8 @@ def main():
       "decoded_obligations":len(obligations),"decode_failures":decode_failures,"owner_mismatches":owner_mismatches,
       "dsol_reserve":DSOL_RESERVE,"sol_reserve":SOL_RESERVE,"dsol_mint":DSOL_MINT,"sol_mint":SOL_MINT,
       "elevation_group":2,"verified_liquidation_ltv_dsol_to_sol":str(group_ltv),
+      "elevation_group_2_sol_borrow_factor":str(group_borrow_factor),
+      "elevation_group_2_sol_borrow_factor_source":group_borrow_factor_source,
       "dsol_price_usd_from_reserve_totals":str(dsol_price),"sol_price_usd_from_reserve_totals":str(sol_price),
       "dsol_reserve_state":compact_reserve(ds),"sol_reserve_state":compact_reserve(ss),
       "fresh_reconciled_positions_with_dsol_collateral_and_sol_debt":len(candidates),
