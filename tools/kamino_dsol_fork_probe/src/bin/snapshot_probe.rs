@@ -281,7 +281,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 debt_reserve_farm_state: None,
             };
             let liquidation_ix = liquidate_obligation_and_redeem_reserve_collateral_v2(
-                accounts, amount, 0, 0, vec![]
+                accounts, amount, 0, 100, vec![]
             );
             let setup = vec![
                 create_ata_ix(&payer.pubkey(), &source, &payer.pubkey(), &sol_state.liquidity.mint_pubkey, &sol_state.liquidity.token_program),
@@ -299,6 +299,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "destination_dsol_ata":destination_liquidity.to_string(),
                 "destination_collateral_ata":destination_collateral.to_string(),
                 "liquidation_amount_lamports":amount,
+                "non_owner_ltv_override_test_percent":100,
                 "mainnet_transaction_submitted":false
             }));
         }
