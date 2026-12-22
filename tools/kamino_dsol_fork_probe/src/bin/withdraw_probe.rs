@@ -8,7 +8,7 @@ use solana_pubkey::Pubkey;
 use solana_sdk::{
     instruction::{AccountMeta, Instruction},
     signature::Signature,
-    signature::Signature,\n    signer::{keypair::Keypair, Signer},
+    signer::{keypair::Keypair, Signer},
     sysvar,
     transaction::Transaction,
 };
