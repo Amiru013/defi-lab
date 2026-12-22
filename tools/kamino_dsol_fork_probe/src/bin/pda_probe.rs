@@ -1,4 +1,11 @@
-use klend_interface::{pda::{obligation_farm_user_state, ReservePdas}, state::{from_account_data, Reserve}, KLEND_PROGRAM_ID};
+use klend_interface::{pda::ReservePdas, state::{from_account_data, Reserve}, FARMS_PROGRAM_ID, KLEND_PROGRAM_ID};
+
+fn obligation_farm_user_state(farm_state: &Pubkey, obligation: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(
+        &[b"user", farm_state.as_ref(), obligation.as_ref()],
+        &FARMS_PROGRAM_ID,
+    ).0
+}
 use solana_client::rpc_client::RpcClient;
 use solana_pubkey::Pubkey;
 use std::str::FromStr;
