@@ -71,6 +71,7 @@ def main():
         cmd=[a.solana_bin,"--reset","--quiet","--url",source,"--ledger",a.ledger,"--rpc-port","8899",
              "--warp-slot",str(source_slot),
              "--clone-upgradeable-program",KLEND,
+             "--clone-upgradeable-program",SCOPE_PROGRAM,
              "--clone",MARKET,"--clone",DSOL_RESERVE,"--clone",SOL_RESERVE,
              "--clone",SCOPE_PRICES,"--clone",SCOPE_MAPPINGS,"--clone",STAKE_POOL]
         if a.obligation:
@@ -83,16 +84,27 @@ def main():
             program=account(local,KLEND)
             if not program.get("executable") or program.get("owner")!=LOADER:
                 raise RuntimeError("Kamino program clone is not executable under upgradeable loader")
-            program_raw=base64.b64decode(program["data"][0])
-            if len(program_raw)<36: raise RuntimeError("Kamino program account data too short")
-            programdata=b58(program_raw[4:36])
+            def verify_upgradeable_program(program_id,label):
+                prog=account(local,program_id)
+                if not prog.get("executable") or prog.get("owner")!=LOADER:
+                    raise RuntimeError(f"{label} clone is not executable under upgradeable loader")
+                raw=base64.b64decode(prog["data"][0])
+                if len(raw)<36: raise RuntimeError(f"{label} program account data too short")
+                pd_address=b58(raw[4:36])
+                pd_account=account(local,pd_address)
+                pd_data=base64.b64decode(pd_account["data"][0])
+                if pd_account.get("owner")!=LOADER or len(pd_data)<=45:
+                    raise RuntimeError(f"{label} ProgramData account missing or invalid")
+                return {"program_id":program_id,"programdata":pd_address,"programdata_length":len(pd_data),"executable":True}
+            kamino_program_info=verify_upgradeable_program(KLEND,"Kamino")
+            scope_program_info=verify_upgradeable_program(SCOPE_PROGRAM,"Scope")
+            programdata=kamino_program_info["programdata"]
             pd=account(local,programdata)
-            if pd.get("owner")!=LOADER or len(base64.b64decode(pd["data"][0]))<=45:
-                raise RuntimeError("Kamino ProgramData account missing or invalid")
             checks=[
               (MARKET,KLEND,"market"),
               (DSOL_RESERVE,KLEND,"dSOL reserve"),
               (SOL_RESERVE,KLEND,"SOL reserve"),
+              (SCOPE_PROGRAM,LOADER,"Scope program"),
               (SCOPE_PRICES,SCOPE_PROGRAM,"Scope OraclePrices"),
               (SCOPE_MAPPINGS,SCOPE_PROGRAM,"Scope OracleMappings"),
               (STAKE_POOL,STAKE_POOL_PROGRAM,"dSOL stake pool")
@@ -113,6 +125,7 @@ def main():
             result={"status":"success","source_rpc":source,"source_slot":source_slot,"local_rpc":local,"local_slot":rpc(local,"getSlot",[{"commitment":"confirmed"}]),
               "kamino_program":KLEND,"kamino_program_executable":True,"programdata":programdata,
               "programdata_owner":pd.get("owner"),"programdata_length":len(base64.b64decode(pd["data"][0])),
+              "scope_program":scope_program_info,
               "cloned_accounts":verified,"mainnet_transaction_submitted":False,"local_fork_refresh_transaction_submitted":bool(probe_result),"refresh_probe":probe_result,
               "methodology":"Cloned the deployed Kamino program and exact dSOL/SOL state into a local Solana test validator, warped the local clock to the source slot, and optionally executed only refresh instructions on that isolated fork. No Mainnet transaction was submitted."}
             Path(a.out).write_text(json.dumps(result,indent=2))
