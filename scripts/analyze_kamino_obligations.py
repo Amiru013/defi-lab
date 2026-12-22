@@ -19,7 +19,7 @@ RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"]
 HEADERS={"User-Agent":"defi-lab-readonly-research/1.0","Content-Type":"application/json"}
 OBLIGATION_ACCOUNT_SIZE=3344
 OBLIGATION_DISCRIMINATOR=hashlib.sha256(b"account:Obligation").digest()[:8]
-FIXED_SCALE=Decimal(10)**18
+FIXED_SCALE=Decimal(2)**60
 
 def now(): return datetime.now(timezone.utc).isoformat()
 def b58_decode(s):
