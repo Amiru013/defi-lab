@@ -1,0 +1,10 @@
+[package]
+name = "kamino-dsol-fork-probe"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+klend-interface = "0.13.0"
+solana-client = "~4.3"
+solana-sdk = "4"
+serde_json = "1"
