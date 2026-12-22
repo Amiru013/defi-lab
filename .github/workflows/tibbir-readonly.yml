@@ -1,27 +1,29 @@
-name: TIBBIR read-only market and oracle validation
+name: Read-only Morpho Base market liquidity scan
 on:
   push:
     branches:
       - research/tibbir-readonly-2026-12-22
+      - research/morpho-dex-only-market-scan-2026-12-22
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  inspect:
+  scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install read-only RPC client
-        run: pip install "web3>=7,<8"
-      - name: Read Morpho, oracle and Uniswap state
+      - name: Scan Morpho public read API
         run: |
-          python scripts/probe_tibbir_readonly.py | tee tibbir-readonly.json
-      - name: Upload report
+          pip install requests
+          python scripts/scan_morpho_base_markets.py | tee morpho-base-market-scan.log
+      - name: Upload read-only results
         uses: actions/upload-artifact@v4
         with:
-          name: tibbir-readonly-report
-          path: tibbir-readonly.json
+          name: morpho-base-market-scan
+          path: |
+            morpho-base-market-scan.json
+            morpho-base-market-scan.log
