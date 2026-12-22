@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only local-fork smoke test for Kamino dSOL/SOL. No transaction is submitted."""
 from __future__ import annotations
-import argparse, base64, json, os, subprocess, time, urllib.request, urllib.error
+import argparse, base64, json, os, struct, subprocess, time, urllib.request, urllib.error
 from pathlib import Path
 
 KLEND="KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"
@@ -13,7 +13,7 @@ SCOPE_PRICES="3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH"
 SCOPE_MAPPINGS="4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
 STAKE_POOL="9mhGNSPArRMHpLDMSmxAvuoizBqtBGqYdT8WGuqgxNdn"
 STAKE_POOL_PROGRAM="SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY"
-LOADER="BPFLoaderUpgradeab1e11111111111111111111111"
+LOADER="BPFLoaderUpgradeab1e11111111111111111111111"\nCLOCK_SYSVAR="SysvarC1ock11111111111111111111111111111111"
 RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com","https://solana.drpc.org"]
 
 def b58(data: bytes) -> str:
@@ -30,6 +30,36 @@ def rpc(url, method, params=None):
     with urllib.request.urlopen(req,timeout=20) as r: payload=json.loads(r.read())
     if payload.get("error"): raise RuntimeError(json.dumps(payload["error"]))
     return payload.get("result")
+
+def decode_clock(value):
+    raw=base64.b64decode(value["data"][0])
+    if len(raw)<40: raise RuntimeError("Clock sysvar data too short")
+    return {"slot":struct.unpack_from("<Q",raw,0)[0],
+      "epoch_start_timestamp":struct.unpack_from("<q",raw,8)[0],
+      "epoch":struct.unpack_from("<Q",raw,16)[0],
+      "leader_schedule_epoch":struct.unpack_from("<Q",raw,24)[0],
+      "unix_timestamp":struct.unpack_from("<q",raw,32)[0]}
+
+def write_account_override(pubkey,value,path,mutator):
+    raw=bytearray(base64.b64decode(value["data"][0]))
+    mutator(raw)
+    account_json={"pubkey":pubkey,"account":{
+      "lamports":value["lamports"],
+      "data":[base64.b64encode(raw).decode(),"base64"],
+      "owner":value["owner"],"executable":value["executable"],
+      "rentEpoch":value.get("rentEpoch",0)}}
+    Path(path).write_text(json.dumps(account_json))
+    return {"pubkey":pubkey,"path":path,"data_length":len(raw),"owner":value["owner"]}
+
+def normalize_last_update(raw):
+    if len(raw)<32: raise RuntimeError("Reserve/Obligation account too short for LastUpdate")
+    raw[8:16]=struct.pack("<Q",0)
+    raw[16]=1
+    raw[17]=0
+
+def normalize_stake_pool_epoch(raw):
+    if len(raw)<282: raise RuntimeError("Stake Pool account too short")
+    raw[274:282]=struct.pack("<Q",0)
 
 def wait_health(url, proc, seconds=240):
     deadline=time.time()+seconds
@@ -70,20 +100,30 @@ def main():
         log_path=Path("/tmp/kamino-dsol-validator.log")
         log=log_path.open("w")
         try:
-            source_slot=rpc(source,"getSlot",[{"commitment":"finalized"}])
+            addresses=[DSOL_RESERVE,SOL_RESERVE,STAKE_POOL]
+            if a.obligation: addresses.append(a.obligation)
+            source_batch=rpc(source,"getMultipleAccounts",[addresses,{"encoding":"base64","commitment":"finalized"}])
+            source_context_slot=source_batch["context"]["slot"]
+            source_values=source_batch["value"]
+            source_clock=decode_clock(account(source,CLOCK_SYSVAR))
+            override_dir=Path("/tmp/kamino-dsol-overrides"); override_dir.mkdir(exist_ok=True)
+            overrides=[]
+            for index,(address,label) in enumerate([(DSOL_RESERVE,"dsol-reserve"),(SOL_RESERVE,"sol-reserve")]):
+                overrides.append(write_account_override(address,source_values[index],override_dir/f"{label}.json",normalize_last_update))
+            overrides.append(write_account_override(STAKE_POOL,source_values[2],override_dir/"dsol-stake-pool.json",normalize_stake_pool_epoch))
+            if a.obligation:
+                overrides.append(write_account_override(a.obligation,source_values[3],override_dir/"target-obligation.json",normalize_last_update))
         except Exception as e:
-            records.append({"source_rpc":source,"error":f"source getSlot failed: {e}"})
+            records.append({"source_rpc":source,"error":f"source account normalization failed: {e}"})
             log.close()
             continue
         cmd=[a.solana_bin,"--reset","--quiet","--url",source,"--ledger",a.ledger,"--rpc-port","8899",
-             "--warp-slot",str(source_slot),
              "--account",payer_pubkey,payer_account_path,
              "--clone-upgradeable-program",KLEND,
              "--clone-upgradeable-program",SCOPE_PROGRAM,
-             "--clone",MARKET,"--clone",DSOL_RESERVE,"--clone",SOL_RESERVE,
-             "--clone",SCOPE_PRICES,"--clone",SCOPE_MAPPINGS,"--clone",STAKE_POOL]
-        if a.obligation:
-            cmd += ["--clone",a.obligation]
+             "--clone",MARKET,"--clone",SCOPE_PRICES,"--clone",SCOPE_MAPPINGS]
+        for item in overrides:
+            cmd += ["--account",item["pubkey"],item["path"]]
         proc=None
         try:
             proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT)
@@ -131,13 +171,18 @@ def main():
                 subprocess.run(probe_cmd,check=True)
                 probe_result=json.loads(Path(a.probe_out).read_text())
             local_payer=account(local,payer_pubkey)
-            result={"status":"success","source_rpc":source,"source_slot":source_slot,"local_rpc":local,"local_slot":rpc(local,"getSlot",[{"commitment":"confirmed"}]),
+            local_slot=rpc(local,"getSlot",[{"commitment":"processed"}])
+            local_clock=decode_clock(account(local,CLOCK_SYSVAR))
+            result={"status":"success","source_rpc":source,"source_context_slot":source_context_slot,"source_clock":source_clock,
+              "local_rpc":local,"local_slot":local_slot,"local_clock":local_clock,
+              "clock_timestamp_delta_seconds":local_clock["unix_timestamp"]-source_clock["unix_timestamp"],
               "local_payer_pubkey":payer_pubkey,"local_payer_balance_lamports":local_payer.get("lamports"),
               "kamino_program":KLEND,"kamino_program_executable":True,"programdata":programdata,
               "programdata_owner":pd.get("owner"),"programdata_length":len(base64.b64decode(pd["data"][0])),
               "scope_program":scope_program_info,
-              "cloned_accounts":verified,"mainnet_transaction_submitted":False,"local_fork_refresh_transaction_submitted":bool(probe_result),"refresh_probe":probe_result,
-              "methodology":"Cloned the deployed Kamino program and exact dSOL/SOL state into a local Solana test validator, warped the local clock to the source slot, and optionally executed only refresh instructions on that isolated fork. No Mainnet transaction was submitted."}
+              "cloned_accounts":verified,"normalized_cache_accounts":overrides,
+              "mainnet_transaction_submitted":False,"local_fork_refresh_transaction_submitted":bool(probe_result),"refresh_probe":probe_result,
+              "methodology":"Cloned the deployed Kamino and Scope programs and current dSOL/SOL market/oracle state into a local validator. Only non-economic cache metadata was normalized for the local clock: reserve/obligation LastUpdate slot+stale flags and Stake Pool last_update_epoch. Token balances, prices, exchange rates and market configuration were preserved. Only refresh instructions were executed on the local fork; no Mainnet transaction was submitted."}
             Path(a.out).write_text(json.dumps(result,indent=2))
             print(json.dumps(result,indent=2))
             return 0
