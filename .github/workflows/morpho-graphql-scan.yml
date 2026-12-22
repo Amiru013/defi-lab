@@ -1,0 +1,30 @@
+name: Read-only Morpho GraphQL market scan
+on:
+  push:
+    branches:
+      - research/morpho-graphql-market-scan-2026-12-22
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: morpho-graphql-scan-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Query Morpho GraphQL public API
+        run: |
+          pip install requests
+          python scripts/morpho_graphql_scan.py | tee morpho-graphql-scan.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: morpho-graphql-scan
+          path: |
+            morpho-graphql-scan.json
+            morpho-graphql-scan.log
