@@ -197,6 +197,13 @@ def main():
                 if len(program_raw)<36: raise RuntimeError(f"{label} Program account data too short")
                 programdata_address=b58(program_raw[4:36])
                 programdata_value=account(source,programdata_address)
+                # Load the executable Program and ProgramData accounts as local
+                # overrides instead of asking test-validator to refetch them via
+                # its separate clone client (which has hit provider 403s).
+                overrides.append(write_account_override(
+                    program_id,program_value,
+                    override_dir/f"{label.lower()}-program.json",
+                    lambda raw: None))
                 def reset_programdata_deployment_slot(raw):
                     if len(raw)<45: raise RuntimeError(f"{label} ProgramData too short")
                     struct.pack_into("<Q",raw,4,0)
@@ -256,11 +263,7 @@ def main():
         cmd=[a.solana_bin,"--reset","--quiet","--url",source,"--ledger",a.ledger,"--rpc-port","8899",
              "--warp-slot",str(source_context_slot),
              "--account",payer_pubkey,payer_account_path,
-             "--clone-upgradeable-program",KLEND,
-             "--clone-upgradeable-program",SCOPE_PROGRAM,
              "--clone",MARKET,"--clone",SCOPE_MAPPINGS]
-        if a.liquidation_sim_probe:
-            cmd += ["--clone-upgradeable-program",FARMS_PROGRAM]
         farms_program_owner=None
         if a.withdraw_authz_probe or a.liquidation_sim_probe:
             # Clone token mints and reserve vaults. The non-owner check is performed
@@ -299,10 +302,6 @@ def main():
                 overrides.append(clone_override)
         if a.donation_probe:
             stake_program_info=account(source,STAKE_POOL_PROGRAM)
-            if stake_program_info.get("owner")==LOADER:
-                cmd += ["--clone-upgradeable-program",STAKE_POOL_PROGRAM]
-            else:
-                cmd += ["--clone",STAKE_POOL_PROGRAM]
             for clone_address in [validator_list,reserve_stake,pool_mint,manager_fee_account,token_program]:
                 cmd += ["--clone",clone_address]
         # Scope prices and TWAPs are timestamp-aligned local overrides above.
