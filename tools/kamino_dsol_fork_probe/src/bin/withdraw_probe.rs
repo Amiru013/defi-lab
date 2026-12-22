@@ -8,11 +8,11 @@ use solana_pubkey::Pubkey;
 use solana_sdk::{
     instruction::{AccountMeta, Instruction},
     signature::Signature,
-    signer::{keypair::Keypair, Signer},
+    signature::Signature,\n    signer::{keypair::Keypair, Signer},
     sysvar,
     transaction::Transaction,
 };
-use std::{env, fs, str::FromStr};
+use std::{env, fs, str::FromStr, thread::sleep, time::Duration};
 
 const ATA_PROGRAM: &str = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
 const SYSTEM_PROGRAM: &str = "11111111111111111111111111111111";
@@ -27,6 +27,21 @@ fn keypair_from_file(path: &str) -> Result<Keypair, Box<dyn std::error::Error>> 
     let expected = Pubkey::new_from_array(bytes[32..64].try_into()?);
     if payer.pubkey() != expected { return Err("payer keypair public key mismatch".into()); }
     Ok(payer)
+}
+
+fn send_confirm(rpc: &RpcClient, payer: &Keypair, instructions: &[Instruction]) -> Result<String, Box<dyn std::error::Error>> {
+    let blockhash = rpc.get_latest_blockhash()?;
+    let tx = Transaction::new_signed_with_payer(instructions, Some(&payer.pubkey()), &[payer], blockhash);
+    let sig: Signature = rpc.send_transaction(&tx)?;
+    for _ in 0..90 {
+        let response = rpc.get_signature_statuses(&[sig])?;
+        if let Some(Some(status)) = response.value.first() {
+            if let Some(err) = &status.err { return Err(format!("transaction {sig} failed: {err:?}").into()); }
+            return Ok(sig.to_string());
+        }
+        sleep(Duration::from_secs(1));
+    }
+    Err(format!("transaction {sig} status timeout").into())
 }
 
 fn health(data: &[u8]) -> serde_json::Value {
@@ -112,37 +127,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if dsol_deposit_amount == 0 { return Err("dSOL deposit amount not found".into()); }
 
     let mut attempts = Vec::new();
-    let mut selected: Option<(u64, Vec<Instruction>)> = None;
-    let mut bps_list = vec![requested_bps];
-    for bps in [900u64,800,700,600,500,400,300,200,100,50,25,10] {
-        if bps < requested_bps && !bps_list.contains(&bps) { bps_list.push(bps); }
-    }
-    bps_list.sort_unstable_by(|a,b| b.cmp(a));
-    for bps in bps_list {
-        let collateral_amount = dsol_deposit_amount.saturating_mul(bps)/10000;
-        if collateral_amount == 0 { continue; }
-        let instructions = withdraw(
-            payer.pubkey(), withdraw_reserve, &obligation_info, &reserve_infos,
-            ata, collateral_amount, None,
-        );
-        let blockhash = rpc.get_latest_blockhash()?;
-        let tx = Transaction::new_signed_with_payer(&instructions, Some(&payer.pubkey()), &[&payer], blockhash);
-        let sim = rpc.simulate_transaction(&tx)?;
-        let error = sim.value.err.map(|e| format!("{e:?}"));
-        let logs = sim.value.logs.unwrap_or_default();
-        attempts.push(serde_json::json!({
-            "withdraw_bps":bps,
-            "collateral_amount_raw":collateral_amount,
-            "simulation_succeeded":error.is_none(),
-            "error":error,
-            "logs":logs
-        }));
-        if attempts.last().unwrap()["simulation_succeeded"] == true {
-            selected = Some((collateral_amount, instructions));
-            break;
-        }
-    }
-
     // Security test only: never submit the withdraw instruction. A synthetic
     // non-owner signer may create its own ATA on this local validator, then
     // all withdraw sizes are simulated and recorded without execution.
