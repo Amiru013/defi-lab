@@ -8,7 +8,7 @@ from pathlib import Path
 import requests
 
 DSOL_RESERVE = "StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB"
-EXPECTED_STAKE_POOL_PROGRAM = "SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn7U5z3MZ7m9"
+EXPECTED_STAKE_POOL_PROGRAM = "SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY"  # Sanctum Single Validator SPL Stake Pool
 CLOCK_SYSVAR = "SysvarC1ock11111111111111111111111111111111"
 RPCS = ["https://api.mainnet-beta.solana.com", "https://solana-rpc.publicnode.com", "https://solana.drpc.org"]
 
