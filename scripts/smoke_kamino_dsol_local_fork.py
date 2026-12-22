@@ -204,6 +204,8 @@ def main():
                 programdata_addresses[label]=programdata_address
             add_local_programdata_override(KLEND,"Kamino")
             add_local_programdata_override(SCOPE_PROGRAM,"Scope")
+            if a.liquidation_sim_probe:
+                add_local_programdata_override(FARMS_PROGRAM,"Farms")
             if a.donation_probe:
                 add_local_programdata_override(STAKE_POOL_PROGRAM,"StakePool")
             # --warp-slot advances the local validator Clock from its own genesis
@@ -253,6 +255,7 @@ def main():
              "--account",payer_pubkey,payer_account_path,
              "--clone-upgradeable-program",KLEND,
              "--clone-upgradeable-program",SCOPE_PROGRAM,
+             "--clone-upgradeable-program",FARMS_PROGRAM if a.liquidation_sim_probe else KLEND,
              "--clone",MARKET,"--clone",SCOPE_MAPPINGS]
         farms_program_owner=None
         if a.withdraw_authz_probe or a.liquidation_sim_probe:
@@ -305,6 +308,7 @@ def main():
                 return {"program_id":program_id,"programdata":pd_address,"programdata_length":len(pd_data),"executable":True}
             kamino_program_info=verify_upgradeable_program(KLEND,"Kamino")
             scope_program_info=verify_upgradeable_program(SCOPE_PROGRAM,"Scope")
+            farms_program_info=verify_upgradeable_program(FARMS_PROGRAM,"Farms") if a.liquidation_sim_probe else None
             stake_pool_program_info_local=None
             if a.donation_probe:
                 stake_prog=account(local,STAKE_POOL_PROGRAM)
@@ -394,7 +398,7 @@ def main():
               "local_payer_pubkey":payer_pubkey,"local_payer_balance_lamports":local_payer.get("lamports"),
               "kamino_program":KLEND,"kamino_program_executable":True,"programdata":programdata,
               "programdata_owner":pd.get("owner"),"programdata_length":len(base64.b64decode(pd["data"][0])),
-              "scope_program":scope_program_info,"stake_pool_program":stake_pool_program_info_local,
+              "scope_program":scope_program_info,"farms_program":farms_program_info,"stake_pool_program":stake_pool_program_info_local,
               "cloned_accounts":verified,"normalized_cache_accounts":overrides,
               "donation_context":donation_context,"donation_probe":donation_result,
               "withdraw_authz_probe":withdraw_authz_result,"liquidation_sim_probe":liquidation_sim_result,"withdraw_reserve_accounts":withdraw_pda_info,
