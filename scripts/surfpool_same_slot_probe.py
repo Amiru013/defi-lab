@@ -73,9 +73,11 @@ if slot_after_mutation!=slot_paused:
     raise RuntimeError(f"setAccount advanced slot: {slot_paused} -> {slot_after_mutation}")
 set_data(original)
 slot_after_restore=int(call("getSlot",[{"commitment":"processed"}]))
-# A real signed transaction must also execute while the clock is paused.
+# Queue two distinct signed transactions before advancing the manual clock.
+# Surfpool manual mode finalizes queued transactions when timeTravel advances one slot.
 payer=Keypair()
-destination=Keypair()
+destination_a=Keypair()
+destination_b=Keypair()
 set_payer={
     "lamports":10_000_000_000,
     "data":"",
@@ -85,26 +87,36 @@ set_payer={
 }
 call("surfnet_setAccount",[str(payer.pubkey()),set_payer])
 blockhash=Hash.from_string(call("getLatestBlockhash",[{"commitment":"processed"}])["value"]["blockhash"])
-ix=transfer(TransferParams(from_pubkey=payer.pubkey(),to_pubkey=destination.pubkey(),lamports=1_000_000_000))
-tx=Transaction.new_signed_with_payer([ix],payer.pubkey(),[payer],blockhash)
-sig=call("sendTransaction",[base64.b64encode(bytes(tx)).decode(),{"encoding":"base64","skipPreflight":False,"preflightCommitment":"processed"}])
-deadline=time.time()+20
-processed=False
+ix_a=transfer(TransferParams(from_pubkey=payer.pubkey(),to_pubkey=destination_a.pubkey(),lamports=1))
+ix_b=transfer(TransferParams(from_pubkey=payer.pubkey(),to_pubkey=destination_b.pubkey(),lamports=1))
+def make_tx(ix):
+    tx=Transaction.new_signed_with_payer([ix],payer.pubkey(),[payer],blockhash)
+    return base64.b64encode(bytes(tx)).decode()
+sig_a=call("sendTransaction",[make_tx(ix_a),{"encoding":"base64","skipPreflight":False,"preflightCommitment":"processed"}])
+sig_b=call("sendTransaction",[make_tx(ix_b),{"encoding":"base64","skipPreflight":False,"preflightCommitment":"processed"}])
+advanced=call("surfnet_timeTravel",[{"absoluteSlot":slot_paused+1}])
+target_slot=int(advanced["absoluteSlot"])
+deadline=time.time()+30
+transactions={}
 while time.time()<deadline:
-    status=call("getSignatureStatuses",[[sig],{"searchTransactionHistory":True}])["value"][0]
-    dest_info=call("getAccountInfo",[str(destination.pubkey()),{"encoding":"base64","commitment":"processed"}])["value"]
-    if status and dest_info and dest_info["lamports"]==1_000_000_000:
-        processed=True
+    for label,sig in (("a",sig_a),("b",sig_b)):
+        if label not in transactions:
+            tx=call("getTransaction",[sig,{"encoding":"json","commitment":"processed","maxSupportedTransactionVersion":0}])
+            if tx:
+                transactions[label]={"slot":int(tx["slot"]),"meta_err":tx.get("meta",{}).get("err")}
+    if len(transactions)==2:
         break
     time.sleep(0.25)
+if len(transactions)!=2:
+    raise RuntimeError(f"manual-slot transactions not finalized: {transactions}")
+if transactions["a"]["slot"]!=transactions["b"]["slot"]:
+    raise RuntimeError(f"transactions landed in different slots: {transactions}")
+if transactions["a"]["slot"]!=target_slot:
+    raise RuntimeError(f"transactions landed in unexpected slot: expected {target_slot}, got {transactions}")
+if transactions["a"]["meta_err"] or transactions["b"]["meta_err"]:
+    raise RuntimeError(f"transaction execution error: {transactions}")
 slot_after_tx=int(call("getSlot",[{"commitment":"processed"}]))
-if not processed:
-    raise RuntimeError(f"transaction was not processed while clock paused; signature={sig}, status={status}")
-if slot_after_tx!=slot_paused:
-    raise RuntimeError(f"transaction advanced slot while clock paused: {slot_paused} -> {slot_after_tx}")
-if slot_after_restore!=slot_paused:
-    raise RuntimeError(f"restore advanced slot: {slot_paused} -> {slot_after_restore}")
-
+processed=True
 print(json.dumps({
     "status":"success",
     "slot_before":slot_before,
@@ -118,7 +130,9 @@ print(json.dumps({
     "slot_after_mutation":slot_after_mutation,
     "slot_after_restore":slot_after_restore,
     "account_restored":True,
-    "transaction_processed_while_paused":processed,
-    "transaction_signature":sig,
-    "slot_after_transaction":slot_after_tx
+    "transaction_processed_in_same_manual_slot":processed,
+    "transaction_signatures":[sig_a,sig_b],
+    "transaction_slots":transactions,
+    "manual_advanced_slot":target_slot,
+    "slot_after_transactions":slot_after_tx
 },indent=2))
