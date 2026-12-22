@@ -39,7 +39,7 @@ jobs:
         env:
           BASE_RPC_URL: https://mainnet.base.org
         run: |
-          forge test --match-contract ClankerAtomicFlashForkTest --fork-url "$BASE_RPC_URL" -vvv
+          forge test --remappings "forge-std/=lib/forge-std/src/" --match-contract ClankerAtomicFlashForkTest --fork-url "$BASE_RPC_URL" -vvv
       - name: Upload discovery evidence
         if: always()
         uses: actions/upload-artifact@v4
