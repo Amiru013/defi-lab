@@ -37,8 +37,8 @@ def main():
   for m in chainm:
    st=m.get("state") or {};m["cash_usd"]=float(st.get("liquidityAssetsUsd") or 0)
    m["dex_chain"]=dex_chain;m["scan_chain"]=chain
-  candidates=sorted([m for m in chainm if m["cash_usd"]>=1000],key=lambda x:x["cash_usd"],reverse=True)[:40]
-  print("CHAIN_CANDIDATES",chain,len(candidates))
+  candidates=sorted([m for m in chainm if m["cash_usd"]>=10000],key=lambda x:x["cash_usd"],reverse=True)
+  print("CHAIN_CANDIDATES_CASH_GE_10K",chain,len(candidates))
   for m in candidates:
    c=m.get("collateralAsset") or {};addr=c.get("address")
    if not addr:continue
@@ -49,7 +49,7 @@ def main():
     m["dex_pairs"]=[{"dex":p.get("dexId"),"pair":p.get("pairAddress"),"url":p.get("url"),"base":p.get("baseToken"),"quote":p.get("quoteToken"),"liquidity_usd":(p.get("liquidity") or {}).get("usd"),"volume24h":(p.get("volume") or {}).get("h24")} for p in pairs[:5]]
     m["dex_liquidity_usd"]=sum(float((p.get("liquidity") or {}).get("usd") or 0) for p in pairs)
    except Exception as e:m["dex_error"]=str(e)[:100]
-   allm.append(m);time.sleep(.08)
+   allm.append(m);time.sleep(.05)
  print("ENRICHED_CANDIDATES",len(allm))
  with open("morpho-graphql-scan.json","w") as f:json.dump({"chains":list(CHAINS),"candidates":allm},f,indent=2)
  for m in sorted(allm,key=lambda x:x["cash_usd"],reverse=True):
