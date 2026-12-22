@@ -193,8 +193,8 @@ def main():
              "--clone",MARKET,"--clone",SCOPE_MAPPINGS]
         farms_program_owner=None
         if a.withdraw_authz_probe:
-            # Clone all token accounts/mints and the optional Farms program used by
-            # Kamino's V2 withdraw instruction, in addition to the reserve PDAs.
+            # Clone token mints and reserve vaults. The non-owner check is performed
+            # before optional Farms CPI account validation, so no Farms execution is needed.
             for clone_address in [
                 withdraw_pda_info["liquidity_mint"],withdraw_pda_info["liquidity_token_program"],
                 withdraw_pda_info["collateral_supply_vault"],
@@ -202,12 +202,6 @@ def main():
                 withdraw_pda_info["liquidity_supply_vault"]
             ]:
                 cmd += ["--clone",clone_address]
-            farms_program_info=account(source,FARMS_PROGRAM)
-            farms_program_owner=farms_program_info.get("owner")
-            if farms_program_owner==LOADER:
-                cmd += ["--clone-upgradeable-program",FARMS_PROGRAM]
-            else:
-                cmd += ["--clone",FARMS_PROGRAM]
         if a.donation_probe:
             stake_program_info=account(source,STAKE_POOL_PROGRAM)
             if stake_program_info.get("owner")==LOADER:
@@ -265,8 +259,7 @@ def main():
                   (withdraw_pda_info["liquidity_mint"],withdraw_pda_info["liquidity_token_program"],"dSOL pool mint"),
                   (withdraw_pda_info["collateral_supply_vault"],withdraw_pda_info["liquidity_token_program"],"dSOL collateral supply vault"),
                   (withdraw_pda_info["collateral_mint"],withdraw_pda_info["liquidity_token_program"],"dSOL collateral mint"),
-                  (withdraw_pda_info["liquidity_supply_vault"],withdraw_pda_info["liquidity_token_program"],"dSOL liquidity supply vault"),
-                  (FARMS_PROGRAM,farms_program_owner,"Kamino Farms program")
+                  (withdraw_pda_info["liquidity_supply_vault"],withdraw_pda_info["liquidity_token_program"],"dSOL liquidity supply vault")
                 ]
             if a.donation_probe:
                 checks += [(SCOPE_TWAPS,SCOPE_PROGRAM,"Scope OracleTwaps"),
