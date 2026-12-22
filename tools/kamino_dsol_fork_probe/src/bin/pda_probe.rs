@@ -11,7 +11,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let rpc = RpcClient::new(args[1].clone());
     let reserve = Pubkey::from_str(&args[2])?;
     let account = rpc.get_account(&reserve)?;
-    let state: Reserve = from_account_data(&account.data)?;
+    let state: &Reserve = from_account_data(&account.data)?;
     let derived = ReservePdas::derive(&KLEND_PROGRAM_ID, &reserve);
     println!("{}", serde_json::to_string_pretty(&serde_json::json!({
         "reserve": reserve.to_string(),
