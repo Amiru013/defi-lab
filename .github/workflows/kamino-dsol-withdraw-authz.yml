@@ -61,6 +61,11 @@ jobs:
           assert result["status"] == "no_withdraw_amount_accepted", result
           assert result["attempts"], "no withdraw simulations recorded"
           assert all(x["simulation_succeeded"] is False for x in result["attempts"]), result
+          assert all(
+            "Custom(2001)" in (x.get("error") or "")
+            or any("ConstraintHasOne" in line for line in x.get("logs", []))
+            for x in result["attempts"]
+          ), "withdrawal failed for a reason other than the obligation-owner constraint"
           print(json.dumps({
             "scenario":"${{ matrix.scenario }}",
             "payer_is_obligation_owner":result["payer_is_obligation_owner"],
