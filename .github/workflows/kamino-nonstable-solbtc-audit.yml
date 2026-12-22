@@ -9,6 +9,7 @@ on:
       - "scripts/trace_kamino_scope_oracles.py"
       - "scripts/inspect_kamino_dsol_stake_pool.py"
       - "scripts/smoke_kamino_dsol_local_fork.py"
+      - "tools/kamino_dsol_fork_probe/**"
       - ".github/workflows/kamino-nonstable-solbtc-audit.yml"
 permissions:
   contents: read
@@ -35,6 +36,8 @@ jobs:
         run: python scripts/inspect_kamino_dsol_stake_pool.py --trees artifacts/solana/kamino_scope_entry_trees.csv --out artifacts/solana/nonstable-solbtc/kamino_dsol_stake_pool_validation.json
       - name: Analyze only non-stablecoin dSOL collateral and SOL debt obligations
         run: python scripts/analyze_kamino_nonstablecoin.py --metadata artifacts/solana/kamino_markets_batch_metadata.json --stats artifacts/solana/kamino_reserves_batch_stats.json --oracle-traces artifacts/solana/kamino_scope_reserve_traces.csv --oracle-trees artifacts/solana/kamino_scope_entry_trees.csv --out-dir artifacts/solana/nonstable-solbtc
+      - name: Set up Rust toolchain for Kamino SDK probe
+        uses: dtolnay/rust-toolchain@stable
       - name: Install Solana CLI and test validator
         run: |
           sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
@@ -43,8 +46,26 @@ jobs:
         run: |
           solana-test-validator --version
           solana-test-validator --help | grep -q -- "--clone-upgradeable-program"
-      - name: Build and verify isolated dSOL/SOL local fork
-        run: python scripts/smoke_kamino_dsol_local_fork.py --solana-bin solana-test-validator --ledger /tmp/kamino-dsol-fork-ledger --out artifacts/solana/nonstable-solbtc/kamino_dsol_local_fork_smoke.json
+      - name: Select pair-only dSOL/SOL obligation for refresh probe
+        run: |
+          python - <<'PY'
+          import csv, os
+          from decimal import Decimal
+          path = "artifacts/solana/nonstable-solbtc/kamino_dsol_sol_all_pair_positions.csv"
+          rows = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
+          eligible = [r for r in rows if r.get("pair_only_assets") == "True"
+                      and r.get("elevation_group") == "2"
+                      and r.get("health_factor_current")]
+          if not eligible:
+              raise SystemExit("No pair-only elevation-group-2 dSOL/SOL obligation available")
+          eligible.sort(key=lambda r: Decimal(r["health_factor_current"]))
+          target = eligible[0]["obligation"]
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
+              f.write(f"TARGET_OBLIGATION={target}\n")
+          print(f"Selected obligation for local refresh-only probe: {target}")
+          PY
+      - name: Build and verify isolated dSOL/SOL local fork and refresh target obligation
+        run: python scripts/smoke_kamino_dsol_local_fork.py --solana-bin solana-test-validator --ledger /tmp/kamino-dsol-fork-ledger --obligation "$TARGET_OBLIGATION" --probe --probe-out artifacts/solana/nonstable-solbtc/kamino_dsol_refresh_probe.json --out artifacts/solana/nonstable-solbtc/kamino_dsol_local_fork_smoke.json
       - name: Upload focused audit evidence
         if: always()
         uses: actions/upload-artifact@v4
