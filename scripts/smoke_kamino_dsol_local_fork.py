@@ -115,6 +115,7 @@ def main():
     for source in RPCS:
         log_path=Path("/tmp/kamino-dsol-validator.log")
         log=log_path.open("w")
+        withdraw_inventory={}
         try:
             addresses=[DSOL_RESERVE,SOL_RESERVE,STAKE_POOL]
             if a.obligation: addresses.append(a.obligation)
@@ -134,7 +135,6 @@ def main():
             token_program=b58(stake_raw[226:258])
             donation_lamports=0
             donation_context={}
-            withdraw_inventory={}
             payer_lamports=100_000_000_000
             if a.donation_probe:
                 scope_price_source=account(source,SCOPE_PRICES)
