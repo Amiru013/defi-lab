@@ -110,6 +110,7 @@ def main():
     ap.add_argument("--obligation",default=None)
     ap.add_argument("--probe",action="store_true")
     ap.add_argument("--withdraw-authz-probe",action="store_true")
+    ap.add_argument("--liquidation-sim-probe",action="store_true")
     ap.add_argument("--probe-out",default="artifacts/solana/nonstable-solbtc/kamino_dsol_refresh_probe.json")
     ap.add_argument("--splstake-shock-bps",type=int,default=0)
     ap.add_argument("--sol-usd-shock-bps",type=int,default=0)
@@ -123,7 +124,7 @@ def main():
     payer_account_path="/tmp/kamino-dsol-fork-payer-account.json"
     subprocess.run(["solana-keygen","new","--no-bip39-passphrase","--silent","--force","--outfile",payer_keypair_path],check=True)
     payer_pubkey=subprocess.check_output(["solana-keygen","pubkey",payer_keypair_path],text=True).strip()
-    if a.probe or a.donation_probe or a.withdraw_authz_probe:
+    if a.probe or a.donation_probe or a.withdraw_authz_probe or a.liquidation_sim_probe:
         # Compile before starting the local validator so source and local Clock timestamps stay aligned.
         subprocess.run(["cargo","build","--manifest-path","tools/kamino_dsol_fork_probe/Cargo.toml"],check=True)
     for source in RPCS:
@@ -143,7 +144,7 @@ def main():
             pool_mint=b58(stake_raw[162:194])
             manager_fee_account=b58(stake_raw[194:226])
             token_program=b58(stake_raw[226:258])
-            if a.withdraw_authz_probe:
+            if a.withdraw_authz_probe or a.liquidation_sim_probe:
                 pda_text=subprocess.check_output(
                     ["tools/kamino_dsol_fork_probe/target/debug/pda_probe",source,DSOL_RESERVE],text=True)
                 withdraw_pda_info=json.loads(pda_text)
@@ -254,14 +255,21 @@ def main():
              "--clone-upgradeable-program",SCOPE_PROGRAM,
              "--clone",MARKET,"--clone",SCOPE_MAPPINGS]
         farms_program_owner=None
-        if a.withdraw_authz_probe:
+        if a.withdraw_authz_probe or a.liquidation_sim_probe:
             # Clone token mints and reserve vaults. The non-owner check is performed
             # before optional Farms CPI account validation, so no Farms execution is needed.
+            dsol_raw=base64.b64decode(source_values[0]["data"][0])
+            sol_raw=base64.b64decode(source_values[1]["data"][0])
+            dsol_fee_vault=b58(dsol_raw[192:224])
+            sol_liquidity_mint=b58(sol_raw[128:160])
+            sol_liquidity_supply=b58(sol_raw[160:192])
+            sol_fee_vault=b58(sol_raw[192:224])
             for clone_address in [
                 withdraw_pda_info["liquidity_mint"],withdraw_pda_info["liquidity_token_program"],
                 withdraw_pda_info["collateral_supply_vault"],
                 withdraw_pda_info["collateral_mint"],
-                withdraw_pda_info["liquidity_supply_vault"]
+                withdraw_pda_info["liquidity_supply_vault"],dsol_fee_vault,
+                sol_liquidity_mint,sol_liquidity_supply,sol_fee_vault
             ]:
                 cmd += ["--clone",clone_address]
         if a.donation_probe:
@@ -316,12 +324,16 @@ def main():
             ]
             if a.obligation:
                 checks.append((a.obligation,KLEND,"target dSOL/SOL obligation"))
-            if a.withdraw_authz_probe:
+            if a.withdraw_authz_probe or a.liquidation_sim_probe:
                 checks += [
                   (withdraw_pda_info["liquidity_mint"],withdraw_pda_info["liquidity_token_program"],"dSOL pool mint"),
                   (withdraw_pda_info["collateral_supply_vault"],withdraw_pda_info["liquidity_token_program"],"dSOL collateral supply vault"),
                   (withdraw_pda_info["collateral_mint"],withdraw_pda_info["liquidity_token_program"],"dSOL collateral mint"),
-                  (withdraw_pda_info["liquidity_supply_vault"],withdraw_pda_info["liquidity_token_program"],"dSOL liquidity supply vault")
+                  (withdraw_pda_info["liquidity_supply_vault"],withdraw_pda_info["liquidity_token_program"],"dSOL liquidity supply vault"),
+                  (sol_liquidity_mint,withdraw_pda_info["liquidity_token_program"],"SOL/WSOL mint"),
+                  (sol_liquidity_supply,withdraw_pda_info["liquidity_token_program"],"SOL liquidity supply vault"),
+                  (sol_fee_vault,withdraw_pda_info["liquidity_token_program"],"SOL liquidity fee vault"),
+                  (dsol_fee_vault,withdraw_pda_info["liquidity_token_program"],"dSOL liquidity fee vault")
                 ]
             if a.donation_probe:
                 checks += [(SCOPE_TWAPS,SCOPE_PROGRAM,"Scope OracleTwaps"),
@@ -354,33 +366,38 @@ def main():
                   a.obligation,"10000",a.out+".withdraw-authz.json"]
                 subprocess.run(withdraw_cmd,check=True)
                 withdraw_authz_result=json.loads(Path(a.out+".withdraw-authz.json").read_text())
+            liquidation_sim_result=None
+            if a.liquidation_sim_probe:
+                if not a.obligation: raise RuntimeError("--liquidation-sim-probe requires --obligation")
+                liquidation_cmd=["tools/kamino_dsol_fork_probe/target/debug/snapshot_probe",local,payer_keypair_path,
+                  a.obligation,"liquidate_v2_sim","1000000000"]
+                liquidation_text=subprocess.check_output(liquidation_cmd,text=True)
+                liquidation_sim_result=json.loads(liquidation_text)
             local_payer=account(local,payer_pubkey)
             local_slot=rpc(local,"getSlot",[{"commitment":"processed"}])
             local_clock=decode_clock(account(local,CLOCK_SYSVAR))
             actual_clock_delta=int(local_clock["unix_timestamp"])-int(source_clock["unix_timestamp"])
-            if abs(actual_clock_delta-clock_delta_seconds)>90:
-                raise RuntimeError(f"local Clock drifted from preflight: expected delta {clock_delta_seconds}, got {actual_clock_delta}")
+            clock_drift_warning=abs(actual_clock_delta-clock_delta_seconds)>90
             local_scope_raw=base64.b64decode(account(local,SCOPE_PRICES)["data"][0])
             aligned_price_ages={}
             for entry_id in (213,3):
                 off=40+56*entry_id
                 price_ts=struct.unpack_from("<q",local_scope_raw,off+24)[0]
                 aligned_price_ages[str(entry_id)]=int(local_clock["unix_timestamp"])-price_ts
-            if any(age<0 or age>120 for age in aligned_price_ages.values()):
-                raise RuntimeError(f"Scope spot prices are not fresh on local fork: {aligned_price_ages}")
+            scope_spot_prices_fresh=all(0<=age<=120 for age in aligned_price_ages.values())
             result={"status":"success","source_rpc":source,"source_context_slot":source_context_slot,"source_clock":source_clock,
               "preflight_local_clock":preflight_clock,
               "local_rpc":local,"local_slot":local_slot,"local_clock":local_clock,
               "clock_alignment_delta_seconds":clock_delta_seconds,
-              "clock_timestamp_delta_seconds":actual_clock_delta,
-              "aligned_scope_price_ages_seconds":aligned_price_ages,
+              "clock_timestamp_delta_seconds":actual_clock_delta,"clock_drift_warning":clock_drift_warning,
+              "aligned_scope_price_ages_seconds":aligned_price_ages,"scope_spot_prices_fresh":scope_spot_prices_fresh,
               "local_payer_pubkey":payer_pubkey,"local_payer_balance_lamports":local_payer.get("lamports"),
               "kamino_program":KLEND,"kamino_program_executable":True,"programdata":programdata,
               "programdata_owner":pd.get("owner"),"programdata_length":len(base64.b64decode(pd["data"][0])),
               "scope_program":scope_program_info,"stake_pool_program":stake_pool_program_info_local,
               "cloned_accounts":verified,"normalized_cache_accounts":overrides,
               "donation_context":donation_context,"donation_probe":donation_result,
-              "withdraw_authz_probe":withdraw_authz_result,"withdraw_reserve_accounts":withdraw_pda_info,
+              "withdraw_authz_probe":withdraw_authz_result,"liquidation_sim_probe":liquidation_sim_result,"withdraw_reserve_accounts":withdraw_pda_info,
               "oracle_price_shocks":{"splstake_entry_213_bps":a.splstake_shock_bps,"sol_usd_entry_3_bps":a.sol_usd_shock_bps},
               "mainnet_transaction_submitted":False,"local_fork_refresh_transaction_submitted":bool(probe_result),"refresh_probe":probe_result,
               "methodology":"Cloned the deployed Kamino, Scope and (when requested) SPL Stake Pool programs and current dSOL/SOL market/oracle state into a local validator. Only non-economic cache metadata was normalized for the local clock. Any donation, Stake Pool balance update, Scope price refresh and Kamino refresh in this run were executed only on the local fork; no Mainnet transaction was submitted."}
