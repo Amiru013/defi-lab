@@ -256,7 +256,7 @@ def main():
     result={
         "status":"success" if refresh_ok and same_slot and liquidation_blocked and borrow_blocked else "failed",
         "mainnet_transaction_submitted":False,
-        "method":"isolated Surfpool fork; seven separate signed transactions queued and finalized in one slot",
+        "method":"isolated Surfpool fork; eight separate signed transactions queued and finalized in one slot",
         "slot_before":slot_before,"slot_paused":slot_paused,"manual_advanced_slot":target_slot,
         "transaction_slots":tx_info,"refresh_sequence_succeeded":refresh_ok,"all_transactions_same_slot":same_slot,
         "liquidation_v2_error":liquidation_error,"liquidation_v2_logs":liquidation_logs,
