@@ -1,7 +1,7 @@
 import requests,json,time
 BASE="https://v3.euler.finance/v3"
 S=requests.Session();S.headers.update({"User-Agent":"defi-lab-readonly-euler-scan/1.0"})
-CHAINS=[1,10,8453,42161,43114]
+CHAINS=[1,8453,42161,43114]
 def get(path,params=None):
  r=S.get(BASE+path,params=params,timeout=25)
  if r.status_code>=400: raise RuntimeError(f"HTTP {r.status_code} {r.url}: {r.text[:300]}")
@@ -10,12 +10,15 @@ def main():
  rows=[]
  for chain in CHAINS:
   chain_rows=[];offset=0
-  while offset<10000:
-   j=get("/evk/vaults",{"chainId":chain,"limit":100,"offset":offset})
-   d=j.get("data") or [];chain_rows+=d
-   print("VAULT_PAGE",chain,offset,"COUNT",len(d),"TOTAL",j.get("meta",{}).get("total"))
-   if not d or len(d)<100:break
-   offset+=100
+  try:
+   while offset<10000:
+    j=get("/evk/vaults",{"chainId":chain,"limit":100,"offset":offset})
+    d=j.get("data") or [];chain_rows+=d
+    print("VAULT_PAGE",chain,offset,"COUNT",len(d),"TOTAL",j.get("meta",{}).get("total"))
+    if not d or len(d)<100:break
+    offset+=100
+  except Exception as e:
+   print("CHAIN_SKIP",chain,str(e)[:200]);continue
   print("CHAIN_VAULTS",chain,len(chain_rows))
   rows+=chain_rows
  print("VAULTS",len(rows))
