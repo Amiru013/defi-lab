@@ -4,6 +4,7 @@ from web3 import Web3
 
 RPCS = [
     "https://rpc.mainnet.chain.robinhood.com",
+    "https://robinhood-rpc.publicnode.com",
     "https://rpc.robinhoodchain.com",
 ]
 MORPHO = "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010"
