@@ -128,6 +128,23 @@ fn sync_native_ix(ata: &Pubkey, token_program: &Pubkey) -> Instruction {
     }
 }
 
+fn bytes_hex(data: &[u8]) -> String {
+    data.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn instruction_json(ix: &Instruction) -> serde_json::Value {
+    let accounts: Vec<serde_json::Value> = ix.accounts.iter().map(|meta| json!({
+        "pubkey": meta.pubkey.to_string(),
+        "is_signer": meta.is_signer,
+        "is_writable": meta.is_writable
+    })).collect();
+    json!({
+        "program_id": ix.program_id.to_string(),
+        "accounts": accounts,
+        "data_hex": bytes_hex(&ix.data)
+    })
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().collect();
     if args.len() < 5 {
@@ -167,6 +184,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let ix = refresh_obligation(&obligation_state.lending_market, &obligation_info, &all_reserve_infos);
             let sig = send_one(&client, &payer, ix)?;
             println!("{}", json!({"action":action,"signature":sig,"slot":client.get_slot()?}));
+        }
+        "export_refresh_bundle" => {
+            let instructions = vec![
+                refresh_reserve(dsol_info),
+                refresh_reserve(sol_info),
+                refresh_obligation(&obligation_state.lending_market, &obligation_info, &all_reserve_infos),
+            ];
+            let serialized: Vec<serde_json::Value> = instructions.iter().map(instruction_json).collect();
+            println!("{}", json!({
+                "action":action,
+                "obligation":obligation_key.to_string(),
+                "instructions":serialized
+            }));
         }
         "state" => {
             let fresh_obligation = obligation_data(&client, &obligation_key)?.1;
