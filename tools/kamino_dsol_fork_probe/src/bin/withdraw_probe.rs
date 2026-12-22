@@ -12,7 +12,7 @@ use solana_sdk::{
     sysvar,
     transaction::Transaction,
 };
-use std::{env, fs, str::FromStr, thread::sleep, time::Duration};
+use std::{env, fs, str::FromStr};
 
 const ATA_PROGRAM: &str = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
 const SYSTEM_PROGRAM: &str = "11111111111111111111111111111111";
@@ -27,21 +27,6 @@ fn keypair_from_file(path: &str) -> Result<Keypair, Box<dyn std::error::Error>> 
     let expected = Pubkey::new_from_array(bytes[32..64].try_into()?);
     if payer.pubkey() != expected { return Err("payer keypair public key mismatch".into()); }
     Ok(payer)
-}
-
-fn send_confirm(rpc: &RpcClient, payer: &Keypair, instructions: &[Instruction]) -> Result<String, Box<dyn std::error::Error>> {
-    let blockhash = rpc.get_latest_blockhash()?;
-    let tx = Transaction::new_signed_with_payer(instructions, Some(&payer.pubkey()), &[payer], blockhash);
-    let sig: Signature = rpc.send_transaction(&tx)?;
-    for _ in 0..90 {
-        let response = rpc.get_signature_statuses(&[sig])?;
-        if let Some(Some(status)) = response.value.first() {
-            if let Some(err) = &status.err { return Err(format!("transaction {sig} failed: {err:?}").into()); }
-            return Ok(sig.to_string());
-        }
-        sleep(Duration::from_secs(1));
-    }
-    Err(format!("transaction {sig} status timeout").into())
 }
 
 fn health(data: &[u8]) -> serde_json::Value {
@@ -158,51 +143,59 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    let mut withdrawal_signature = None;
-    let mut after = before.clone();
-    let mut ata_balance_after = 0u64;
-    if let Some((amount, instructions)) = selected {
-        withdrawal_signature = Some(send_confirm(&rpc, &payer, &instructions)?);
-        let refreshed = rpc.get_account(&obligation)?;
-        after = health(&refreshed.data);
-        if let Ok(ata_account) = rpc.get_account(&ata) {
-            if ata_account.data.len() >= 72 {
-                ata_balance_after = u64::from_le_bytes(ata_account.data[64..72].try_into()?);
-            }
-        }
-        let output = serde_json::json!({
-            "status":"withdraw_executed_on_local_fork",
-            "payer":payer.pubkey().to_string(),
-            "obligation":obligation.to_string(),
-            "dsol_mint":dsol_mint.to_string(),
-            "destination_ata":ata.to_string(),
-            "dsol_deposit_amount_raw":dsol_deposit_amount,
-            "withdrawn_collateral_amount_raw":amount,
-            "withdrawal_signature_local_only":withdrawal_signature,
-            "ata_create_signature_local_only":ata_create_signature,
-            "destination_ata_balance_raw_after":ata_balance_after,
-            "before_withdraw":before,
-            "after_withdraw":after,
-            "attempts":attempts,
-            "mainnet_transaction_submitted":false
-        });
-        fs::write(out_path,serde_json::to_vec_pretty(&output)?)?;
-        println!("{}",serde_json::to_string_pretty(&output)?);
-    } else {
-        let output = serde_json::json!({
-            "status":"no_withdraw_amount_accepted",
-            "payer":payer.pubkey().to_string(),
-            "obligation":obligation.to_string(),
-            "dsol_mint":dsol_mint.to_string(),
-            "destination_ata":ata.to_string(),
-            "dsol_deposit_amount_raw":dsol_deposit_amount,
-            "ata_create_signature_local_only":ata_create_signature,
-            "before_withdraw":before,
-            "attempts":attempts,
-            "mainnet_transaction_submitted":false
-        });
-        fs::write(out_path,serde_json::to_vec_pretty(&output)?)?;
-        println!("{}",serde_json::to_string_pretty(&output)?);
+    // Security test only: never submit the withdraw instruction. A synthetic
+    // non-owner signer may create its own ATA on this local validator, then
+    // all withdraw sizes are simulated and recorded without execution.
+    let mut accepted: Option<(u64, Vec<Instruction>)> = None;
+    let mut bps_list = vec![requested_bps];
+    for bps in [900u64,800,700,600,500,400,300,200,100,50,25,10] {
+        if bps < requested_bps && !bps_list.contains(&bps) { bps_list.push(bps); }
     }
+    bps_list.sort_unstable_by(|a,b| b.cmp(a));
+    for bps in bps_list {
+        let collateral_amount = dsol_deposit_amount.saturating_mul(bps)/10000;
+        if collateral_amount == 0 { continue; }
+        let instructions = withdraw(
+            payer.pubkey(), withdraw_reserve, &obligation_info, &reserve_infos,
+            ata, collateral_amount, None,
+        );
+        let blockhash = rpc.get_latest_blockhash()?;
+        let tx = Transaction::new_signed_with_payer(&instructions, Some(&payer.pubkey()), &[&payer], blockhash);
+        let sim = rpc.simulate_transaction(&tx)?;
+        let error = sim.value.err.map(|e| format!("{e:?}"));
+        let logs = sim.value.logs.unwrap_or_default();
+        let succeeded = error.is_none();
+        attempts.push(serde_json::json!({
+            "withdraw_bps":bps,
+            "collateral_amount_raw":collateral_amount,
+            "simulation_succeeded":succeeded,
+            "error":error,
+            "logs":logs
+        }));
+        if succeeded {
+            accepted = Some((collateral_amount, instructions));
+            break;
+        }
+    }
+
+    let output = serde_json::json!({
+        "status": if accepted.is_some() { "withdraw_simulation_would_succeed" } else { "no_withdraw_amount_accepted" },
+        "payer":payer.pubkey().to_string(),
+        "obligation":obligation.to_string(),
+        "obligation_owner":obligation_info.owner.to_string(),
+        "payer_is_obligation_owner":payer.pubkey()==obligation_info.owner,
+        "dsol_mint":dsol_mint.to_string(),
+        "destination_ata":ata.to_string(),
+        "dsol_deposit_amount_raw":dsol_deposit_amount,
+        "first_accepted_withdrawal_raw":accepted.as_ref().map(|x|x.0),
+        "ata_create_signature_local_only":ata_create_signature,
+        "before_withdraw":before,
+        "attempts":attempts,
+        "withdraw_instruction_submitted":false,
+        "mainnet_transaction_submitted":false,
+        "methodology":"Simulated withdraw instructions using a synthetic non-owner signer on an isolated local validator. The local ATA may be created for simulation, but no withdraw instruction is ever submitted."
+    });
+    fs::write(out_path,serde_json::to_vec_pretty(&output)?)?;
+    println!("{}",serde_json::to_string_pretty(&output)?);
     Ok(())
 }
