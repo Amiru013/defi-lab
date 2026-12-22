@@ -293,14 +293,16 @@ def main():
                 sol_liquidity_mint,sol_liquidity_supply,sol_fee_vault,*farm_accounts
             ]
             optional_farm_accounts = set(farm_accounts)
+            unavailable_farm_accounts = set()
             for clone_address in dict.fromkeys(clone_addresses):
                 try:
                     clone_value = account(source, clone_address)
                 except RuntimeError as exc:
-                    # Farm user-state PDAs may legitimately be absent until a
-                    # position is enrolled in a farm. They are optional for the
-                    # non-owner authorization probe, which must fail at owner check.
+                    # Some farm-state PDAs are not initialized for this position.
+                    # Record them as unavailable and omit them from local-fork
+                    # verification; do not later require an account we skipped.
                     if clone_address in optional_farm_accounts and "missing fork account" in str(exc):
+                        unavailable_farm_accounts.add(clone_address)
                         continue
                     raise
                 clone_override = write_account_override(
@@ -388,7 +390,8 @@ def main():
                   (sol_fee_vault,withdraw_pda_info["liquidity_token_program"],"SOL liquidity fee vault"),
                   (dsol_fee_vault,withdraw_pda_info["liquidity_token_program"],"dSOL liquidity fee vault")
                 ]
-                checks += [(address,FARMS_PROGRAM,f"Kamino farm account {address}") for address in farm_accounts]
+                checks += [(address,FARMS_PROGRAM,f"Kamino farm account {address}")
+                           for address in farm_accounts if address not in unavailable_farm_accounts]
             if a.donation_probe:
                 checks += [(SCOPE_TWAPS,SCOPE_PROGRAM,"Scope OracleTwaps"),
                   (validator_list,STAKE_POOL_PROGRAM,"Stake Pool validator list"),
