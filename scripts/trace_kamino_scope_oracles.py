@@ -332,7 +332,10 @@ def main():
           if t["reserve"]==reserve and t["chain_kind"]=="twap" and t["root_entry"] in onchain_twap_ids]
         def compose_scope_chain(nodes):
             values=[Decimal(str(n["price_decimal"])) for n in nodes if n.get("price_decimal") is not None]
-            return (sum([],[]) if False else __import__("functools").reduce(lambda x,y:x*y,values,Decimal(1))) if values and len(values)==len(nodes) else None
+            if not values or len(values)!=len(nodes): return None
+            result=Decimal(1)
+            for value in values: result*=value
+            return result
         live_price=compose_scope_chain(price_chain_trees)
         live_twap=compose_scope_chain(twap_chain_trees)
         live_price_age=max((int(n["age_seconds"]) for n in price_chain_trees if n.get("age_seconds") is not None),default=None)
