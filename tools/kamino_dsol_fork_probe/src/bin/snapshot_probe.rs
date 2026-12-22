@@ -61,6 +61,14 @@ fn obligation_data(
     Ok((info, *state))
 }
 
+fn obligation_remaining_accounts(info: &ObligationInfo) -> Vec<AccountMeta> {
+    info.deposit_reserves
+        .iter()
+        .chain(info.borrow_reserves.iter())
+        .map(|reserve| AccountMeta::new(*reserve, false))
+        .collect()
+}
+
 fn reserve_infos(
     client: &RpcClient,
     obligation: &ObligationInfo,
@@ -300,8 +308,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 debt_obligation_farm_user_state,
                 debt_reserve_farm_state: if debt_farm == Pubkey::default() { None } else { Some(debt_farm) },
             };
+            let remaining = obligation_remaining_accounts(&obligation_info);
             let liquidation_ix = liquidate_obligation_and_redeem_reserve_collateral_v2(
-                accounts, amount, 0, 100, vec![]
+                accounts, amount, 0, 100, remaining
             );
             let setup = vec![
                 create_ata_ix(&payer.pubkey(), &source, &payer.pubkey(), &sol_state.liquidity.mint_pubkey, &sol_state.liquidity.token_program),
@@ -372,8 +381,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 debt_obligation_farm_user_state,
                 debt_reserve_farm_state: if debt_farm == Pubkey::default() { None } else { Some(debt_farm) },
             };
+            let remaining = obligation_remaining_accounts(&obligation_info);
             let ix = liquidate_obligation_and_redeem_reserve_collateral_v2(
-                accounts, amount, 0, 0, vec![]
+                accounts, amount, 0, 0, remaining
             );
             if action == "liquidate_v2_send" {
                 return Err("live transaction submission is disabled; use liquidate_v2_sim on the isolated fork".into());
