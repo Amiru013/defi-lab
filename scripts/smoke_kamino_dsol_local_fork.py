@@ -319,9 +319,16 @@ def main():
             print(json.dumps(result,indent=2))
             return 0
         except Exception as e:
-            final_error=str(e); records.append({"source_rpc":source,"error":final_error})
-            if a.probe:
-                break
+            final_error=str(e)
+            failure_record={"source_rpc":source,"error":final_error}
+            try:
+                log.flush()
+                failure_record["validator_log_tail"]=log_path.read_text(errors="replace")[-16000:]
+            except Exception as log_error:
+                failure_record["validator_log_error"]=str(log_error)
+            failure_record["farms_program_owner"]=farms_program_owner
+            failure_record["withdraw_pda_info"]=withdraw_pda_info
+            records.append(failure_record)
         finally:
             if proc and proc.poll() is None:
                 proc.terminate()
