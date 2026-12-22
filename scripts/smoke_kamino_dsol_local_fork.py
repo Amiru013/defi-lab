@@ -61,8 +61,8 @@ def normalize_last_update(raw):
     # Both Reserve and Obligation place an 8-byte version/tag before LastUpdate.
     # LastUpdate therefore starts at account-data offset 16 (after Anchor discriminator).
     raw[16:24]=struct.pack("<Q",0)
-    raw[24]=1
-    raw[25]=0
+    raw[24]=0
+    raw[25]=63
 
 def normalize_stake_pool_epoch(raw):
     if len(raw)<282: raise RuntimeError("Stake Pool account too short")
