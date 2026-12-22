@@ -173,12 +173,12 @@ def main():
     blockhash=Hash.from_string(call("getLatestBlockhash",[{"commitment":"processed"}])["value"]["blockhash"])
 
     specs=[
-        ("liquidator_ata_setup",setup_ixs,False),
-        ("donation_and_stake_pool_update",[donation_ix,update_ix],False),
-        ("scope_splstake_refresh",[scope_ix],False),
-        ("kamino_refresh_dsol",[refresh_ixs[0]],False),
-        ("kamino_refresh_sol",[refresh_ixs[1]],False),
-        ("kamino_refresh_obligation",[refresh_ixs[2]],False),
+        ("liquidator_ata_setup",setup_ixs,True),
+        ("donation_and_stake_pool_update",[donation_ix,update_ix],True),
+        ("scope_splstake_refresh",[scope_ix],True),
+        ("kamino_refresh_dsol",[refresh_ixs[0]],True),
+        ("kamino_refresh_sol",[refresh_ixs[1]],True),
+        ("kamino_refresh_obligation",[refresh_ixs[2]],True),
         ("liquidation_v2",[liquidation_ix],True),
     ]
     signatures={}
@@ -243,7 +243,7 @@ def main():
     result={
         "status":"success" if refresh_ok and same_slot and liquidation_blocked else "failed",
         "mainnet_transaction_submitted":False,
-        "method":"isolated Surfpool fork; five separate signed transactions queued and finalized in one slot",
+        "method":"isolated Surfpool fork; seven separate signed transactions queued and finalized in one slot",
         "slot_before":slot_before,"slot_paused":slot_paused,"manual_advanced_slot":target_slot,
         "transaction_slots":tx_info,"refresh_sequence_succeeded":refresh_ok,"all_transactions_same_slot":same_slot,
         "liquidation_v2_error":liquidation_error,"liquidation_v2_logs":liquidation_logs,
