@@ -34,6 +34,30 @@ jobs:
             --withdraw-bps 10000 \
             --withdraw-probe-out artifacts/kamino-nonowner-withdraw.json \
             --out artifacts/kamino-nonowner-withdraw-fork.json
+      - name: Assert non-owner withdrawal is rejected by obligation owner constraint
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("artifacts/kamino-nonowner-withdraw.json").read_text())
+          assert result["payer_is_obligation_owner"] is False, result
+          assert result["status"] == "no_withdraw_amount_accepted", result
+          attempts = result["attempts"]
+          assert attempts, "no withdrawal simulations recorded"
+          assert all(x["simulation_succeeded"] is False for x in attempts), result
+          assert all(
+              "Custom(2001)" in (x.get("error") or "")
+              or any("ConstraintHasOne" in line for line in x.get("logs", []))
+              for x in attempts
+          ), "rejection did not come from the obligation owner constraint"
+          print(json.dumps({
+              "payer_is_obligation_owner": False,
+              "attempts": len(attempts),
+              "all_simulations_rejected_by_owner_constraint": True,
+              "withdraw_instruction_submitted": False,
+              "mainnet_transaction_submitted": False
+          }, indent=2))
+          PY
       - name: Upload non-owner authorization evidence
         if: always()
         uses: actions/upload-artifact@v4
