@@ -311,7 +311,7 @@ def main():
               "scope_program":scope_program_info,"stake_pool_program":stake_pool_program_info_local,
               "cloned_accounts":verified,"normalized_cache_accounts":overrides,
               "donation_context":donation_context,"donation_probe":donation_result,
-              "withdraw_authz_probe":withdraw_authz_result,
+              "withdraw_authz_probe":withdraw_authz_result,"withdraw_reserve_accounts":withdraw_pda_info,
               "oracle_price_shocks":{"splstake_entry_213_bps":a.splstake_shock_bps,"sol_usd_entry_3_bps":a.sol_usd_shock_bps},
               "mainnet_transaction_submitted":False,"local_fork_refresh_transaction_submitted":bool(probe_result),"refresh_probe":probe_result,
               "methodology":"Cloned the deployed Kamino, Scope and (when requested) SPL Stake Pool programs and current dSOL/SOL market/oracle state into a local validator. Only non-economic cache metadata was normalized for the local clock. Any donation, Stake Pool balance update, Scope price refresh and Kamino refresh in this run were executed only on the local fork; no Mainnet transaction was submitted."}
