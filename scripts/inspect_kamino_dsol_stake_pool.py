@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Read-only validation of the SPL Stake Pool input used by Kamino dSOL's Scope price chain."""
 from __future__ import annotations
+# Fee serialization order follows the SPL Stake Pool Borsh struct: denominator, then numerator.
 import argparse, base64, csv, json, struct
 from decimal import Decimal
 from pathlib import Path
