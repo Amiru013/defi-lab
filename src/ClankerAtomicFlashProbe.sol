@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
+interface IWETHProbe { function deposit() external payable; }
 interface IERC20Probe {
     function approve(address spender, uint256 amount) external returns (bool);
     function balanceOf(address account) external view returns (uint256);
@@ -48,6 +49,8 @@ contract ClankerAtomicFlashProbe {
         uint256 finalWethBalance);
 
     constructor() { owner = msg.sender; }
+
+    function fund() external payable { require(msg.sender == owner, "owner"); IWETHProbe(WETH).deposit{value: msg.value}(); }
 
     function run(uint256 amount) external {
         require(msg.sender == owner, "owner");
