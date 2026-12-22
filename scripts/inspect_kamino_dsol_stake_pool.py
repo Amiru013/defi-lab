@@ -23,7 +23,7 @@ def u64(data, off): return struct.unpack_from("<Q",data,off)[0]
 def i64(data, off): return struct.unpack_from("<q",data,off)[0]
 
 def read_fee(data, off):
-    num=u64(data,off); den=u64(data,off+8)
+    den=u64(data,off); num=u64(data,off+8)
     return {"numerator":num,"denominator":den,"bps":str(Decimal(num)*Decimal(10000)/Decimal(den)) if den else None},off+16
 
 def read_future_fee(data, off):
