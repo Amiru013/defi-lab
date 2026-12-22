@@ -20,7 +20,6 @@ use solana_sdk::{
     instruction::{AccountMeta, Instruction},
     pubkey::Pubkey,
     signature::{read_keypair_file, Signer},
-    system_instruction,
     sysvar,
     transaction::Transaction,
 };
@@ -28,6 +27,7 @@ use solana_sdk::{
 const DSOL_RESERVE: &str = "StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB";
 const SOL_RESERVE: &str = "d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q";
 const ATA_PROGRAM: &str = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
+const SYSTEM_PROGRAM: &str = "11111111111111111111111111111111";
 
 fn ata(owner: &Pubkey, mint: &Pubkey, token_program: &Pubkey) -> Pubkey {
     let program = Pubkey::from_str(ATA_PROGRAM).expect("ATA program id");
@@ -102,11 +102,21 @@ fn create_ata_ix(payer: &Pubkey, ata: &Pubkey, owner: &Pubkey, mint: &Pubkey, to
             AccountMeta::new(*ata, false),
             AccountMeta::new_readonly(*owner, false),
             AccountMeta::new_readonly(*mint, false),
-            AccountMeta::new_readonly(solana_sdk::system_program::id(), false),
+            AccountMeta::new_readonly(Pubkey::from_str(SYSTEM_PROGRAM).expect("system program id"), false),
             AccountMeta::new_readonly(*token_program, false),
             AccountMeta::new_readonly(sysvar::rent::id(), false),
         ],
         data: vec![1],
+    }
+}
+
+fn system_transfer_ix(from: &Pubkey, to: &Pubkey, lamports: u64) -> Instruction {
+    let mut data = 2u32.to_le_bytes().to_vec();
+    data.extend_from_slice(&lamports.to_le_bytes());
+    Instruction {
+        program_id: Pubkey::from_str(SYSTEM_PROGRAM).expect("system program id"),
+        accounts: vec![AccountMeta::new(*from, true), AccountMeta::new(*to, false)],
+        data,
     }
 }
 
@@ -221,7 +231,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 create_ata_ix(&payer.pubkey(), &source, &payer.pubkey(), &sol_state.liquidity.mint_pubkey, &sol_state.liquidity.token_program),
                 create_ata_ix(&payer.pubkey(), &destination_collateral, &payer.pubkey(), &dsol_state.collateral.mint_pubkey, &dsol_state.liquidity.token_program),
                 create_ata_ix(&payer.pubkey(), &destination_liquidity, &payer.pubkey(), &dsol_state.liquidity.mint_pubkey, &dsol_state.liquidity.token_program),
-                system_instruction::transfer(&payer.pubkey(), &source, 5_000_000_000),
+                system_transfer_ix(&payer.pubkey(), &source, 5_000_000_000),
                 sync_native_ix(&source, &sol_state.liquidity.token_program),
             ];
             let setup_signature = send_many(&client, &payer, &setup)?;
