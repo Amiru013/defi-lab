@@ -59,6 +59,13 @@ def main():
     a=ap.parse_args()
     Path(a.out).parent.mkdir(parents=True,exist_ok=True)
     records=[]; final_error=None
+    payer_keypair_path="/tmp/kamino-dsol-fork-payer.json"
+    payer_account_path="/tmp/kamino-dsol-fork-payer-account.json"
+    subprocess.run(["solana-keygen","new","--no-bip39-passphrase","--silent","--force","--outfile",payer_keypair_path],check=True)
+    payer_pubkey=subprocess.check_output(["solana-keygen","pubkey",payer_keypair_path],text=True).strip()
+    payer_account={"pubkey":payer_pubkey,"account":{"lamports":100_000_000_000,"data":["","base64"],
+      "owner":"11111111111111111111111111111111","executable":False,"rentEpoch":0}}
+    Path(payer_account_path).write_text(json.dumps(payer_account))
     for source in RPCS:
         log_path=Path("/tmp/kamino-dsol-validator.log")
         log=log_path.open("w")
@@ -70,6 +77,7 @@ def main():
             continue
         cmd=[a.solana_bin,"--reset","--quiet","--url",source,"--ledger",a.ledger,"--rpc-port","8899",
              "--warp-slot",str(source_slot),
+             "--account",payer_pubkey,payer_account_path,
              "--clone-upgradeable-program",KLEND,
              "--clone-upgradeable-program",SCOPE_PROGRAM,
              "--clone",MARKET,"--clone",DSOL_RESERVE,"--clone",SOL_RESERVE,
@@ -119,10 +127,12 @@ def main():
             probe_result=None
             if a.probe:
                 if not a.obligation: raise RuntimeError("--probe requires --obligation")
-                probe_cmd=["cargo","run","--manifest-path","tools/kamino_dsol_fork_probe/Cargo.toml","--",local,a.obligation,a.probe_out]
+                probe_cmd=["cargo","run","--manifest-path","tools/kamino_dsol_fork_probe/Cargo.toml","--",local,a.obligation,a.probe_out,payer_keypair_path]
                 subprocess.run(probe_cmd,check=True)
                 probe_result=json.loads(Path(a.probe_out).read_text())
+            local_payer=account(local,payer_pubkey)
             result={"status":"success","source_rpc":source,"source_slot":source_slot,"local_rpc":local,"local_slot":rpc(local,"getSlot",[{"commitment":"confirmed"}]),
+              "local_payer_pubkey":payer_pubkey,"local_payer_balance_lamports":local_payer.get("lamports"),
               "kamino_program":KLEND,"kamino_program_executable":True,"programdata":programdata,
               "programdata_owner":pd.get("owner"),"programdata_length":len(base64.b64decode(pd["data"][0])),
               "scope_program":scope_program_info,
