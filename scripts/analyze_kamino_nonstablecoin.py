@@ -123,11 +123,14 @@ def main():
         calc_debt=sum((D(x["borrow_factor_adjusted_market_value_usd"]) for x in ob["borrows"]),D(0))
         calc_unhealthy=D(0)
         target_unhealthy=D(0)
+        position_group=int(ob["elevation_group"])
+        position_dsol_ltv=group_ltv if position_group==2 else D(str(ds.get("liqLTV") or "0"))
+        position_sol_borrow_factor=group_borrow_factor if position_group==2 else D(str(ss.get("borrowFactor") or "1"))
         for dep in ob["deposits"]:
             reserve_stats=stats.get(dep["reserve"],{})
             ltv=D(str(reserve_stats.get("liqLTV") or "0"))
             if dep["reserve"]==DSOL_RESERVE:
-                ltv=group_ltv
+                ltv=position_dsol_ltv
             elif int(ob["elevation_group"])>0:
                 matches=[D(str(t.get("liquidationLtv") or "0")) for t in (reserve_stats.get("elevationGroups") or [])
                          if int(t.get("elevationGroup") or 0)==int(ob["elevation_group"])
@@ -154,9 +157,9 @@ def main():
         dsol_tokens_after_exchange=raw_dsol_tokens*D(str(ds.get("tokensPerCToken") or "1"))
         current_dsol_value=dsol_tokens_after_exchange*dsol_price
         raw_sol_debt=sum((D(x["borrowed_amount_sf"])/D(10**18) for x in sol_borrows),D(0))
-        current_sol_debt_value=raw_sol_debt*sol_price*group_borrow_factor
+        current_sol_debt_value=raw_sol_debt*sol_price*position_sol_borrow_factor
         pair_only=(len(ob["deposits"])==len(dsol_deposits) and len(ob["borrows"])==len(sol_borrows))
-        current_pair_hf=(current_dsol_value*group_ltv/current_sol_debt_value) if current_sol_debt_value>0 else None
+        current_pair_hf=(current_dsol_value*position_dsol_ltv/current_sol_debt_value) if current_sol_debt_value>0 else None
         row={"obligation":ob["obligation"],"elevation_group":ob["elevation_group"],
              "slot_age":age,"health_factor_current":str(unhealthy/debt if debt else D(0)),
              "dsol_collateral_usd":str(dsol_value),"sol_debt_adjusted_usd":str(sol_debt),
@@ -170,6 +173,8 @@ def main():
              "sol_borrowed_amount_tokens_estimate":str(raw_sol_debt),
              "sol_current_debt_estimate_usd_including_borrow_factor":str(current_sol_debt_value),
              "current_pair_health_factor_estimate":str(current_pair_hf) if current_pair_hf is not None else None,
+             "position_dsol_liquidation_ltv":str(position_dsol_ltv),
+             "position_sol_borrow_factor":str(position_sol_borrow_factor),
              "deposit_reserves":";".join(x["reserve"] for x in ob["deposits"]),
              "borrow_reserves":";".join(x["reserve"] for x in ob["borrows"])}
         pair_position_rows.append(row.copy())
