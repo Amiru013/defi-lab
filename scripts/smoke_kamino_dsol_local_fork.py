@@ -185,6 +185,11 @@ def main():
              "--clone-upgradeable-program",KLEND,
              "--clone-upgradeable-program",SCOPE_PROGRAM,
              "--clone",MARKET,"--clone",SCOPE_MAPPINGS]
+        if a.withdraw_authz_probe:
+            # The withdraw simulation creates a destination ATA, so clone the
+            # actual dSOL mint and its token program into the local validator.
+            for clone_address in [pool_mint,token_program]:
+                cmd += ["--clone",clone_address]
         if a.donation_probe:
             stake_program_info=account(source,STAKE_POOL_PROGRAM)
             if stake_program_info.get("owner")==LOADER:
@@ -237,6 +242,8 @@ def main():
             ]
             if a.obligation:
                 checks.append((a.obligation,KLEND,"target dSOL/SOL obligation"))
+            if a.withdraw_authz_probe:
+                checks += [(pool_mint,token_program,"dSOL pool mint")]
             if a.donation_probe:
                 checks += [(SCOPE_TWAPS,SCOPE_PROGRAM,"Scope OracleTwaps"),
                   (validator_list,STAKE_POOL_PROGRAM,"Stake Pool validator list"),
