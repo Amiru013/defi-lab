@@ -255,8 +255,9 @@ def main():
              "--account",payer_pubkey,payer_account_path,
              "--clone-upgradeable-program",KLEND,
              "--clone-upgradeable-program",SCOPE_PROGRAM,
-             "--clone-upgradeable-program",FARMS_PROGRAM if a.liquidation_sim_probe else KLEND,
              "--clone",MARKET,"--clone",SCOPE_MAPPINGS]
+        if a.liquidation_sim_probe:
+            cmd += ["--clone-upgradeable-program",FARMS_PROGRAM]
         farms_program_owner=None
         if a.withdraw_authz_probe or a.liquidation_sim_probe:
             # Clone token mints and reserve vaults. The non-owner check is performed
