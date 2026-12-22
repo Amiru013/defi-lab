@@ -62,7 +62,9 @@ def main():
     for source in RPCS:
         log_path=Path("/tmp/kamino-dsol-validator.log")
         log=log_path.open("w")
+        source_slot=rpc(source,"getSlot",[{"commitment":"finalized"}])
         cmd=[a.solana_bin,"--reset","--quiet","--url",source,"--ledger",a.ledger,"--rpc-port","8899",
+             "--warp-slot",str(source_slot),
              "--clone-upgradeable-program",KLEND,
              "--clone",MARKET,"--clone",DSOL_RESERVE,"--clone",SOL_RESERVE,
              "--clone",SCOPE_PRICES,"--clone",SCOPE_MAPPINGS,"--clone",STAKE_POOL]
@@ -103,11 +105,11 @@ def main():
                 probe_cmd=["cargo","run","--manifest-path","tools/kamino_dsol_fork_probe/Cargo.toml","--",local,a.obligation,a.probe_out]
                 subprocess.run(probe_cmd,check=True)
                 probe_result=json.loads(Path(a.probe_out).read_text())
-            result={"status":"success","source_rpc":source,"local_rpc":local,"local_slot":rpc(local,"getSlot",[{"commitment":"confirmed"}]),
+            result={"status":"success","source_rpc":source,"source_slot":source_slot,"local_rpc":local,"local_slot":rpc(local,"getSlot",[{"commitment":"confirmed"}]),
               "kamino_program":KLEND,"kamino_program_executable":True,"programdata":programdata,
               "programdata_owner":pd.get("owner"),"programdata_length":len(base64.b64decode(pd["data"][0])),
-              "cloned_accounts":verified,"transaction_submitted":False,"refresh_probe":probe_result,
-              "methodology":"Cloned the deployed Kamino program and the exact dSOL/SOL market, reserves, Scope oracle accounts and Sanctum stake pool into a local Solana test validator. This is fork availability/ownership verification only; no protocol instruction or transaction was executed."}
+              "cloned_accounts":verified,"mainnet_transaction_submitted":False,"local_fork_refresh_transaction_submitted":bool(probe_result),"refresh_probe":probe_result,
+              "methodology":"Cloned the deployed Kamino program and exact dSOL/SOL state into a local Solana test validator, warped the local clock to the source slot, and optionally executed only refresh instructions on that isolated fork. No Mainnet transaction was submitted."}
             Path(a.out).write_text(json.dumps(result,indent=2))
             print(json.dumps(result,indent=2))
             return 0
