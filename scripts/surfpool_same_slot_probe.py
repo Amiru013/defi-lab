@@ -3,6 +3,11 @@
 from __future__ import annotations
 import base64, json, os, struct, time
 import urllib.request
+from solders.keypair import Keypair
+from solders.pubkey import Pubkey
+from solders.hash import Hash
+from solders.system_program import transfer, TransferParams
+from solders.transaction import Transaction
 
 RPC=os.environ.get("SURFPOOL_RPC","http://127.0.0.1:8899")
 SCOPE_PRICES="3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH"
@@ -68,6 +73,35 @@ if slot_after_mutation!=slot_paused:
     raise RuntimeError(f"setAccount advanced slot: {slot_paused} -> {slot_after_mutation}")
 set_data(original)
 slot_after_restore=int(call("getSlot",[{"commitment":"processed"}]))
+# A real signed transaction must also execute while the clock is paused.
+payer=Keypair()
+destination=Keypair()
+set_payer={
+    "lamports":10_000_000_000,
+    "data":"",
+    "owner":"11111111111111111111111111111111",
+    "executable":False,
+    "rentEpoch":0
+}
+call("surfnet_setAccount",[str(payer.pubkey()),set_payer])
+blockhash=Hash.from_string(call("getLatestBlockhash",[{"commitment":"processed"}])["value"]["blockhash"])
+ix=transfer(TransferParams(from_pubkey=payer.pubkey(),to_pubkey=destination.pubkey(),lamports=1))
+tx=Transaction.new_signed_with_payer([ix],payer.pubkey(),[payer],blockhash)
+sig=call("sendTransaction",[base64.b64encode(bytes(tx)).decode(),{"encoding":"base64","skipPreflight":False,"preflightCommitment":"processed"}])
+deadline=time.time()+20
+processed=False
+while time.time()<deadline:
+    status=call("getSignatureStatuses",[[sig],{"searchTransactionHistory":True}])["value"][0]
+    dest_info=call("getAccountInfo",[str(destination.pubkey()),{"encoding":"base64","commitment":"processed"}])["value"]
+    if status and dest_info and dest_info["lamports"]==1:
+        processed=True
+        break
+    time.sleep(0.25)
+slot_after_tx=int(call("getSlot",[{"commitment":"processed"}]))
+if not processed:
+    raise RuntimeError(f"transaction was not processed while clock paused; signature={sig}, status={status}")
+if slot_after_tx!=slot_paused:
+    raise RuntimeError(f"transaction advanced slot while clock paused: {slot_paused} -> {slot_after_tx}")
 if slot_after_restore!=slot_paused:
     raise RuntimeError(f"restore advanced slot: {slot_paused} -> {slot_after_restore}")
 
@@ -83,5 +117,8 @@ print(json.dumps({
     "temporary_price_raw":new,
     "slot_after_mutation":slot_after_mutation,
     "slot_after_restore":slot_after_restore,
-    "account_restored":True
+    "account_restored":True,
+    "transaction_processed_while_paused":processed,
+    "transaction_signature":sig,
+    "slot_after_transaction":slot_after_tx
 },indent=2))
