@@ -1,7 +1,7 @@
 import requests,json,time
 U="https://api.morpho.org/graphql"
 S=requests.Session();S.headers.update({"User-Agent":"defi-lab-readonly-morpho-graphql/1.0"})
-CHAINS={1:"ethereum",10:"optimism",56:"bsc",137:"polygon",8453:"base",42161:"arbitrum",43114:"avalanche"}
+CHAINS={1:"ethereum",10:"optimism",137:"polygon",8453:"base",42161:"arbitrum",43114:"avalanche"}
 def gql(q):
  r=S.post(U,json={"query":q},timeout=30)
  if r.status_code>=400: raise RuntimeError(f"HTTP {r.status_code}: {r.text[:1500]}")
@@ -12,24 +12,27 @@ def main():
  allm=[]
  for chain,dex_chain in CHAINS.items():
   skip=0;chainm=[]
-  while skip<10000:
-   q=f"""query {{
-    markets(first:100,skip:{skip},orderBy:SupplyAssetsUsd,orderDirection:Desc,where:{{chainId_in:[{chain}]}}) {{
-     items {{
-      marketId chain {{ id }}
-      collateralAsset {{ address name symbol decimals }}
-      loanAsset {{ address name symbol decimals }}
-      oracle {{ address }}
-      irmAddress lltv
-      state {{ supplyAssetsUsd borrowAssetsUsd liquidityAssetsUsd utilization }}
+  try:
+   while skip<10000:
+    q=f"""query {{
+     markets(first:100,skip:{skip},orderBy:SupplyAssetsUsd,orderDirection:Desc,where:{{chainId_in:[{chain}]}}) {{
+      items {{
+       marketId chain {{ id }}
+       collateralAsset {{ address name symbol decimals }}
+       loanAsset {{ address name symbol decimals }}
+       oracle {{ address }}
+       irmAddress lltv
+       state {{ supplyAssetsUsd borrowAssetsUsd liquidityAssetsUsd utilization }}
+      }}
      }}
-    }}
-   }}"""
-   d=gql(q)["markets"]["items"]
-   print("PAGE",chain,skip,"COUNT",len(d))
-   chainm+=d
-   if len(d)<100:break
-   skip+=100
+    }}"""
+    d=gql(q)["markets"]["items"]
+    print("PAGE",chain,skip,"COUNT",len(d))
+    chainm+=d
+    if len(d)<100:break
+    skip+=100
+  except Exception as e:
+   print("CHAIN_SKIP",chain,str(e)[:200]);continue
   print("CHAIN_MARKETS",chain,len(chainm))
   for m in chainm:
    st=m.get("state") or {};m["cash_usd"]=float(st.get("liquidityAssetsUsd") or 0)
