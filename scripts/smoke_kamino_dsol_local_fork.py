@@ -122,6 +122,10 @@ def main():
             source_context_slot=source_batch["context"]["slot"]
             source_values=source_batch["value"]
             source_clock=decode_clock(account(source,CLOCK_SYSVAR))
+            if a.withdraw_probe:
+                inventory_path="/tmp/kamino-dsol-withdraw-inventory.json"
+                subprocess.run(["tools/kamino_dsol_fork_probe/target/debug/inventory",source,a.obligation,DSOL_RESERVE,inventory_path],check=True)
+                withdraw_inventory=json.loads(Path(inventory_path).read_text())
             stake_raw=base64.b64decode(source_values[2]["data"][0])
             validator_list=b58(stake_raw[98:130])
             reserve_stake=b58(stake_raw[130:162])
@@ -130,6 +134,7 @@ def main():
             token_program=b58(stake_raw[226:258])
             donation_lamports=0
             donation_context={}
+            withdraw_inventory={}
             payer_lamports=100_000_000_000
             if a.donation_probe:
                 scope_price_source=account(source,SCOPE_PRICES)
@@ -200,7 +205,12 @@ def main():
         if scope_price_override is None:
             cmd += ["--clone",SCOPE_PRICES]
         if a.withdraw_probe:
-            cmd += ["--clone-upgradeable-program",ATA_PROGRAM_ID,"--clone",TOKEN_PROGRAM_ID,"--clone",DSOL_MINT]
+            cmd += ["--clone-upgradeable-program",ATA_PROGRAM_ID,
+              "--clone",TOKEN_PROGRAM_ID,"--clone",DSOL_MINT,
+              "--clone",withdraw_inventory["liquidity_supply_vault"],
+              "--clone",withdraw_inventory["fee_vault"],
+              "--clone",withdraw_inventory["collateral_mint"],
+              "--clone",withdraw_inventory["collateral_supply_vault"]]
         for item in overrides:
             cmd += ["--account",item["pubkey"],item["path"]]
         proc=None
@@ -287,7 +297,7 @@ def main():
               "scope_program":scope_program_info,"stake_pool_program":stake_pool_program_info_local,
               "cloned_accounts":verified,"normalized_cache_accounts":overrides,
               "donation_context":donation_context,"donation_probe":donation_result,
-              "withdraw_probe":withdraw_result,"local_fork_withdrawal_submitted":bool(withdraw_result and withdraw_result.get("status")=="withdraw_executed_on_local_fork"),
+              "withdraw_inventory":withdraw_inventory,"withdraw_probe":withdraw_result,"local_fork_withdrawal_submitted":bool(withdraw_result and withdraw_result.get("status")=="withdraw_executed_on_local_fork"),
               "oracle_price_shocks":{"splstake_entry_213_bps":a.splstake_shock_bps,"sol_usd_entry_3_bps":a.sol_usd_shock_bps},
               "mainnet_transaction_submitted":False,"local_fork_refresh_transaction_submitted":bool(probe_result),"refresh_probe":probe_result,
               "methodology":"Cloned the deployed Kamino, Scope and (when requested) SPL Stake Pool programs and current dSOL/SOL market/oracle state into a local validator. Only non-economic cache metadata was normalized for the local clock. Any donation, Stake Pool balance update, Scope price refresh, Kamino refresh, and optional non-owner withdrawal attempt in this run were executed only on the local fork; no Mainnet transaction was submitted."}
