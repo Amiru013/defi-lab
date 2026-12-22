@@ -105,9 +105,14 @@ def main():
     payer_account_path="/tmp/kamino-dsol-fork-payer-account.json"
     subprocess.run(["solana-keygen","new","--no-bip39-passphrase","--silent","--force","--outfile",payer_keypair_path],check=True)
     payer_pubkey=subprocess.check_output(["solana-keygen","pubkey",payer_keypair_path],text=True).strip()
-    if a.probe or a.donation_probe:
+    withdraw_pda_info=None
+    if a.probe or a.donation_probe or a.withdraw_authz_probe:
         # Compile before starting the local validator so source and local Clock timestamps stay aligned.
         subprocess.run(["cargo","build","--manifest-path","tools/kamino_dsol_fork_probe/Cargo.toml"],check=True)
+    if a.withdraw_authz_probe:
+        pda_text=subprocess.check_output(
+            ["tools/kamino_dsol_fork_probe/target/debug/pda_probe",DSOL_RESERVE],text=True)
+        withdraw_pda_info=json.loads(pda_text)
     for source in RPCS:
         log_path=Path("/tmp/kamino-dsol-validator.log")
         log=log_path.open("w")
@@ -186,9 +191,13 @@ def main():
              "--clone-upgradeable-program",SCOPE_PROGRAM,
              "--clone",MARKET,"--clone",SCOPE_MAPPINGS]
         if a.withdraw_authz_probe:
-            # The withdraw simulation creates a destination ATA, so clone the
-            # actual dSOL mint and its token program into the local validator.
-            for clone_address in [pool_mint,token_program]:
+            # Clone the dSOL mint and all reserve vault PDAs required by withdraw.
+            for clone_address in [
+                pool_mint,token_program,
+                withdraw_pda_info["collateral_supply_vault"],
+                withdraw_pda_info["collateral_mint"],
+                withdraw_pda_info["liquidity_supply_vault"]
+            ]:
                 cmd += ["--clone",clone_address]
         if a.donation_probe:
             stake_program_info=account(source,STAKE_POOL_PROGRAM)
@@ -243,7 +252,12 @@ def main():
             if a.obligation:
                 checks.append((a.obligation,KLEND,"target dSOL/SOL obligation"))
             if a.withdraw_authz_probe:
-                checks += [(pool_mint,token_program,"dSOL pool mint")]
+                checks += [
+                  (pool_mint,token_program,"dSOL pool mint"),
+                  (withdraw_pda_info["collateral_supply_vault"],token_program,"dSOL collateral supply vault"),
+                  (withdraw_pda_info["collateral_mint"],token_program,"dSOL collateral mint"),
+                  (withdraw_pda_info["liquidity_supply_vault"],token_program,"dSOL liquidity supply vault")
+                ]
             if a.donation_probe:
                 checks += [(SCOPE_TWAPS,SCOPE_PROGRAM,"Scope OracleTwaps"),
                   (validator_list,STAKE_POOL_PROGRAM,"Stake Pool validator list"),
@@ -287,6 +301,7 @@ def main():
               "scope_program":scope_program_info,"stake_pool_program":stake_pool_program_info_local,
               "cloned_accounts":verified,"normalized_cache_accounts":overrides,
               "donation_context":donation_context,"donation_probe":donation_result,
+              "withdraw_authz_probe":withdraw_authz_result,
               "oracle_price_shocks":{"splstake_entry_213_bps":a.splstake_shock_bps,"sol_usd_entry_3_bps":a.sol_usd_shock_bps},
               "mainnet_transaction_submitted":False,"local_fork_refresh_transaction_submitted":bool(probe_result),"refresh_probe":probe_result,
               "methodology":"Cloned the deployed Kamino, Scope and (when requested) SPL Stake Pool programs and current dSOL/SOL market/oracle state into a local validator. Only non-economic cache metadata was normalized for the local clock. Any donation, Stake Pool balance update, Scope price refresh and Kamino refresh in this run were executed only on the local fork; no Mainnet transaction was submitted."}
