@@ -1,5 +1,6 @@
 use klend_interface::{
     helpers::{withdraw::withdraw, ObligationInfo, ReserveInfo},
+    pda::ReservePdas,
     KLEND_PROGRAM_ID,
 };
 use solana_client::rpc_client::RpcClient;
@@ -9,13 +10,10 @@ use solana_sdk::{
     instruction::{AccountMeta, Instruction},
     signature::Signature,
     signer::{keypair::Keypair, Signer},
-    sysvar,
     transaction::Transaction,
 };
 use std::{env, fs, str::FromStr, thread::sleep, time::Duration};
 
-const ATA_PROGRAM: &str = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
-const SYSTEM_PROGRAM: &str = "11111111111111111111111111111111";
 const DSOL_RESERVE: &str = "StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB";
 const SOL_RESERVE: &str = "d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q";
 
@@ -69,8 +67,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let out_path = &args[5];
     let dsol_reserve = Pubkey::from_str(DSOL_RESERVE)?;
     let sol_reserve = Pubkey::from_str(SOL_RESERVE)?;
-    let ata_program = Pubkey::from_str(ATA_PROGRAM)?;
-    let system_program = Pubkey::from_str(SYSTEM_PROGRAM)?;
 
     let obligation_account = rpc.get_account(&obligation)?;
     if obligation_account.owner != KLEND_PROGRAM_ID {
@@ -94,29 +90,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let withdraw_reserve = reserve_infos.iter().find(|r| r.address == dsol_reserve).ok_or("dSOL reserve info missing")?;
     let dsol_mint = withdraw_reserve.liquidity_mint;
     let token_program = withdraw_reserve.liquidity_token_program;
-    let ata = Pubkey::find_program_address(
-        &[payer.pubkey().as_ref(), token_program.as_ref(), dsol_mint.as_ref()],
-        &ata_program,
-    ).0;
-
-    // Create the destination ATA locally if it does not already exist.
-    let mut ata_create_signature = None;
-    if rpc.get_account(&ata).is_err() {
-        let create_ata = Instruction {
-            program_id: ata_program,
-            accounts: vec![
-                AccountMeta::new(payer.pubkey(), true),
-                AccountMeta::new(ata, false),
-                AccountMeta::new_readonly(payer.pubkey(), false),
-                AccountMeta::new_readonly(dsol_mint, false),
-                AccountMeta::new_readonly(system_program, false),
-                AccountMeta::new_readonly(token_program, false),
-                AccountMeta::new_readonly(sysvar::rent::id(), false),
-            ],
-            data: vec![1], // CreateIdempotent
-        };
-        ata_create_signature = Some(send_confirm(&rpc, &payer, &[create_ata])?);
-    }
+    // Use the reserve's own liquidity vault as a valid token-account placeholder.
+    // The test only simulates the final withdraw instruction; it never submits a
+    // withdrawal, so no user ATA creation or token movement is needed.
+    let reserve_pdas = ReservePdas::derive(&KLEND_PROGRAM_ID, &dsol_reserve);
+    let destination_token_account = reserve_pdas.liquidity_supply_vault;
 
     let mut dsol_deposit_amount = 0u64;
     for i in 0..8 {
@@ -140,7 +118,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         if collateral_amount == 0 { continue; }
         let built_instructions = withdraw(
             payer.pubkey(), withdraw_reserve, &obligation_info, &reserve_infos,
-            ata, collateral_amount, None,
+            destination_token_account, collateral_amount, None,
         );
         // The helper prepends reserve/obligation refresh instructions. For this isolated
         // authorization test, cached price metadata is normalized by the fork bootstrap;
@@ -167,53 +145,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    let mut withdrawal_signature = None;
-    let mut after = before.clone();
-    let mut ata_balance_after = 0u64;
-    if let Some((amount, instructions)) = selected {
-        withdrawal_signature = Some(send_confirm(&rpc, &payer, &instructions)?);
-        let refreshed = rpc.get_account(&obligation)?;
-        after = health(&refreshed.data);
-        if let Ok(ata_account) = rpc.get_account(&ata) {
-            if ata_account.data.len() >= 72 {
-                ata_balance_after = u64::from_le_bytes(ata_account.data[64..72].try_into()?);
-            }
-        }
-        let output = serde_json::json!({
-            "status":"withdraw_executed_on_local_fork",
-            "payer":payer.pubkey().to_string(),
-            "obligation_owner":obligation_owner.to_string(),
-            "payer_is_obligation_owner":payer_is_obligation_owner,
-            "obligation":obligation.to_string(),
-            "dsol_mint":dsol_mint.to_string(),
-            "destination_ata":ata.to_string(),
-            "dsol_deposit_amount_raw":dsol_deposit_amount,
-            "withdrawn_collateral_amount_raw":amount,
-            "withdrawal_signature_local_only":withdrawal_signature,
-            "ata_create_signature_local_only":ata_create_signature,
-            "destination_ata_balance_raw_after":ata_balance_after,
-            "before_withdraw":before,
-            "after_withdraw":after,
-            "attempts":attempts,
-            "mainnet_transaction_submitted":false
-        });
-        fs::write(out_path,serde_json::to_vec_pretty(&output)?)?;
-        println!("{}",serde_json::to_string_pretty(&output)?);
-    } else {
-        let output = serde_json::json!({
-            "status":"no_withdraw_amount_accepted",
-            "payer":payer.pubkey().to_string(),
-            "obligation":obligation.to_string(),
-            "dsol_mint":dsol_mint.to_string(),
-            "destination_ata":ata.to_string(),
-            "dsol_deposit_amount_raw":dsol_deposit_amount,
-            "ata_create_signature_local_only":ata_create_signature,
-            "before_withdraw":before,
-            "attempts":attempts,
-            "mainnet_transaction_submitted":false
-        });
-        fs::write(out_path,serde_json::to_vec_pretty(&output)?)?;
-        println!("{}",serde_json::to_string_pretty(&output)?);
-    }
+    let accepted = attempts.iter().any(|x| x["simulation_succeeded"] == true);
+    let output = serde_json::json!({
+        "status": if accepted { "withdraw_instruction_accepted_in_simulation" } else { "no_withdraw_amount_accepted" },
+        "payer":payer.pubkey().to_string(),
+        "obligation_owner":obligation_owner.to_string(),
+        "payer_is_obligation_owner":payer_is_obligation_owner,
+        "obligation":obligation.to_string(),
+        "dsol_mint":dsol_mint.to_string(),
+        "destination_token_account":destination_token_account.to_string(),
+        "destination_is_reserve_liquidity_vault":true,
+        "dsol_deposit_amount_raw":dsol_deposit_amount,
+        "before_withdraw":before,
+        "attempts":attempts,
+        "withdraw_instruction_submitted":false,
+        "mainnet_transaction_submitted":false,
+        "methodology":"Simulated only the final withdraw instruction with an unrelated local signer and a valid reserve token-account placeholder. No withdrawal instruction was submitted, even if simulation accepted it."
+    });
+    fs::write(out_path,serde_json::to_vec_pretty(&output)?)?;
+    println!("{}",serde_json::to_string_pretty(&output)?);
     Ok(())
 }
