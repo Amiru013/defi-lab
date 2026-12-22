@@ -217,6 +217,60 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "referrer":obligation_info.referrer
             }));
         }
+        "export_liquidation_bundle" => {
+            if obligation_info.referrer.is_some() {
+                return Err("target obligation has a referrer; add its referrer token-state remaining account before liquidation".into());
+            }
+            let source = ata(&payer.pubkey(), &sol_state.liquidity.mint_pubkey, &sol_state.liquidity.token_program);
+            let destination_collateral = ata(&payer.pubkey(), &dsol_state.collateral.mint_pubkey, &dsol_state.liquidity.token_program);
+            let destination_liquidity = ata(&payer.pubkey(), &dsol_state.liquidity.mint_pubkey, &dsol_state.liquidity.token_program);
+            let market_authority = lending_market_authority(&KLEND_PROGRAM_ID, &dsol_state.lending_market).0;
+            let accounts = LiquidateObligationAndRedeemReserveCollateralV2Accounts {
+                liquidator: payer.pubkey(),
+                obligation: obligation_key,
+                lending_market: dsol_state.lending_market,
+                lending_market_authority: market_authority,
+                repay_reserve: sol_key,
+                repay_reserve_liquidity_mint: sol_state.liquidity.mint_pubkey,
+                repay_reserve_liquidity_supply: sol_state.liquidity.supply_vault,
+                withdraw_reserve: dsol_key,
+                withdraw_reserve_liquidity_mint: dsol_state.liquidity.mint_pubkey,
+                withdraw_reserve_collateral_mint: dsol_state.collateral.mint_pubkey,
+                withdraw_reserve_collateral_supply: dsol_state.collateral.supply_vault,
+                withdraw_reserve_liquidity_supply: dsol_state.liquidity.supply_vault,
+                withdraw_reserve_liquidity_fee_receiver: dsol_state.liquidity.fee_vault,
+                user_source_liquidity: source,
+                user_destination_collateral: destination_collateral,
+                user_destination_liquidity: destination_liquidity,
+                repay_liquidity_token_program: sol_state.liquidity.token_program,
+                withdraw_liquidity_token_program: dsol_state.liquidity.token_program,
+                collateral_obligation_farm_user_state: None,
+                collateral_reserve_farm_state: None,
+                debt_obligation_farm_user_state: None,
+                debt_reserve_farm_state: None,
+            };
+            let liquidation_ix = liquidate_obligation_and_redeem_reserve_collateral_v2(
+                accounts, amount, 0, 0, vec![]
+            );
+            let setup = vec![
+                create_ata_ix(&payer.pubkey(), &source, &payer.pubkey(), &sol_state.liquidity.mint_pubkey, &sol_state.liquidity.token_program),
+                create_ata_ix(&payer.pubkey(), &destination_collateral, &payer.pubkey(), &dsol_state.collateral.mint_pubkey, &dsol_state.liquidity.token_program),
+                create_ata_ix(&payer.pubkey(), &destination_liquidity, &payer.pubkey(), &dsol_state.liquidity.mint_pubkey, &dsol_state.liquidity.token_program),
+                system_transfer_ix(&payer.pubkey(), &source, 5_000_000_000),
+                sync_native_ix(&source, &sol_state.liquidity.token_program),
+            ];
+            let setup_json: Vec<serde_json::Value> = setup.iter().map(instruction_json).collect();
+            println!("{}", json!({
+                "action":action,
+                "setup_instructions":setup_json,
+                "liquidation_instruction":instruction_json(&liquidation_ix),
+                "source_wsol_ata":source.to_string(),
+                "destination_dsol_ata":destination_liquidity.to_string(),
+                "destination_collateral_ata":destination_collateral.to_string(),
+                "liquidation_amount_lamports":amount,
+                "mainnet_transaction_submitted":false
+            }));
+        }
         "liquidate_v2_sim" | "liquidate_v2_send" => {
             if obligation_info.referrer.is_some() {
                 return Err("target obligation has a referrer; add its referrer token-state remaining account before liquidation".into());
