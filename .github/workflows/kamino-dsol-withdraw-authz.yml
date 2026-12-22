@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: kamino-dsol-withdraw-authz-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   non-owner-withdraw:
     runs-on: ubuntu-latest
