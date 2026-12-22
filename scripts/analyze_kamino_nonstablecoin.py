@@ -65,9 +65,9 @@ def main():
             raw=base.base64.b64decode((acc.get("data") or [])[0])
             flag=raw[2287]
             borrow_keys=[base.b58_encode(raw[1208+i*200:1240+i*200]) for i in range(5)
-                         if raw[1208+i*200:1240+i*200] != b"\x5c0"*32]
+                         if raw[1208+i*200:1240+i*200] != b"\0"*32]
             deposit_keys=[base.b58_encode(raw[96+i*136:128+i*136]) for i in range(8)
-                          if raw[96+i*136:128+i*136] != b"\x5c0"*32]
+                          if raw[96+i*136:128+i*136] != b"\0"*32]
             if flag: raw_layout["has_debt_byte_nonzero"]+=1
             raw_layout["nonzero_borrow_reserve_slots"]+=len(borrow_keys)
             raw_layout["nonzero_deposit_reserve_slots"]+=len(deposit_keys)
