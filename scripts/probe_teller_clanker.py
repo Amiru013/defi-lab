@@ -132,3 +132,66 @@ except Exception as e:
 
 OUT.write_text(json.dumps(result,indent=2))
 print(json.dumps(result,indent=2))
+
+
+# Read-only flash-size stress: quote WETH->CLANKER swaps at USD-notional sizes.
+# This is a Quoter eth_call, not a broadcast transaction and not a completed flash loan.
+try:
+    from decimal import Decimal, getcontext
+    getcontext().prec = 60
+    QUOTER = Web3.to_checksum_address("0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a")
+    quoter_abi = [{
+        "name":"quoteExactInputSingle","type":"function","stateMutability":"nonpayable",
+        "inputs":[{"name":"params","type":"tuple","components":[
+            {"name":"tokenIn","type":"address"},{"name":"tokenOut","type":"address"},
+            {"name":"amountIn","type":"uint256"},{"name":"fee","type":"uint24"},
+            {"name":"sqrtPriceLimitX96","type":"uint160"}]}],
+        "outputs":[{"name":"amountOut","type":"uint256"},{"name":"sqrtPriceX96After","type":"uint160"},
+                   {"name":"initializedTicksCrossed","type":"uint32"},{"name":"gasEstimate","type":"uint256"}]}]
+    quoter = w3.eth.contract(address=QUOTER, abi=quoter_abi)
+    # WETH/USDC pool is used only to translate USD notional to WETH.
+    weth_usdc = Web3.to_checksum_address(factory.functions.getPool(WETH, USDC, 500).call())
+    if int(weth_usdc,16) == 0:
+        weth_usdc = Web3.to_checksum_address(factory.functions.getPool(WETH, USDC, 3000).call())
+    wu_abi = [{"name":"token0","type":"function","stateMutability":"view","inputs":[],"outputs":[{"type":"address"}]},
+              {"name":"token1","type":"function","stateMutability":"view","inputs":[],"outputs":[{"type":"address"}]},
+              {"name":"slot0","type":"function","stateMutability":"view","inputs":[],"outputs":[{"type":"uint160"},{"type":"int24"},{"type":"uint16"},{"type":"uint16"},{"type":"uint16"},{"type":"uint8"},{"type":"bool"}]}]
+    wu = w3.eth.contract(address=weth_usdc,abi=wu_abi)
+    wu0,wu1=wu.functions.token0().call(),wu.functions.token1().call()
+    wus=wu.functions.slot0().call()[0]
+    raw_ratio=(Decimal(wus)**2)/(Decimal(2)**192)
+    weth_usdc_price = raw_ratio if wu0.lower()==WETH.lower() else (Decimal(1)/raw_ratio)
+    # Convert raw token ratio to human USDC per WETH (18 vs 6 decimals).
+    if wu0.lower()==WETH.lower():
+        eth_usd = weth_usdc_price * Decimal(10**12)
+    else:
+        eth_usd = (Decimal(1)/raw_ratio) * Decimal(10**12)
+    sizes=[100000,200000,300000,400000,500000,750000,1000000]
+    stress={"weth_usdc_pool":weth_usdc,"eth_usd_from_pool":str(eth_usd),"usd_sizes":[]}
+    for usd in sizes:
+        weth_in = int((Decimal(usd)/eth_usd)*Decimal(10**18))
+        row={"usd_notional":usd,"weth_in_raw":str(weth_in),"quotes":[]}
+        for item in pools:
+            fee=item["fee"]
+            if fee not in (3000,10000): 
+                continue
+            try:
+                pool_addr=Web3.to_checksum_address(item["pool"])
+                p=w3.eth.contract(address=pool_addr,abi=pool_abi)
+                before=p.functions.slot0().call()[0]
+                out,after,crossed,gas=quoter.functions.quoteExactInputSingle((WETH,TOKEN,weth_in,fee,0)).call()
+                before_price=(Decimal(before)**2)/(Decimal(2)**192)*eth_usd
+                after_price=(Decimal(after)**2)/(Decimal(2)**192)*eth_usd
+                row["quotes"].append({
+                    "pool":pool_addr,"fee":fee,"clanker_out_raw":str(out),
+                    "spot_price_usd_before":str(before_price),
+                    "spot_price_usd_after_quote":str(after_price),
+                    "spot_move_pct":str((after_price/before_price-1)*100),
+                    "initialized_ticks_crossed":crossed,"gas_estimate":gas
+                })
+            except Exception as e:
+                row["quotes"].append({"fee":fee,"error":str(e)[:500]})
+        stress["usd_sizes"].append(row)
+    result["flash_size_stress_quotes"] = stress
+except Exception as e:
+    result["flash_size_stress_quotes"]={"error":str(e)}
