@@ -101,7 +101,9 @@ def parse_obligation(pubkey,account,market):
     hf=unhealthy/debt_adjusted if debt_adjusted else None
     return {"obligation":pubkey,"owner":owner,"lending_market":market,
       "last_update_slot":u64(raw,16),"last_update_stale":raw[24],"price_status":raw[25],
-      "elevation_group":raw[2285],"has_debt":bool(raw[2287]),"borrowing_disabled":bool(raw[2320]),
+      "elevation_group":raw[2285],"has_debt":bool(raw[2287]),
+      "referrer":b58_encode(raw[2288:2320]) if raw[2288:2320]!=b"\\0"*32 else None,
+      "borrowing_disabled":bool(raw[2320]),
       "deposited_value_usd":str(deposited),"borrowed_assets_market_value_usd":str(borrowed_assets),
       "borrow_factor_adjusted_debt_usd":str(debt_adjusted),"allowed_borrow_value_usd":str(allowed),
       "unhealthy_borrow_value_usd":str(unhealthy),"health_factor":str(hf) if hf is not None else None,
