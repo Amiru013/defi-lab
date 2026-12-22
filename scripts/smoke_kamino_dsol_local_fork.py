@@ -89,6 +89,8 @@ def main():
     ap.add_argument("--obligation",default=None)
     ap.add_argument("--probe",action="store_true")
     ap.add_argument("--probe-out",default="artifacts/solana/nonstable-solbtc/kamino_dsol_refresh_probe.json")
+    ap.add_argument("--splstake-shock-bps",type=int,default=0)
+    ap.add_argument("--sol-usd-shock-bps",type=int,default=0)
     a=ap.parse_args()
     Path(a.out).parent.mkdir(parents=True,exist_ok=True)
     records=[]; final_error=None
@@ -119,6 +121,19 @@ def main():
             overrides.append(write_account_override(STAKE_POOL,source_values[2],override_dir/"dsol-stake-pool.json",normalize_stake_pool_epoch))
             if a.obligation:
                 overrides.append(write_account_override(a.obligation,source_values[3],override_dir/"target-obligation.json",normalize_last_update))
+            scope_price_override=None
+            if a.splstake_shock_bps or a.sol_usd_shock_bps:
+                scope_value=account(source,SCOPE_PRICES)
+                def apply_price_shocks(raw):
+                    for entry_id,bps in ((213,a.splstake_shock_bps),(3,a.sol_usd_shock_bps)):
+                        if not bps: continue
+                        off=40+56*entry_id
+                        old=struct.unpack_from("<Q",raw,off)[0]
+                        new=int(old*(10000+bps)/10000)
+                        if new<=0 or new>2**64-1: raise RuntimeError(f"invalid shocked price for entry {entry_id}")
+                        struct.pack_into("<Q",raw,off,new)
+                scope_price_override=write_account_override(SCOPE_PRICES,scope_value,override_dir/"scope-prices-shocked.json",apply_price_shocks)
+                overrides.append(scope_price_override)
         except Exception as e:
             records.append({"source_rpc":source,"error":f"source account normalization failed: {e}"})
             log.close()
@@ -127,7 +142,9 @@ def main():
              "--account",payer_pubkey,payer_account_path,
              "--clone-upgradeable-program",KLEND,
              "--clone-upgradeable-program",SCOPE_PROGRAM,
-             "--clone",MARKET,"--clone",SCOPE_PRICES,"--clone",SCOPE_MAPPINGS]
+             "--clone",MARKET,"--clone",SCOPE_MAPPINGS]
+        if scope_price_override is None:
+            cmd += ["--clone",SCOPE_PRICES]
         for item in overrides:
             cmd += ["--account",item["pubkey"],item["path"]]
         proc=None
@@ -187,6 +204,7 @@ def main():
               "programdata_owner":pd.get("owner"),"programdata_length":len(base64.b64decode(pd["data"][0])),
               "scope_program":scope_program_info,
               "cloned_accounts":verified,"normalized_cache_accounts":overrides,
+              "oracle_price_shocks":{"splstake_entry_213_bps":a.splstake_shock_bps,"sol_usd_entry_3_bps":a.sol_usd_shock_bps},
               "mainnet_transaction_submitted":False,"local_fork_refresh_transaction_submitted":bool(probe_result),"refresh_probe":probe_result,
               "methodology":"Cloned the deployed Kamino and Scope programs and current dSOL/SOL market/oracle state into a local validator. Only non-economic cache metadata was normalized for the local clock: reserve/obligation LastUpdate slot+stale flags and Stake Pool last_update_epoch. Token balances, prices, exchange rates and market configuration were preserved. Only refresh instructions were executed on the local fork; no Mainnet transaction was submitted."}
             Path(a.out).write_text(json.dumps(result,indent=2))
