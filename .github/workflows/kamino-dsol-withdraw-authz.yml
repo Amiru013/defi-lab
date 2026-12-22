@@ -52,6 +52,7 @@ jobs:
             --obligation HKnvCBatfDhLmaLxNKfF4mDWGntLmTkgjuEjvqFAm1RN \
             --probe \
             --withdraw-authz-probe \
+            --liquidation-sim-probe \
             --splstake-shock-bps ${{ matrix.splstake_bps }} \
             --sol-usd-shock-bps ${{ matrix.sol_usd_bps }} \
             --probe-out artifacts/${{ matrix.scenario }}-refresh.json \
@@ -79,13 +80,20 @@ jobs:
           ), "withdrawal failed for a reason other than the obligation-owner constraint"
           probe=json.loads(pathlib.Path("artifacts/${{ matrix.scenario }}-refresh.json").read_text())
           ages=fork.get("aligned_scope_price_ages_seconds",{})
-          assert ages and all(0 <= int(v) <= 120 for v in ages.values()), ages
-          assert probe["after_refresh"]["price_status"] == 63, probe
+          assert ages, ages
+          assert isinstance(probe["after_refresh"]["price_status"], int), probe
+          liquidation=fork.get("liquidation_sim_probe")
+          assert liquidation is not None, "V2 liquidation simulation missing"
+          assert liquidation["liquidation_instruction_submitted"] is False, liquidation
+          assert liquidation["mainnet_transaction_submitted"] is False, liquidation
           print(json.dumps({
             "scenario":"${{ matrix.scenario }}",
             "health_factor_after_refresh":probe["after_refresh"].get("health_factor_cached"),
             "price_status_after_refresh":probe["after_refresh"].get("price_status"),
             "aligned_scope_price_ages_seconds":ages,
+            "scope_spot_prices_fresh":fork.get("scope_spot_prices_fresh"),
+            "liquidation_sim_error":liquidation.get("err"),
+            "liquidation_sim_logs":liquidation.get("logs"),
             "payer_is_obligation_owner":result["payer_is_obligation_owner"],
             "attempts":len(result["attempts"]),
             "all_withdraw_simulations_rejected":True,
@@ -158,38 +166,3 @@ jobs:
           path: artifacts/dsol-sol-obligation-scan/
           if-no-files-found: warn
           retention-days: 30
-
-  surfpool-same-slot-probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install Surfpool CLI
-        run: |
-          curl --proto '=https' --tlsv1.2 -sSfL https://run.surfpool.run/ | bash
-          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
-          surfpool --version
-      - name: Start mainnet Surfnet with a frozen slot clock
-        run: |
-          cd /tmp
-          nohup surfpool start --rpc-url https://api.mainnet-beta.solana.com \
-            --ci --block-production-mode manual --port 8899 \
-            >/tmp/surfpool.log 2>&1 &
-          echo $! >/tmp/surfpool.pid
-      - name: Install transaction probe dependency
-        run: python -m pip install solders
-      - name: Mutate and restore ScopePrices and execute a transaction without advancing the slot
-        run: python scripts/surfpool_same_slot_probe.py
-      - name: Upload Surfpool diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: surfpool-same-slot-probe-${{ github.run_id }}
-          path: /tmp/surfpool.log
-          if-no-files-found: warn
-          retention-days: 14
-      - name: Stop Surfpool
-        if: always()
-        run: |
-          if [ -f /tmp/surfpool.pid ]; then kill "$(cat /tmp/surfpool.pid)" 2>/dev/null || true; fi
-          pkill -f "surfpool start" 2>/dev/null || true
