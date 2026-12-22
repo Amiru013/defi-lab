@@ -1,0 +1,44 @@
+name: Kamino dSOL/SOL focused local refresh probe
+on:
+  push:
+    branches:
+      - audit/kamino-nonstable-solbtc-2026-12-21
+    paths:
+      - "tools/kamino_dsol_fork_probe/**"
+      - "scripts/smoke_kamino_dsol_local_fork.py"
+      - ".github/workflows/kamino-dsol-refresh-probe.yml"
+permissions:
+  contents: read
+jobs:
+  refresh-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install Solana CLI and test validator
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Verify validator clone support
+        run: |
+          solana-test-validator --version
+          solana-test-validator --help | grep -q -- "--clone-upgradeable-program"
+      - name: Execute refresh-only probe on local dSOL/SOL fork
+        run: |
+          python scripts/smoke_kamino_dsol_local_fork.py \
+            --solana-bin solana-test-validator \
+            --ledger /tmp/kamino-dsol-focused-ledger \
+            --obligation 7Y4SZCGeYwUSTmcTFwRgjzj6e7fnF741ehj43QY35ep6 \
+            --probe \
+            --probe-out artifacts/kamino_dsol_refresh_probe.json \
+            --out artifacts/kamino_dsol_local_fork.json
+      - name: Upload focused fork and refresh evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kamino-dsol-refresh-probe-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
