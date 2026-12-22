@@ -10,7 +10,7 @@ use solana_sdk::{
     signer::{keypair::Keypair, Signer},
     transaction::Transaction,
 };
-use std::{env, fs, str::FromStr};
+use std::{env, fs, str::FromStr, thread, time::{Duration, Instant}};
 
 const MARKET: &str = "7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF";
 const DSOL_RESERVE: &str = "StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB";
@@ -103,7 +103,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let blockhash = rpc.get_latest_blockhash()?;
     let tx = Transaction::new_signed_with_payer(&instructions, Some(&payer.pubkey()), &[&payer], blockhash);
-    let refresh_sig = rpc.send_and_confirm_transaction(&tx)?;
+    let refresh_sig = rpc.send_transaction(&tx)?;
+    let status_deadline = Instant::now() + Duration::from_secs(45);
+    let mut refresh_status = None;
+    while Instant::now() < status_deadline {
+        let statuses = rpc.get_signature_statuses(&[refresh_sig])?;
+        if let Some(Some(status)) = statuses.value.first() {
+            if let Some(err) = &status.err {
+                return Err(format!("local refresh transaction failed: {err:?}; signature={refresh_sig}").into());
+            }
+            refresh_status = Some(format!("{:?}", status.confirmation_status));
+            break;
+        }
+        thread::sleep(Duration::from_millis(250));
+    }
+    if refresh_status.is_none() {
+        return Err(format!("local refresh transaction status timeout; signature={refresh_sig}").into());
+    }
 
     let refreshed = rpc.get_account(&obligation)?;
     let after = health(&refreshed.data);
@@ -122,6 +138,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "local_payer_balance_lamports": payer_balance,
         "local_payer_pubkey": payer.pubkey().to_string(),
         "refresh_transaction_signature_local_only": refresh_sig.to_string(),
+        "refresh_transaction_confirmation_status": refresh_status,
         "slot_after_refresh": current_slot,
         "obligation_after_refresh_slot_age": current_slot.saturating_sub(after_slot),
         "before_refresh": before,
