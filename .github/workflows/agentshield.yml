@@ -1,0 +1,49 @@
+name: AgentShield
+
+on:
+  pull_request:
+    paths:
+      - "AGENTS.md"
+      - ".agents/**"
+      - ".codex/**"
+      - ".claude/**"
+      - ".mcp.json"
+      - ".github/workflows/**"
+      - "docs/ECC_INTEGRATION.md"
+  push:
+    branches: [main]
+    paths:
+      - "AGENTS.md"
+      - ".agents/**"
+      - ".codex/**"
+      - ".claude/**"
+      - ".mcp.json"
+      - ".github/workflows/**"
+      - "docs/ECC_INTEGRATION.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agentshield-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Scan agent and automation configuration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: AgentShield security scan
+        uses: affaan-m/agentshield@b0891303bdcd6037376a94263d45cfd2ff3dfb98
+        with:
+          path: "."
+          min-severity: "high"
+          fail-on-findings: "false"
+          format: "markdown"
+          supply-chain: "true"
+          supply-chain-online: "false"
