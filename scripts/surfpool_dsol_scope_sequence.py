@@ -138,6 +138,14 @@ def main():
     ],text=True)
     borrow_bundle=json.loads(borrow_text)
     borrow_ix=to_ix(borrow_bundle["borrow_instruction"])
+    borrow_source=borrow_bundle["borrow_instruction_accounts"][6]
+    borrow_fee_vault=borrow_bundle["borrow_instruction_accounts"][7]
+    borrow_source_info=account(borrow_source)
+    borrow_fee_vault_info=account(borrow_fee_vault)
+    if borrow_source!=borrow_bundle["expected_reserve_source_liquidity"]:
+        raise RuntimeError(f"borrow helper source vault mismatch: {borrow_source} vs {borrow_bundle['expected_reserve_source_liquidity']}")
+    if borrow_fee_vault!=borrow_bundle["expected_reserve_liquidity_fee_receiver"]:
+        raise RuntimeError(f"borrow helper fee vault mismatch: {borrow_fee_vault} vs {borrow_bundle['expected_reserve_liquidity_fee_receiver']}")
     farms_program=account("FarmsPZpWu9i7Kky8tPN37rs2TpmMrAZrC7S7vJa91Hr")
 
     # Transaction 1: real SOL donation to the Stake Pool reserve + permissionless balance update.
@@ -264,6 +272,8 @@ def main():
         "borrow_v2_non_owner_error":borrow_error,"borrow_v2_non_owner_logs":borrow_logs,
         "borrow_blocked_by_owner_check":borrow_blocked,
         "borrow_owner":borrow_bundle.get("obligation_owner"),"attacker":borrow_bundle.get("attacker"),
+        "borrow_source_vault":borrow_source,"borrow_source_vault_owner":borrow_source_info["owner"],
+        "borrow_fee_vault":borrow_fee_vault,"borrow_fee_vault_owner":borrow_fee_vault_info["owner"],
         "donation_sol":donation/LAMPORTS_PER_SOL,
         "scope_splstake_price_before":before_price,"scope_splstake_price_after":after_price,
         "scope_price_delta_pct":(after_price/before_price-1)*100,
