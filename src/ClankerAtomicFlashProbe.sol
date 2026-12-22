@@ -26,7 +26,7 @@ contract ClankerAtomicFlashProbe {
     address public constant AAVE = 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5;
     address public constant ROUTER = 0x2626664c2603336E57B271c5C0b26F421741e481;
     address public constant WETH = 0x4200000000000000000000000000000000000006;
-    address public constant CLANKER = 0x1bc0c42215582d5a085795f4badbac3ff36d1bcb;
+    address public constant CLANKER = 0x1bc0c42215582d5A085795f4baDbaC3ff36d1Bcb;
     address public constant POOL = 0xC1a6FBeDAe68E1472DbB91FE29B51F7a0Bd44F97;
     address public immutable owner;
     uint256 public lastPremium;
