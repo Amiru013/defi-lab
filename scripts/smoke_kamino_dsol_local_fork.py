@@ -11,6 +11,9 @@ SOL_RESERVE="d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q"
 SCOPE_PROGRAM="HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ"
 SCOPE_PRICES="3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH"
 SCOPE_MAPPINGS="4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
+SCOPE_TWAPS="6L6vUts9tYqxHVUCEFVc2mzZw6yxMn8C6a44cp5ga7e9"
+STAKE_PROGRAM_ID="Stake11111111111111111111111111111111111111"
+TOKEN_PROGRAM_ID="TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
 STAKE_POOL="9mhGNSPArRMHpLDMSmxAvuoizBqtBGqYdT8WGuqgxNdn"
 STAKE_POOL_PROGRAM="SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY"
 LOADER="BPFLoaderUpgradeab1e11111111111111111111111"
@@ -91,6 +94,9 @@ def main():
     ap.add_argument("--probe-out",default="artifacts/solana/nonstable-solbtc/kamino_dsol_refresh_probe.json")
     ap.add_argument("--splstake-shock-bps",type=int,default=0)
     ap.add_argument("--sol-usd-shock-bps",type=int,default=0)
+    ap.add_argument("--donation-probe",action="store_true")
+    ap.add_argument("--donation-target-ref-bps",type=int,default=900)
+    ap.add_argument("--donation-probe-out",default="artifacts/solana/nonstable-solbtc/kamino_dsol_donation_probe.json")
     a=ap.parse_args()
     Path(a.out).parent.mkdir(parents=True,exist_ok=True)
     records=[]; final_error=None
@@ -98,10 +104,7 @@ def main():
     payer_account_path="/tmp/kamino-dsol-fork-payer-account.json"
     subprocess.run(["solana-keygen","new","--no-bip39-passphrase","--silent","--force","--outfile",payer_keypair_path],check=True)
     payer_pubkey=subprocess.check_output(["solana-keygen","pubkey",payer_keypair_path],text=True).strip()
-    payer_account={"pubkey":payer_pubkey,"account":{"lamports":100_000_000_000,"data":["","base64"],
-      "owner":"11111111111111111111111111111111","executable":False,"rentEpoch":0}}
-    Path(payer_account_path).write_text(json.dumps(payer_account))
-    if a.probe:
+    if a.probe or a.donation_probe:
         # Compile before starting the local validator so source and local Clock timestamps stay aligned.
         subprocess.run(["cargo","build","--manifest-path","tools/kamino_dsol_fork_probe/Cargo.toml"],check=True)
     for source in RPCS:
