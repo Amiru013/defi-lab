@@ -99,6 +99,9 @@ def main():
     payer_account={"pubkey":payer_pubkey,"account":{"lamports":100_000_000_000,"data":["","base64"],
       "owner":"11111111111111111111111111111111","executable":False,"rentEpoch":0}}
     Path(payer_account_path).write_text(json.dumps(payer_account))
+    if a.probe:
+        # Compile before starting the local validator so source and local Clock timestamps stay aligned.
+        subprocess.run(["cargo","build","--manifest-path","tools/kamino_dsol_fork_probe/Cargo.toml"],check=True)
     for source in RPCS:
         log_path=Path("/tmp/kamino-dsol-validator.log")
         log=log_path.open("w")
@@ -170,7 +173,7 @@ def main():
             probe_result=None
             if a.probe:
                 if not a.obligation: raise RuntimeError("--probe requires --obligation")
-                probe_cmd=["cargo","run","--manifest-path","tools/kamino_dsol_fork_probe/Cargo.toml","--",local,a.obligation,a.probe_out,payer_keypair_path]
+                probe_cmd=["tools/kamino_dsol_fork_probe/target/debug/kamino-dsol-fork-probe",local,a.obligation,a.probe_out,payer_keypair_path]
                 subprocess.run(probe_cmd,check=True)
                 probe_result=json.loads(Path(a.probe_out).read_text())
             local_payer=account(local,payer_pubkey)
