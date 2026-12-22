@@ -213,7 +213,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 system_instruction::transfer(&payer.pubkey(), &source, 5_000_000_000),
                 sync_native_ix(&source, &sol_state.liquidity.token_program),
             ];
-            let setup_signature = send_one(&client, &payer, setup.into_iter().collect())?;
+            let setup_signature = send_one(&client, &payer, &setup)?;
             let refreshes = vec![
                 refresh_reserve(dsol_info),
                 refresh_reserve(sol_info),
