@@ -88,7 +88,7 @@ set_payer={
 call("surfnet_setAccount",[str(payer.pubkey()),set_payer])
 blockhash=Hash.from_string(call("getLatestBlockhash",[{"commitment":"processed"}])["value"]["blockhash"])
 ix_a=transfer(TransferParams(from_pubkey=payer.pubkey(),to_pubkey=destination_a.pubkey(),lamports=10_000_000))
-ix_b=transfer(TransferParams(from_pubkey=payer.pubkey(),to_pubkey=destination_b.pubkey(),lamports=1))
+ix_b=transfer(TransferParams(from_pubkey=payer.pubkey(),to_pubkey=destination_b.pubkey(),lamports=10_000_000))
 def make_tx(ix):
     tx=Transaction.new_signed_with_payer([ix],payer.pubkey(),[payer],blockhash)
     return base64.b64encode(bytes(tx)).decode()
