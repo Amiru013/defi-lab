@@ -14,6 +14,7 @@ SCOPE_MAPPINGS="4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
 SCOPE_TWAPS="6L6vUts9tYqxHVUCEFVc2mzZw6yxMn8C6a44cp5ga7e9"
 STAKE_PROGRAM_ID="Stake11111111111111111111111111111111111111"
 TOKEN_PROGRAM_ID="TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+ATA_PROGRAM_ID="ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
 STAKE_POOL="9mhGNSPArRMHpLDMSmxAvuoizBqtBGqYdT8WGuqgxNdn"
 STAKE_POOL_PROGRAM="SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY"
 LOADER="BPFLoaderUpgradeab1e11111111111111111111111"
@@ -197,6 +198,8 @@ def main():
                 cmd += ["--clone",clone_address]
         if scope_price_override is None:
             cmd += ["--clone",SCOPE_PRICES]
+        if a.withdraw_probe:
+            cmd += ["--clone",ATA_PROGRAM_ID,"--clone",TOKEN_PROGRAM_ID]
         for item in overrides:
             cmd += ["--account",item["pubkey"],item["path"]]
         proc=None
