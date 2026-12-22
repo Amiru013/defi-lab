@@ -91,7 +91,7 @@ def main():
     if dsol_price<=0 or sol_price<=0: raise SystemExit("Invalid reserve-derived spot price")
 
     shocks=[D(x.strip()) for x in a.shocks.split(",") if x.strip()]
-    candidates=[]
+    candidates=[]; pair_position_rows=[]
     diagnostics={"active_debt_obligations":0,"with_dsol_collateral":0,"with_sol_debt":0,"with_both_dsol_collateral_and_sol_debt":0,"fresh_pair_positions":0,"debt_reconciliation_pass":0,"unhealthy_reconciliation_pass":0,"target_unhealthy_positive":0,"rejected_stale_or_slot_age":0,"rejected_debt_reconciliation":0,"rejected_unhealthy_reconciliation":0}
     by_shock={str(x):{"valid_positions":0,"crossing_positions":0,"dsol_collateral_usd":D(0),"sol_debt_usd":D(0),"modeled_deficit_usd":D(0)} for x in shocks}
     for ob in obligations:
@@ -133,15 +133,32 @@ def main():
         else: diagnostics["rejected_unhealthy_reconciliation"]+=1
         if target_unhealthy>0: diagnostics["target_unhealthy_positive"]+=1
         valid=fresh and debt_err<=D("0.01") and unhealthy_err<=D("0.01") and target_unhealthy>0
-        if not valid: continue
         dsol_value=sum((D(x["market_value_usd"]) for x in dsol_deposits),D(0))
         sol_debt=sum((D(x["borrow_factor_adjusted_market_value_usd"]) for x in sol_borrows),D(0))
-        row={"obligation":item.get("pubkey") if False else ob["obligation"],"elevation_group":ob["elevation_group"],
+        raw_dsol_tokens=sum((D(x["deposited_amount"])/D(10**9) for x in dsol_deposits),D(0))
+        dsol_tokens_after_exchange=raw_dsol_tokens*D(str(ds.get("tokensPerCToken") or "1"))
+        current_dsol_value=dsol_tokens_after_exchange*dsol_price
+        raw_sol_debt=sum((D(x["borrowed_amount_sf"])/D(10**18) for x in sol_borrows),D(0))
+        current_sol_debt_value=raw_sol_debt*sol_price*D(str(ss.get("borrowFactor") or "1"))
+        pair_only=(len(ob["deposits"])==len(dsol_deposits) and len(ob["borrows"])==len(sol_borrows))
+        current_pair_hf=(current_dsol_value*group_ltv/current_sol_debt_value) if current_sol_debt_value>0 else None
+        row={"obligation":ob["obligation"],"elevation_group":ob["elevation_group"],"
              "slot_age":age,"health_factor_current":str(unhealthy/debt if debt else D(0)),
              "dsol_collateral_usd":str(dsol_value),"sol_debt_adjusted_usd":str(sol_debt),
              "all_debt_adjusted_usd":str(debt),"dsol_liquidation_value_usd":str(target_unhealthy),
              "debt_reconciliation_error_pct":str(debt_err*100),
-             "unhealthy_reconciliation_error_pct":str(unhealthy_err*100)}
+             "unhealthy_reconciliation_error_pct":str(unhealthy_err*100),
+             "pair_position_valid_for_cached_stress":valid,"pair_only_assets":pair_only,
+             "dsol_deposited_amount_raw":str(sum((D(x["deposited_amount"]) for x in dsol_deposits),D(0))),
+             "dsol_underlying_tokens_estimate":str(dsol_tokens_after_exchange),
+             "dsol_current_value_estimate_usd":str(current_dsol_value),
+             "sol_borrowed_amount_tokens_estimate":str(raw_sol_debt),
+             "sol_current_debt_estimate_usd_including_borrow_factor":str(current_sol_debt_value),
+             "current_pair_health_factor_estimate":str(current_pair_hf) if current_pair_hf is not None else None,
+             "deposit_reserves":";".join(x["reserve"] for x in ob["deposits"]),
+             "borrow_reserves":";".join(x["reserve"] for x in ob["borrows"])}
+        pair_position_rows.append(row.copy())
+        if not valid: continue
         for shock in shocks:
             stressed=(unhealthy-target_unhealthy*shock)/debt if debt else D(0)
             deficit=max(D(0),debt-(unhealthy-target_unhealthy*shock))
@@ -179,10 +196,13 @@ def main():
       "pair_diagnostics":diagnostics,
       "raw_layout_diagnostics":raw_layout,
       "stress_summary":[{"dsol_price_shock_pct":str(D(k)*100),**{x:str(v) if isinstance(v,D) else v for x,v in val.items()}} for k,val in by_shock.items()],
-      "position_rows":candidates,"dsol_oracle_trace_rows":trace_rows,"dsol_oracle_trees":trees,
+      "position_rows":candidates,"all_dsol_sol_pair_positions":pair_position_rows,"dsol_oracle_trace_rows":trace_rows,"dsol_oracle_trees":trees,
       "rpc_failures":failures,
       "methodology":"Only obligations with dSOL collateral and SOL debt are included. Positions must be non-stale, within 5,000 slots of the query context, and reconcile debt and liquidation value within 1%. Stress changes only dSOL USD value while holding SOL/USD constant. This is a conditional offline sensitivity model, not an on-chain liquidation or proof of exploitability."}
     (out/"kamino_dsol_sol_obligation_stress.json").write_text(json.dumps(summary,indent=2))
+    with (out/"kamino_dsol_sol_all_pair_positions.csv").open("w",newline="",encoding="utf-8") as f:
+        cols=list(pair_position_rows[0].keys()) if pair_position_rows else ["obligation"]
+        w=csv.DictWriter(f,fieldnames=cols); w.writeheader(); w.writerows(pair_position_rows)
     with (out/"kamino_dsol_sol_positions.csv").open("w",newline="",encoding="utf-8") as f:
         cols=list(candidates[0].keys()) if candidates else ["obligation"]
         w=csv.DictWriter(f,fieldnames=cols); w.writeheader(); w.writerows(candidates)
