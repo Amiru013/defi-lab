@@ -311,7 +311,7 @@ def main():
             except Exception:
                 validator_log_tail=None
             records.append({"source_rpc":source,"error":final_error,"validator_log_tail":validator_log_tail})
-            if a.probe or a.withdraw_probe:
+            if a.probe:
                 break
         finally:
             if proc and proc.poll() is None:
