@@ -161,7 +161,7 @@ def main():
         # until reserve mint decimals and amount-unit semantics are reconciled on a refreshed fork.
         pair_only=(len(ob["deposits"])==len(dsol_deposits) and len(ob["borrows"])==len(sol_borrows))
         current_pair_hf=None
-        row={"obligation":ob["obligation"],"elevation_group":ob["elevation_group"],
+        row={"obligation":ob["obligation"],"elevation_group":ob["elevation_group"],"referrer":ob.get("referrer"),
              "slot_age":age,"health_factor_current":str(unhealthy/debt if debt else D(0)),
              "dsol_collateral_usd":str(dsol_value),"sol_debt_adjusted_usd":str(sol_debt),
              "all_debt_adjusted_usd":str(debt),"dsol_liquidation_value_usd":str(target_unhealthy),
