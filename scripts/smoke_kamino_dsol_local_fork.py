@@ -13,7 +13,8 @@ SCOPE_PRICES="3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH"
 SCOPE_MAPPINGS="4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
 STAKE_POOL="9mhGNSPArRMHpLDMSmxAvuoizBqtBGqYdT8WGuqgxNdn"
 STAKE_POOL_PROGRAM="SP12tWFxD9oJsVWNavTTBZvMbA6gkAmxtVgxdqvyvhY"
-LOADER="BPFLoaderUpgradeab1e11111111111111111111111"\nCLOCK_SYSVAR="SysvarC1ock11111111111111111111111111111111"
+LOADER="BPFLoaderUpgradeab1e11111111111111111111111"
+CLOCK_SYSVAR="SysvarC1ock11111111111111111111111111111111"
 RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com","https://solana.drpc.org"]
 
 def b58(data: bytes) -> str:
