@@ -136,10 +136,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for bps in bps_list {
         let collateral_amount = dsol_deposit_amount.saturating_mul(bps)/10000;
         if collateral_amount == 0 { continue; }
-        let instructions = withdraw(
+        let built_instructions = withdraw(
             payer.pubkey(), withdraw_reserve, &obligation_info, &reserve_infos,
             ata, collateral_amount, None,
         );
+        // The helper prepends reserve/obligation refresh instructions. For this isolated
+        // authorization test, cached price metadata is normalized by the fork bootstrap;
+        // simulate only the final withdraw instruction so the test reaches the owner check
+        // without relying on the separate refresh builder path.
+        let withdraw_ix = built_instructions.into_iter().last()
+            .ok_or("withdraw helper returned no instruction")?;
+        let instructions = vec![withdraw_ix];
         let blockhash = rpc.get_latest_blockhash()?;
         let tx = Transaction::new_signed_with_payer(&instructions, Some(&payer.pubkey()), &[&payer], blockhash);
         let sim = rpc.simulate_transaction(&tx)?;
