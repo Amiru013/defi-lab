@@ -10,7 +10,7 @@ use klend_interface::{
         liquidate_obligation_and_redeem_reserve_collateral_v2,
         LiquidateObligationAndRedeemReserveCollateralV2Accounts,
     },
-    pda::lending_market_authority,
+    pda::{lending_market_authority, obligation_farm_user_state},
     state::{from_account_data, Obligation, Reserve},
     KLEND_PROGRAM_ID,
 };
@@ -245,6 +245,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "borrow_instruction_accounts":borrow_ix.accounts.iter().map(|m| m.pubkey.to_string()).collect::<Vec<_>>(),
                 "borrow_instruction":instruction_json(&borrow_ix),
                 "amount_lamports":amount,
+                "collateral_farm":collateral_farm.to_string(),
+                "collateral_obligation_farm_user_state":collateral_obligation_farm_user_state.map(|x| x.to_string()),
+                "debt_farm":debt_farm.to_string(),
+                "debt_obligation_farm_user_state":debt_obligation_farm_user_state.map(|x| x.to_string()),
                 "mainnet_transaction_submitted":false
             }));
         }
@@ -256,6 +260,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let destination_collateral = ata(&payer.pubkey(), &dsol_state.collateral.mint_pubkey, &dsol_state.liquidity.token_program);
             let destination_liquidity = ata(&payer.pubkey(), &dsol_state.liquidity.mint_pubkey, &dsol_state.liquidity.token_program);
             let market_authority = lending_market_authority(&KLEND_PROGRAM_ID, &dsol_state.lending_market).0;
+            let collateral_farm = dsol_state.farm_collateral;
+            let debt_farm = sol_state.farm_debt;
+            let collateral_obligation_farm_user_state = if collateral_farm == Pubkey::default() {
+                None
+            } else {
+                Some(obligation_farm_user_state(&collateral_farm, &obligation_key))
+            };
+            let debt_obligation_farm_user_state = if debt_farm == Pubkey::default() {
+                None
+            } else {
+                Some(obligation_farm_user_state(&debt_farm, &obligation_key))
+            };
             let accounts = LiquidateObligationAndRedeemReserveCollateralV2Accounts {
                 liquidator: payer.pubkey(),
                 obligation: obligation_key,
@@ -275,10 +291,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 user_destination_liquidity: destination_liquidity,
                 repay_liquidity_token_program: sol_state.liquidity.token_program,
                 withdraw_liquidity_token_program: dsol_state.liquidity.token_program,
-                collateral_obligation_farm_user_state: None,
-                collateral_reserve_farm_state: None,
-                debt_obligation_farm_user_state: None,
-                debt_reserve_farm_state: None,
+                collateral_obligation_farm_user_state,
+                collateral_reserve_farm_state: if collateral_farm == Pubkey::default() { None } else { Some(collateral_farm) },
+                debt_obligation_farm_user_state,
+                debt_reserve_farm_state: if debt_farm == Pubkey::default() { None } else { Some(debt_farm) },
             };
             let liquidation_ix = liquidate_obligation_and_redeem_reserve_collateral_v2(
                 accounts, amount, 0, 100, vec![]
@@ -300,6 +316,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "destination_collateral_ata":destination_collateral.to_string(),
                 "liquidation_amount_lamports":amount,
                 "non_owner_ltv_override_test_percent":100,
+                "collateral_farm":collateral_farm.to_string(),
+                "collateral_obligation_farm_user_state":collateral_obligation_farm_user_state.map(|x| x.to_string()),
+                "debt_farm":debt_farm.to_string(),
+                "debt_obligation_farm_user_state":debt_obligation_farm_user_state.map(|x| x.to_string()),
                 "mainnet_transaction_submitted":false
             }));
         }
