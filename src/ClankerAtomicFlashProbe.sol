@@ -12,7 +12,7 @@ interface IAavePoolProbe {
 interface IUniswapRouterProbe {
     struct ExactInputSingleParams {
         address tokenIn; address tokenOut; uint24 fee; address recipient;
-        uint256 deadline; uint256 amountIn; uint256 amountOutMinimum; uint160 sqrtPriceLimitX96;
+        uint256 amountIn; uint256 amountOutMinimum; uint160 sqrtPriceLimitX96;
     }
     function exactInputSingle(ExactInputSingleParams calldata params) external payable returns (uint256 amountOut);
 }
@@ -69,7 +69,7 @@ contract ClankerAtomicFlashProbe {
 
         IERC20Probe(WETH).approve(ROUTER, amount);
         uint256 bought = IUniswapRouterProbe(ROUTER).exactInputSingle(
-            IUniswapRouterProbe.ExactInputSingleParams(WETH,CLANKER,10000,address(this),block.timestamp,amount,0,0));
+            IUniswapRouterProbe.ExactInputSingleParams(WETH,CLANKER,10000,address(this),amount,0,0));
         lastBought = bought;
         (sqrtAfterBuy,,,,,,) = p.slot0();
         (c5,) = p.observe(_ago(5)); twap5AfterBuy = c5[1]-c5[0];
@@ -78,7 +78,7 @@ contract ClankerAtomicFlashProbe {
 
         IERC20Probe(CLANKER).approve(ROUTER, bought);
         uint256 sold = IUniswapRouterProbe(ROUTER).exactInputSingle(
-            IUniswapRouterProbe.ExactInputSingleParams(CLANKER,WETH,10000,address(this),block.timestamp,bought,0,0));
+            IUniswapRouterProbe.ExactInputSingleParams(CLANKER,WETH,10000,address(this),bought,0,0));
         lastSold = sold;
         (sqrtAfterSell,,,,,,) = p.slot0();
         lastPremium = premium;
