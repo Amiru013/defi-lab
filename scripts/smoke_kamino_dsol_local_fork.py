@@ -199,7 +199,7 @@ def main():
         if scope_price_override is None:
             cmd += ["--clone",SCOPE_PRICES]
         if a.withdraw_probe:
-            cmd += ["--clone",ATA_PROGRAM_ID,"--clone",TOKEN_PROGRAM_ID]
+            cmd += ["--clone-upgradeable-program",ATA_PROGRAM_ID,"--clone",TOKEN_PROGRAM_ID]
         for item in overrides:
             cmd += ["--account",item["pubkey"],item["path"]]
         proc=None
