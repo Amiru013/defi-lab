@@ -85,7 +85,7 @@ set_payer={
 }
 call("surfnet_setAccount",[str(payer.pubkey()),set_payer])
 blockhash=Hash.from_string(call("getLatestBlockhash",[{"commitment":"processed"}])["value"]["blockhash"])
-ix=transfer(TransferParams(from_pubkey=payer.pubkey(),to_pubkey=destination.pubkey(),lamports=1))
+ix=transfer(TransferParams(from_pubkey=payer.pubkey(),to_pubkey=destination.pubkey(),lamports=1_000_000_000))
 tx=Transaction.new_signed_with_payer([ix],payer.pubkey(),[payer],blockhash)
 sig=call("sendTransaction",[base64.b64encode(bytes(tx)).decode(),{"encoding":"base64","skipPreflight":False,"preflightCommitment":"processed"}])
 deadline=time.time()+20
@@ -93,7 +93,7 @@ processed=False
 while time.time()<deadline:
     status=call("getSignatureStatuses",[[sig],{"searchTransactionHistory":True}])["value"][0]
     dest_info=call("getAccountInfo",[str(destination.pubkey()),{"encoding":"base64","commitment":"processed"}])["value"]
-    if status and dest_info and dest_info["lamports"]==1:
+    if status and dest_info and dest_info["lamports"]==1_000_000_000:
         processed=True
         break
     time.sleep(0.25)
