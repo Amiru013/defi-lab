@@ -1,0 +1,29 @@
+name: Kamino dSOL Scope reference-price inspection
+on:
+  push:
+    branches:
+      - audit/kamino-nonstable-solbtc-2026-12-21
+    paths:
+      - "scripts/inspect_kamino_dsol_scope_ref_price.py"
+      - ".github/workflows/kamino-dsol-scope-ref-inspect.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Inspect Scope SplStake reference price and tolerance
+        run: |
+          mkdir -p artifacts
+          python scripts/inspect_kamino_dsol_scope_ref_price.py > artifacts/kamino_dsol_scope_ref_price.json
+          cat artifacts/kamino_dsol_scope_ref_price.json
+      - name: Upload reference-price evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: kamino-dsol-scope-ref-price-${{ github.run_id }}
+          path: artifacts/kamino_dsol_scope_ref_price.json
+          retention-days: 30
