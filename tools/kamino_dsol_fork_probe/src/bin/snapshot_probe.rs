@@ -1,0 +1,207 @@
+use std::{env, str::FromStr};
+
+use klend_interface::{
+    helpers::{
+        refresh::{refresh_obligation, refresh_reserve},
+        ObligationInfo, ReserveInfo,
+    },
+    instructions::liquidate::{
+        liquidate_obligation_and_redeem_reserve_collateral_v2,
+        LiquidateObligationAndRedeemReserveCollateralV2Accounts,
+    },
+    pda::lending_market_authority,
+    state::{from_account_data, Obligation, Reserve},
+    KLEND_PROGRAM_ID,
+};
+use serde_json::json;
+use solana_client::rpc_client::RpcClient;
+use solana_sdk::{
+    commitment_config::CommitmentConfig,
+    pubkey::Pubkey,
+    signature::{read_keypair_file, Signer},
+    transaction::Transaction,
+};
+
+const DSOL_RESERVE: &str = "StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB";
+const SOL_RESERVE: &str = "d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q";
+const ATA_PROGRAM: &str = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
+
+fn ata(owner: &Pubkey, mint: &Pubkey, token_program: &Pubkey) -> Pubkey {
+    let program = Pubkey::from_str(ATA_PROGRAM).expect("ATA program id");
+    Pubkey::find_program_address(
+        &[owner.as_ref(), token_program.as_ref(), mint.as_ref()],
+        &program,
+    ).0
+}
+
+fn reserve_state(client: &RpcClient, address: &Pubkey) -> Result<Reserve, Box<dyn std::error::Error>> {
+    let account = client.get_account(address)?;
+    Ok(from_account_data::<Reserve>(&account.data)?)
+}
+
+fn obligation_data(
+    client: &RpcClient,
+    address: &Pubkey,
+) -> Result<(ObligationInfo, Obligation), Box<dyn std::error::Error>> {
+    let account = client.get_account(address)?;
+    let info = ObligationInfo::from_account_data(*address, &account.data)?;
+    let state = from_account_data::<Obligation>(&account.data)?;
+    Ok((info, state))
+}
+
+fn reserve_infos(
+    client: &RpcClient,
+    obligation: &ObligationInfo,
+) -> Result<Vec<ReserveInfo>, Box<dyn std::error::Error>> {
+    let mut keys = obligation.deposit_reserves.clone();
+    for key in &obligation.borrow_reserves {
+        if !keys.contains(key) {
+            keys.push(*key);
+        }
+    }
+    let mut infos = Vec::new();
+    for key in keys {
+        let account = client.get_account(&key)?;
+        infos.push(ReserveInfo::from_account_data(key, &account.data)?);
+    }
+    Ok(infos)
+}
+
+fn send_one(
+    client: &RpcClient,
+    payer: &solana_sdk::signature::Keypair,
+    ix: solana_sdk::instruction::Instruction,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let blockhash = client.get_latest_blockhash()?;
+    let tx = Transaction::new_signed_with_payer(&[ix], Some(&payer.pubkey()), &[payer], blockhash);
+    let signature = client.send_and_confirm_transaction(&tx)?;
+    Ok(signature.to_string())
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<String> = env::args().collect();
+    if args.len() < 5 {
+        eprintln!("usage: snapshot_probe <rpc_url> <payer.json> <obligation> <action> [amount_lamports]");
+        std::process::exit(2);
+    }
+    let rpc_url = &args[1];
+    let payer_path = &args[2];
+    let obligation_key = Pubkey::from_str(&args[3])?;
+    let action = &args[4];
+    let amount: u64 = args.get(5).map(|s| s.parse()).transpose()?.unwrap_or(1_000_000_000);
+
+    let payer = read_keypair_file(payer_path).map_err(|e| format!("read payer: {e}"))?;
+    let client = RpcClient::new_with_commitment(rpc_url.clone(), CommitmentConfig::processed());
+
+    let dsol_key = Pubkey::from_str(DSOL_RESERVE)?;
+    let sol_key = Pubkey::from_str(SOL_RESERVE)?;
+    let (obligation_info, obligation_state) = obligation_data(&client, &obligation_key)?;
+    let all_reserve_infos = reserve_infos(&client, &obligation_info)?;
+    let dsol_info = all_reserve_infos.iter().find(|r| r.address == dsol_key)
+        .ok_or("dSOL reserve not found in obligation")?;
+    let sol_info = all_reserve_infos.iter().find(|r| r.address == sol_key)
+        .ok_or("SOL reserve not found in obligation")?;
+    let dsol_state = reserve_state(&client, &dsol_key)?;
+    let sol_state = reserve_state(&client, &sol_key)?;
+
+    match action.as_str() {
+        "refresh_dsol" => {
+            let sig = send_one(&client, &payer, refresh_reserve(dsol_info))?;
+            println!("{}", json!({"action":action,"signature":sig,"slot":client.get_slot()?}));
+        }
+        "refresh_sol" => {
+            let sig = send_one(&client, &payer, refresh_reserve(sol_info))?;
+            println!("{}", json!({"action":action,"signature":sig,"slot":client.get_slot()?}));
+        }
+        "refresh_obligation" => {
+            let ix = refresh_obligation(&obligation_info, &all_reserve_infos)?;
+            let sig = send_one(&client, &payer, ix)?;
+            println!("{}", json!({"action":action,"signature":sig,"slot":client.get_slot()?}));
+        }
+        "state" => {
+            let fresh_obligation = obligation_data(&client, &obligation_key)?.1;
+            let fresh_dsol = reserve_state(&client, &dsol_key)?;
+            let fresh_sol = reserve_state(&client, &sol_key)?;
+            println!("{}", json!({
+                "action":action,
+                "slot":client.get_slot()?,
+                "obligation_last_update":format!("{:?}",fresh_obligation.last_update),
+                "dsol_last_update":format!("{:?}",fresh_dsol.last_update),
+                "sol_last_update":format!("{:?}",fresh_sol.last_update),
+                "dsol_market_price_sf":format!("{:?}",fresh_dsol.liquidity.market_price_sf),
+                "sol_market_price_sf":format!("{:?}",fresh_sol.liquidity.market_price_sf),
+                "dsol_available_liquidity_raw":fresh_dsol.liquidity.available_amount(),
+                "sol_available_liquidity_raw":fresh_sol.liquidity.available_amount(),
+                "deposit_reserves":obligation_info.deposit_reserves,
+                "borrow_reserves":obligation_info.borrow_reserves,
+                "referrer":obligation_info.referrer
+            }));
+        }
+        "liquidate_v2_sim" | "liquidate_v2_send" => {
+            if obligation_info.referrer.is_some() {
+                return Err("target obligation has a referrer; add its referrer token-state remaining account before liquidation".into());
+            }
+            let source = ata(&payer.pubkey(), &sol_state.liquidity.mint_pubkey, &sol_state.liquidity.token_program);
+            let destination_collateral = ata(&payer.pubkey(), &dsol_state.collateral.mint_pubkey, &dsol_state.liquidity.token_program);
+            let destination_liquidity = ata(&payer.pubkey(), &dsol_state.liquidity.mint_pubkey, &dsol_state.liquidity.token_program);
+            let market_authority = lending_market_authority(&KLEND_PROGRAM_ID, &dsol_state.lending_market).0;
+
+            let accounts = LiquidateObligationAndRedeemReserveCollateralV2Accounts {
+                liquidator: payer.pubkey(),
+                obligation: obligation_key,
+                lending_market: dsol_state.lending_market,
+                lending_market_authority: market_authority,
+                repay_reserve: sol_key,
+                repay_reserve_liquidity_mint: sol_state.liquidity.mint_pubkey,
+                repay_reserve_liquidity_supply: sol_state.liquidity.supply_vault,
+                withdraw_reserve: dsol_key,
+                withdraw_reserve_liquidity_mint: dsol_state.liquidity.mint_pubkey,
+                withdraw_reserve_collateral_mint: dsol_state.collateral.mint_pubkey,
+                withdraw_reserve_collateral_supply: dsol_state.collateral.supply_vault,
+                withdraw_reserve_liquidity_supply: dsol_state.liquidity.supply_vault,
+                withdraw_reserve_liquidity_fee_receiver: dsol_state.liquidity.fee_vault,
+                user_source_liquidity: source,
+                user_destination_collateral: destination_collateral,
+                user_destination_liquidity: destination_liquidity,
+                repay_liquidity_token_program: sol_state.liquidity.token_program,
+                withdraw_liquidity_token_program: dsol_state.liquidity.token_program,
+                collateral_obligation_farm_user_state: None,
+                collateral_reserve_farm_state: None,
+                debt_obligation_farm_user_state: None,
+                debt_reserve_farm_state: None,
+            };
+            let ix = liquidate_obligation_and_redeem_reserve_collateral_v2(
+                accounts, amount, 0, 0, vec![]
+            );
+            let blockhash = client.get_latest_blockhash()?;
+            let tx = Transaction::new_signed_with_payer(&[ix], Some(&payer.pubkey()), &[&payer], blockhash);
+            if action == "liquidate_v2_send" {
+                let signature = client.send_and_confirm_transaction(&tx)?;
+                let dsol_balance = client.get_token_account_balance(&destination_liquidity)?;
+                let source_balance = client.get_token_account_balance(&source)?;
+                println!("{}", json!({
+                    "action":action,"signature":signature.to_string(),"slot":client.get_slot()?,
+                    "amount_lamports":amount,"source_wsol_balance":source_balance.amount,
+                    "destination_dsol_balance":dsol_balance.amount,
+                    "source_wsol_ata":source.to_string(),
+                    "destination_dsol_ata":destination_liquidity.to_string(),
+                    "destination_collateral_ata":destination_collateral.to_string()
+                }));
+            } else {
+                let simulation = client.simulate_transaction(&tx)?;
+                println!("{}", json!({
+                    "action":action,"slot":client.get_slot()?,
+                    "amount_lamports":amount,
+                    "err":simulation.value.err,
+                    "logs":simulation.value.logs,
+                    "units_consumed":simulation.value.units_consumed,
+                    "source_wsol_ata":source.to_string(),
+                    "destination_dsol_ata":destination_liquidity.to_string(),
+                    "destination_collateral_ata":destination_collateral.to_string()
+                }));
+            }
+        }
+        _ => return Err(format!("unknown action: {action}").into()),
+    }
+    Ok(())
+}
