@@ -1,0 +1,43 @@
+name: Kamino dSOL/SOL Stake Pool donation and oracle-refresh fork test
+on:
+  push:
+    branches:
+      - audit/kamino-nonstable-solbtc-2026-12-21
+    paths:
+      - "scripts/smoke_kamino_dsol_local_fork.py"
+      - "tools/kamino_dsol_fork_probe/**"
+      - ".github/workflows/kamino-dsol-donation-probe.yml"
+permissions:
+  contents: read
+jobs:
+  donation-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install Solana CLI and test validator
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Run local donation, Stake Pool update, Scope refresh and Kamino refresh
+        run: |
+          python scripts/smoke_kamino_dsol_local_fork.py \
+            --solana-bin solana-test-validator \
+            --ledger /tmp/kamino-dsol-donation-ledger \
+            --obligation HKnvCBatfDhLmaLxNKfF4mDWGntLmTkgjuEjvqFAm1RN \
+            --probe \
+            --donation-probe \
+            --donation-target-ref-bps 900 \
+            --donation-probe-out artifacts/donation-probe.json \
+            --probe-out artifacts/kamino-refresh-after-donation.json \
+            --out artifacts/donation-fork.json
+      - name: Upload donation-path evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kamino-dsol-donation-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
