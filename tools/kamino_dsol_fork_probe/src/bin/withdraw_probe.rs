@@ -77,6 +77,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err(format!("obligation owner mismatch: {}", obligation_account.owner).into());
     }
     let before = health(&obligation_account.data);
+    if obligation_account.data.len() < 96 { return Err("obligation account too short to read owner".into()); }
+    let obligation_owner = Pubkey::new_from_array(obligation_account.data[64..96].try_into()?);
     let obligation_info = ObligationInfo::from_account_data(obligation, &obligation_account.data)?;
     if !obligation_info.deposit_reserves.contains(&dsol_reserve) || !obligation_info.borrow_reserves.contains(&sol_reserve) {
         return Err("synthetic obligation is not dSOL-collateral/SOL-debt".into());
@@ -166,8 +168,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "status": if accepted.is_some() { "withdraw_simulation_would_succeed" } else { "no_withdraw_amount_accepted" },
         "payer":payer.pubkey().to_string(),
         "obligation":obligation.to_string(),
-        "obligation_owner":obligation_info.owner.to_string(),
-        "payer_is_obligation_owner":payer.pubkey()==obligation_info.owner,
+        "obligation_owner":obligation_owner.to_string(),
+        "payer_is_obligation_owner":payer.pubkey()==obligation_owner,
         "dsol_mint":dsol_mint.to_string(),
         "destination_ata":ata.to_string(),
         "dsol_deposit_amount_raw":dsol_deposit_amount,
