@@ -273,3 +273,5 @@ print(json.dumps(result.get("aave_flash_loan_readonly",{}),indent=2))
 # Trigger checksum-corrected fork tests.
 
 # Trigger WETH-funded fork test run.
+
+# Trigger SwapRouter02 ABI correction test.
