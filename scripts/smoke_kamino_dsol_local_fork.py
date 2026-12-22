@@ -218,6 +218,11 @@ def main():
                 return {"program_id":program_id,"programdata":pd_address,"programdata_length":len(pd_data),"executable":True}
             kamino_program_info=verify_upgradeable_program(KLEND,"Kamino")
             scope_program_info=verify_upgradeable_program(SCOPE_PROGRAM,"Scope")
+            stake_pool_program_info_local=None
+            if a.donation_probe:
+                stake_prog=account(local,STAKE_POOL_PROGRAM)
+                if not stake_prog.get("executable"): raise RuntimeError("Stake Pool program clone is not executable")
+                stake_pool_program_info_local={"program_id":STAKE_POOL_PROGRAM,"owner":stake_prog.get("owner"),"executable":True}
             programdata=kamino_program_info["programdata"]
             pd=account(local,programdata)
             checks=[
@@ -231,11 +236,24 @@ def main():
             ]
             if a.obligation:
                 checks.append((a.obligation,KLEND,"target dSOL/SOL obligation"))
+            if a.donation_probe:
+                checks += [(SCOPE_TWAPS,SCOPE_PROGRAM,"Scope OracleTwaps"),
+                  (validator_list,STAKE_POOL_PROGRAM,"Stake Pool validator list"),
+                  (reserve_stake,STAKE_PROGRAM_ID,"Stake Pool reserve stake"),
+                  (pool_mint,token_program,"Stake Pool mint"),
+                  (manager_fee_account,token_program,"Stake Pool manager fee account")]
             verified=[]
             for address,owner,label in checks:
                 value=account(local,address)
                 if value.get("owner")!=owner: raise RuntimeError(f"{label} owner mismatch: {value.get('owner')}")
                 verified.append({"label":label,"address":address,"owner":value.get("owner"),"data_length":len(base64.b64decode(value["data"][0]))})
+            donation_result=None
+            if a.donation_probe:
+                donation_cmd=["tools/kamino_dsol_fork_probe/target/debug/donation_probe",local,payer_keypair_path,
+                  str(donation_lamports),STAKE_POOL,STAKE_POOL_PROGRAM,validator_list,reserve_stake,pool_mint,
+                  manager_fee_account,token_program,SCOPE_PRICES,SCOPE_MAPPINGS,SCOPE_TWAPS,SCOPE_PROGRAM,a.donation_probe_out]
+                subprocess.run(donation_cmd,check=True)
+                donation_result=json.loads(Path(a.donation_probe_out).read_text())
             probe_result=None
             if a.probe:
                 if not a.obligation: raise RuntimeError("--probe requires --obligation")
@@ -251,11 +269,12 @@ def main():
               "local_payer_pubkey":payer_pubkey,"local_payer_balance_lamports":local_payer.get("lamports"),
               "kamino_program":KLEND,"kamino_program_executable":True,"programdata":programdata,
               "programdata_owner":pd.get("owner"),"programdata_length":len(base64.b64decode(pd["data"][0])),
-              "scope_program":scope_program_info,
+              "scope_program":scope_program_info,"stake_pool_program":stake_pool_program_info_local,
               "cloned_accounts":verified,"normalized_cache_accounts":overrides,
+              "donation_context":donation_context,"donation_probe":donation_result,
               "oracle_price_shocks":{"splstake_entry_213_bps":a.splstake_shock_bps,"sol_usd_entry_3_bps":a.sol_usd_shock_bps},
               "mainnet_transaction_submitted":False,"local_fork_refresh_transaction_submitted":bool(probe_result),"refresh_probe":probe_result,
-              "methodology":"Cloned the deployed Kamino and Scope programs and current dSOL/SOL market/oracle state into a local validator. Only non-economic cache metadata was normalized for the local clock: reserve/obligation LastUpdate slot+stale flags and Stake Pool last_update_epoch. Token balances, prices, exchange rates and market configuration were preserved. Only refresh instructions were executed on the local fork; no Mainnet transaction was submitted."}
+              "methodology":"Cloned the deployed Kamino, Scope and (when requested) SPL Stake Pool programs and current dSOL/SOL market/oracle state into a local validator. Only non-economic cache metadata was normalized for the local clock. Any donation, Stake Pool balance update, Scope price refresh and Kamino refresh in this run were executed only on the local fork; no Mainnet transaction was submitted."}
             Path(a.out).write_text(json.dumps(result,indent=2))
             print(json.dumps(result,indent=2))
             return 0
