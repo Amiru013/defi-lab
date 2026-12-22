@@ -231,3 +231,35 @@ except Exception as e:
     result["flash_liquidity_readonly"]={"error":str(e)}
 OUT.write_text(json.dumps(result,indent=2))
 print(json.dumps(result.get("flash_liquidity_readonly",{}),indent=2))
+
+
+# Aave V3 Base flash-loan availability (read-only eth_call).
+try:
+    aave_pool=Web3.to_checksum_address("0xA238Dd80C259a72e81d7e4664a9801593F98d1c5")
+    pool_abi_a=[
+      {"name":"FLASHLOAN_PREMIUM_TOTAL","type":"function","stateMutability":"view","inputs":[],"outputs":[{"type":"uint128"}]},
+      {"name":"getReserveData","type":"function","stateMutability":"view","inputs":[{"name":"asset","type":"address"}],
+       "outputs":[{"name":"data","type":"tuple","components":[
+        {"name":"configuration","type":"uint256"},{"name":"liquidityIndex","type":"uint128"},
+        {"name":"currentLiquidityRate","type":"uint128"},{"name":"variableBorrowIndex","type":"uint128"},
+        {"name":"currentVariableBorrowRate","type":"uint128"},{"name":"currentStableBorrowRate","type":"uint128"},
+        {"name":"lastUpdateTimestamp","type":"uint40"},{"name":"id","type":"uint16"},
+        {"name":"aTokenAddress","type":"address"},{"name":"stableDebtTokenAddress","type":"address"},
+        {"name":"variableDebtTokenAddress","type":"address"},{"name":"interestRateStrategyAddress","type":"address"},
+        {"name":"accruedToTreasury","type":"uint128"},{"name":"unbacked","type":"uint128"},
+        {"name":"isolationModeTotalDebt","type":"uint128"}]}]}
+    ]
+    ap=w3.eth.contract(address=aave_pool,abi=pool_abi_a)
+    premium=ap.functions.FLASHLOAN_PREMIUM_TOTAL().call()
+    av={}
+    for sym,tok,dec in [("WETH",WETH,18),("USDC",USDC,6)]:
+        rd=ap.functions.getReserveData(tok).call()
+        atok=Web3.to_checksum_address(rd[8])
+        bal=w3.eth.contract(address=tok,abi=erc20_balance_abi).functions.balanceOf(atok).call()
+        av[sym]={"aToken":atok,"available_underlying_raw":str(bal),
+                 "available_underlying":str(Decimal(bal)/Decimal(10**dec))}
+    result["aave_flash_loan_readonly"]={"pool":aave_pool,"premium_bps":premium,"reserves":av}
+except Exception as e:
+    result["aave_flash_loan_readonly"]={"error":str(e)}
+OUT.write_text(json.dumps(result,indent=2))
+print(json.dumps(result.get("aave_flash_loan_readonly",{}),indent=2))
