@@ -31,6 +31,10 @@ jobs:
         run: python -m pip install "web3>=7,<8"
       - name: Inspect Teller metadata, CLANKER token and Uniswap V3 TWAP history
         run: python scripts/probe_teller_clanker.py
+      - name: Install forge-std test helpers
+        run: |
+          mkdir -p lib
+          git clone --depth 1 https://github.com/foundry-rs/forge-std lib/forge-std
       - name: Run isolated Base fork atomic flash-loan tests
         env:
           BASE_RPC_URL: https://mainnet.base.org
