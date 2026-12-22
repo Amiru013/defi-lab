@@ -111,8 +111,8 @@ if len(transactions)!=2:
     raise RuntimeError(f"manual-slot transactions not finalized: {transactions}")
 if transactions["a"]["slot"]!=transactions["b"]["slot"]:
     raise RuntimeError(f"transactions landed in different slots: {transactions}")
-if transactions["a"]["slot"]!=target_slot:
-    raise RuntimeError(f"transactions landed in unexpected slot: expected {target_slot}, got {transactions}")
+if transactions["a"]["slot"]!=slot_paused:
+    raise RuntimeError(f"transactions did not execute in the paused slot: expected {slot_paused}, got {transactions}")
 if transactions["a"]["meta_err"] or transactions["b"]["meta_err"]:
     raise RuntimeError(f"transaction execution error: {transactions}")
 slot_after_tx=int(call("getSlot",[{"commitment":"processed"}]))
