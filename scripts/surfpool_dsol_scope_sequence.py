@@ -52,10 +52,10 @@ def b58(data: bytes) -> str:
     pad=len(data)-len(data.lstrip(b"\\0"))
     return "1"*pad+(out or ("" if pad else "1"))
 
-def send_ixs(payer, blockhash, instructions):
+def send_ixs(payer, blockhash, instructions, skip_preflight=False):
     tx=Transaction.new_signed_with_payer(instructions,payer.pubkey(),[payer],blockhash)
     return call("sendTransaction",[base64.b64encode(bytes(tx)).decode(),{
-        "encoding":"base64","skipPreflight":False,"preflightCommitment":"processed"
+        "encoding":"base64","skipPreflight":skip_preflight,"preflightCommitment":"processed"
     }])
 
 def to_ix(item):
@@ -125,6 +125,14 @@ def main():
     refresh_ixs=[to_ix(x) for x in bundle["instructions"]]
     if len(refresh_ixs)!=3:
         raise RuntimeError(f"expected three canonical refresh instructions, got {len(refresh_ixs)}")
+    liquidation_text=subprocess.check_output([
+        "tools/kamino_dsol_fork_probe/target/debug/snapshot_probe",
+        RPC,payer_path,OBLIGATION,"export_liquidation_bundle","1000000000"
+    ],text=True)
+    liquidation_bundle=json.loads(liquidation_text)
+    setup_ixs=[to_ix(x) for x in liquidation_bundle["setup_instructions"]]
+    liquidation_ix=to_ix(liquidation_bundle["liquidation_instruction"])
+    farms_program=account("FarmsPZpWu9i7Kky8tPN37rs2TpmMrAZrC7S7vJa91Hr")
 
     # Transaction 1: real SOL donation to the Stake Pool reserve + permissionless balance update.
     donation_ix=transfer(TransferParams(
@@ -165,17 +173,19 @@ def main():
     blockhash=Hash.from_string(call("getLatestBlockhash",[{"commitment":"processed"}])["value"]["blockhash"])
 
     specs=[
-        ("donation_and_stake_pool_update",[donation_ix,update_ix]),
-        ("scope_splstake_refresh",[scope_ix]),
-        ("kamino_refresh_dsol",[refresh_ixs[0]]),
-        ("kamino_refresh_sol",[refresh_ixs[1]]),
-        ("kamino_refresh_obligation",[refresh_ixs[2]]),
+        ("liquidator_ata_setup",setup_ixs,False),
+        ("donation_and_stake_pool_update",[donation_ix,update_ix],False),
+        ("scope_splstake_refresh",[scope_ix],False),
+        ("kamino_refresh_dsol",[refresh_ixs[0]],False),
+        ("kamino_refresh_sol",[refresh_ixs[1]],False),
+        ("kamino_refresh_obligation",[refresh_ixs[2]],False),
+        ("liquidation_v2",[liquidation_ix],True),
     ]
     signatures={}
     submit_errors={}
-    for name,ixs in specs:
+    for name,ixs,skip_preflight in specs:
         try:
-            signatures[name]=send_ixs(payer,blockhash,ixs)
+            signatures[name]=send_ixs(payer,blockhash,ixs,skip_preflight)
         except Exception as exc:
             submit_errors[name]=str(exc)
             break
@@ -192,7 +202,7 @@ def main():
             if name in tx_info: continue
             tx=call("getTransaction",[sig,{"encoding":"json","commitment":"processed","maxSupportedTransactionVersion":0}])
             if tx:
-                tx_info[name]={"slot":int(tx["slot"]),"meta_err":tx.get("meta",{}).get("err")}
+                tx_info[name]={"slot":int(tx["slot"]),"meta_err":tx.get("meta",{}).get("err"),"logs":tx.get("meta",{}).get("logMessages",[])}
         if len(tx_info)==len(signatures): break
         time.sleep(0.25)
 
@@ -200,7 +210,12 @@ def main():
         raise RuntimeError(f"not all queued transactions finalized: {tx_info}")
     slots={x["slot"] for x in tx_info.values()}
     same_slot=len(slots)==1 and next(iter(slots))==slot_paused
-    all_ok=all(x["meta_err"] is None for x in tx_info.values())
+    refresh_names=["liquidator_ata_setup","donation_and_stake_pool_update","scope_splstake_refresh",
+                   "kamino_refresh_dsol","kamino_refresh_sol","kamino_refresh_obligation"]
+    refresh_ok=all(tx_info[name]["meta_err"] is None for name in refresh_names)
+    liquidation_error=tx_info["liquidation_v2"]["meta_err"]
+    liquidation_logs=tx_info["liquidation_v2"]["logs"]
+    liquidation_blocked=liquidation_error is not None
 
     stake_after=account(STAKE_POOL)["raw"]
     prices_after=account(SCOPE_PRICES)["raw"]
@@ -226,11 +241,13 @@ def main():
     best_case_net=max_extra_borrow-donation-flash_fee_lamports
 
     result={
-        "status":"success" if all_ok and same_slot else "failed",
+        "status":"success" if refresh_ok and same_slot and liquidation_blocked else "failed",
         "mainnet_transaction_submitted":False,
         "method":"isolated Surfpool fork; five separate signed transactions queued and finalized in one slot",
         "slot_before":slot_before,"slot_paused":slot_paused,"manual_advanced_slot":target_slot,
-        "transaction_slots":tx_info,"all_transactions_succeeded":all_ok,"all_transactions_same_slot":same_slot,
+        "transaction_slots":tx_info,"refresh_sequence_succeeded":refresh_ok,"all_transactions_same_slot":same_slot,
+        "liquidation_v2_error":liquidation_error,"liquidation_v2_logs":liquidation_logs,
+        "liquidation_blocked_by_protocol":liquidation_blocked,
         "donation_sol":donation/LAMPORTS_PER_SOL,
         "scope_splstake_price_before":before_price,"scope_splstake_price_after":after_price,
         "scope_price_delta_pct":(after_price/before_price-1)*100,
@@ -251,7 +268,7 @@ def main():
     Path("artifacts/surfpool-dsol-scope-sequence.json").write_text(json.dumps(result,indent=2))
     print(json.dumps(result,indent=2))
     if result["status"]!="success":
-        raise RuntimeError("same-slot dSOL/SOL sequence did not complete successfully")
+        raise RuntimeError("same-slot refresh sequence or expected liquidation rejection did not complete")
 
 if __name__=="__main__":
     main()
