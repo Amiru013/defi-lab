@@ -144,10 +144,13 @@ def main():
             pool_mint=b58(stake_raw[162:194])
             manager_fee_account=b58(stake_raw[194:226])
             token_program=b58(stake_raw[226:258])
+            repay_pda_info=None
             if a.withdraw_authz_probe or a.liquidation_sim_probe:
-                pda_text=subprocess.check_output(
-                    ["tools/kamino_dsol_fork_probe/target/debug/pda_probe",source,DSOL_RESERVE],text=True)
-                withdraw_pda_info=json.loads(pda_text)
+                pda_bin="tools/kamino_dsol_fork_probe/target/debug/pda_probe"
+                withdraw_pda_info=json.loads(subprocess.check_output(
+                    [pda_bin,source,DSOL_RESERVE,a.obligation],text=True))
+                repay_pda_info=json.loads(subprocess.check_output(
+                    [pda_bin,source,SOL_RESERVE,a.obligation],text=True))
             donation_lamports=0
             donation_context={}
             payer_lamports=100_000_000_000
@@ -268,12 +271,19 @@ def main():
             sol_liquidity_mint=b58(sol_raw[128:160])
             sol_liquidity_supply=b58(sol_raw[160:192])
             sol_fee_vault=b58(sol_raw[192:224])
+            farm_accounts=[]
+            for info in (withdraw_pda_info,repay_pda_info):
+                for key in ("farm_collateral","farm_debt",
+                            "collateral_obligation_farm_user_state","debt_obligation_farm_user_state"):
+                    address=info.get(key)
+                    if address and address!="11111111111111111111111111111111" and address not in farm_accounts:
+                        farm_accounts.append(address)
             for clone_address in [
                 withdraw_pda_info["liquidity_mint"],withdraw_pda_info["liquidity_token_program"],
                 withdraw_pda_info["collateral_supply_vault"],
                 withdraw_pda_info["collateral_mint"],
                 withdraw_pda_info["liquidity_supply_vault"],dsol_fee_vault,
-                sol_liquidity_mint,sol_liquidity_supply,sol_fee_vault
+                sol_liquidity_mint,sol_liquidity_supply,sol_fee_vault,*farm_accounts
             ]:
                 cmd += ["--clone",clone_address]
         if a.donation_probe:
@@ -340,6 +350,7 @@ def main():
                   (sol_fee_vault,withdraw_pda_info["liquidity_token_program"],"SOL liquidity fee vault"),
                   (dsol_fee_vault,withdraw_pda_info["liquidity_token_program"],"dSOL liquidity fee vault")
                 ]
+                checks += [(address,FARMS_PROGRAM,f"Kamino farm account {address}") for address in farm_accounts]
             if a.donation_probe:
                 checks += [(SCOPE_TWAPS,SCOPE_PROGRAM,"Scope OracleTwaps"),
                   (validator_list,STAKE_POOL_PROGRAM,"Stake Pool validator list"),
@@ -402,7 +413,7 @@ def main():
               "scope_program":scope_program_info,"farms_program":farms_program_info,"stake_pool_program":stake_pool_program_info_local,
               "cloned_accounts":verified,"normalized_cache_accounts":overrides,
               "donation_context":donation_context,"donation_probe":donation_result,
-              "withdraw_authz_probe":withdraw_authz_result,"liquidation_sim_probe":liquidation_sim_result,"withdraw_reserve_accounts":withdraw_pda_info,
+              "withdraw_authz_probe":withdraw_authz_result,"liquidation_sim_probe":liquidation_sim_result,"withdraw_reserve_accounts":withdraw_pda_info,"repay_reserve_accounts":repay_pda_info,
               "oracle_price_shocks":{"splstake_entry_213_bps":a.splstake_shock_bps,"sol_usd_entry_3_bps":a.sol_usd_shock_bps},
               "mainnet_transaction_submitted":False,"local_fork_refresh_transaction_submitted":bool(probe_result),"refresh_probe":probe_result,
               "methodology":"Cloned the deployed Kamino, Scope and (when requested) SPL Stake Pool programs and current dSOL/SOL market/oracle state into a local validator. Only non-economic cache metadata was normalized for the local clock. Any donation, Stake Pool balance update, Scope price refresh and Kamino refresh in this run were executed only on the local fork; no Mainnet transaction was submitted."}
