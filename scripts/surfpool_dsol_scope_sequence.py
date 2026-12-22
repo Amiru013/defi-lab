@@ -132,6 +132,12 @@ def main():
     liquidation_bundle=json.loads(liquidation_text)
     setup_ixs=[to_ix(x) for x in liquidation_bundle["setup_instructions"]]
     liquidation_ix=to_ix(liquidation_bundle["liquidation_instruction"])
+    borrow_text=subprocess.check_output([
+        "tools/kamino_dsol_fork_probe/target/debug/snapshot_probe",
+        RPC,payer_path,OBLIGATION,"export_borrow_bundle","1000000000"
+    ],text=True)
+    borrow_bundle=json.loads(borrow_text)
+    borrow_ix=to_ix(borrow_bundle["borrow_instruction"])
     farms_program=account("FarmsPZpWu9i7Kky8tPN37rs2TpmMrAZrC7S7vJa91Hr")
 
     # Transaction 1: real SOL donation to the Stake Pool reserve + permissionless balance update.
@@ -180,6 +186,7 @@ def main():
         ("kamino_refresh_sol",[refresh_ixs[1]],True),
         ("kamino_refresh_obligation",[refresh_ixs[2]],True),
         ("liquidation_v2",[liquidation_ix],True),
+        ("borrow_v2_non_owner",[borrow_ix],True),
     ]
     signatures={}
     submit_errors={}
@@ -216,6 +223,12 @@ def main():
     liquidation_error=tx_info["liquidation_v2"]["meta_err"]
     liquidation_logs=tx_info["liquidation_v2"]["logs"]
     liquidation_blocked=(liquidation_error == {"InstructionError":[0,{"Custom":6016}]} and any("ObligationHealthy" in line for line in liquidation_logs))
+    borrow_error=tx_info["borrow_v2_non_owner"]["meta_err"]
+    borrow_logs=tx_info["borrow_v2_non_owner"]["logs"]
+    borrow_blocked=(borrow_error is not None and any(
+        token in line for line in borrow_logs
+        for token in ("InvalidObligationOwner","ConstraintHasOne","has_one","owner")
+    ))
 
     stake_after=account(STAKE_POOL)["raw"]
     prices_after=account(SCOPE_PRICES)["raw"]
@@ -241,13 +254,16 @@ def main():
     best_case_net=max_extra_borrow-donation-flash_fee_lamports
 
     result={
-        "status":"success" if refresh_ok and same_slot and liquidation_blocked else "failed",
+        "status":"success" if refresh_ok and same_slot and liquidation_blocked and borrow_blocked else "failed",
         "mainnet_transaction_submitted":False,
         "method":"isolated Surfpool fork; seven separate signed transactions queued and finalized in one slot",
         "slot_before":slot_before,"slot_paused":slot_paused,"manual_advanced_slot":target_slot,
         "transaction_slots":tx_info,"refresh_sequence_succeeded":refresh_ok,"all_transactions_same_slot":same_slot,
         "liquidation_v2_error":liquidation_error,"liquidation_v2_logs":liquidation_logs,
         "liquidation_blocked_by_protocol":liquidation_blocked,
+        "borrow_v2_non_owner_error":borrow_error,"borrow_v2_non_owner_logs":borrow_logs,
+        "borrow_blocked_by_owner_check":borrow_blocked,
+        "borrow_owner":borrow_bundle.get("obligation_owner"),"attacker":borrow_bundle.get("attacker"),
         "donation_sol":donation/LAMPORTS_PER_SOL,
         "scope_splstake_price_before":before_price,"scope_splstake_price_after":after_price,
         "scope_price_delta_pct":(after_price/before_price-1)*100,
@@ -268,7 +284,7 @@ def main():
     Path("artifacts/surfpool-dsol-scope-sequence.json").write_text(json.dumps(result,indent=2))
     print(json.dumps(result,indent=2))
     if result["status"]!="success":
-        raise RuntimeError("same-slot refresh sequence or expected liquidation rejection did not complete")
+        raise RuntimeError("same-slot refresh sequence or expected liquidation/borrow authorization rejection did not complete")
 
 if __name__=="__main__":
     main()
