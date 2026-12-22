@@ -17,8 +17,11 @@ use serde_json::json;
 use solana_client::rpc_client::RpcClient;
 use solana_commitment_config::CommitmentConfig;
 use solana_sdk::{
+    instruction::{AccountMeta, Instruction},
     pubkey::Pubkey,
     signature::{read_keypair_file, Signer},
+    system_instruction,
+    sysvar,
     transaction::Transaction,
 };
 
@@ -76,6 +79,32 @@ fn send_one(
     let tx = Transaction::new_signed_with_payer(&[ix], Some(&payer.pubkey()), &[payer], blockhash);
     let signature = client.send_and_confirm_transaction(&tx)?;
     Ok(signature.to_string())
+}
+
+
+fn create_ata_ix(payer: &Pubkey, ata: &Pubkey, owner: &Pubkey, mint: &Pubkey, token_program: &Pubkey) -> Instruction {
+    let ata_program = Pubkey::from_str(ATA_PROGRAM).expect("ATA program id");
+    Instruction {
+        program_id: ata_program,
+        accounts: vec![
+            AccountMeta::new(*payer, true),
+            AccountMeta::new(*ata, false),
+            AccountMeta::new_readonly(*owner, false),
+            AccountMeta::new_readonly(*mint, false),
+            AccountMeta::new_readonly(solana_sdk::system_program::id(), false),
+            AccountMeta::new_readonly(*token_program, false),
+            AccountMeta::new_readonly(sysvar::rent::id(), false),
+        ],
+        data: vec![1],
+    }
+}
+
+fn sync_native_ix(ata: &Pubkey, token_program: &Pubkey) -> Instruction {
+    Instruction {
+        program_id: *token_program,
+        accounts: vec![AccountMeta::new(*ata, false)],
+        data: vec![17],
+    }
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -173,33 +202,43 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let ix = liquidate_obligation_and_redeem_reserve_collateral_v2(
                 accounts, amount, 0, 0, vec![]
             );
-            let blockhash = client.get_latest_blockhash()?;
-            let tx = Transaction::new_signed_with_payer(&[ix], Some(&payer.pubkey()), &[&payer], blockhash);
             if action == "liquidate_v2_send" {
-                let signature = client.send_and_confirm_transaction(&tx)?;
-                let dsol_balance = client.get_token_account_balance(&destination_liquidity)?;
-                let source_balance = client.get_token_account_balance(&source)?;
-                println!("{}", json!({
-                    "action":action,"signature":signature.to_string(),"slot":client.get_slot()?,
-                    "amount_lamports":amount,"source_wsol_balance":source_balance.amount,
-                    "destination_dsol_balance":dsol_balance.amount,
-                    "source_wsol_ata":source.to_string(),
-                    "destination_dsol_ata":destination_liquidity.to_string(),
-                    "destination_collateral_ata":destination_collateral.to_string()
-                }));
-            } else {
-                let simulation = client.simulate_transaction(&tx)?;
-                println!("{}", json!({
-                    "action":action,"slot":client.get_slot()?,
-                    "amount_lamports":amount,
-                    "err":simulation.value.err,
-                    "logs":simulation.value.logs,
-                    "units_consumed":simulation.value.units_consumed,
-                    "source_wsol_ata":source.to_string(),
-                    "destination_dsol_ata":destination_liquidity.to_string(),
-                    "destination_collateral_ata":destination_collateral.to_string()
-                }));
+                return Err("live transaction submission is disabled; use liquidate_v2_sim on the isolated fork".into());
             }
+            // Set up only local liquidator token accounts and wrapped-SOL balance.
+            let setup = vec![
+                create_ata_ix(&payer.pubkey(), &source, &payer.pubkey(), &sol_state.liquidity.mint_pubkey, &sol_state.liquidity.token_program),
+                create_ata_ix(&payer.pubkey(), &destination_collateral, &payer.pubkey(), &dsol_state.collateral.mint_pubkey, &dsol_state.liquidity.token_program),
+                create_ata_ix(&payer.pubkey(), &destination_liquidity, &payer.pubkey(), &dsol_state.liquidity.mint_pubkey, &dsol_state.liquidity.token_program),
+                system_instruction::transfer(&payer.pubkey(), &source, 5_000_000_000),
+                sync_native_ix(&source, &sol_state.liquidity.token_program),
+            ];
+            let setup_signature = send_one(&client, &payer, setup.into_iter().collect())?;
+            let refreshes = vec![
+                refresh_reserve(dsol_info),
+                refresh_reserve(sol_info),
+                refresh_obligation(&obligation_state.lending_market, &obligation_info, &all_reserve_infos),
+            ];
+            let mut simulation_ixs = refreshes;
+            simulation_ixs.push(ix);
+            let blockhash = client.get_latest_blockhash()?;
+            let tx = Transaction::new_signed_with_payer(&simulation_ixs, Some(&payer.pubkey()), &[&payer], blockhash);
+            let simulation = client.simulate_transaction(&tx)?;
+            let post_slot = client.get_slot()?;
+            println!("{}", json!({
+                "action":action,"slot":post_slot,
+                "amount_lamports":amount,
+                "setup_signature_local_only":setup_signature,
+                "err":simulation.value.err,
+                "logs":simulation.value.logs,
+                "units_consumed":simulation.value.units_consumed,
+                "source_wsol_ata":source.to_string(),
+                "destination_dsol_ata":destination_liquidity.to_string(),
+                "destination_collateral_ata":destination_collateral.to_string(),
+                "refresh_instructions_in_simulation":3,
+                "liquidation_instruction_submitted":false,
+                "mainnet_transaction_submitted":false
+            }));
         }
         _ => return Err(format!("unknown action: {action}").into()),
     }
