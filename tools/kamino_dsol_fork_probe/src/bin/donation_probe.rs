@@ -1,13 +1,11 @@
 use solana_client::rpc_client::RpcClient;
+use solana_commitment_config::CommitmentConfig;
+use solana_pubkey::Pubkey;
 use solana_sdk::{
-    commitment_config::CommitmentConfig,
-    compute_budget::ComputeBudgetInstruction,
     hash::hash,
     instruction::{AccountMeta, Instruction},
-    pubkey::Pubkey,
     signature::Signature,
     signer::{keypair::Keypair, Signer},
-    system_instruction,
     sysvar,
     transaction::Transaction,
 };
@@ -70,7 +68,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let scope_mappings = Pubkey::from_str(&args[12])?;
     let scope_twaps = Pubkey::from_str(&args[13])?;
     let scope_program = Pubkey::from_str(&args[14])?;
-    let out_path = args.get(15).cloned().unwrap_or_else(|| "artifacts/donation_probe.json".to_string());
+    let out_path = args[15].clone();
 
     let stake_before = rpc.get_account(&stake_pool)?;
     let total_before = read_u64(&stake_before.data, 258);
@@ -85,7 +83,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (withdraw_authority, _) = Pubkey::find_program_address(
         &[stake_pool.as_ref(), b"withdraw"], &stake_pool_program);
 
-    // SPL Stake Pool UpdateStakePoolBalance is enum variant 7. It is permissionless.
+    // SPL Stake Pool UpdateStakePoolBalance is enum variant 7 and permissionless.
     let update_balance = Instruction {
         program_id: stake_pool_program,
         accounts: vec![
@@ -99,9 +97,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ],
         data: vec![7],
     };
-    let transfer = system_instruction::transfer(&payer.pubkey(), &reserve_stake, donation_lamports);
+    // SystemInstruction::Transfer is enum variant 2: u32 tag + u64 lamports.
+    let mut transfer_data = 2u32.to_le_bytes().to_vec();
+    transfer_data.extend_from_slice(&donation_lamports.to_le_bytes());
+    let transfer = Instruction {
+        program_id: Pubkey::from_str("11111111111111111111111111111111")?,
+        accounts: vec![
+            AccountMeta::new(payer.pubkey(), true),
+            AccountMeta::new(reserve_stake, false),
+        ],
+        data: transfer_data,
+    };
 
-    // Scope Anchor instruction: refresh_price_list(Vec<u16>{213}).
+    // Anchor refresh_price_list(Vec<u16>{213}).
     let discriminator = hash(b"global:refresh_price_list").to_bytes();
     let mut scope_data = discriminator[..8].to_vec();
     scope_data.extend_from_slice(&1u32.to_le_bytes());
@@ -117,15 +125,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ],
         data: scope_data,
     };
-    let compute = ComputeBudgetInstruction::set_compute_unit_limit(1_000_000);
 
-    // Probe atomic donation + update + Scope refresh. Scope's execution-context
-    // guard should reject refresh_price_list after non-compute instructions.
-    let atomic = vec![compute.clone(), transfer.clone(), update_balance.clone(), scope_refresh.clone()];
+    // Scope's instruction-context guard should reject atomic donation+update+refresh.
+    let atomic = vec![transfer.clone(), update_balance.clone(), scope_refresh.clone()];
     let (atomic_ok, atomic_error, atomic_logs) = simulate(&rpc, &payer, &atomic)?;
 
-    // Real local-fork donation and pool accounting update are separate from Scope refresh.
-    let donation_ixs = vec![compute.clone(), transfer, update_balance];
+    // Donation and Stake Pool accounting update are one local transaction.
+    let donation_ixs = vec![transfer, update_balance];
     let (donation_sim_ok, donation_sim_error, donation_sim_logs) = simulate(&rpc, &payer, &donation_ixs)?;
     if !donation_sim_ok {
         return Err(format!("donation/update simulation failed: {donation_sim_error}; logs={donation_sim_logs:?}").into());
@@ -137,8 +143,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let supply_after = read_u64(&stake_after.data, 266);
     let rate_after = total_after as f64 / supply_after as f64;
 
-    // Scope price refresh must be a separate top-level transaction.
-    let scope_ixs = vec![compute, scope_refresh];
+    // Scope price update is deliberately a separate top-level transaction.
+    let scope_ixs = vec![scope_refresh];
     let (scope_sim_ok, scope_sim_error, scope_sim_logs) = simulate(&rpc, &payer, &scope_ixs)?;
     if !scope_sim_ok {
         return Err(format!("Scope refresh simulation failed: {scope_sim_error}; logs={scope_sim_logs:?}").into());
@@ -169,20 +175,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "scope_splstake_price_delta_pct": (oracle_price_after / oracle_price_before - 1.0) * 100.0,
         "scope_splstake_timestamp_after": oracle_timestamp_after,
         "atomic_donation_update_scope_refresh_simulation": {
-            "succeeded": atomic_ok,
-            "error": atomic_error,
-            "logs": atomic_logs
+            "succeeded": atomic_ok, "error": atomic_error, "logs": atomic_logs
         },
         "donation_update_simulation": {
-            "succeeded": donation_sim_ok,
-            "error": donation_sim_error,
-            "logs": donation_sim_logs
+            "succeeded": donation_sim_ok, "error": donation_sim_error, "logs": donation_sim_logs
         },
         "donation_update_signature_local_only": donation_signature,
         "scope_refresh_simulation": {
-            "succeeded": scope_sim_ok,
-            "error": scope_sim_error,
-            "logs": scope_sim_logs
+            "succeeded": scope_sim_ok, "error": scope_sim_error, "logs": scope_sim_logs
         },
         "scope_refresh_signature_local_only": scope_signature,
         "mainnet_transaction_submitted": false
