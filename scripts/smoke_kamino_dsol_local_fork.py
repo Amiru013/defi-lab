@@ -4,7 +4,8 @@ from __future__ import annotations
 import argparse, base64, json, os, struct, subprocess, time, urllib.request, urllib.error
 from pathlib import Path
 
-KLEND="KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"\nFARMS_PROGRAM="FarmsPZpWu9i7Kky8tPN37rs2TpmMrAZrC7S7vJa91Hr"
+KLEND="KLend2g3cP87fffoy8q1mQqGKjrxjC8boSyAYavgmjD"
+FARMS_PROGRAM="FarmsPZpWu9i7Kky8tPN37rs2TpmMrAZrC7S7vJa91Hr"
 MARKET="7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF"
 DSOL_RESERVE="StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB"
 SOL_RESERVE="d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q"
