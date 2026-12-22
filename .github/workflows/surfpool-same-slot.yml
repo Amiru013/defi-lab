@@ -1,0 +1,48 @@
+name: Surfpool same-slot transaction semantics
+
+on:
+  push:
+    branches:
+      - audit/kamino-dsol-authz-2026-12-22
+    paths:
+      - "scripts/surfpool_same_slot_probe.py"
+      - ".github/workflows/surfpool-same-slot.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  same-slot-transactions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Surfpool and transaction dependencies
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSfL https://run.surfpool.run/ | bash
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          python -m pip install solders
+      - name: Start fork with manual block production
+        run: |
+          nohup surfpool start --rpc-url https://api.mainnet-beta.solana.com \
+            --ci --block-production-mode manual --port 8899 \
+            >/tmp/surfpool.log 2>&1 &
+          echo $! >/tmp/surfpool.pid
+      - name: Queue two transactions and finalize them in one slot
+        run: python scripts/surfpool_same_slot_probe.py
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surfpool-same-slot-${{ github.run_id }}
+          path: /tmp/surfpool.log
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Stop Surfpool
+        if: always()
+        run: |
+          if [ -f /tmp/surfpool.pid ]; then kill "$(cat /tmp/surfpool.pid)" 2>/dev/null || true; fi
+          pkill -f "surfpool start" 2>/dev/null || true
