@@ -116,5 +116,19 @@ else:
             result["pool_state"].append({**item,"error":str(e)})
     # Check common public lending pool metadata endpoints only if found in public page.
     result["checks"]["read_only_rpc"] = {"chain_id":w3.eth.chain_id,"block":w3.eth.block_number,"usdc":USDC}
+# Query Teller's documented read-only borrow-pool endpoint for the exact CLANKER collateral.
+# This is a GET only; no wallet, auth secret, signature, or transaction is used.
+try:
+    api_url = "https://pro.teller.org/api/v1/borrow/pools?chainId=8453&collateralToken=" + TOKEN
+    body = get(api_url)
+    try:
+        parsed = json.loads(body)
+    except Exception:
+        parsed = {"raw_preview": body[:4000]}
+    result["teller_borrow_pools_api"] = {"url": api_url, "http_ok": True, "response": parsed}
+    Path("artifacts/teller_borrow_pools_clanker.json").write_text(json.dumps(parsed,indent=2))
+except Exception as e:
+    result["teller_borrow_pools_api"] = {"http_ok": False, "error": str(e)}
+
 OUT.write_text(json.dumps(result,indent=2))
 print(json.dumps(result,indent=2))
