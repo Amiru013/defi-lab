@@ -15,8 +15,8 @@ use klend_interface::{
 };
 use serde_json::json;
 use solana_client::rpc_client::RpcClient;
+use solana_commitment_config::CommitmentConfig;
 use solana_sdk::{
-    commitment_config::CommitmentConfig,
     pubkey::Pubkey,
     signature::{read_keypair_file, Signer},
     transaction::Transaction,
@@ -36,7 +36,7 @@ fn ata(owner: &Pubkey, mint: &Pubkey, token_program: &Pubkey) -> Pubkey {
 
 fn reserve_state(client: &RpcClient, address: &Pubkey) -> Result<Reserve, Box<dyn std::error::Error>> {
     let account = client.get_account(address)?;
-    Ok(from_account_data::<Reserve>(&account.data)?)
+    Ok(*from_account_data::<Reserve>(&account.data)?)
 }
 
 fn obligation_data(
@@ -46,7 +46,7 @@ fn obligation_data(
     let account = client.get_account(address)?;
     let info = ObligationInfo::from_account_data(*address, &account.data)?;
     let state = from_account_data::<Obligation>(&account.data)?;
-    Ok((info, state))
+    Ok((info, *state))
 }
 
 fn reserve_infos(
@@ -114,7 +114,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("{}", json!({"action":action,"signature":sig,"slot":client.get_slot()?}));
         }
         "refresh_obligation" => {
-            let ix = refresh_obligation(&obligation_info, &all_reserve_infos)?;
+            let ix = refresh_obligation(&obligation_state.lending_market, &obligation_info, &all_reserve_infos);
             let sig = send_one(&client, &payer, ix)?;
             println!("{}", json!({"action":action,"signature":sig,"slot":client.get_slot()?}));
         }
@@ -130,8 +130,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "sol_last_update":format!("{:?}",fresh_sol.last_update),
                 "dsol_market_price_sf":format!("{:?}",fresh_dsol.liquidity.market_price_sf),
                 "sol_market_price_sf":format!("{:?}",fresh_sol.liquidity.market_price_sf),
-                "dsol_available_liquidity_raw":fresh_dsol.liquidity.available_amount(),
-                "sol_available_liquidity_raw":fresh_sol.liquidity.available_amount(),
+                "dsol_available_liquidity_raw":fresh_dsol.available_liquidity(),
+                "sol_available_liquidity_raw":fresh_sol.available_liquidity(),
                 "deposit_reserves":obligation_info.deposit_reserves,
                 "borrow_reserves":obligation_info.borrow_reserves,
                 "referrer":obligation_info.referrer
