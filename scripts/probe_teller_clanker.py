@@ -271,3 +271,5 @@ print(json.dumps(result.get("aave_flash_loan_readonly",{}),indent=2))
 # Trigger corrected forge remapping.
 
 # Trigger checksum-corrected fork tests.
+
+# Trigger WETH-funded fork test run.
