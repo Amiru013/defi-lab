@@ -5,6 +5,8 @@ on:
       - audit/kamino-nonstable-solbtc-2026-12-21
     paths:
       - "scripts/analyze_kamino_nonstablecoin.py"
+      - "scripts/analyze_kamino_obligations.py"
+      - "scripts/trace_kamino_scope_oracles.py"
       - ".github/workflows/kamino-nonstable-solbtc-audit.yml"
 permissions:
   contents: read
