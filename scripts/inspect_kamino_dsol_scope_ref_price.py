@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Read-only decoder for dSOL Scope SplStake reference-price validation."""
+"""Read-only dSOL Scope reference-price and stake-pool donation economics."""
 from __future__ import annotations
-import base64, json, struct, time, urllib.request, urllib.error
+import base64, json, struct, urllib.request
 
 RPCS=["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com","https://solana.drpc.org"]
 SCOPE_PRICES="3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH"
 SCOPE_MAPPINGS="4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
 CLOCK="SysvarC1ock11111111111111111111111111111111"
-SCOPE="HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ"
+STAKE_POOL="9mhGNSPArRMHpLDMSmxAvuoizBqtBGqYdT8WGuqgxNdn"
+DSOL_RESERVE="StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB"
+TARGET_OBLIGATION="HKnvCBatfDhLmaLxNKfF4mDWGntLmTkgjuEjvqFAm1RN"
 PRICE_OFFSET=40
 PRICE_SIZE=56
 MAPPING_PRICE_INFO=8
@@ -17,6 +19,10 @@ MAPPING_TWAP_ENABLED=17928
 MAPPING_REF_PRICE=18440
 MAPPING_GENERIC=19464
 TYPES={5:"SplStake",23:"FixedPrice",26:"Chainlink",28:"MostRecentOf",29:"PythLazer",48:"PythLazerEMA"}
+CURRENT_DEBT_USD=32244018.851643264
+CURRENT_UNHEALTHY_USD=33814012.68764324
+GROUP2_MAX_LTV=0.87
+GROUP2_LIQ_LTV=0.92
 
 def rpc(method,params):
     errors=[]
@@ -32,36 +38,94 @@ def rpc(method,params):
 
 def u16(b,o): return struct.unpack_from("<H",b,o)[0]
 def u64(b,o): return struct.unpack_from("<Q",b,o)[0]
+def b58_decode(s):
+    alphabet="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+    n=0
+    for ch in s: n=n*58+alphabet.index(ch)
+    raw=n.to_bytes((n.bit_length()+7)//8,"big") if n else b""
+    return b"\0"*(len(s)-len(s.lstrip("1")))+raw
+
 def entry(mapping,prices,idx,now):
     typ=mapping[MAPPING_PRICE_TYPES+idx]&0x7f
-    mapping_pk=mapping[MAPPING_PRICE_INFO+32*idx:MAPPING_PRICE_INFO+32*(idx+1)].hex()
-    tol_or_twap=u16(mapping,MAPPING_REF_TOLERANCE+2*idx)
     ref=u16(mapping,MAPPING_REF_PRICE+2*idx)
-    twap_enabled=mapping[MAPPING_TWAP_ENABLED+idx]
-    g=mapping[MAPPING_GENERIC+20*idx:MAPPING_GENERIC+20*(idx+1)]
     p=PRICE_OFFSET+PRICE_SIZE*idx
     value,exp=u64(prices,p),u64(prices,p+8)
     ts=u64(prices,p+24)
-    return {"entry_id":idx,"oracle_type":TYPES.get(typ,str(typ)),"mapping_pubkey_hex":mapping_pk,
-      "price_value":value,"price_exponent":exp,"price_decimal":value/(10**exp) if exp<80 else None,
+    return {"entry_id":idx,"oracle_type":TYPES.get(typ,str(typ)),
+      "price_value":value,"price_exponent":exp,
+      "price_decimal":value/(10**exp) if exp<80 else None,
       "last_updated_slot":u64(prices,p+16),"unix_timestamp":ts,"age_seconds":max(0,now-ts),
-      "twap_source_or_ref_price_tolerance_bps":tol_or_twap,
-      "ref_price_index":None if ref==65535 else ref,"twap_enabled_bitmask":twap_enabled,
-      "generic_hex":g.hex()}
+      "twap_source_or_ref_price_tolerance_bps":u16(mapping,MAPPING_REF_TOLERANCE+2*idx),
+      "ref_price_index":None if ref==65535 else ref,
+      "twap_enabled_bitmask":mapping[MAPPING_TWAP_ENABLED+idx],
+      "generic_hex":mapping[MAPPING_GENERIC+20*idx:MAPPING_GENERIC+20*(idx+1)].hex()}
 
 def main():
-    endpoint,res=rpc("getMultipleAccounts",[[SCOPE_PRICES,SCOPE_MAPPINGS,CLOCK],{"encoding":"base64","commitment":"finalized"}])
+    addresses=[SCOPE_PRICES,SCOPE_MAPPINGS,CLOCK,STAKE_POOL,TARGET_OBLIGATION]
+    endpoint,res=rpc("getMultipleAccounts",[addresses,{"encoding":"base64","commitment":"finalized"}])
     vals=res["value"]
-    prices=base64.b64decode(vals[0]["data"][0]); mapping=base64.b64decode(vals[1]["data"][0]); clock=base64.b64decode(vals[2]["data"][0])
+    prices=base64.b64decode(vals[0]["data"][0])
+    mapping=base64.b64decode(vals[1]["data"][0])
+    clock=base64.b64decode(vals[2]["data"][0])
+    stake=base64.b64decode(vals[3]["data"][0])
+    obligation=base64.b64decode(vals[4]["data"][0])
     now=u64(clock,32)
+    entries=[entry(mapping,prices,i,now) for i in [213,253,1,2,3,455]]
+    by={x["entry_id"]:x for x in entries}
+    current_rate=by[213]["price_decimal"]
+    ref_price=by[253]["price_decimal"]
+    sol_usd=by[3]["price_decimal"]
+    tolerance_bps=by[213]["twap_source_or_ref_price_tolerance_bps"]
+    max_rate=ref_price*(1+tolerance_bps/10000)
+    total_lamports=u64(stake,258)
+    pool_token_supply=u64(stake,266)
+    reserve_stake=stake[130:162]
+    dsol_raw=b58_decode(DSOL_RESERVE)
+    dsol_amount=0
+    for i in range(8):
+        off=96+i*136
+        if obligation[off:off+32]==dsol_raw:
+            dsol_amount=u64(obligation,off+32)
+            break
+    pool_supply_tokens=pool_token_supply/1e9
+    dsol_tokens=dsol_amount/1e9
+    target_share=dsol_amount/pool_token_supply if pool_token_supply else 0
+    donation_lamports=max(0,int(max_rate*pool_token_supply-total_lamports))
+    donation_sol=donation_lamports/1e9
+    donation_usd=donation_sol*sol_usd
+    collateral_delta=dsol_tokens*(max_rate-current_rate)*sol_usd
+    rate_ratio=max_rate/current_rate if current_rate else 1
+    unhealthy_at_ceiling=CURRENT_UNHEALTHY_USD*rate_ratio
+    extra_health_margin=max(0,unhealthy_at_ceiling-CURRENT_DEBT_USD)
+    max_withdraw_value_at_ceiling=extra_health_margin/GROUP2_LIQ_LTV
+    max_withdraw_true_value=max_withdraw_value_at_ceiling/rate_ratio
     result={"rpc":endpoint,"context_slot":res["context"]["slot"],"clock_unix_timestamp":now,
       "scope_prices_owner":vals[0]["owner"],"scope_mappings_owner":vals[1]["owner"],
-      "scope_program":SCOPE,"entries":[entry(mapping,prices,i,now) for i in [213,253,1,2,3,455]]}
-    by={x["entry_id"]:x for x in result["entries"]}
-    result["splstake_213_ref_price"]=by[213]["ref_price_index"]
-    result["splstake_213_ref_tolerance_bps"]=by[213]["twap_source_or_ref_price_tolerance_bps"]
-    result["splstake_ref_comparison"]={"splstake_price":by[213]["price_decimal"],
-      "reference_price":by[253]["price_decimal"],"relative_difference_bps":
-        (by[213]["price_decimal"]/by[253]["price_decimal"]-1)*10000 if by[253]["price_decimal"] else None}
+      "stake_pool_owner":vals[3]["owner"],"target_obligation_owner":vals[4]["owner"],
+      "scope_program":"HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
+      "entries":entries,
+      "splstake_213_ref_comparison":{"splstake_price":current_rate,"reference_price":ref_price,
+        "relative_difference_bps":(current_rate/ref_price-1)*10000 if ref_price else None,
+        "ref_price_tolerance_bps":tolerance_bps,"max_accepted_rate":max_rate},
+      "stake_pool":{"total_lamports":total_lamports,"pool_token_supply":pool_token_supply,
+        "total_lamports_sol":total_lamports/1e9,"pool_token_supply_tokens":pool_supply_tokens,
+        "exchange_rate":total_lamports/pool_token_supply if pool_token_supply else None,
+        "reserve_stake_pubkey_bytes":reserve_stake.hex()},
+      "target_obligation":{"pubkey":TARGET_OBLIGATION,"dsol_deposited_amount_raw":dsol_amount,
+        "dsol_tokens":dsol_tokens,"share_of_pool_token_supply":target_share,
+        "current_dsol_collateral_value_usd":dsol_tokens*current_rate*sol_usd,
+        "collateral_value_at_ref_tolerance_ceiling_usd":dsol_tokens*max_rate*sol_usd,
+        "collateral_value_delta_usd":collateral_delta},
+      "donation_economics_to_max_ref_tolerance":{"max_accepted_splstake_rate":max_rate,
+        "required_donation_lamports":donation_lamports,"required_donation_sol":donation_sol,
+        "required_donation_usd":donation_usd,
+        "target_position_share_of_donation_usd":target_share*donation_usd,
+        "target_position_group2_max_borrow_capacity_increase_usd":GROUP2_MAX_LTV*collateral_delta,
+        "target_position_group2_liquidation_threshold_increase_usd":GROUP2_LIQ_LTV*collateral_delta,
+        "net_cost_after_pro_rata_dsol_value_gain_usd":donation_usd-target_share*donation_usd,
+        "refreshed_target_debt_usd":CURRENT_DEBT_USD,
+        "refreshed_target_unhealthy_value_usd":CURRENT_UNHEALTHY_USD,
+        "max_true_value_of_dsol_withdrawable_at_ceiling_usd":max_withdraw_true_value},
+      "caveat":"Donation calculation assumes a direct reserve-stake lamport donation is fully reflected in StakePool.total_lamports after update_balance. This is a sizing model, not proof that the Stake Pool instruction path permits or preserves such a donation."}
     print(json.dumps(result,indent=2))
 if __name__=="__main__": main()
