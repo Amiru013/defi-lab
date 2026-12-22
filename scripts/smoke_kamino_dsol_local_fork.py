@@ -117,6 +117,44 @@ def main():
             source_context_slot=source_batch["context"]["slot"]
             source_values=source_batch["value"]
             source_clock=decode_clock(account(source,CLOCK_SYSVAR))
+            stake_raw=base64.b64decode(source_values[2]["data"][0])
+            validator_list=b58(stake_raw[98:130])
+            reserve_stake=b58(stake_raw[130:162])
+            pool_mint=b58(stake_raw[162:194])
+            manager_fee_account=b58(stake_raw[194:226])
+            token_program=b58(stake_raw[226:258])
+            donation_lamports=0
+            donation_context={}
+            payer_lamports=100_000_000_000
+            if a.donation_probe:
+                scope_price_source=account(source,SCOPE_PRICES)
+                scope_mapping_source=account(source,SCOPE_MAPPINGS)
+                price_raw=base64.b64decode(scope_price_source["data"][0])
+                mapping_raw=base64.b64decode(scope_mapping_source["data"][0])
+                price_off=40+56*213
+                price_exp=struct.unpack_from("<Q",price_raw,price_off+8)[0]
+                ref_index=struct.unpack_from("<H",mapping_raw,18440+2*213)[0]
+                tolerance_bps=struct.unpack_from("<H",mapping_raw,16904+2*213)[0]
+                if ref_index==65535 or a.donation_target_ref_bps>tolerance_bps:
+                    raise RuntimeError("invalid SplStake reference-price tolerance inputs")
+                ref_off=40+56*ref_index
+                ref_value=struct.unpack_from("<Q",price_raw,ref_off)[0]
+                ref_exp=struct.unpack_from("<Q",price_raw,ref_off+8)[0]
+                if price_exp<ref_exp: raise RuntimeError("unexpected Scope price exponent ordering")
+                target_rate_raw=ref_value*(10**(price_exp-ref_exp))*(10000+a.donation_target_ref_bps)//10000
+                total_lamports=struct.unpack_from("<Q",stake_raw,258)[0]
+                pool_supply=struct.unpack_from("<Q",stake_raw,266)[0]
+                target_total_lamports=target_rate_raw*pool_supply//(10**price_exp)
+                donation_lamports=max(0,target_total_lamports-total_lamports)
+                if donation_lamports<=0: raise RuntimeError("computed donation is not positive")
+                payer_lamports=donation_lamports+100_000_000_000
+                donation_context={"target_ref_tolerance_bps":a.donation_target_ref_bps,
+                  "splstake_ref_tolerance_bps":tolerance_bps,"ref_price_index":ref_index,
+                  "target_rate":target_rate_raw/(10**price_exp),"donation_lamports":donation_lamports,
+                  "donation_sol":donation_lamports/1e9}
+            payer_account={"pubkey":payer_pubkey,"account":{"lamports":payer_lamports,"data":["","base64"],
+              "owner":"11111111111111111111111111111111","executable":False,"rentEpoch":0}}
+            Path(payer_account_path).write_text(json.dumps(payer_account))
             override_dir=Path("/tmp/kamino-dsol-overrides"); override_dir.mkdir(exist_ok=True)
             overrides=[]
             for index,(address,label) in enumerate([(DSOL_RESERVE,"dsol-reserve"),(SOL_RESERVE,"sol-reserve")]):
