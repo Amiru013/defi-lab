@@ -311,8 +311,27 @@ def main():
                 overrides.append(clone_override)
         if a.donation_probe:
             stake_program_info=account(source,STAKE_POOL_PROGRAM)
-            for clone_address in [validator_list,reserve_stake,pool_mint,manager_fee_account,token_program]:
-                cmd += ["--clone",clone_address]
+            # Fetch Stake Pool dependencies with the same RPC client as the
+            # primary snapshot, then inject them as local overrides. The
+            # validator's separate --clone client has failed on public RPCs.
+            donation_accounts=[
+                (validator_list,"Stake Pool validator list"),
+                (reserve_stake,"Stake Pool reserve stake"),
+                (pool_mint,"Stake Pool pool mint"),
+                (manager_fee_account,"Stake Pool manager fee account"),
+                (token_program,"SPL Token program"),
+            ]
+            for clone_address,label in donation_accounts:
+                try:
+                    clone_value=account(source,clone_address)
+                except Exception as exc:
+                    raise RuntimeError(f"unable to prefetch {label} ({clone_address}): {exc}") from exc
+                clone_override=write_account_override(
+                    clone_address,clone_value,
+                    override_dir/f"donation-{label.lower().replace(' ','-')}.json",
+                    lambda raw: None,
+                )
+                overrides.append(clone_override)
         # Scope prices and TWAPs are timestamp-aligned local overrides above.
         for item in overrides:
             cmd += ["--account",item["pubkey"],item["path"]]
