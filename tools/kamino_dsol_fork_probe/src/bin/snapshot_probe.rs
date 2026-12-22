@@ -236,6 +236,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "obligation_owner":obligation_state.owner.to_string(),
                 "owner_matches":obligation_state.owner == payer.pubkey(),
                 "user_destination_liquidity":user_destination.to_string(),
+                "expected_reserve_source_liquidity":sol_state.liquidity.supply_vault.to_string(),
+                "expected_reserve_liquidity_fee_receiver":sol_state.liquidity.fee_vault.to_string(),
+                "borrow_instruction_accounts":borrow_ix.accounts.iter().map(|m| m.pubkey.to_string()).collect::<Vec<_>>(),
                 "borrow_instruction":instruction_json(borrow_ix),
                 "amount_lamports":amount,
                 "mainnet_transaction_submitted":false
