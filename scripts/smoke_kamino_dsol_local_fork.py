@@ -53,6 +53,9 @@ def main():
     ap.add_argument("--solana-bin",default=os.environ.get("SOLANA_BIN","solana-test-validator"))
     ap.add_argument("--ledger",default="/tmp/kamino-dsol-fork-ledger")
     ap.add_argument("--out",default="artifacts/solana/nonstable-solbtc/kamino_dsol_local_fork_smoke.json")
+    ap.add_argument("--obligation",default=None)
+    ap.add_argument("--probe",action="store_true")
+    ap.add_argument("--probe-out",default="artifacts/solana/nonstable-solbtc/kamino_dsol_refresh_probe.json")
     a=ap.parse_args()
     Path(a.out).parent.mkdir(parents=True,exist_ok=True)
     records=[]; final_error=None
@@ -63,6 +66,8 @@ def main():
              "--clone-upgradeable-program",KLEND,
              "--clone",MARKET,"--clone",DSOL_RESERVE,"--clone",SOL_RESERVE,
              "--clone",SCOPE_PRICES,"--clone",SCOPE_MAPPINGS,"--clone",STAKE_POOL]
+        if a.obligation:
+            cmd += ["--clone",a.obligation]
         proc=None
         try:
             proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT)
@@ -85,15 +90,23 @@ def main():
               (SCOPE_MAPPINGS,SCOPE_PROGRAM,"Scope OracleMappings"),
               (STAKE_POOL,STAKE_POOL_PROGRAM,"dSOL stake pool")
             ]
+            if a.obligation:
+                checks.append((a.obligation,KLEND,"target dSOL/SOL obligation"))
             verified=[]
             for address,owner,label in checks:
                 value=account(local,address)
                 if value.get("owner")!=owner: raise RuntimeError(f"{label} owner mismatch: {value.get('owner')}")
                 verified.append({"label":label,"address":address,"owner":value.get("owner"),"data_length":len(base64.b64decode(value["data"][0]))})
+            probe_result=None
+            if a.probe:
+                if not a.obligation: raise RuntimeError("--probe requires --obligation")
+                probe_cmd=["cargo","run","--manifest-path","tools/kamino_dsol_fork_probe/Cargo.toml","--",local,a.obligation,a.probe_out]
+                subprocess.run(probe_cmd,check=True)
+                probe_result=json.loads(Path(a.probe_out).read_text())
             result={"status":"success","source_rpc":source,"local_rpc":local,"local_slot":rpc(local,"getSlot",[{"commitment":"confirmed"}]),
               "kamino_program":KLEND,"kamino_program_executable":True,"programdata":programdata,
               "programdata_owner":pd.get("owner"),"programdata_length":len(base64.b64decode(pd["data"][0])),
-              "cloned_accounts":verified,"transaction_submitted":False,
+              "cloned_accounts":verified,"transaction_submitted":False,"refresh_probe":probe_result,
               "methodology":"Cloned the deployed Kamino program and the exact dSOL/SOL market, reserves, Scope oracle accounts and Sanctum stake pool into a local Solana test validator. This is fork availability/ownership verification only; no protocol instruction or transaction was executed."}
             Path(a.out).write_text(json.dumps(result,indent=2))
             print(json.dumps(result,indent=2))
