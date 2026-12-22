@@ -1,9 +1,36 @@
 import requests,json
 u="https://api-v3.silo.finance"
-types=["silo","market","marketFilter","siloFilter","token","asset","oracle","marketState"]
-for name in types:
- q='query($n:String!){__type(name:$n){name kind fields{name args{name type{kind name ofType{kind name ofType{kind name}}}} type{kind name ofType{kind name}}} inputFields{name type{kind name ofType{kind name}}}}}'
- r=requests.post(u,json={"query":q,"variables":{"n":name}},timeout=30)
- print("\\nTYPE",name,"HTTP",r.status_code)
- try: print(json.dumps(r.json().get("data",{}).get("__type"),indent=2)[:12000])
- except Exception: print(r.text[:1000])
+q="""query {
+ silos(where:{chainId:42161}, limit:1000) {
+  id chainId name asset1Id asset2Id
+  asset1 { id name symbol decimals latestUsdPrice }
+  asset2 { id name symbol decimals latestUsdPrice }
+  market1 { id name inputTokenId solvencyOracleAddress solvencyOracleId maxLtvOracleAddress maxLtvOracleId liquidity borrowed borrowedStored supply utilization maxLtv lt isBadDebt }
+  market2 { id name inputTokenId solvencyOracleAddress solvencyOracleId maxLtvOracleAddress maxLtvOracleId liquidity borrowed borrowedStored supply utilization maxLtv lt isBadDebt }
+ }
+}"""
+r=requests.post(u,json={"query":q},timeout=60)
+print("HTTP",r.status_code)
+j=r.json()
+if "errors" in j: print("ERRORS",json.dumps(j["errors"],indent=2))
+else:
+ silos=j["data"]["silos"]
+ print("SILOS",len(silos))
+ for s in silos:
+  a1=s.get("asset1") or {}; a2=s.get("asset2") or {}
+  if "SYK" in (a1.get("symbol","")+" "+a1.get("name","")+" "+a2.get("symbol","")+" "+a2.get("name","")).upper() or "PREMIA" in (a1.get("symbol","")+" "+a1.get("name","")+" "+a2.get("symbol","")+" "+a2.get("name","")).upper():
+   print("TARGET",json.dumps(s,indent=2))
+ print("TOP_MARKETS")
+ rows=[]
+ for s in silos:
+  for k in ("market1","market2"):
+   m=s.get(k)
+   if not m: continue
+   try: liq=float(m.get("liquidity") or 0)
+   except: liq=0
+   try: borrowed=float(m.get("borrowed") or 0)
+   except: borrowed=0
+   rows.append((liq,s,m))
+ for liq,s,m in sorted(rows,key=lambda x:x[0],reverse=True)[:50]:
+  print(json.dumps({"silo":s.get("name"),"silo_id":s.get("id"),"asset1":(s.get("asset1") or {}).get("symbol"),"asset2":(s.get("asset2") or {}).get("symbol"),"market_id":m.get("id"),"inputTokenId":m.get("inputTokenId"),"liquidity":m.get("liquidity"),"borrowed":m.get("borrowed"),"supply":m.get("supply"),"utilization":m.get("utilization"),"maxLtv":m.get("maxLtv"),"oracle":m.get("solvencyOracleAddress"),"maxLtvOracle":m.get("maxLtvOracleAddress")},separators=(",",":")))
+ with open("silo-arbitrum-markets.json","w") as f:json.dump(silos,f,indent=2)
