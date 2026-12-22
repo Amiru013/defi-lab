@@ -272,6 +272,7 @@ def main():
               (SOL_RESERVE,KLEND,"SOL reserve"),
               (SCOPE_PROGRAM,LOADER,"Scope program"),
               (SCOPE_PRICES,SCOPE_PROGRAM,"Scope OraclePrices"),
+              (SCOPE_TWAPS,SCOPE_PROGRAM,"Scope OracleTwaps"),
               (SCOPE_MAPPINGS,SCOPE_PROGRAM,"Scope OracleMappings"),
               (STAKE_POOL,STAKE_POOL_PROGRAM,"dSOL stake pool")
             ]
@@ -320,6 +321,7 @@ def main():
             local_clock=decode_clock(account(local,CLOCK_SYSVAR))
             result={"status":"success","source_rpc":source,"source_context_slot":source_context_slot,"source_clock":source_clock,
               "local_rpc":local,"local_slot":local_slot,"local_clock":local_clock,
+              "clock_alignment_delta_seconds":clock_delta_seconds,
               "clock_timestamp_delta_seconds":local_clock["unix_timestamp"]-source_clock["unix_timestamp"],
               "local_payer_pubkey":payer_pubkey,"local_payer_balance_lamports":local_payer.get("lamports"),
               "kamino_program":KLEND,"kamino_program_executable":True,"programdata":programdata,
