@@ -34,7 +34,8 @@ contract ClankerAtomicFlashForkTest is Test {
    uint256 amount=_usdToWeth(usd);
    // Fork-only seed balance covers round-trip loss; net PnL is measured against this exact seed.
    uint256 seed=amount/2;
-   deal(WETH,address(probe),seed);
+   vm.deal(address(this),seed);
+   probe.fund{value:seed}();
    probe.run(amount);
    uint256 finalBal=IERC20Read(WETH).balanceOf(address(probe));
    int256 pnl=int256(finalBal)-int256(seed);
