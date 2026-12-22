@@ -82,6 +82,17 @@ fn send_one(
 }
 
 
+fn send_many(
+    client: &RpcClient,
+    payer: &solana_sdk::signature::Keypair,
+    instructions: &[Instruction],
+) -> Result<String, Box<dyn std::error::Error>> {
+    let blockhash = client.get_latest_blockhash()?;
+    let tx = Transaction::new_signed_with_payer(instructions, Some(&payer.pubkey()), &[payer], blockhash);
+    let signature = client.send_and_confirm_transaction(&tx)?;
+    Ok(signature.to_string())
+}
+
 fn create_ata_ix(payer: &Pubkey, ata: &Pubkey, owner: &Pubkey, mint: &Pubkey, token_program: &Pubkey) -> Instruction {
     let ata_program = Pubkey::from_str(ATA_PROGRAM).expect("ATA program id");
     Instruction {
@@ -213,7 +224,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 system_instruction::transfer(&payer.pubkey(), &source, 5_000_000_000),
                 sync_native_ix(&source, &sol_state.liquidity.token_program),
             ];
-            let setup_signature = send_one(&client, &payer, &setup)?;
+            let setup_signature = send_many(&client, &payer, &setup)?;
             let refreshes = vec![
                 refresh_reserve(dsol_info),
                 refresh_reserve(sol_info),
