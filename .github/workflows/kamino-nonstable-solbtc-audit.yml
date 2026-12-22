@@ -55,7 +55,8 @@ jobs:
           rows = list(csv.DictReader(open(path, newline="", encoding="utf-8")))
           eligible = [r for r in rows if r.get("pair_only_assets") == "True"
                       and r.get("elevation_group") == "2"
-                      and r.get("health_factor_current")]
+                      and r.get("health_factor_current")
+                      and not r.get("referrer")]
           if not eligible:
               raise SystemExit("No pair-only elevation-group-2 dSOL/SOL obligation available")
           eligible.sort(key=lambda r: Decimal(r["health_factor_current"]))
