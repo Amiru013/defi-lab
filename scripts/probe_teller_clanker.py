@@ -199,3 +199,35 @@ except Exception as e:
 # Persist the complete report including the stress-quote section added above.
 OUT.write_text(json.dumps(result,indent=2))
 print(json.dumps(result,indent=2))
+
+
+# Read-only flash liquidity and pool inventory checks. No flash loan is initiated.
+try:
+    balancer_vault=Web3.to_checksum_address("0xBA12222222228d8Ba445958a75a0704d566BF2C8")
+    erc20_balance_abi=[{"name":"balanceOf","type":"function","stateMutability":"view",
+                        "inputs":[{"name":"account","type":"address"}],"outputs":[{"type":"uint256"}]}]
+    flash_sources={}
+    for sym,token_addr,dec in [("WETH",WETH,18),("USDC",USDC,6)]:
+        c=w3.eth.contract(address=token_addr,abi=erc20_balance_abi)
+        bal=c.functions.balanceOf(balancer_vault).call()
+        flash_sources.setdefault("BalancerV2Vault",{})[sym]={"raw":str(bal),"human":str(Decimal(bal)/Decimal(10**dec))}
+    # Pool balances are not the same as active liquidity, but bound what can be flashed from that pool.
+    pool_inventory=[]
+    for item in pools:
+        paddr=Web3.to_checksum_address(item["pool"])
+        pc=w3.eth.contract(address=paddr,abi=erc20_balance_abi)
+        b0=pc.functions.balanceOf(paddr).call()
+        b1=pc.functions.balanceOf(paddr).call()
+        p=w3.eth.contract(address=paddr,abi=pool_abi)
+        t0=p.functions.token0().call(); t1=p.functions.token1().call()
+        c0=w3.eth.contract(address=Web3.to_checksum_address(t0),abi=erc20_balance_abi)
+        c1=w3.eth.contract(address=Web3.to_checksum_address(t1),abi=erc20_balance_abi)
+        pool_inventory.append({"pool":paddr,"fee":item["fee"],"token0":t0,"token1":t1,
+            "token0_balance_raw":str(c0.functions.balanceOf(paddr).call()),
+            "token1_balance_raw":str(c1.functions.balanceOf(paddr).call()),
+            "active_liquidity_raw":str(p.functions.liquidity().call())})
+    result["flash_liquidity_readonly"]={"sources":flash_sources,"clanker_weth_pool_inventory":pool_inventory}
+except Exception as e:
+    result["flash_liquidity_readonly"]={"error":str(e)}
+OUT.write_text(json.dumps(result,indent=2))
+print(json.dumps(result.get("flash_liquidity_readonly",{}),indent=2))
