@@ -74,7 +74,9 @@ def main():
     if dsol_price<=0 or sol_price<=0: raise SystemExit("Invalid reserve-derived spot price")
 
     shocks=[D(x.strip()) for x in a.shocks.split(",") if x.strip()]
-    candidates=[]; by_shock={str(x):{"valid_positions":0,"crossing_positions":0,"dsol_collateral_usd":D(0),"sol_debt_usd":D(0),"modeled_deficit_usd":D(0)} for x in shocks}
+    candidates=[]
+    diagnostics={"active_debt_obligations":0,"with_dsol_collateral":0,"with_sol_debt":0,"with_both_dsol_collateral_and_sol_debt":0,"fresh_pair_positions":0,"debt_reconciliation_pass":0,"unhealthy_reconciliation_pass":0,"target_unhealthy_positive":0,"rejected_stale_or_slot_age":0,"rejected_debt_reconciliation":0,"rejected_unhealthy_reconciliation":0}
+    by_shock={str(x):{"valid_positions":0,"crossing_positions":0,"dsol_collateral_usd":D(0),"sol_debt_usd":D(0),"modeled_deficit_usd":D(0)} for x in shocks}
     for ob in obligations:
         if not ob["has_debt"] or not ob["borrows"]: continue
         dsol_deposits=[x for x in ob["deposits"] if x["reserve"]==DSOL_RESERVE]
@@ -146,6 +148,7 @@ def main():
       "dsol_price_usd_from_reserve_totals":str(dsol_price),"sol_price_usd_from_reserve_totals":str(sol_price),
       "dsol_reserve_state":compact_reserve(ds),"sol_reserve_state":compact_reserve(ss),
       "fresh_reconciled_positions_with_dsol_collateral_and_sol_debt":len(candidates),
+      "pair_diagnostics":diagnostics,
       "stress_summary":[{"dsol_price_shock_pct":str(D(k)*100),**{x:str(v) if isinstance(v,D) else v for x,v in val.items()}} for k,val in by_shock.items()],
       "position_rows":candidates,"dsol_oracle_trace_rows":trace_rows,"dsol_oracle_trees":trees,
       "rpc_failures":failures,
