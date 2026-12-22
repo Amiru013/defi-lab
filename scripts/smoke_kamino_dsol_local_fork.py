@@ -169,6 +169,25 @@ def main():
             overrides.append(write_account_override(STAKE_POOL,source_values[2],override_dir/"dsol-stake-pool.json",normalize_stake_pool_epoch))
             if a.obligation:
                 overrides.append(write_account_override(a.obligation,source_values[3],override_dir/"target-obligation.json",normalize_last_update))
+            programdata_addresses={}
+            def add_local_programdata_override(program_id,label):
+                program_value=account(source,program_id)
+                program_raw=base64.b64decode(program_value["data"][0])
+                if len(program_raw)<36: raise RuntimeError(f"{label} Program account data too short")
+                programdata_address=b58(program_raw[4:36])
+                programdata_value=account(source,programdata_address)
+                def reset_programdata_deployment_slot(raw):
+                    if len(raw)<45: raise RuntimeError(f"{label} ProgramData too short")
+                    struct.pack_into("<Q",raw,4,0)
+                overrides.append(write_account_override(
+                    programdata_address,programdata_value,
+                    override_dir/f"{label.lower()}-programdata.json",
+                    reset_programdata_deployment_slot))
+                programdata_addresses[label]=programdata_address
+            add_local_programdata_override(KLEND,"Kamino")
+            add_local_programdata_override(SCOPE_PROGRAM,"Scope")
+            if a.donation_probe:
+                add_local_programdata_override(STAKE_POOL_PROGRAM,"StakePool")
             # The local validator uses runner wall-clock time, which can differ
             # from the source chain Clock. Shift only Scope timestamps by that
             # clock delta so the local fork preserves source-relative oracle age.
