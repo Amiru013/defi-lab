@@ -1,0 +1,46 @@
+name: Kamino dSOL/SOL non-owner withdrawal authorization test
+
+on:
+  push:
+    branches:
+      - audit/kamino-dsol-unauthorized-withdraw
+    paths:
+      - "scripts/smoke_kamino_dsol_local_fork.py"
+      - "tools/kamino_dsol_fork_probe/**"
+      - ".github/workflows/kamino-dsol-unauthorized-withdraw.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  non-owner-withdraw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Install Solana CLI and test validator
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Refresh target obligation and attempt withdrawal with unrelated signer on isolated local fork
+        run: |
+          python scripts/smoke_kamino_dsol_local_fork.py \
+            --solana-bin solana-test-validator \
+            --ledger /tmp/kamino-dsol-nonowner-withdraw-ledger \
+            --obligation HKnvCBatfDhLmaLxNKfF4mDWGntLmTkgjuEjvqFAm1RN \
+            --probe \
+            --withdraw-probe \
+            --withdraw-bps 10000 \
+            --probe-out artifacts/kamino-refresh-before-withdraw.json \
+            --withdraw-probe-out artifacts/kamino-nonowner-withdraw.json \
+            --out artifacts/kamino-nonowner-withdraw-fork.json
+      - name: Upload non-owner authorization evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kamino-dsol-nonowner-withdraw-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
