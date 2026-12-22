@@ -106,15 +106,11 @@ def main():
     payer_account_path="/tmp/kamino-dsol-fork-payer-account.json"
     subprocess.run(["solana-keygen","new","--no-bip39-passphrase","--silent","--force","--outfile",payer_keypair_path],check=True)
     payer_pubkey=subprocess.check_output(["solana-keygen","pubkey",payer_keypair_path],text=True).strip()
-    withdraw_pda_info=None
     if a.probe or a.donation_probe or a.withdraw_authz_probe:
         # Compile before starting the local validator so source and local Clock timestamps stay aligned.
         subprocess.run(["cargo","build","--manifest-path","tools/kamino_dsol_fork_probe/Cargo.toml"],check=True)
-    if a.withdraw_authz_probe:
-        pda_text=subprocess.check_output(
-            ["tools/kamino_dsol_fork_probe/target/debug/pda_probe",DSOL_RESERVE],text=True)
-        withdraw_pda_info=json.loads(pda_text)
     for source in RPCS:
+        withdraw_pda_info=None
         log_path=Path("/tmp/kamino-dsol-validator.log")
         log=log_path.open("w")
         try:
@@ -130,6 +126,10 @@ def main():
             pool_mint=b58(stake_raw[162:194])
             manager_fee_account=b58(stake_raw[194:226])
             token_program=b58(stake_raw[226:258])
+            if a.withdraw_authz_probe:
+                pda_text=subprocess.check_output(
+                    ["tools/kamino_dsol_fork_probe/target/debug/pda_probe",source,DSOL_RESERVE],text=True)
+                withdraw_pda_info=json.loads(pda_text)
             donation_lamports=0
             donation_context={}
             payer_lamports=100_000_000_000
@@ -196,7 +196,7 @@ def main():
             # Clone all token accounts/mints and the optional Farms program used by
             # Kamino's V2 withdraw instruction, in addition to the reserve PDAs.
             for clone_address in [
-                pool_mint,token_program,
+                withdraw_pda_info["liquidity_mint"],withdraw_pda_info["liquidity_token_program"],
                 withdraw_pda_info["collateral_supply_vault"],
                 withdraw_pda_info["collateral_mint"],
                 withdraw_pda_info["liquidity_supply_vault"]
@@ -262,10 +262,10 @@ def main():
                 checks.append((a.obligation,KLEND,"target dSOL/SOL obligation"))
             if a.withdraw_authz_probe:
                 checks += [
-                  (pool_mint,token_program,"dSOL pool mint"),
-                  (withdraw_pda_info["collateral_supply_vault"],token_program,"dSOL collateral supply vault"),
-                  (withdraw_pda_info["collateral_mint"],token_program,"dSOL collateral mint"),
-                  (withdraw_pda_info["liquidity_supply_vault"],token_program,"dSOL liquidity supply vault"),
+                  (withdraw_pda_info["liquidity_mint"],withdraw_pda_info["liquidity_token_program"],"dSOL pool mint"),
+                  (withdraw_pda_info["collateral_supply_vault"],withdraw_pda_info["liquidity_token_program"],"dSOL collateral supply vault"),
+                  (withdraw_pda_info["collateral_mint"],withdraw_pda_info["liquidity_token_program"],"dSOL collateral mint"),
+                  (withdraw_pda_info["liquidity_supply_vault"],withdraw_pda_info["liquidity_token_program"],"dSOL liquidity supply vault"),
                   (FARMS_PROGRAM,farms_program_owner,"Kamino Farms program")
                 ]
             if a.donation_probe:
