@@ -10,7 +10,7 @@ use solana_sdk::{
     signer::{keypair::Keypair, Signer},
     transaction::Transaction,
 };
-use std::{env, fs, str::FromStr, thread, time::{Duration, Instant}};
+use std::{env, fs, str::FromStr};
 
 const MARKET: &str = "7u3HeHxYDLhnCoErrtycNokbQYbWGzLs6JSDqGAv5PfF";
 const DSOL_RESERVE: &str = "StGKGcLQoTsWzQ1tFY2bWqrdiuBhqdFE4niiAutQxQB";
@@ -41,6 +41,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let rpc_url = args.next().unwrap_or_else(|| "http://127.0.0.1:8899".to_string());
     let obligation = Pubkey::from_str(&args.next().ok_or("missing obligation pubkey")?)?;
     let out_path = args.next().unwrap_or_else(|| "artifacts/kamino-dsol-refresh-probe.json".to_string());
+    let payer_path = args.next().ok_or("missing local payer keypair path")?;
 
     let dsol = Pubkey::from_str(DSOL_RESERVE)?;
     let sol = Pubkey::from_str(SOL_RESERVE)?;
@@ -94,17 +95,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let refresh_count = instructions.len();
     if refresh_count == 0 { return Err("builder returned no refresh instructions".into()); }
 
-    let payer = Keypair::new();
-    let airdrop_sig = rpc.request_airdrop(&payer.pubkey(), 5_000_000_000)?;
-    let airdrop_deadline = Instant::now() + Duration::from_secs(30);
-    let mut payer_balance = 0u64;
-    while Instant::now() < airdrop_deadline {
-        payer_balance = rpc.get_balance(&payer.pubkey())?;
-        if payer_balance >= 5_000_000_000 { break; }
-        thread::sleep(Duration::from_millis(500));
-    }
+    let payer = read_keypair_file(&payer_path)
+        .map_err(|e| format!("cannot read local fork payer keypair: {e}"))?;
+    let payer_balance = rpc.get_balance(&payer.pubkey())?;
     if payer_balance < 5_000_000_000 {
-        return Err(format!("local validator airdrop balance timeout; signature={airdrop_sig}, balance={payer_balance}").into());
+        return Err(format!("preloaded local payer balance too low: {payer_balance}").into());
     }
     let blockhash = rpc.get_latest_blockhash()?;
     let tx = Transaction::new_signed_with_payer(&instructions, Some(&payer.pubkey()), &[&payer], blockhash);
@@ -125,7 +120,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "borrow_reserves": obligation_info.borrow_reserves.iter().map(|p| p.to_string()).collect::<Vec<_>>(),
         "refresh_instruction_count": refresh_count,
         "local_payer_balance_lamports": payer_balance,
-        "local_airdrop_signature": airdrop_sig.to_string(),
+        "local_payer_pubkey": payer.pubkey().to_string(),
         "refresh_transaction_signature_local_only": refresh_sig.to_string(),
         "slot_after_refresh": current_slot,
         "obligation_after_refresh_slot_age": current_slot.saturating_sub(after_slot),
