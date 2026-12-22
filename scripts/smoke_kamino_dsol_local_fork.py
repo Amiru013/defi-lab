@@ -92,6 +92,9 @@ def main():
     ap.add_argument("--obligation",default=None)
     ap.add_argument("--probe",action="store_true")
     ap.add_argument("--probe-out",default="artifacts/solana/nonstable-solbtc/kamino_dsol_refresh_probe.json")
+    ap.add_argument("--withdraw-probe",action="store_true",help="Attempt a dSOL withdrawal on the local fork using the generated non-owner payer")
+    ap.add_argument("--withdraw-bps",type=int,default=10000)
+    ap.add_argument("--withdraw-probe-out",default="artifacts/solana/nonstable-solbtc/kamino_dsol_unauthorized_withdraw.json")
     ap.add_argument("--splstake-shock-bps",type=int,default=0)
     ap.add_argument("--sol-usd-shock-bps",type=int,default=0)
     ap.add_argument("--donation-probe",action="store_true")
@@ -104,7 +107,7 @@ def main():
     payer_account_path="/tmp/kamino-dsol-fork-payer-account.json"
     subprocess.run(["solana-keygen","new","--no-bip39-passphrase","--silent","--force","--outfile",payer_keypair_path],check=True)
     payer_pubkey=subprocess.check_output(["solana-keygen","pubkey",payer_keypair_path],text=True).strip()
-    if a.probe or a.donation_probe:
+    if a.probe or a.donation_probe or a.withdraw_probe:
         # Compile before starting the local validator so source and local Clock timestamps stay aligned.
         subprocess.run(["cargo","build","--manifest-path","tools/kamino_dsol_fork_probe/Cargo.toml"],check=True)
     for source in RPCS:
@@ -260,6 +263,14 @@ def main():
                 probe_cmd=["tools/kamino_dsol_fork_probe/target/debug/kamino-dsol-fork-probe",local,a.obligation,a.probe_out,payer_keypair_path]
                 subprocess.run(probe_cmd,check=True)
                 probe_result=json.loads(Path(a.probe_out).read_text())
+            withdraw_result=None
+            if a.withdraw_probe:
+                if not a.obligation: raise RuntimeError("--withdraw-probe requires --obligation")
+                if not 1 <= a.withdraw_bps <= 10000: raise RuntimeError("--withdraw-bps must be between 1 and 10000")
+                withdraw_cmd=["tools/kamino_dsol_fork_probe/target/debug/withdraw_probe",local,payer_keypair_path,
+                  a.obligation,str(a.withdraw_bps),a.withdraw_probe_out]
+                subprocess.run(withdraw_cmd,check=True)
+                withdraw_result=json.loads(Path(a.withdraw_probe_out).read_text())
             local_payer=account(local,payer_pubkey)
             local_slot=rpc(local,"getSlot",[{"commitment":"processed"}])
             local_clock=decode_clock(account(local,CLOCK_SYSVAR))
@@ -272,15 +283,16 @@ def main():
               "scope_program":scope_program_info,"stake_pool_program":stake_pool_program_info_local,
               "cloned_accounts":verified,"normalized_cache_accounts":overrides,
               "donation_context":donation_context,"donation_probe":donation_result,
+              "withdraw_probe":withdraw_result,"local_fork_withdrawal_submitted":bool(withdraw_result and withdraw_result.get("status")=="withdraw_executed_on_local_fork"),
               "oracle_price_shocks":{"splstake_entry_213_bps":a.splstake_shock_bps,"sol_usd_entry_3_bps":a.sol_usd_shock_bps},
               "mainnet_transaction_submitted":False,"local_fork_refresh_transaction_submitted":bool(probe_result),"refresh_probe":probe_result,
-              "methodology":"Cloned the deployed Kamino, Scope and (when requested) SPL Stake Pool programs and current dSOL/SOL market/oracle state into a local validator. Only non-economic cache metadata was normalized for the local clock. Any donation, Stake Pool balance update, Scope price refresh and Kamino refresh in this run were executed only on the local fork; no Mainnet transaction was submitted."}
+              "methodology":"Cloned the deployed Kamino, Scope and (when requested) SPL Stake Pool programs and current dSOL/SOL market/oracle state into a local validator. Only non-economic cache metadata was normalized for the local clock. Any donation, Stake Pool balance update, Scope price refresh, Kamino refresh, and optional non-owner withdrawal attempt in this run were executed only on the local fork; no Mainnet transaction was submitted."}
             Path(a.out).write_text(json.dumps(result,indent=2))
             print(json.dumps(result,indent=2))
             return 0
         except Exception as e:
             final_error=str(e); records.append({"source_rpc":source,"error":final_error})
-            if a.probe:
+            if a.probe or a.withdraw_probe:
                 break
         finally:
             if proc and proc.poll() is None:
