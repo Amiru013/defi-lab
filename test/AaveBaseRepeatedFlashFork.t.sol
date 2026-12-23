@@ -88,6 +88,30 @@ contract SelfCollateralizingDebtReceiver is IFlashLoanReceiver {
     }
 }
 
+contract NestedFlashReceiver is IFlashLoanSimpleReceiver {
+    IAaveV3Pool public immutable pool;
+    bool public attemptedNested;
+    bool public nestedSucceeded;
+
+    constructor(address pool_) { pool = IAaveV3Pool(pool_); }
+
+    function start(address asset, uint256 amount) external {
+        pool.flashLoanSimple(address(this), asset, amount, "", 0);
+    }
+
+    function executeOperation(address asset, uint256 amount, uint256 premium, address, bytes calldata) external returns (bool) {
+        require(msg.sender == address(pool), "only pool");
+        if (!attemptedNested) {
+            attemptedNested = true;
+            (nestedSucceeded,) = address(pool).call(
+                abi.encodeCall(pool.flashLoanSimple, (address(this), asset, 1, bytes(""), uint16(0)))
+            );
+        }
+        require(IERC20Minimal(asset).approve(address(pool), amount + premium), "approve failed");
+        return true;
+    }
+}
+
 contract AaveBaseRepeatedFlashForkTest is Test {
     IAaveV3Pool internal constant POOL = IAaveV3Pool(0xA238Dd80C259a72e81d7e4664a9801593F98d1c5);
     address internal constant WETH = 0x4200000000000000000000000000000000000006;
@@ -132,6 +156,38 @@ contract AaveBaseRepeatedFlashForkTest is Test {
         }
     }
 
+    function testMixedWethUsdcCollateralSupportsOrdinaryBorrow() public {
+        deal(WETH, address(this), 20 ether);
+        deal(USDC, address(this), 20_000e6);
+        require(IERC20Minimal(WETH).approve(address(POOL), type(uint256).max), "WETH approve failed");
+        require(IERC20Minimal(USDC).approve(address(POOL), type(uint256).max), "USDC approve failed");
+
+        POOL.supply(WETH, 20 ether, address(this), 0);
+        POOL.supply(USDC, 20_000e6, address(this), 0);
+
+        POOL.borrow(USDC, 1_000e6, 2, 0, address(this));
+        POOL.borrow(WETH, 0.1 ether, 2, 0, address(this));
+
+        (uint256 collateral, uint256 debt, uint256 available,,,,) = _accountData();
+        assertGt(collateral, 0, "mixed collateral missing");
+        assertGt(debt, 0, "mixed debt missing");
+        assertGt(available, 0, "borrow capacity unexpectedly exhausted");
+        (,,,,, uint256 hf) = POOL.getUserAccountData(address(this));
+        assertGt(hf, 1e18, "mixed position HF below one");
+    }
+
+    function _accountData() internal view returns (uint256 collateral, uint256 debt, uint256 available) {
+        (collateral, debt, available,,,) = POOL.getUserAccountData(address(this));
+    }
+
+    function testNestedFlashLoanIsRejectedDuringCallback() public {
+        NestedFlashReceiver receiver = new NestedFlashReceiver(address(POOL));
+        deal(WETH, address(receiver), 1 ether);
+        receiver.start(WETH, 0.1 ether);
+        assertTrue(receiver.attemptedNested(), "nested attempt not made");
+        assertFalse(receiver.nestedSucceeded(), "nested flash loan unexpectedly succeeded");
+    }
+
     function testRepeatedFlashLoanSimpleSettlesEachTime() public {
         RepeatedFlashReceiver receiver = new RepeatedFlashReceiver(address(POOL));
         // Prefund only the fee buffer; the principal is supplied by each flash.
@@ -151,10 +207,17 @@ contract AaveBaseRepeatedFlashForkTest is Test {
         // Repeat independent atomic attempts. Each must revert and leave no
         // collateral or debt behind; a reverted flash loan rolls back callback state.
         for (uint256 i; i < 3; ++i) {
-            (bool success,) = address(receiver).call(
+            (bool success, bytes memory reason) = address(receiver).call(
                 abi.encodeCall(receiver.attempt, (WETH, 1 ether))
             );
             assertFalse(success, "same-asset collateral unexpectedly backed flash debt");
+            // Aave V3 ValidationLogic uses error code "12" for
+            // HEALTH_FACTOR_LOWER_THAN_LIQUIDATION_THRESHOLD.
+            assertEq(
+                keccak256(reason),
+                keccak256(abi.encodeWithSignature("Error(string)", "12")),
+                "unexpected revert reason; trace the changed validation path"
+            );
             (uint256 collateral, uint256 debt,,,,) = POOL.getUserAccountData(address(receiver));
             assertEq(collateral, 0, "reverted attempt left collateral");
             assertEq(debt, 0, "reverted attempt left debt");
