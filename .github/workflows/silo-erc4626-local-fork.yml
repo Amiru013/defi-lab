@@ -1,4 +1,4 @@
-name: Silo ERC4626 pinned local fork validation
+name: Silo ERC4626 pinned local fork validation # defensive invariant expansion
 on:
   workflow_dispatch:
   push:
