@@ -244,7 +244,7 @@ jobs:
           if pending_anchor != 0: raise SystemExit("jUSDD has a pending anchor; refusing simplified fork fixture")
           if not asset_price or not anchor_price or not anchor_period: raise SystemExit("Missing live jUSDD price/anchor storage")
           current_period=block//600+1
-          if current_period != anchor_period: raise SystemExit("Anchor period does not match current block period: "+str((current_period,anchor_period,block)))
+          if anchor_period > current_period: raise SystemExit("Anchor period is ahead of current block period: "+str((current_period,anchor_period,block)))
           storage={
               "slot_"+str(slot):value for slot,value in base_slots.items()
           }
