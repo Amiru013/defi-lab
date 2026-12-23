@@ -86,30 +86,79 @@ jobs:
 
   anvil-fork-compatibility:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: stable
-      - name: Probe TRON latest-state fork compatibility
+      - name: Fork TRON state and run duplicate-price sequence locally
         shell: bash
         run: |
-          set +e
-          anvil --fork-url https://api.trongrid.io/jsonrpc --chain-id 728126428 --port 8545 > /tmp/anvil-tron.log 2>&1 &
-          ANVIL_PID=$!
-          for i in $(seq 1 60); do
-            if curl -sS -X POST http://127.0.0.1:8545 -H 'content-type: application/json' --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' >/tmp/chain.json; then
-              if grep -q '"result"' /tmp/chain.json; then break; fi
+          set -euo pipefail
+          BACKEND=0x80d2f390957701fb7c80de8767203ea1673f83db
+          POSTER=0x0fa2f9124133d18da685b3d707098d9dada813e3
+          ASSET=0xe91a7411e56ce79e83570570f49b9fc35b7727c5
+          LOCAL=http://127.0.0.1:8545
+          FORKED=0
+          for RPC_URL in https://tron-rpc.publicnode.com https://tron.drpc.org https://api.trongrid.io/jsonrpc; do
+            echo "Trying TRON RPC: $RPC_URL"
+            anvil --fork-url "$RPC_URL" --chain-id 728126428 --port 8545 > /tmp/anvil-tron.log 2>&1 &
+            ANVIL_PID=$!
+            for i in $(seq 1 25); do
+              if curl --max-time 2 -sS -X POST "$LOCAL" -H 'content-type: application/json' --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' >/tmp/chain.json 2>/dev/null && grep -q '"result"' /tmp/chain.json; then
+                FORKED=1
+                break
+              fi
+              sleep 1
+            done
+            if [ "$FORKED" = "1" ]; then
+              echo "Anvil fork RPC ready using $RPC_URL"
+              break
             fi
-            sleep 1
+            kill "$ANVIL_PID" 2>/dev/null || true
+            wait "$ANVIL_PID" 2>/dev/null || true
           done
-          cat /tmp/anvil-tron.log
-          cat /tmp/chain.json 2>/dev/null || true
-          if ! grep -q '"result"' /tmp/chain.json 2>/dev/null; then
-            echo "ANVIL_FORK_UNAVAILABLE"
-            kill $ANVIL_PID 2>/dev/null || true
-            exit 0
+          if [ "$FORKED" != "1" ]; then
+            cat /tmp/anvil-tron.log || true
+            echo "No public TRON RPC accepted Anvil's fork initialization"
+            exit 1
           fi
-          echo "Checking deployed PriceOracle bytecode through local Anvil fork"
-          cast code 0x80d2f390957701fb7c80de8767203ea1673f83db --rpc-url http://127.0.0.1:8545 || true
-          kill $ANVIL_PID 2>/dev/null || true
+          timeout 25s cast code "$BACKEND" --rpc-url "$LOCAL" > /tmp/backend-code.txt
+          CODE_BYTES=$(($(wc -c < /tmp/backend-code.txt)/2))
+          echo "Forked backend runtime code fetched; approximate bytes=$CODE_BYTES"
+          ANCHOR_OUT=$(cast call "$BACKEND" "anchors(address)(uint256,uint256)" "$ASSET" --rpc-url "$LOCAL")
+          echo "Initial anchor: $ANCHOR_OUT"
+          ANCHOR_PRICE=$(printf '%s\n' "$ANCHOR_OUT" | grep -Eo '[0-9]+' | tail -1)
+          if [ -z "$ANCHOR_PRICE" ] || [ "$ANCHOR_PRICE" = "0" ]; then
+            echo "Could not read nonzero jUSDD anchor on fork"
+            exit 1
+          fi
+          read FIRST SECOND < <(python3 - "$ANCHOR_PRICE" <<'PY'
+          import sys
+          a=int(sys.argv[1])
+          first=(a*110+50)//100
+          second=(first*110+50)//100
+          print(first, second)
+          PY
+          )
+          CURRENT_BLOCK=$(cast block-number --rpc-url "$LOCAL")
+          TARGET_BLOCK=$(( (CURRENT_BLOCK / 600 + 1) * 600 ))
+          MINE_COUNT=$(( TARGET_BLOCK - CURRENT_BLOCK ))
+          if [ "$MINE_COUNT" -gt 0 ]; then
+            cast rpc anvil_mine "$(printf '0x%x' "$MINE_COUNT")" --rpc-url "$LOCAL" >/dev/null
+          fi
+          cast rpc anvil_impersonateAccount "$POSTER" --rpc-url "$LOCAL" >/dev/null
+          cast rpc anvil_setBalance "$POSTER" 0x56BC75E2D63100000 --rpc-url "$LOCAL" >/dev/null
+          cast send --unlocked --from "$POSTER" --gas-limit 3000000 "$BACKEND" "setPrices(address[],uint256[])" "[$ASSET,$ASSET]" "[$FIRST,$SECOND]" --rpc-url "$LOCAL" >/tmp/fork-tx.txt
+          FINAL_PRICE=$(cast call "$BACKEND" "assetPrices(address)(uint256)" "$ASSET" --rpc-url "$LOCAL" | grep -Eo '[0-9]+' | tail -1)
+          FINAL_ANCHOR=$(cast call "$BACKEND" "anchors(address)(uint256,uint256)" "$ASSET" --rpc-url "$LOCAL")
+          EXPECTED="$SECOND"
+          test "$FINAL_PRICE" = "$EXPECTED"
+          printf '{"rpc":"%s","asset":"%s","poster":"%s","initial_anchor":"%s","first_price":"%s","second_price":"%s","final_price":"%s","final_anchor":"%s","result":"PASS","local_only":true}\n' "$RPC_URL" "$ASSET" "$POSTER" "$ANCHOR_PRICE" "$FIRST" "$SECOND" "$FINAL_PRICE" "$FINAL_ANCHOR" > fork-test-summary.json
+          cat fork-test-summary.json
+          kill "$ANVIL_PID" 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: justlend-v1-local-fork-test
+          path: fork-test-summary.json
