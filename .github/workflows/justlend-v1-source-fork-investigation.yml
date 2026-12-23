@@ -292,9 +292,9 @@ jobs:
           }}
           contract JustLendOracleStateBackedForkTest {{
               VmFork private constant vm = VmFork(address(uint160(uint256(keccak256("hevm cheat code")))));
-              address private constant BACKEND = {backend};
-              address private constant POSTER = {poster};
-              address private constant ASSET = {asset};
+              address private constant BACKEND = address(uint160(uint256(0x00{backend[2:]})));
+              address private constant POSTER = address(uint160(uint256(0x00{poster[2:]})));
+              address private constant ASSET = address(uint160(uint256(0x00{asset[2:]})));
               uint256 private constant CURRENT_BLOCK = {block};
               uint256 private constant NEXT_BLOCK = {next_block};
               uint256 private constant PRICE_SLOT = {price_slot};
