@@ -1,10 +1,10 @@
 {
-  "run_id": "20261222T115911Z",
-  "started_at": "2026-12-22T11:59:11.238561+00:00",
-  "completed_at": "2026-12-22T12:00:00.991275+00:00",
+  "run_id": "20261223T114534Z",
+  "started_at": "2026-12-23T11:45:34.066415+00:00",
+  "completed_at": "2026-12-23T11:46:13.208292+00:00",
   "api_base": "https://api.morpho.org",
   "status": "success",
-  "total_markets": 7474,
+  "total_markets": 7480,
   "sample_enriched": 75,
   "sample_per_chain": 15,
   "priority_market_ids": {
@@ -42,7 +42,7 @@
     },
     "8453": {
       "chain": "Base",
-      "markets_found": 4528,
+      "markets_found": 4534,
       "pages": 5,
       "sample_enriched": 15,
       "errors": 0,
