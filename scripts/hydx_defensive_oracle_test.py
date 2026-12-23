@@ -57,6 +57,7 @@ def main():
     raw_state=w.eth.call({"to":POOL,"data":Web3.keccak(text="globalState()")[:4]})
     sqrtp=int.from_bytes(raw_state[0:32],"big")
     tick=int.from_bytes(raw_state[32:64],"big",signed=True)
+    timepoint_index=int.from_bytes(raw_state[96:128],"big")
     liq=p.functions.liquidity().call()
     td=t.functions.decimals().call(); ud=u.functions.decimals().call()
     timepoint_results={}
@@ -65,7 +66,7 @@ def main():
       "dataStorage":Web3.keccak(text="dataStorage()")[:4],
       "factory":Web3.keccak(text="factory()")[:4]
     }
-    probe_returns={}
+    probe_returns={"global_state_timepoint_index":timepoint_index}
     for name,selector in probe_selectors.items():
         try:
             raw=w.eth.call({"to":POOL,"data":selector})
@@ -77,6 +78,15 @@ def main():
         if isinstance(val,str) and not val.startswith("REVERT") and len(val)>=64:
             candidate=Web3.to_checksum_address("0x"+val[-40:])
             if int(candidate,16)!=0: dso_addr=candidate; break
+    timepoint_scan=[]
+    for offset in range(0, min(timepoint_index+1, 256)):
+        idx=timepoint_index-offset
+        try:
+            initialized,ts,cum,spl,vol,avg,volume=p.functions.timepoints(idx).call()
+            if initialized: timepoint_scan.append({"index":idx,"timestamp":ts,"tick_cumulative":str(cum),"average_tick":avg})
+        except Exception as e:
+            if offset==0: probe_returns["timepoints_error"]=str(e)[:160]
+            break
     if dso_addr:
         dso=w.eth.contract(address=dso_addr,abi=dso_abi)
         for seconds in [60,300,900,1800]:
@@ -107,7 +117,7 @@ def main():
       "block":block,"chain_id":8453,
       "asset":{"symbol":"HYDX","address":HYDX,"configured":configured,"active":active,"risk_active":risk_active,"ltv_bps":ltv,"max_deviation_bps":dev,"min_sources":min_sources,"source_count":n,"sources":sources},
       "lending":{"matchable_usdc":matchable/1e6,"lender_count":lenders},
-      "pool":{"address":POOL,"data_storage_operator":dso_addr,"pool_probe":probe_returns,"token0":token0,"token1":token1,"orientation":pair_orientation,"tick":tick,"average_tick_selected_window":str(avg_tick),"selected_window_seconds":window,"timepoint_results":timepoint_results,"sqrtPriceX96":str(sqrtp),"liquidity_raw":str(liq),"spot_price_usdc":str(spot_price),"twap_selected_window_price_usdc":str(twap_price),"spot_vs_twap_pct":str(diff),"timepoint_cumulative_delta":timepoint_results[str(window)]["tick_cumulative_delta"] if window is not None else None},
+      "pool":{"address":POOL,"data_storage_operator":dso_addr,"pool_probe":probe_returns,"timepoint_scan":timepoint_scan,"token0":token0,"token1":token1,"orientation":pair_orientation,"tick":tick,"average_tick_selected_window":str(avg_tick),"selected_window_seconds":window,"timepoint_results":timepoint_results,"sqrtPriceX96":str(sqrtp),"liquidity_raw":str(liq),"spot_price_usdc":str(spot_price),"twap_selected_window_price_usdc":str(twap_price),"spot_vs_twap_pct":str(diff),"timepoint_cumulative_delta":timepoint_results[str(window)]["tick_cumulative_delta"] if window is not None else None},
       "test_assertions":{"pool_contains_hydx_and_usdc":True,"1800s_history_available":timepoint_results.get("1800",{}).get("available",False),"single_source_configuration":n==1,"spot_twap_divergence_pct":str(diff),"same_block_spot_change_can_change_1800s_twap":False}
     }
     print("HYDX_DEFENSIVE_TEST="+json.dumps(result,default=str,separators=(",",":")),flush=True)
