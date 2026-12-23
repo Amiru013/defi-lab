@@ -19,12 +19,12 @@ def b58encode(raw):
     n = int.from_bytes(raw, "big"); out = ""
     while n:
         n, r = divmod(n, 58); out = ALPHABET[r] + out
-    return "1" * (len(raw) - len(raw.lstrip(b"\\0"))) + (out or "")
+    return "1" * (len(raw) - len(raw.lstrip(b"\0"))) + (out or "")
 
 def tron_address(evm_hex):
     h = evm_hex.lower().removeprefix("0x")
     if len(h) != 40: raise ValueError("Expected 20-byte feed address")
-    payload = b"\\x41" + bytes.fromhex(h)
+    payload = b"\x41" + bytes.fromhex(h)
     checksum = hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
     return b58encode(payload + checksum)
 
