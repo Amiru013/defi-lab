@@ -52,7 +52,7 @@ def main():
         sources.append({"adapter":adapter,"type":typ,"data":"0x"+data.hex()})
     matchable,lenders=l.functions.getMatchableLiquidity(HYDX,0).call()
     token0=p.functions.token0().call(); token1=p.functions.token1().call()
-    sqrtp,tick,fee,index,cf0,cf1,unlocked=p.functions.globalState().call()
+    raw_state=w.eth.call({"to":POOL,"data":Web3.keccak(text="globalState()")[:4]})\n    sqrtp=int.from_bytes(raw_state[0:32],"big")\n    tick=int.from_bytes(raw_state[32:64],"big",signed=True)
     liq=p.functions.liquidity().call()
     td=t.functions.decimals().call(); ud=u.functions.decimals().call()
     tps, spl, vol, volume=p.functions.getTimepoints([1800,0]).call()
@@ -73,7 +73,7 @@ def main():
       "block":block,"chain_id":8453,
       "asset":{"symbol":"HYDX","address":HYDX,"configured":configured,"active":active,"risk_active":risk_active,"ltv_bps":ltv,"max_deviation_bps":dev,"min_sources":min_sources,"source_count":n,"sources":sources},
       "lending":{"matchable_usdc":matchable/1e6,"lender_count":lenders},
-      "pool":{"address":POOL,"token0":token0,"token1":token1,"orientation":pair_orientation,"tick":tick,"average_tick_1800s":str(avg_tick),"sqrtPriceX96":str(sqrtp),"liquidity_raw":str(liq),"fee_global":fee,"timepoint_index":index,"unlocked":unlocked,"spot_price_usdc":str(spot_price),"twap_1800s_price_usdc":str(twap_price),"spot_vs_twap_pct":str(diff),"timepoint_cumulative_delta":str(tps[1]-tps[0])},
+      "pool":{"address":POOL,"token0":token0,"token1":token1,"orientation":pair_orientation,"tick":tick,"average_tick_1800s":str(avg_tick),"sqrtPriceX96":str(sqrtp),"liquidity_raw":str(liq),"spot_price_usdc":str(spot_price),"twap_1800s_price_usdc":str(twap_price),"spot_vs_twap_pct":str(diff),"timepoint_cumulative_delta":str(tps[1]-tps[0])},
       "test_assertions":{"pool_contains_hydx_and_usdc":True,"1800s_history_available":True,"single_source_configuration":n==1,"spot_twap_divergence_pct":str(diff),"same_block_spot_change_can_change_1800s_twap":False}
     }
     print("HYDX_DEFENSIVE_TEST="+json.dumps(result,default=str,separators=(",",":")),flush=True)
