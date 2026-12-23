@@ -6,6 +6,7 @@ on:
       - research/silo-v2-oracle-market-discovery-2026-12-23
     paths:
       - "scripts/silo_v2_readonly_discovery.py"
+      - "scripts/silo_xusd_arbitrum_readonly_rpc.py"
       - ".github/workflows/silo-v2-readonly-discovery.yml"
 permissions:
   contents: read
@@ -18,10 +19,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install read-only RPC ABI utilities
+        run: pip install pycryptodome
       - name: Query Silo public market API (read-only)
         run: python scripts/silo_v2_readonly_discovery.py
-      - name: Upload discovery artifact
+      - name: Validate xUSD market and oracle on Arbitrum (read-only)
+        run: python scripts/silo_xusd_arbitrum_readonly_rpc.py
+      - name: Upload discovery and validation artifacts
         uses: actions/upload-artifact@v4
         with:
           name: silo-v2-readonly-discovery
-          path: artifacts/silo_v2/market_discovery.json
+          path: artifacts/silo_v2/
