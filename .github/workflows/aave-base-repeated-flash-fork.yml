@@ -1,0 +1,34 @@
+name: Aave V3 Base repeated flash-loan fork tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "test/AaveBaseRepeatedFlashFork.t.sol"
+      - ".github/workflows/aave-base-repeated-flash-fork.yml"
+      - "foundry.toml"
+permissions:
+  contents: read
+concurrency:
+  group: aave-base-repeated-flash-fork
+  cancel-in-progress: false
+jobs:
+  fork-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Install forge-std
+        run: |
+          mkdir -p lib
+          git clone --depth 1 https://github.com/foundry-rs/forge-std lib/forge-std
+      - name: Run isolated Base fork tests
+        env:
+          BASE_RPC_URL: ${{ secrets.BASE_RPC_URL }}
+        run: |
+          test -n "$BASE_RPC_URL" || (echo "Missing repository secret BASE_RPC_URL" && exit 2)
+          forge test --match-contract AaveBaseRepeatedFlashForkTest --fork-url "$BASE_RPC_URL" -vvv
