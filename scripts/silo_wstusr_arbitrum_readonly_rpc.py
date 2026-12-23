@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read-only validation of Silo V2 Arbitrum wstUSR/USDC oracle and market state."""
-import json, urllib.request
+import json, os, urllib.request
 from Crypto.Hash import keccak
 RPCS=["https://arb1.arbitrum.io/rpc","https://arbitrum-one-rpc.publicnode.com","https://1rpc.io/arb"]
 API="https://api-v3.silo.finance"
@@ -82,5 +82,6 @@ def main():
           "url":p.get("url")} for p in arb[:10]]
     except Exception as e: out["dexscreener_error"]=str(e)
     print(json.dumps(out,indent=2))
+    os.makedirs("artifacts/silo_v2",exist_ok=True)
     with open("artifacts/silo_v2/wstusr_arbitrum_rpc_validation.json","w") as f: json.dump(out,f,indent=2)
 if __name__=="__main__": main()
