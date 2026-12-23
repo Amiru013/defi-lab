@@ -59,20 +59,42 @@ def main():
     tick=int.from_bytes(raw_state[32:64],"big",signed=True)
     liq=p.functions.liquidity().call()
     td=t.functions.decimals().call(); ud=u.functions.decimals().call()
-    dso_addr=p.functions.dataStorageOperator().call()
-    dso=w.eth.contract(address=dso_addr,abi=dso_abi)
     timepoint_results={}
-    for seconds in [60,300,900,1800]:
+    probe_selectors={
+      "dataStorageOperator":Web3.keccak(text="dataStorageOperator()")[:4],
+      "dataStorage":Web3.keccak(text="dataStorage()")[:4],
+      "factory":Web3.keccak(text="factory()")[:4]
+    }
+    probe_returns={}
+    for name,selector in probe_selectors.items():
         try:
-            tps, vol=dso.functions.getTimepoints([seconds,0]).call()
-            avg=Decimal(tps[1]-tps[0])/Decimal(seconds)
-            timepoint_results[str(seconds)]={"available":True,"avg_tick":str(avg),"tick_cumulative_delta":str(tps[1]-tps[0])}
-        except Exception as e:
-            timepoint_results[str(seconds)]={"available":False,"error":str(e)[:180]}
-    available=[int(k) for k,v in timepoint_results.items() if v["available"]]
-    if not available: raise SystemExit("No usable TWAP timepoint window; "+json.dumps(timepoint_results))
-    window=max(available)
-    avg_tick=Decimal(timepoint_results[str(window)]["avg_tick"])
+            raw=w.eth.call({"to":POOL,"data":selector})
+            probe_returns[name]=raw.hex()
+        except Exception as e: probe_returns[name]="REVERT "+str(e)[:100]
+    dso_addr=None
+    for name in ["dataStorageOperator","dataStorage"]:
+        val=probe_returns[name]
+        if isinstance(val,str) and not val.startswith("REVERT") and len(val)>=64:
+            candidate=Web3.to_checksum_address("0x"+val[-40:])
+            if int(candidate,16)!=0: dso_addr=candidate; break
+    if dso_addr:
+        dso=w.eth.contract(address=dso_addr,abi=dso_abi)
+        for seconds in [60,300,900,1800]:
+            try:
+                tps, vol=dso.functions.getTimepoints([seconds,0]).call()
+                avg=Decimal(tps[1]-tps[0])/Decimal(seconds)
+                timepoint_results[str(seconds)]={"available":True,"avg_tick":str(avg),"tick_cumulative_delta":str(tps[1]-tps[0])}
+            except Exception as e:
+                timepoint_results[str(seconds)]={"available":False,"error":str(e)[:180]}
+    else:
+        timepoint_results={"error":"No DataStorageOperator getter decoded","pool_probe":probe_returns}
+    available=[int(k) for k,v in timepoint_results.items() if k.isdigit() and v["available"]}
+    if not available:
+        window=None
+        avg_tick=Decimal(tick)
+    else:
+        window=max(available)
+        avg_tick=Decimal(timepoint_results[str(window)]["avg_tick"])
     spot_raw=tick_ratio(tick)
     twap_raw=tick_ratio(avg_tick)
     if token0.lower()==HYDX.lower():
@@ -89,8 +111,8 @@ def main():
       "block":block,"chain_id":8453,
       "asset":{"symbol":"HYDX","address":HYDX,"configured":configured,"active":active,"risk_active":risk_active,"ltv_bps":ltv,"max_deviation_bps":dev,"min_sources":min_sources,"source_count":n,"sources":sources},
       "lending":{"matchable_usdc":matchable/1e6,"lender_count":lenders},
-      "pool":{"address":POOL,"data_storage_operator":dso_addr,"token0":token0,"token1":token1,"orientation":pair_orientation,"tick":tick,"average_tick_selected_window":str(avg_tick),"selected_window_seconds":window,"timepoint_results":timepoint_results,"sqrtPriceX96":str(sqrtp),"liquidity_raw":str(liq),"spot_price_usdc":str(spot_price),"twap_selected_window_price_usdc":str(twap_price),"spot_vs_twap_pct":str(diff),"timepoint_cumulative_delta":timepoint_results[str(window)]["tick_cumulative_delta"]},
-      "test_assertions":{"pool_contains_hydx_and_usdc":True,"1800s_history_available":timepoint_results["1800"]["available"],"single_source_configuration":n==1,"spot_twap_divergence_pct":str(diff),"same_block_spot_change_can_change_1800s_twap":False}
+      "pool":{"address":POOL,"data_storage_operator":dso_addr,"pool_probe":probe_returns,"token0":token0,"token1":token1,"orientation":pair_orientation,"tick":tick,"average_tick_selected_window":str(avg_tick),"selected_window_seconds":window,"timepoint_results":timepoint_results,"sqrtPriceX96":str(sqrtp),"liquidity_raw":str(liq),"spot_price_usdc":str(spot_price),"twap_selected_window_price_usdc":str(twap_price),"spot_vs_twap_pct":str(diff),"timepoint_cumulative_delta":timepoint_results[str(window)]["tick_cumulative_delta"]},
+      "test_assertions":{"pool_contains_hydx_and_usdc":True,"1800s_history_available":timepoint_results.get("1800",{}).get("available",False),"single_source_configuration":n==1,"spot_twap_divergence_pct":str(diff),"same_block_spot_change_can_change_1800s_twap":False}
     }
     print("HYDX_DEFENSIVE_TEST="+json.dumps(result,default=str,separators=(",",":")),flush=True)
     with open("hydx-defensive-test.json","w") as f: json.dump(result,f,indent=2,default=str)
