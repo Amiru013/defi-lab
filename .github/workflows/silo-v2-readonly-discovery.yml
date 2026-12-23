@@ -1,5 +1,6 @@
 name: Silo V2 read-only market discovery
 on:
+  workflow_dispatch:
   push:
     branches:
       - research/silo-v2-oracle-market-discovery-2026-12-23
