@@ -1,0 +1,31 @@
+name: HYDX defensive oracle test (read only)
+on:
+  push:
+    branches:
+      - research/hydrex-hydx-defensive-oracle-test-2026-12-23
+    paths:
+      - .github/workflows/hydx-defensive-oracle-test.yml
+      - scripts/hydx_defensive_oracle_test.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read current Base state and verify HYDX TWAP window
+        run: |
+          python -m pip install --quiet "web3>=7,<8"
+          python scripts/hydx_defensive_oracle_test.py | tee hydx-test.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hydx-defensive-oracle-test
+          path: |
+            hydx-defensive-test.json
+            hydx-test.log
+          retention-days: 14
