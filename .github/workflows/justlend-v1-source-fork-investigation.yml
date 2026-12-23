@@ -6,6 +6,7 @@ on:
       - "test/justlend/PriceOracleV1Source.t.sol"
       - "test/justlend/PriceOracleVerifiedSource.t.sol"
       - "vendor/justlend/tronscan_verified/**"
+      - "scripts/justlend_tvmjs_fork.mjs"
       - ".github/workflows/justlend-v1-source-fork-investigation.yml"
   workflow_dispatch:
 permissions:
@@ -191,13 +192,15 @@ jobs:
 
   state-backed-fork:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: actions/setup-node@v4
         with:
-          version: stable
-      - name: Fetch exact deployed code and live storage, then build local fork fixture
+          node-version: "22"
+      - name: Install TRON-compatible local TVM runtime
+        run: npm install --no-save @tvmjs/client@1.1.0 tronweb@6.5.1
+      - name: Fetch deployed runtime, creation bytecode and live storage snapshot
         shell: bash
         run: |
           python3 -m pip install --quiet pycryptodome
@@ -205,6 +208,9 @@ jobs:
           import json, urllib.request, hashlib, pathlib
           from Crypto.Hash import keccak
 
+          backend_b58="TMiNCmvD3zdsv6mk7niBU6NPBzVNjYMQTV"
+          poster_b58="TBPtNVdgkB8QPRHAJeZok6D9pqsFdALv9w"
+          asset_b58="TXDk8mbtRbXeYuMNS83CfKPaYYT8XWv9Hz"
           backend="0x80d2f390957701fb7c80de8767203ea1673f83db"
           poster_expected="0x0fa2f9124133d18da685b3d707098d9dada813e3"
           asset="0xe91a7411e56ce79e83570570f49b9fc35b7727c5"
@@ -216,7 +222,7 @@ jobs:
                   try:
                       payload={"jsonrpc":"2.0","method":method,"params":params,"id":1}
                       req=urllib.request.Request(url,data=json.dumps(payload).encode(),headers={"Content-Type":"application/json"})
-                      with urllib.request.urlopen(req,timeout=20) as r: result=json.load(r)
+                      with urllib.request.urlopen(req,timeout=25) as r: result=json.load(r)
                       if "error" in result: raise RuntimeError(result["error"])
                       if "result" not in result: raise RuntimeError(result)
                       return result["result"],url
@@ -235,7 +241,7 @@ jobs:
           def get_storage(slot):
               value,url=rpc("eth_getStorageAt",[backend,"0x"+int(slot).to_bytes(32,"big").hex(),"latest"])
               return int(value,16)
-          roots={name:slot for name,slot in [("paused",0),("readers",1),("assetPrices",2),("anchorAdmin",3),("pendingAnchorAdmin",4),("poster",5),("maxSwing",6),("anchors",7),("pendingAnchors",8)]}
+          roots={"paused":0,"readers":1,"assetPrices":2,"anchorAdmin":3,"pendingAnchorAdmin":4,"poster":5,"maxSwing":6,"anchors":7,"pendingAnchors":8}
           base_slots={name:get_storage(slot) for name,slot in roots.items()}
           reader_slot=keccak_slot(asset,1)
           price_slot=keccak_slot(asset,2)
@@ -254,139 +260,43 @@ jobs:
           if pending_anchor != 0: raise SystemExit("jUSDD has a pending anchor; refusing simplified fork fixture")
           if not asset_price or not anchor_price or not anchor_period: raise SystemExit("Missing live jUSDD price/anchor storage")
           current_period=block//600+1
-          if anchor_period > current_period: raise SystemExit("Anchor period is ahead of current block period: "+str((current_period,anchor_period,block)))
-          storage={
-              "slot_"+str(slot):value for slot,value in base_slots.items()
-          }
-          storage.update({"reader_mapping":reader,"asset_price_mapping":asset_price,"anchor_period_mapping":anchor_period,"anchor_price_mapping":anchor_price,"pending_anchor_mapping":pending_anchor})
+          if anchor_period > current_period: raise SystemExit("Anchor period is ahead of current block period")
+
+          code_url="https://apilist.tronscanapi.com/api/contracts/code?contract="+backend_b58
+          req=urllib.request.Request(code_url,headers={"User-Agent":"defi-lab-research/1.0"})
+          with urllib.request.urlopen(req,timeout=30) as r: verified_code=json.load(r)
+          data=verified_code.get("data",{})
+          creation=data.get("byteCode","")
+          abi_raw=data.get("abi","")
+          if not creation or not abi_raw: raise SystemExit("TRONSCAN did not return creation bytecode and ABI")
+          abi_json=json.loads(abi_raw) if isinstance(abi_raw,str) else abi_raw
+          abi_entries=abi_json.get("entrys",[])
+          if not abi_entries: raise SystemExit("TRONSCAN ABI entries are missing")
+
+          def hslot(value): return "0x"+int(value).to_bytes(32,"big").hex()
           fixture={
-              "backend":backend,"poster":poster,"asset":asset,"block_number":block,
-              "runtime_code":code,"runtime_bytes":(len(code)-2)//2,
-              "runtime_sha256":hashlib.sha256(bytes.fromhex(code[2:])).hexdigest(),
-              "code_rpc":code_rpc,"block_rpc":block_rpc,
-              "anchor_period":anchor_period,"anchor_price":anchor_price,"asset_price":asset_price,
-              "reader":reader,"pending_anchor":pending_anchor,
-              "storage_slots":{"reader":reader_slot,"asset_price":price_slot,"anchor":anchor_slot,"pending_anchor":pending_slot},
-              "base_storage":base_slots
+            "backend_base58":backend_b58,"poster_base58":poster_b58,"asset_base58":asset_b58,
+            "backend":backend,"poster":poster,"asset":asset,"block_number":str(block),
+            "runtime_code":code,"runtime_bytes":(len(code)-2)//2,
+            "runtime_sha256":hashlib.sha256(bytes.fromhex(code[2:])).hexdigest(),
+            "creation_bytecode":creation.removeprefix("0x"),
+            "abi_entries":abi_entries,
+            "contract_name":data.get("name"),
+            "code_rpc":code_rpc,"block_rpc":block_rpc,
+            "anchor_period":str(anchor_period),"anchor_price":str(anchor_price),
+            "asset_price":str(asset_price),"reader":str(reader),"pending_anchor":str(pending_anchor),
+            "storage_slots":{"reader":hslot(reader_slot),"asset_price":hslot(price_slot),"anchor":hslot(anchor_slot),"pending_anchor":hslot(pending_slot)},
+            "base_storage":{k:str(v) for k,v in base_slots.items()}
           }
           pathlib.Path("fork-state.json").write_text(json.dumps(fixture,indent=2))
-          first=anchor_price+((anchor_price*base_slots["maxSwing"]+5*10**17)//10**18)
-          second=first+((first*base_slots["maxSwing"]+5*10**17)//10**18)
-          next_block=(block//600+1)*600
-          code_literal=code[2:].lower()
-          lines=[]
-          for i in range(0,len(code_literal),120): lines.append(code_literal[i:i+120])
-          hex_code="".join(lines)
-          test=f'''// SPDX-License-Identifier: MIT
-          pragma solidity 0.8.24;
-          interface VmFork {{
-              function etch(address,bytes calldata) external;
-              function store(address,bytes32,bytes32) external;
-              function roll(uint256) external;
-              function prank(address) external;
-          }}
-          interface IPriceOracleFork {{
-              function setPrices(address[] calldata,uint256[] calldata) external returns(uint256[] memory);
-              function assetPrices(address) external view returns(uint256);
-              function anchors(address) external view returns(uint256,uint256);
-          }}
-          contract JustLendOracleStateBackedForkTest {{
-              VmFork private constant vm = VmFork(address(uint160(uint256(keccak256("hevm cheat code")))));
-              address private constant BACKEND = address(uint160(uint256(0x00{backend[2:]})));
-              address private constant POSTER = address(uint160(uint256(0x00{poster[2:]})));
-              address private constant ASSET = address(uint160(uint256(0x00{asset[2:]})));
-              uint256 private constant CURRENT_BLOCK = {block};
-              uint256 private constant NEXT_BLOCK = {next_block};
-              uint256 private constant PRICE_SLOT = {price_slot};
-              uint256 private constant ANCHOR_SLOT = {anchor_slot};
-              uint256 private constant READER_SLOT = {reader_slot};
-              uint256 private constant PENDING_SLOT = {pending_slot};
-              uint256 private constant ASSET_PRICE = {asset_price};
-              uint256 private constant ANCHOR_PERIOD = {anchor_period};
-              uint256 private constant ANCHOR_PRICE = {anchor_price};
-              uint256 private constant PAUSED = {base_slots["paused"]};
-              uint256 private constant ANCHOR_ADMIN = {base_slots["anchorAdmin"]};
-              uint256 private constant PENDING_ANCHOR_ADMIN = {base_slots["pendingAnchorAdmin"]};
-              uint256 private constant MAX_SWING = {base_slots["maxSwing"]};
-              uint256 private constant PENDING_ANCHOR = {pending_anchor};
-              uint256 private constant READER = {reader};
-              function setUp() public {{
-                  vm.etch(BACKEND,hex"{hex_code}");
-                  vm.store(BACKEND,bytes32(uint256(0)),bytes32(PAUSED));
-                  vm.store(BACKEND,bytes32(uint256(1)),bytes32(0));
-                  vm.store(BACKEND,bytes32(uint256(2)),bytes32(0));
-                  vm.store(BACKEND,bytes32(uint256(3)),bytes32(ANCHOR_ADMIN));
-                  vm.store(BACKEND,bytes32(uint256(4)),bytes32(PENDING_ANCHOR_ADMIN));
-                  vm.store(BACKEND,bytes32(uint256(5)),bytes32(uint256(uint160(POSTER))));
-                  vm.store(BACKEND,bytes32(uint256(6)),bytes32(MAX_SWING));
-                  vm.store(BACKEND,bytes32(uint256(7)),bytes32(0));
-                  vm.store(BACKEND,bytes32(uint256(8)),bytes32(0));
-                  vm.store(BACKEND,bytes32(READER_SLOT),bytes32(READER));
-                  vm.store(BACKEND,bytes32(PRICE_SLOT),bytes32(ASSET_PRICE));
-                  vm.store(BACKEND,bytes32(ANCHOR_SLOT),bytes32(ANCHOR_PERIOD));
-                  vm.store(BACKEND,bytes32(ANCHOR_SLOT+1),bytes32(ANCHOR_PRICE));
-                  vm.store(BACKEND,bytes32(PENDING_SLOT),bytes32(PENDING_ANCHOR));
-                  vm.roll(CURRENT_BLOCK);
-              }}
-              function _maxNext(uint256 value) internal pure returns(uint256) {{
-                  return value+((value*MAX_SWING+5*10**17)/10**18);
-              }}
-              function testDuplicateAssetCompoundsTwoTenPercentStepsOnDeployedRuntime() public {{
-                  vm.roll(NEXT_BLOCK);
-                  uint256 first=_maxNext(ANCHOR_PRICE);
-                  uint256 second=_maxNext(first);
-                  address[] memory assets=new address[](2);
-                  uint256[] memory prices=new uint256[](2);
-                  assets[0]=ASSET; assets[1]=ASSET;
-                  prices[0]=first; prices[1]=second;
-                  vm.prank(POSTER);
-                  uint256[] memory result=IPriceOracleFork(BACKEND).setPrices(assets,prices);
-                  require(result.length==2 && result[0]==0 && result[1]==0,"setPrices failed");
-                  (uint256 p,uint256 a)=IPriceOracleFork(BACKEND).anchors(ASSET);
-                  require(p==NEXT_BLOCK/600+1,"anchor period mismatch");
-                  require(a==first,"anchor should be first update");
-                  require(IPriceOracleFork(BACKEND).assetPrices(ASSET)==second,"final price mismatch");
-              }}
-              function testSingleTwentyOnePercentMoveIsCappedOnDeployedRuntime() public {{
-                  vm.roll(NEXT_BLOCK);
-                  uint256 first=_maxNext(ANCHOR_PRICE);
-                  uint256 second=_maxNext(first);
-                  address[] memory assets=new address[](1);
-                  uint256[] memory prices=new uint256[](1);
-                  assets[0]=ASSET; prices[0]=second;
-                  vm.prank(POSTER);
-                  uint256[] memory result=IPriceOracleFork(BACKEND).setPrices(assets,prices);
-                  require(result.length==1 && result[0]==0,"setPrices failed");
-                  require(IPriceOracleFork(BACKEND).assetPrices(ASSET)==first,"single move not capped");
-              }}
-              function testNonPosterRejectedOnDeployedRuntime() public {{
-                  vm.roll(NEXT_BLOCK);
-                  address[] memory assets=new address[](1);
-                  uint256[] memory prices=new uint256[](1);
-                  assets[0]=ASSET; prices[0]=_maxNext(ANCHOR_PRICE);
-                  vm.prank(address(0xBEEF));
-                  uint256[] memory result=IPriceOracleFork(BACKEND).setPrices(assets,prices);
-                  require(result.length==1 && result[0]==1,"non-poster accepted");
-                  require(IPriceOracleFork(BACKEND).assetPrices(ASSET)==ASSET_PRICE,"price changed");
-              }}
-          }}
-          '''
-          pathlib.Path("JustLendOracleStateBackedForkTest.t.sol").write_text(test)
-          print(json.dumps({"runtime_bytes":(len(code)-2)//2,"block":block,"anchor_period":anchor_period,"anchor_price":anchor_price,"asset_price":asset_price,"first":first,"second":second,"next_block":next_block,"poster":poster,"code_rpc":code_rpc},indent=2))
+          print(json.dumps({k:fixture[k] for k in ["backend_base58","asset_base58","block_number","runtime_bytes","runtime_sha256","anchor_period","anchor_price","asset_price","code_rpc","contract_name"]},indent=2))
           PY
-          mkdir -p /tmp/justlend-statefork/test
-          cp JustLendOracleStateBackedForkTest.t.sol /tmp/justlend-statefork/test/
-          cat > /tmp/justlend-statefork/foundry.toml <<'EOF'
-          [profile.default]
-          src = "src"
-          test = "test"
-          solc_version = "0.8.24"
-          EOF
-          forge test --root /tmp/justlend-statefork --match-contract JustLendOracleStateBackedForkTest -vvv
+      - name: Execute isolated live-state snapshot in local TVMJS node
+        run: node scripts/justlend_tvmjs_fork.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: justlend-v1-state-backed-local-fork
+          name: justlend-v1-tvmjs-local-fork
           path: |
             fork-state.json
-            JustLendOracleStateBackedForkTest.t.sol
+            tvmjs-fork-summary.json
