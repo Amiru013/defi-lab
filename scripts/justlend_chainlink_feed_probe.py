@@ -1,11 +1,38 @@
 #!/usr/bin/env python3
-"""Read-only Chainlink TRON feed health probe. No transaction is broadcast."""
+"""Read-only TRON oracle feed probe for Chainlink and WINkLink. No transaction is broadcast."""
 import hashlib, json, os, time, urllib.request
 from datetime import datetime, timezone
 
 FEEDS = {
-    "WIN_USD": "0x4CCC0a3a5652DE406E287d5F26D0Eaa3Bb3BD977",
-    "BTT_USD": "0xBafaA605aa4614A3257A10E527528338f2C6C3Aa",
+    # Chainlink Data Feeds (EVM-style addresses published for TRON)
+    "CHAINLINK_WIN_USD": "0x4CCC0a3a5652DE406E287d5F26D0Eaa3Bb3BD977",
+    "CHAINLINK_BTT_USD": "0xBafaA605aa4614A3257A10E527528338f2C6C3Aa",
+    # WINkLink Mainnet pairs, from the provider's published feed registry
+    "WINKLINK_TRX_USD": "TR5HtpPK4gX4RFC4DCBUHfFgsGkGFEzSAb",
+    "WINKLINK_WIN_TRX": "THrLvtop6pv3dwmcNzxh5ArVjYpe4wUBaX",
+    "WINKLINK_WIN_USD": "TC3fqP3wRRorkxvcxpHNNCLD3asyDLZGHC",
+    "WINKLINK_BTT_TRX": "TS26cn4GmmipyGTcgvRRwqL6AyEU6vK4rw",
+    "WINKLINK_BTT_USD": "TBAAW545oJ6iTxqzezGvagrSUzCpz1S8eR",
+    "WINKLINK_NFT_TRX": "TKtc1V6QAY1Gpy511QjzXkLUphG8Dre8CY",
+    "WINKLINK_NFT_USD": "TEC8b2oL6sAQFMiea73tTgjtTLwyV1GuZU",
+    "WINKLINK_USDD_TRX": "TWW4P2pck8rFcxx3H8NfnH4qhNPu1V35Pb",
+    "WINKLINK_USDD_USD": "TJ7jEgoYVaeymVfYZ3bS57dYArwVDS1mhW",
+    "WINKLINK_USDT_TRX": "TUfV7S4RYtdmBvtHzedfFPVsK9nvndtETp",
+    "WINKLINK_USDT_USD": "TKePc46n5CiUCR8LL788TFeKA4kjvNnuem",
+    "WINKLINK_ETH_TRX": "TXZ9AUk6nC2454NSDGUWvPB72JxSNJrezX",
+    "WINKLINK_ETH_USD": "TR2yWYWovJaSM7TfZq7L7sT7ZRugdJJQmL",
+    "WINKLINK_BTC_TRX": "TX4rin6u2SaF3TqANqRgzfSCGi95azQNVY",
+    "WINKLINK_WBTC_USD": "TCYS6aj9shB6rZNpTCqSkN1aTwkSnz1wHq",
+    "WINKLINK_JST_TRX": "TC19QPF2mjP1ZhXxD8JNKJs4ksxMZkCuNP",
+    "WINKLINK_JST_USD": "TE5rKoDzKmpVAQp1sn7x6V8biivR3d5r47",
+    "WINKLINK_SUN_TRX": "TLLyqXr5cbYEMjzeThe1esss1SVBbxxubu",
+    "WINKLINK_SUN_USD": "TRMgzSPsuWEcVpd5hv19XtLeCk8Z799sZa",
+    "WINKLINK_HTX_TRX": "TJCCcAqSc1hK5DrJF8v26QW5LQbmXayPhJ",
+    "WINKLINK_STRX_TRX": "TW9bNueyJZA9iZnNXGYkJuPJJ7KFN3o5qw",
+    "WINKLINK_WSTUSDT_TRX": "TKcTU5vCPqBBfuULEGXg9kkLx6Tzs2Zo3x",
+    "WINKLINK_U_TRX": "TJyXgoVxr6a5uaBMaT8TazZMaK9fsSFNw3",
+    "WINKLINK_U_USD": "TX6DsYNoMurRqnY9tRHuj4MnBoW76jVKa3",
+    "WINKLINK_USD1_TRX": "TVRD5vMZDnmBXF3AxBiHVJYeykVFzC8eLB",
 }
 RPCS = [
     ("PublicNode", "https://tron-rpc.publicnode.com"),
@@ -65,7 +92,7 @@ def main():
     for symbol, evm_addr in FEEDS.items():
         row = {"feed":symbol,"published_address":evm_addr}
         try:
-            row["tron_address"] = tron_address(evm_addr)
+            row["tron_address"] = evm_addr if evm_addr.startswith("T") else tron_address(evm_addr)
             last_error = None
             for provider, rpc in RPCS:
                 try:
