@@ -57,6 +57,11 @@ jobs:
           code = rpc.get("result","0x")
           if code == "0x" or "error" in rpc: raise SystemExit("eth_getCode failed: "+str(rpc))
           detail_url = "https://apilist.tronscanapi.com/api/contract?contract="+s
+          code_url = "https://apilist.tronscanapi.com/api/contracts/code?contract="+s
+          try:
+              with urllib.request.urlopen(code_url, timeout=30) as r: verified_code = json.load(r)
+          except Exception as e: verified_code = {"fetch_error":str(e)}
+          open("tronscan-verified-code.json","w").write(json.dumps(verified_code, indent=2))
           try:
               with urllib.request.urlopen(detail_url, timeout=30) as r: detail = json.load(r)
           except Exception as e: detail = {"fetch_error":str(e)}
@@ -64,7 +69,9 @@ jobs:
               "address_base58":s,"address_hex":"0x"+addr_hex[-40:],
               "runtime_bytecode_bytes":(len(code)-2)//2,
               "runtime_bytecode_keccak_unavailable_sha256":hashlib.sha256(bytes.fromhex(code[2:])).hexdigest(),
-              "tronscan_contract_detail":detail
+              "tronscan_contract_detail":detail,
+              "tronscan_verified_code_fields":list(verified_code.keys()) if isinstance(verified_code,dict) else type(verified_code).__name__,
+              "tronscan_verified_code":verified_code
           }, indent=2))
           print(json.dumps({"runtime_bytecode_bytes":(len(code)-2)//2,
                             "runtime_sha256":hashlib.sha256(bytes.fromhex(code[2:])).hexdigest(),
@@ -73,7 +80,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: justlend-v1-tron-provenance
-          path: tron-contract-evidence.json
+          path: |\n            tron-contract-evidence.json\n            tronscan-verified-code.json
 
   anvil-fork-compatibility:
     runs-on: ubuntu-latest
