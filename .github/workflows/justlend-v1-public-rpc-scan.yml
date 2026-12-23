@@ -1,0 +1,26 @@
+name: JustLend V1 public RPC market scan
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Extract JustLend V1 markets and verify state through public TRON RPC
+        run: python scripts/justlend_v1_public_rpc_scan.py
+      - name: Upload market snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: justlend-v1-market-snapshot
+          path: reports/justlend_v1/
+          if-no-files-found: warn
+          retention-days: 30
