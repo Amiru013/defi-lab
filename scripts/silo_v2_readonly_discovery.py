@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only Silo public API discovery and market detail probe."""
+"""Read-only Silo market and oracle metadata discovery."""
 import json, os, re, sys, urllib.request
 
 URL = "https://api-v3.silo.finance"
@@ -14,34 +14,40 @@ def post(query):
         return {"_error": str(e)}
 
 def main():
-    out = {"source": URL, "mode": "read-only", "markets": [], "arbitrum_details": [], "errors": []}
-    r = post('''query { markets(limit:100,orderBy:"liquidityUsd",orderDirection:"desc") { items { id siloId liquidityUsd } } }''')
+    out = {"source":URL,"mode":"read-only","markets":[],"market_details":[],"errors":[]}
+    r=post('''query { markets(limit:100,orderBy:"liquidityUsd",orderDirection:"desc") { items { id chainId siloId liquidityUsd } } }''')
     if not r.get("data"):
         out["errors"].append({"market_query":r})
     else:
-        out["markets"] = r["data"]["markets"]["items"]
-        out["returned_count"] = len(out["markets"])
-        ids = [x["id"] for x in out["markets"] if re.fullmatch(r"0x[0-9a-fA-F]{40}",x.get("id",""))][:100]
-        aliases = []
-        for i, mid in enumerate(ids):
-            aliases.append(f'''m{i}: market(chainId:42161,id:"{mid}") {{
-              id chainId protocolId siloId name index otherMarketId inputTokenId
-              solvencyOracleAddress solvencyOracleId maxLtvOracleAddress maxLtvOracleId
-              maxLtv lt borrowed balance supply collateralAssetsSupply protectedAssetsSupply
-              liquidity utilization borrowedUsd liquidityUsd supplyUsd balanceUsd isWhitelisted riskProfile
-              inputToken {{ id symbol name decimals }}
-              otherMarket {{ id name inputToken {{ id symbol name decimals }} }}
-            }}''')
-        if aliases:
-            detail = post("query ArbitrumMarkets { " + " ".join(aliases) + " }")
-            if detail.get("data"):
-                out["arbitrum_details"] = [v for v in detail["data"].values() if v]
+        items=r["data"]["markets"]["items"]
+        out["markets"]=items
+        out["returned_count"]=len(items)
+        # Query details using each row's own chainId; all inputs are validated addresses and integer chain IDs.
+        aliases=[]
+        for i,m in enumerate(items):
+            mid=m.get("id",""); cid=m.get("chainId")
+            if re.fullmatch(r"0x[0-9a-fA-F]{40}",mid) and isinstance(cid,int):
+                aliases.append(f'''m{i}: market(chainId:{cid},id:"{mid}") {{
+                  id chainId protocolId siloId name index otherMarketId inputTokenId
+                  solvencyOracleAddress solvencyOracleId maxLtvOracleAddress maxLtvOracleId
+                  maxLtv lt borrowed balance supply collateralAssetsSupply protectedAssetsSupply
+                  liquidity utilization borrowedUsd liquidityUsd supplyUsd balanceUsd isWhitelisted riskProfile
+                  inputToken {{ id symbol name decimals type latestUsdPrice latestUsdPriceSource }}
+                  otherMarket {{ id name inputToken {{ id symbol name decimals type latestUsdPriceSource }} }}
+                  solvencyOracle {{ id chainId baseTokenId quoteTokenId quoteTimestamp }}
+                  maxLtvOracle {{ id chainId baseTokenId quoteTokenId quoteTimestamp }}
+                  silo {{ id chainId configAddress implementation asset1Id asset2Id }}
+                }}''')
+        for start in range(0,len(aliases),20):
+            q="query MarketDetails { "+" ".join(aliases[start:start+20])+" }"
+            d=post(q)
+            if d.get("data"):
+                out["market_details"].extend(v for v in d["data"].values() if v)
             else:
-                out["errors"].append({"arbitrum_detail_query":detail})
-    # Introspect types needed for subsequent oracle and Silo V2 discrimination.
+                out["errors"].append({"market_detail_batch":d})
     for typename in ["oracle","token","silo","lendingProtocol"]:
-        x = post(f'''query {{ __type(name:"{typename}") {{ name fields {{ name type {{ kind name ofType {{ kind name ofType {{ kind name }} }} }} }} }} }}''')
-        out.setdefault("type_schemas",{})[typename] = (x.get("data",{}).get("__type") or x)
+        x=post(f'''query {{ __type(name:"{typename}") {{ name fields {{ name type {{ kind name ofType {{ kind name ofType {{ kind name }} }} }} }} }} }}''')
+        out.setdefault("type_schemas",{})[typename]=(x.get("data",{}).get("__type") or x)
     os.makedirs("artifacts/silo_v2",exist_ok=True)
     with open("artifacts/silo_v2/market_discovery.json","w") as f: json.dump(out,f,indent=2)
     print(json.dumps(out,indent=2))
