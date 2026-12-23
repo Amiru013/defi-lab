@@ -6,7 +6,7 @@ PAIRS=[
  (42161,"0xacb7432a4bb15402ce2afe0a7c9d5b738604f6f9"),
  (42161,"0xa9a4bd976dbcfc2b89f554467ac85e2c758e2618"),
  (1,"0xaecc5f8d7d9b4be5bd5f00dabcda820399c727d7"),
- (43114,"0xdcffacbed111ba9d59b5e96a8595f1f7"), # placeholder replaced below
+ (43114,"0xdcffacbed111ba9d59b5e96a85934db91117bdd9"),
  (42161,"0x86b1c293e56cbac04d9c15a1af2ef1d2050ff6cd"),
  (42161,"0xefa3b356ff48f8e234f2eb1157e43115468d191a"),
  (43114,"0x28c8ef0a8a54fa1061032481c7bde5f7c9be199f"),
