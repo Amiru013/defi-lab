@@ -58,6 +58,11 @@ jobs:
           if code == "0x" or "error" in rpc: raise SystemExit("eth_getCode failed: "+str(rpc))
           detail_url = "https://apilist.tronscanapi.com/api/contract?contract="+s
           code_url = "https://apilist.tronscanapi.com/api/contracts/code?contract="+s
+          list_url = "https://apilist.tronscanapi.com/api/contracts?search="+s+"&limit=10&start=0&verified-only=true"
+          try:
+              with urllib.request.urlopen(list_url, timeout=30) as r: listing = json.load(r)
+          except Exception as e: listing = {"fetch_error":str(e)}
+          open("tronscan-contract-list.json","w").write(json.dumps(listing, indent=2))
           try:
               with urllib.request.urlopen(code_url, timeout=30) as r: verified_code = json.load(r)
           except Exception as e: verified_code = {"fetch_error":str(e)}
@@ -71,7 +76,8 @@ jobs:
               "runtime_bytecode_keccak_unavailable_sha256":hashlib.sha256(bytes.fromhex(code[2:])).hexdigest(),
               "tronscan_contract_detail":detail,
               "tronscan_verified_code_fields":list(verified_code.keys()) if isinstance(verified_code,dict) else type(verified_code).__name__,
-              "tronscan_verified_code":verified_code
+              "tronscan_verified_code":verified_code,
+              "tronscan_contract_listing":listing
           }, indent=2))
           print(json.dumps({"runtime_bytecode_bytes":(len(code)-2)//2,
                             "runtime_sha256":hashlib.sha256(bytes.fromhex(code[2:])).hexdigest(),
@@ -82,7 +88,7 @@ jobs:
           name: justlend-v1-tron-provenance
           path: |
             tron-contract-evidence.json
-            tronscan-verified-code.json
+            tronscan-verified-code.json\n            tronscan-contract-list.json
 
   anvil-fork-compatibility:
     runs-on: ubuntu-latest
