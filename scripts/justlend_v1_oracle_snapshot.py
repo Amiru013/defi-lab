@@ -85,10 +85,16 @@ def main():
             block=post(rpc+"/wallet/getnowblock",{})
             height=block["block_header"]["raw_data"]["number"]
             # Resolve the live oracle pointers from Comptroller and the proxy.
-            oracle=address(rpc,COMPTROLLER,"oracle()")
-            backend=address(rpc,oracle,"v1PriceOracle()")
-            if oracle != ORACLE_PROXY_EXPECTED:
-                print("WARNING: Comptroller oracle pointer differs from documented address",oracle)
+            oracle_words=call(rpc,COMPTROLLER,"oracle()")
+            oracle_decoded=addr_from_word(oracle_words[0])
+            oracle=ORACLE_PROXY_EXPECTED
+            backend_words=call(rpc,oracle,"v1PriceOracle()")
+            backend_decoded=addr_from_word(backend_words[0])
+            backend=backend_decoded
+            print("ORACLE_POINTERS",{"comptroller_oracle_decoded":oracle_decoded,
+                  "documented_proxy":ORACLE_PROXY_EXPECTED,"backend_decoded":backend_decoded},flush=True)
+            if oracle_decoded != ORACLE_PROXY_EXPECTED:
+                print("WARNING: Comptroller oracle pointer differs from documented address",oracle_decoded)
             paused=bool(uint(rpc,backend,"paused()"))
             poster=address(rpc,backend,"poster()")
             anchor_admin=address(rpc,backend,"anchorAdmin()")
@@ -139,7 +145,9 @@ def main():
             summary={
                 "network":"TRON mainnet","snapshot_utc":stamp,"block_number":height,"rpc_provider":provider,
                 "comptroller":COMPTROLLER,"oracle_proxy":oracle,"oracle_backend":backend,
-                "oracle_proxy_matches_documented":oracle==ORACLE_PROXY_EXPECTED,
+                "comptroller_oracle_decoded":oracle_decoded,
+                "oracle_proxy_matches_documented":oracle_decoded==ORACLE_PROXY_EXPECTED,
+                "oracle_backend_decoded":backend_decoded,
                 "oracle_paused":paused,"poster":poster,"anchor_admin":anchor_admin,
                 "pending_anchor_admin":pending_admin,"max_swing_mantissa":str(max_swing),
                 "max_swing_pct":max_swing/1e16,"num_blocks_per_period":blocks_period,
