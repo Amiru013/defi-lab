@@ -38,20 +38,24 @@ def b58decode(s):
     n=0
     for ch in s: n=n*58+ALPHABET.index(ch)
     raw=n.to_bytes((n.bit_length()+7)//8,"big") if n else b""
-    return b"\\0"*(len(s)-len(s.lstrip("1")))+raw
+    return b"\0"*(len(s)-len(s.lstrip("1")))+raw
 
 def b58encode(raw):
     n=int.from_bytes(raw,"big"); out=""
     while n: n,r=divmod(n,58); out=ALPHABET[r]+out
-    return "1"*(len(raw)-len(raw.lstrip(b"\\0")))+(out or "")
+    return "1"*(len(raw)-len(raw.lstrip(b"\0")))+(out or "")
 
 def addr_param(addr):
     raw=b58decode(addr)
     if len(raw)!=25: raise ValueError("invalid Base58 address "+addr)
-    return raw[1:21].hex().rjust(64,"0")
+    payload,checksum=raw[:-4],raw[-4:]
+    expected=hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
+    if checksum!=expected: raise ValueError("Base58 checksum mismatch "+addr)
+    if payload[0]!=0x41: raise ValueError("not a TRON mainnet address "+addr)
+    return payload[1:21].hex().rjust(64,"0")
 
 def addr_from_word(word):
-    payload=b"\\x41"+bytes.fromhex(word[-40:])
+    payload=b"\x41"+bytes.fromhex(word[-40:])
     chk=hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
     return b58encode(payload+chk)
 
