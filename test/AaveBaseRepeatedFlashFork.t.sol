@@ -116,6 +116,7 @@ contract NestedFlashReceiver is IFlashLoanSimpleReceiver {
 contract CircularNestedUsdcReceiver is IFlashLoanSimpleReceiver {
     IAaveV3Pool public immutable pool;
     bool public innerCompleted;
+    bool public nestedStarted;
 
     constructor(address pool_) { pool = IAaveV3Pool(pool_); }
 
@@ -125,8 +126,10 @@ contract CircularNestedUsdcReceiver is IFlashLoanSimpleReceiver {
 
     function executeOperation(address asset, uint256 amount, uint256 premium, address, bytes calldata) external returns (bool) {
         require(msg.sender == address(pool), "only pool");
-        if (!innerCompleted) {
-            // The nested loan is required to settle before this outer callback can return.
+        if (!nestedStarted) {
+            // Set the guard before the external call so the nested callback
+            // settles itself instead of recursively requesting another loan.
+            nestedStarted = true;
             pool.flashLoanSimple(address(this), asset, amount, "", 0);
             innerCompleted = true;
         }
