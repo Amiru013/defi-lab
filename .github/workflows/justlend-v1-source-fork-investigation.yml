@@ -35,15 +35,24 @@ jobs:
           EOF
           forge test --root /tmp/justlend-source --match-contract PriceOracleV1SourceTest -vvv
   verified-source-regression:
-    if: ${{ hashFiles('vendor/justlend/tronscan_verified/PriceOracle.sol') != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Detect verified source
+        id: verified-source
+        run: |
+          if [ -f vendor/justlend/tronscan_verified/PriceOracle.sol ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: foundry-rs/foundry-toolchain@v1
+        if: steps.verified-source.outputs.exists == 'true'
         with:
           version: stable
       - name: Test exact TRONSCAN-verified source
+        if: steps.verified-source.outputs.exists == 'true'
         shell: bash
         run: |
           mkdir -p /tmp/justlend-verified/vendor/justlend/tronscan_verified /tmp/justlend-verified/test/justlend
@@ -169,6 +178,7 @@ jobs:
             echo "Verified source unchanged"
           else
             git commit -m "Add TRONSCAN-verified JustLend PriceOracle source"
+            git pull --rebase origin main
             git push
           fi
       - uses: actions/upload-artifact@v4
