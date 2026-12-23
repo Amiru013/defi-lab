@@ -212,7 +212,19 @@ const summary = {
   const txid = await sendPrices(provider, localAddress, [ASSET], [second]);
   const finalPrice = await readPrice(provider, localAddress);
   const [period, anchor] = await readAnchor(provider, localAddress);
-  assert(finalPrice === first, 'single 21% move was not capped to 10%');
+  const txInfo = await provider.request({
+    method: 'wallet/gettransactioninfobyid',
+    params: { value: txid, visible: true },
+  });
+  const txReceipt = await provider.request({
+    method: 'wallet/gettransactionreceiptbyid',
+    params: { value: txid, visible: true },
+  });
+  assert(finalPrice === first,
+    'single 21% move was not capped: '+JSON.stringify({
+      requested:String(second),expected:String(first),actual:String(finalPrice),
+      anchor:String(anchor),period:String(period),txInfo,txReceipt
+    }));
   assert(anchor === first, 'single update anchor mismatch');
   summary.scenarios.push({
     name: 'single_21_percent_request_capped',
