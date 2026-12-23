@@ -80,7 +80,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: justlend-v1-tron-provenance
-          path: |\n            tron-contract-evidence.json\n            tronscan-verified-code.json
+          path: |
+            tron-contract-evidence.json
+            tronscan-verified-code.json
 
   anvil-fork-compatibility:
     runs-on: ubuntu-latest
