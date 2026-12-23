@@ -94,14 +94,14 @@ def main():
     spot_raw=tick_ratio(tick)
     if token0.lower()==HYDX.lower():
         scale=Decimal(10)**(td-ud)
-        spot_price=spot_raw/scale
+        spot_price=spot_raw*scale
         pair_orientation="HYDX/token0, USDC/token1"
     elif token1.lower()==HYDX.lower():
         scale=Decimal(10)**(ud-td)
-        spot_price=Decimal(1)/spot_raw/scale
+        spot_price=Decimal(1)/spot_raw*scale
         pair_orientation="USDC/token0, HYDX/token1"
     else: raise SystemExit("HYDX not in configured pool")
-    twap_price=(tick_ratio(avg_tick)/scale if token0.lower()==HYDX.lower() else Decimal(1)/tick_ratio(avg_tick)/scale) if avg_tick is not None else None
+    twap_price=(tick_ratio(avg_tick)*scale if token0.lower()==HYDX.lower() else Decimal(1)/tick_ratio(avg_tick)*scale) if avg_tick is not None else None
     diff=(spot_price/twap_price-1)*100 if twap_price is not None else None
     result={
       "block":block,"chain_id":8453,
