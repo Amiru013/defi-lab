@@ -2,7 +2,6 @@
 pragma solidity 0.8.24;
 
 import "forge-std/Test.sol";
-import "forge-std/console2.sol";
 
 interface IERC20Minimal {
     function balanceOf(address) external view returns (uint256);
@@ -215,8 +214,12 @@ contract AaveBaseRepeatedFlashForkTest is Test {
             assertFalse(success, "same-asset collateral unexpectedly backed flash debt");
             // Aave V3 ValidationLogic uses error code "12" for
             // HEALTH_FACTOR_LOWER_THAN_LIQUIDATION_THRESHOLD.
-            console2.logBytes(reason);
-            assertGt(reason.length, 0, "missing revert data");
+            assertGe(reason.length, 4, "missing custom-error selector");
+            bytes4 selector;
+            assembly {
+                selector := mload(add(reason, 32))
+            }
+            assertEq(selector, bytes4(0x6679996d), "expected HealthFactorLowerThanLiquidationThreshold");
             (uint256 collateral, uint256 debt,,,,) = POOL.getUserAccountData(address(receiver));
             assertEq(collateral, 0, "reverted attempt left collateral");
             assertEq(debt, 0, "reverted attempt left debt");
