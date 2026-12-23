@@ -26,9 +26,29 @@ jobs:
         run: |
           mkdir -p lib
           git clone --depth 1 https://github.com/foundry-rs/forge-std lib/forge-std
+      - name: Select a free Base RPC
+        id: rpc
+        env:
+          BASE_RPC_SECRET: ${{ secrets.BASE_RPC_URL }}
+        run: |
+          set -euo pipefail
+          candidates=()
+          if [ -n "${BASE_RPC_SECRET:-}" ]; then candidates+=("$BASE_RPC_SECRET"); fi
+          candidates+=("https://mainnet.base.org" "https://base-rpc.publicnode.com")
+          for rpc in "${candidates[@]}"; do
+            chain_id=$(curl -sS --max-time 12 -H 'content-type: application/json' \
+              --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' "$rpc" \
+              | jq -r '.result // empty' || true)
+            if [ "$chain_id" = "0x2105" ]; then
+              echo "base_rpc_url=$rpc" >> "$GITHUB_OUTPUT"
+              echo "Selected Base RPC: $rpc"
+              exit 0
+            fi
+            echo "RPC unavailable or wrong chain: $rpc"
+          done
+          echo "No usable free Base RPC endpoint responded with chainId 8453."
+          exit 2
       - name: Run isolated Base fork tests
         env:
-          BASE_RPC_URL: ${{ secrets.BASE_RPC_URL }}
-        run: |
-          test -n "$BASE_RPC_URL" || (echo "Missing repository secret BASE_RPC_URL" && exit 2)
-          forge test --match-contract AaveBaseRepeatedFlashForkTest --fork-url "$BASE_RPC_URL" -vvv
+          BASE_RPC_URL: ${{ steps.rpc.outputs.base_rpc_url }}
+        run: forge test --match-contract AaveBaseRepeatedFlashForkTest --fork-url "$BASE_RPC_URL" -vvv
