@@ -61,3 +61,34 @@ jobs:
         with:
           name: justlend-v1-tron-provenance
           path: tron-contract-evidence.json
+
+  anvil-fork-compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Probe TRON latest-state fork compatibility
+        shell: bash
+        run: |
+          set +e
+          anvil --fork-url https://api.trongrid.io/jsonrpc --chain-id 728126428 --port 8545 > /tmp/anvil-tron.log 2>&1 &
+          ANVIL_PID=$!
+          for i in $(seq 1 60); do
+            if curl -sS -X POST http://127.0.0.1:8545 -H 'content-type: application/json' --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' >/tmp/chain.json; then
+              if grep -q '"result"' /tmp/chain.json; then break; fi
+            fi
+            sleep 1
+          done
+          cat /tmp/anvil-tron.log
+          cat /tmp/chain.json 2>/dev/null || true
+          if ! grep -q '"result"' /tmp/chain.json 2>/dev/null; then
+            echo "ANVIL_FORK_UNAVAILABLE"
+            kill $ANVIL_PID 2>/dev/null || true
+            exit 0
+          fi
+          for addr in 0x0000000000000000000000000000000000000000; do
+            curl -sS -X POST http://127.0.0.1:8545 -H 'content-type: application/json' --data "{\\"jsonrpc\\":\\"2.0\\",\\"method\\":\\"eth_getCode\\",\\"params\\":[\\"$addr\\",\\"latest\\"],\\"id\\":2}" || true
+          done
+          kill $ANVIL_PID 2>/dev/null || true
