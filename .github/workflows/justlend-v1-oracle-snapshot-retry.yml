@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - "scripts/justlend_v1_oracle_snapshot.py"
+      - "scripts/justlend_chainlink_feed_probe.py"
       - ".github/workflows/justlend-v1-oracle-snapshot-retry.yml"
   workflow_dispatch:
 permissions:
@@ -18,7 +19,9 @@ jobs:
           python-version: "3.12"
       - name: Read live JustLend V1 oracle roles, anchors and market prices
         run: python scripts/justlend_v1_oracle_snapshot.py
-      - name: Upload oracle snapshot
+      - name: Read Chainlink TRON WIN and BTT feeds (read-only)
+        run: python scripts/justlend_chainlink_feed_probe.py
+      - name: Upload oracle snapshot and feed health
         if: always()
         uses: actions/upload-artifact@v4
         with:
