@@ -44,8 +44,6 @@ contract JustLendV1AnchorSequenceTest {
         model.setPricesModel(assets, prices, 100);
     }
 
-    /// @dev Two individually capped +10% updates in one new-period batch
-    /// result in +21% from the previous anchor.
     function testDuplicateAssetCanCompoundTwoTenPercentSteps() public {
         address[] memory assets = new address[](2);
         uint256[] memory prices = new uint256[](2);
@@ -56,11 +54,9 @@ contract JustLendV1AnchorSequenceTest {
         model.setPricesModel(assets, prices, 101);
         require(model.anchor(JUSDD) == 1.10e18, "first update must roll anchor");
         require(model.price(JUSDD) == 1.21e18, "second update must set price");
-        require(model.price(JUSDD) * 100 == 121e18 * 100, "unexpected final price");
+        require(model.price(JUSDD) == 1.21e18, "unexpected final price");
     }
 
-    /// @dev The same +21% sequence must not be possible with a single
-    /// occurrence in the batch; the second step exceeds the fixed anchor.
     function testSingleUpdateCannotMoveMoreThanTenPercent() public {
         address[] memory assets = new address[](1);
         uint256[] memory prices = new uint256[](1);
@@ -73,8 +69,6 @@ contract JustLendV1AnchorSequenceTest {
     }
 
     function testCollateralCapacityArithmetic() public pure {
-        // At 85% CF, a 21% collateral-price increase implies 102.85%
-        // of true-value borrowing capacity, before liquidity/fees/slippage.
         uint256 effectiveCapacity = 1.21e18 * 85 / 100;
         require(effectiveCapacity == 1.0285e18, "capacity arithmetic");
         require(effectiveCapacity > 1e18, "does not cross 100%");
