@@ -88,7 +88,7 @@ def main():
                 timepoint_results[str(seconds)]={"available":False,"error":str(e)[:180]}
     else:
         timepoint_results={"error":"No DataStorageOperator getter decoded","pool_probe":probe_returns}
-    available=[int(k) for k,v in timepoint_results.items() if k.isdigit() and v["available"]}
+    available=[int(k) for k,v in timepoint_results.items() if k.isdigit() and v["available"]]
     if not available:
         window=None
         avg_tick=Decimal(tick)
