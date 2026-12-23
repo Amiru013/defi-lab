@@ -30,10 +30,8 @@ contract RepeatedFlashReceiver is IFlashLoanSimpleReceiver {
     address public immutable pool;
     constructor(address pool_) { pool = pool_; }
 
-    function executeOperation(address asset, uint256 amount, uint256 premium, address initiator, bytes calldata) external returns (bool) {
+    function executeOperation(address asset, uint256 amount, uint256 premium, address, bytes calldata) external returns (bool) {
         require(msg.sender == pool, "only pool");
-        // Aave sets initiator to the caller of flashLoanSimple (the test contract).
-        initiator;
         require(IERC20Minimal(asset).approve(pool, amount + premium), "approve failed");
         return true;
     }
