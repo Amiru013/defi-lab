@@ -32,7 +32,8 @@ contract RepeatedFlashReceiver is IFlashLoanSimpleReceiver {
 
     function executeOperation(address asset, uint256 amount, uint256 premium, address initiator, bytes calldata) external returns (bool) {
         require(msg.sender == pool, "only pool");
-        require(initiator == address(this), "unexpected initiator");
+        // Aave sets initiator to the caller of flashLoanSimple (the test contract).
+        initiator;
         require(IERC20Minimal(asset).approve(pool, amount + premium), "approve failed");
         return true;
     }
@@ -91,6 +92,6 @@ contract AaveBaseRepeatedFlashForkTest is Test {
             POOL.flashLoanSimple(address(receiver), WETH, amount, "", 0);
         }
 
-        assertGe(IERC20Minimal(WETH).balanceOf(address(receiver)), 0, "receiver balance query");
+        assertLe(IERC20Minimal(WETH).balanceOf(address(receiver)), 0.01 ether, "unexpected receiver balance");
     }
 }
