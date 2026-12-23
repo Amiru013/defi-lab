@@ -42,6 +42,17 @@ def b58encode(raw):
     pad=len(raw)-len(raw.lstrip(b"\0"))
     return "1"*pad+(out or "")
 
+def b58decode(text):
+    n=0
+    for ch in text: n=n*58+ALPHABET.index(ch)
+    raw=n.to_bytes((n.bit_length()+7)//8,"big") if n else b""
+    return b"\0"*(len(text)-len(text.lstrip("1")))+raw
+
+def address_parameter(base58):
+    raw=b58decode(base58)
+    if len(raw)!=25: raise ValueError(f"bad Base58 address length: {base58}")
+    return raw[1:21].hex().rjust(64,"0")
+
 def tron_from_abi(hexword):
     raw=bytes.fromhex(hexword[-40:])
     payload=b"\x41"+raw
@@ -66,22 +77,26 @@ def rpc_call(endpoint,contract,selector,parameter=""):
         raise RuntimeError(f"non-uint256 return ({len(value)} hex chars): {value[:180]}")
     return value
 
-def read_market(addr):
+def read_uint(endpoint,contract,signature,parameter=""):
+    value=rpc_call(endpoint,contract,signature,parameter)
+    if len(value)!=64: raise RuntimeError(f"{signature} returned {len(value)} hex chars: {value[:120]}")
+    return int(value,16)
+
+def read_market(addr,is_native=False):
     errors=[]
     for provider,endpoint in RPCS:
         try:
-            # One provider must answer all reads for a consistent per-market snapshot.
-            raw={}
-            for key,signature in [("cash","getCash()"),("borrows","totalBorrows()"),("supply","totalSupply()"),("exchange","exchangeRateStored()")]:
-                raw[key]=int(rpc_call(endpoint,addr,signature),16)
-            underlying=None; decimals=6 if addr==MARKETS[0][2] else None
-            if decimals is None:
-                try:
-                    underlying=tron_from_abi(rpc_call(endpoint,addr,"underlying()"))
-                    decimals=int(rpc_call(endpoint,underlying,"decimals()"),16)
-                except Exception as e:
-                    raise RuntimeError("underlying()/decimals() failed: "+str(e))
-            return raw,underlying,decimals,provider,errors
+            if is_native:
+                underlying=None; decimals=6
+                cash=read_uint(endpoint,addr,"getCash()")
+            else:
+                underlying=tron_from_abi(rpc_call(endpoint,addr,"underlying()"))
+                decimals=read_uint(endpoint,underlying,"decimals()")
+                cash=read_uint(endpoint,underlying,"balanceOf(address)",address_parameter(addr))
+            borrows=read_uint(endpoint,addr,"totalBorrows()")
+            supply=read_uint(endpoint,addr,"totalSupply()")
+            reserves=read_uint(endpoint,addr,"totalReserves()")
+            return {"cash":cash,"borrows":borrows,"supply":supply,"reserves":reserves},underlying,decimals,provider,errors
         except Exception as e:
             errors.append(f"{provider}: {type(e).__name__}: {e}")
     return None,None,None,None,errors
@@ -90,7 +105,7 @@ def main():
     stamp=datetime.now(timezone.utc).isoformat()
     rows=[]
     for symbol,underlying_symbol,addr in MARKETS:
-        raw,underlying,decimals,provider,errors=read_market(addr)
+        raw,underlying,decimals,provider,errors=read_market(addr,is_native=(symbol=="jTRX"))
         row={"market":symbol,"underlying":underlying_symbol,"status":"active","jtoken_address":addr,
              "underlying_address":underlying,"underlying_decimals":decimals,"rpc_provider":provider or "",
              "rpc_verified":raw is not None,"rpc_errors":" | ".join(errors),"snapshot_utc":stamp}
@@ -99,7 +114,8 @@ def main():
             cash=Decimal(raw["cash"])/scale; borrows=Decimal(raw["borrows"])/scale
             row.update({"cash":str(cash),"total_borrows":str(borrows),
                         "total_supply_jtoken":str(Decimal(raw["supply"])/(Decimal(10)**8)),
-                        "exchange_rate":str(Decimal(raw["exchange"])/(Decimal(10)**18)),
+                        "total_reserves":str(Decimal(raw["reserves"])/(Decimal(10)**decimals)),
+                        "exchange_rate":str((cash+borrows-Decimal(raw["reserves"])/(Decimal(10)**decimals))/(Decimal(raw["supply"])/(Decimal(10)**8))) if raw["supply"] else "0",
                         "utilization_pct":str((borrows/(cash+borrows)*100) if cash+borrows else Decimal(0))})
         else:
             row.update({"cash":"","total_borrows":"","total_supply_jtoken":"","exchange_rate":"","utilization_pct":""})
