@@ -96,9 +96,9 @@ def main():
                   "documented_proxy_hex":addr_param(ORACLE_PROXY_EXPECTED),
                   "proxy_backend_hex":backend_pointer_hex,
                   "documented_backend_hex":addr_param(ORACLE_BACKEND_EXPECTED)},flush=True)
-            if oracle_pointer_hex != addr_param(ORACLE_PROXY_EXPECTED):
+            if oracle_pointer_hex != addr_param(ORACLE_PROXY_EXPECTED)[-40:]:
                 print("WARNING: Comptroller oracle pointer differs from documented address",oracle_pointer_hex)
-            if backend_pointer_hex != addr_param(ORACLE_BACKEND_EXPECTED):
+            if backend_pointer_hex != addr_param(ORACLE_BACKEND_EXPECTED)[-40:]:
                 print("WARNING: proxy backend pointer differs from documented address",backend_pointer_hex)
             paused=bool(uint(rpc,backend,"paused()"))
             poster=address(rpc,backend,"poster()")
@@ -151,9 +151,9 @@ def main():
                 "network":"TRON mainnet","snapshot_utc":stamp,"block_number":height,"rpc_provider":provider,
                 "comptroller":COMPTROLLER,"oracle_proxy":oracle,"oracle_backend":backend,
                 "comptroller_oracle_hex":"0x"+oracle_pointer_hex,
-                "oracle_proxy_matches_documented":oracle_pointer_hex==addr_param(ORACLE_PROXY_EXPECTED),
+                "oracle_proxy_matches_documented":oracle_pointer_hex==addr_param(ORACLE_PROXY_EXPECTED)[-40:],
                 "oracle_backend_hex":"0x"+backend_pointer_hex,
-                "oracle_backend_matches_documented":backend_pointer_hex==addr_param(ORACLE_BACKEND_EXPECTED),
+                "oracle_backend_matches_documented":backend_pointer_hex==addr_param(ORACLE_BACKEND_EXPECTED)[-40:],
                 "oracle_paused":paused,"poster":poster,"anchor_admin":anchor_admin,
                 "pending_anchor_admin":pending_admin,"max_swing_mantissa":str(max_swing),
                 "max_swing_pct":max_swing/1e16,"num_blocks_per_period":blocks_period,
