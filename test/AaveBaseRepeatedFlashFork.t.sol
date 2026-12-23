@@ -112,6 +112,45 @@ contract NestedFlashReceiver is IFlashLoanSimpleReceiver {
     }
 }
 
+
+contract CircularNestedUsdcReceiver is IFlashLoanSimpleReceiver {
+    IAaveV3Pool public immutable pool;
+    bool public innerCompleted;
+
+    constructor(address pool_) { pool = IAaveV3Pool(pool_); }
+
+    function start(address asset, uint256 amount) external {
+        pool.flashLoanSimple(address(this), asset, amount, "", 0);
+    }
+
+    function executeOperation(address asset, uint256 amount, uint256 premium, address, bytes calldata) external returns (bool) {
+        require(msg.sender == address(pool), "only pool");
+        if (!innerCompleted) {
+            // The nested loan is required to settle before this outer callback can return.
+            pool.flashLoanSimple(address(this), asset, amount, "", 0);
+            innerCompleted = true;
+        }
+        require(IERC20Minimal(asset).approve(address(pool), amount + premium), "approve failed");
+        return true;
+    }
+}
+
+contract HundredSequentialUsdcReceiver is IFlashLoanSimpleReceiver {
+    IAaveV3Pool public immutable pool;
+    uint256 public callbackCount;
+    uint256 public totalPremium;
+
+    constructor(address pool_) { pool = IAaveV3Pool(pool_); }
+
+    function executeOperation(address asset, uint256 amount, uint256 premium, address, bytes calldata) external returns (bool) {
+        require(msg.sender == address(pool), "only pool");
+        callbackCount++;
+        totalPremium += premium;
+        require(IERC20Minimal(asset).approve(address(pool), amount + premium), "approve failed");
+        return true;
+    }
+}
+
 contract AaveBaseRepeatedFlashForkTest is Test {
     IAaveV3Pool internal constant POOL = IAaveV3Pool(0xA238Dd80C259a72e81d7e4664a9801593F98d1c5);
     address internal constant WETH = 0x4200000000000000000000000000000000000006;
@@ -120,6 +159,43 @@ contract AaveBaseRepeatedFlashForkTest is Test {
 
     function setUp() public {
         vm.createSelectFork(vm.envString("BASE_RPC_URL"));
+    }
+
+
+    function testHundredSequentialTenThousandUsdcFlashLoansInOneTransaction() public {
+        HundredSequentialUsdcReceiver receiver = new HundredSequentialUsdcReceiver(address(POOL));
+        // Seed only the premium buffer. Each 10,000 USDC principal is returned
+        // before the next flashLoanSimple call begins.
+        deal(USDC, address(receiver), 1_000e6);
+        uint256 amount = 10_000e6;
+        uint256 startingBalance = IERC20Minimal(USDC).balanceOf(address(receiver));
+
+        for (uint256 i; i < 100; ++i) {
+            POOL.flashLoanSimple(address(receiver), USDC, amount, "", 0);
+        }
+
+        assertEq(receiver.callbackCount(), 100, "not all 100 callbacks executed");
+        assertGt(receiver.totalPremium(), 0, "expected non-zero aggregate premium");
+        assertEq(
+            startingBalance - IERC20Minimal(USDC).balanceOf(address(receiver)),
+            receiver.totalPremium(),
+            "only aggregate premiums should be consumed"
+        );
+    }
+
+    function testNestedTenThousandUsdcLoanCannotRecyclePrincipalToRepayOuterLoan() public {
+        CircularNestedUsdcReceiver receiver = new CircularNestedUsdcReceiver(address(POOL));
+        // Deliberately no prefunded USDC: the only funds available are the
+        // outer 10,000 USDC and the nested 10,000 USDC principals.
+        uint256 amount = 10_000e6;
+        uint256 poolBalanceBefore = IERC20Minimal(USDC).balanceOf(address(POOL));
+        (bool success,) = address(receiver).call(
+            abi.encodeCall(receiver.start, (USDC, amount))
+        );
+
+        assertFalse(success, "nested principal recycling unexpectedly repaid both loans");
+        assertEq(IERC20Minimal(USDC).balanceOf(address(POOL)), poolBalanceBefore, "reverted transaction changed pool balance");
+        assertEq(IERC20Minimal(USDC).balanceOf(address(receiver)), 0, "reverted transaction left receiver funds");
     }
 
     function testRepeatedSupplyDoesNotDoubleCountCollateral() public {
