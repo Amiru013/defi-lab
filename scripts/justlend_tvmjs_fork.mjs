@@ -224,7 +224,7 @@ const summary = {
     'single 21% move was not capped: '+JSON.stringify({
       requested:String(second),expected:String(first),actual:String(finalPrice),
       anchor:String(anchor),period:String(period),txInfo,txReceipt
-    }));
+    }, (_, value) => typeof value === 'bigint' ? value.toString() : value));
   assert(anchor === first, 'single update anchor mismatch');
   summary.scenarios.push({
     name: 'single_21_percent_request_capped',
