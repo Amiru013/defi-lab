@@ -61,7 +61,10 @@ def rpc_call(endpoint,contract,selector,parameter=""):
     if body.get("result",{}).get("result") is False: raise RuntimeError(str(body.get("result")))
     values=body.get("constant_result") or []
     if not values: raise RuntimeError("empty constant_result: "+str(body)[:300])
-    value=values[0].removeprefix("0x")\n    if len(value) != 64:\n        raise RuntimeError(f"non-uint256 return ({len(value)} hex chars): {value[:180]}")\n    return value
+    value=values[0].removeprefix("0x")
+    if len(value) != 64:
+        raise RuntimeError(f"non-uint256 return ({len(value)} hex chars): {value[:180]}")
+    return value
 
 def read_market(addr):
     errors=[]
