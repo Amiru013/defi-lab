@@ -2,7 +2,7 @@ name: JustLend V1 public RPC market scan
 on:
   push:
     paths:
-      - "scripts/justlend_v1_public_rpc_scan.py"
+      - "scripts/justlend_v1_public_rpc_scan.py"\n      - "scripts/justlend_chainlink_feed_probe.py"
       - ".github/workflows/justlend-v1-public-rpc-scan.yml"
   workflow_dispatch:
   schedule:
@@ -20,11 +20,11 @@ jobs:
           python-version: "3.12"
       - name: Extract JustLend V1 markets and verify state through public TRON RPC
         run: python scripts/justlend_v1_public_rpc_scan.py
-      - name: Upload market snapshot
+      - name: Probe Chainlink TRON feeds (read-only)\n        run: python scripts/justlend_chainlink_feed_probe.py\n      - name: Upload market snapshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: justlend-v1-market-snapshot
-          path: reports/justlend_v1/
+          path: reports/justlend_v1/\n            reports/justlend_v1_oracle/
           if-no-files-found: warn
           retention-days: 30
