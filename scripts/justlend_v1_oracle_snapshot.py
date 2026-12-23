@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Read-only live JustLend V1 oracle configuration and market-price snapshot."""
-import csv, json, os, sys, time, urllib.request, hashlib
+import csv, json, os, sys, time, urllib.request, hashlib, urllib.parse
 from datetime import datetime, timezone
 
 RPCS = [
@@ -105,6 +105,12 @@ def main():
             if backend_pointer_hex != addr_param(ORACLE_BACKEND_EXPECTED)[-40:]:
                 print("WARNING: proxy backend pointer differs from documented address",backend_pointer_hex)
             paused=bool(uint(rpc,backend,"paused()"))
+            proxy_config={}
+            for getter in ["guardian()","cEthAddress()","cUsdcAddress()","cUsdtAddress()","cDaiAddress()","cSaiAddress()","usdcOracleKey()","daiOracleKey()"]:
+                try: proxy_config[getter]=address(rpc,oracle,getter)
+                except Exception as e: proxy_config[getter]="ERROR: "+str(e)
+            try: proxy_config["saiPrice()"]=str(uint(rpc,oracle,"saiPrice()"))
+            except Exception as e: proxy_config["saiPrice()"]="ERROR: "+str(e)
             poster=address(rpc,backend,"poster()")
             anchor_admin=address(rpc,backend,"anchorAdmin()")
             pending_admin=address(rpc,backend,"pendingAnchorAdmin()")
@@ -131,6 +137,7 @@ def main():
                     row["collateral_factor_mantissa"]=str(int(m[1],16))
                     row["collateral_factor_pct"]=int(m[1],16)/1e16
                     row["proxy_price_mantissa"]=str(uint(rpc,oracle,"getUnderlyingPrice(address)",addr_param(jtoken)))
+                    row["oracle_price_trx"]=int(row["proxy_price_mantissa"])/(10**(33-decimals))
                     if oracle_key:
                         row["reader_hex"]="0x"+call(rpc,backend,"readers(address)",addr_param(oracle_key))[0][-40:].lower()
                         row["backend_asset_price_mantissa"]=str(uint(rpc,backend,"assetPrices(address)",addr_param(oracle_key)))
@@ -151,6 +158,25 @@ def main():
                 results.append(row)
                 print(market,row.get("status"),"price=",row.get("proxy_price_mantissa"),"cf=",row.get("collateral_factor_pct"),flush=True)
                 time.sleep(0.06)
+            event_snapshots={}
+            event_errors={}
+            for event_name in ["PricePosted","CappedPricePosted","NewPendingAnchor","NewAnchorAdmin","SetPaused"]:
+                try:
+                    query=urllib.parse.urlencode({"event_name":event_name,"limit":200,"order_by":"block_timestamp,desc","only_confirmed":"true"})
+                    url="https://api.trongrid.io/v1/contracts/"+backend+"/events?"+query
+                    req=urllib.request.Request(url,headers={"Accept":"application/json","User-Agent":"defi-lab-justlend-oracle-audit/1.0"})
+                    with urllib.request.urlopen(req,timeout=25) as resp: payload=json.loads(resp.read())
+                    event_snapshots[event_name]=payload.get("data",[])
+                except Exception as e:
+                    event_errors[event_name]=repr(e)
+            latest_by_asset={}
+            for ev in event_snapshots.get("PricePosted",[]):
+                res=ev.get("result",{})
+                asset=(res.get("asset") or res.get("0") or "").lower()
+                if asset and asset not in latest_by_asset:
+                    latest_by_asset[asset]={"block_number":ev.get("block_number"),"block_timestamp":ev.get("block_timestamp"),
+                        "transaction_id":ev.get("transaction_id"),"previous_price":res.get("previousPriceMantissa") or res.get("1"),
+                        "requested_price":res.get("requestedPriceMantissa") or res.get("2"),"new_price":res.get("newPriceMantissa") or res.get("3")}
             summary={
                 "network":"TRON mainnet","snapshot_utc":stamp,"block_number":height,"rpc_provider":provider,
                 "comptroller":COMPTROLLER,"oracle_proxy":oracle,"oracle_backend":backend,
@@ -158,16 +184,18 @@ def main():
                 "oracle_proxy_matches_documented":oracle_pointer_hex==addr_param(ORACLE_PROXY_EXPECTED)[-40:],
                 "oracle_backend_hex":"0x"+backend_pointer_hex,
                 "oracle_backend_matches_documented":backend_pointer_hex==addr_param(ORACLE_BACKEND_EXPECTED)[-40:],
-                "oracle_paused":paused,"poster":poster,"anchor_admin":anchor_admin,
+                "oracle_paused":paused,"proxy_config":proxy_config,"poster":poster,"anchor_admin":anchor_admin,
                 "pending_anchor_admin":pending_admin,"max_swing_mantissa":str(max_swing),
                 "max_swing_pct":max_swing/1e16,"num_blocks_per_period":blocks_period,
                 "markets_total":len(results),"markets_ok":sum(x["status"]=="ok" for x in results),
                 "markets_partial_error":sum(x["status"]!="ok" for x in results),
-                "read_only":True,"transaction_broadcast":False
+                "read_only":True,"transaction_broadcast":False,
+                "event_api_provider":"TronGrid V1","event_counts":{k:len(v) for k,v in event_snapshots.items()},
+                "event_api_errors":event_errors,"latest_price_posted_by_asset":latest_by_asset
             }
             os.makedirs("reports/justlend_v1_oracle",exist_ok=True)
             with open("reports/justlend_v1_oracle/oracle_snapshot.json","w") as f:
-                json.dump({"summary":summary,"markets":results},f,indent=2)
+                json.dump({"summary":summary,"markets":results,"events":event_snapshots},f,indent=2)
             with open("reports/justlend_v1_oracle/markets.csv","w",newline="") as f:
                 keys=sorted(set(k for x in results for k in x))
                 w=csv.DictWriter(f,fieldnames=keys);w.writeheader();w.writerows(results)
