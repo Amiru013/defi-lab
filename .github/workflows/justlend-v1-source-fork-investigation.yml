@@ -4,6 +4,8 @@ on:
     paths:
       - "vendor/justlend/PriceOracleV1.sol"
       - "test/justlend/PriceOracleV1Source.t.sol"
+      - "test/justlend/PriceOracleVerifiedSource.t.sol"
+      - "vendor/justlend/tronscan_verified/**"
       - ".github/workflows/justlend-v1-source-fork-investigation.yml"
   workflow_dispatch:
 permissions:
@@ -32,6 +34,30 @@ jobs:
           optimizer_runs = 200
           EOF
           forge test --root /tmp/justlend-source --match-contract PriceOracleV1SourceTest -vvv
+  verified-source-regression:
+    if: ${{ hashFiles('vendor/justlend/tronscan_verified/PriceOracle.sol') != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Test exact TRONSCAN-verified source
+        shell: bash
+        run: |
+          mkdir -p /tmp/justlend-verified/vendor/justlend/tronscan_verified /tmp/justlend-verified/test/justlend
+          cp vendor/justlend/tronscan_verified/PriceOracle.sol /tmp/justlend-verified/vendor/justlend/tronscan_verified/
+          cp test/justlend/PriceOracleVerifiedSource.t.sol /tmp/justlend-verified/test/justlend/
+          cat > /tmp/justlend-verified/foundry.toml <<'EOF'
+          [profile.default]
+          src = "vendor"
+          test = "test"
+          solc_version = "0.5.12"
+          optimizer = true
+          optimizer_runs = 200
+          EOF
+          forge test --root /tmp/justlend-verified --match-contract PriceOracleVerifiedSourceTest -vvv
   tron-provenance:
     runs-on: ubuntu-latest
     timeout-minutes: 10
