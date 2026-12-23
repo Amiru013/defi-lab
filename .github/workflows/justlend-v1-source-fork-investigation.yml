@@ -179,81 +179,204 @@ jobs:
             tronscan-verified-code.json\n            tronscan-contract-list.json
             tronscan-verified-source.json
 
-  anvil-fork-compatibility:
+  state-backed-fork:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
+      - uses: actions/checkout@v4
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: stable
-      - name: Fork TRON state and run duplicate-price sequence locally
+      - name: Fetch exact deployed code and live storage, then build local fork fixture
         shell: bash
         run: |
-          set -euo pipefail
-          BACKEND=0x80d2f390957701fb7c80de8767203ea1673f83db
-          POSTER=0x0fa2f9124133d18da685b3d707098d9dada813e3
-          ASSET=0xe91a7411e56ce79e83570570f49b9fc35b7727c5
-          LOCAL=http://127.0.0.1:8545
-          FORKED=0
-          for RPC_URL in https://tron-rpc.publicnode.com https://tron.drpc.org https://api.trongrid.io/jsonrpc; do
-            echo "Trying TRON RPC: $RPC_URL"
-            anvil --fork-url "$RPC_URL" --chain-id 728126428 --accounts 0 --port 8545 > /tmp/anvil-tron.log 2>&1 &
-            ANVIL_PID=$!
-            for i in $(seq 1 25); do
-              if curl --max-time 2 -sS -X POST "$LOCAL" -H 'content-type: application/json' --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' >/tmp/chain.json 2>/dev/null && grep -q '"result"' /tmp/chain.json; then
-                FORKED=1
-                break
-              fi
-              sleep 1
-            done
-            if [ "$FORKED" = "1" ]; then
-              echo "Anvil fork RPC ready using $RPC_URL"
-              break
-            fi
-            kill "$ANVIL_PID" 2>/dev/null || true
-            wait "$ANVIL_PID" 2>/dev/null || true
-          done
-          if [ "$FORKED" != "1" ]; then
-            cat /tmp/anvil-tron.log || true
-            echo "No public TRON RPC accepted Anvil's fork initialization"
-            exit 1
-          fi
-          timeout 25s cast code "$BACKEND" --rpc-url "$LOCAL" > /tmp/backend-code.txt
-          CODE_BYTES=$(($(wc -c < /tmp/backend-code.txt)/2))
-          echo "Forked backend runtime code fetched; approximate bytes=$CODE_BYTES"
-          ANCHOR_OUT=$(cast call "$BACKEND" "anchors(address)(uint256,uint256)" "$ASSET" --rpc-url "$LOCAL")
-          echo "Initial anchor: $ANCHOR_OUT"
-          ANCHOR_PRICE=$(printf '%s\n' "$ANCHOR_OUT" | grep -Eo '[0-9]+' | tail -1)
-          if [ -z "$ANCHOR_PRICE" ] || [ "$ANCHOR_PRICE" = "0" ]; then
-            echo "Could not read nonzero jUSDD anchor on fork"
-            exit 1
-          fi
-          read FIRST SECOND < <(python3 - "$ANCHOR_PRICE" <<'PY'
-          import sys
-          a=int(sys.argv[1])
-          first=(a*110+50)//100
-          second=(first*110+50)//100
-          print(first, second)
+          python3 -m pip install --quiet pycryptodome
+          python3 - <<'PY'
+          import json, urllib.request, hashlib, pathlib
+          from Crypto.Hash import keccak
+
+          backend="0x80d2f390957701fb7c80de8767203ea1673f83db"
+          poster_expected="0x0fa2f9124133d18da685b3d707098d9dada813e3"
+          asset="0xe91a7411e56ce79e83570570f49b9fc35b7727c5"
+          urls=["https://tron-rpc.publicnode.com","https://tron.drpc.org","https://api.trongrid.io/jsonrpc"]
+
+          def rpc(method, params):
+              errors=[]
+              for url in urls:
+                  try:
+                      payload={"jsonrpc":"2.0","method":method,"params":params,"id":1}
+                      req=urllib.request.Request(url,data=json.dumps(payload).encode(),headers={"Content-Type":"application/json"})
+                      with urllib.request.urlopen(req,timeout=20) as r: result=json.load(r)
+                      if "error" in result: raise RuntimeError(result["error"])
+                      if "result" not in result: raise RuntimeError(result)
+                      return result["result"],url
+                  except Exception as e:
+                      errors.append(url+": "+str(e))
+              raise RuntimeError(method+" failed on all public RPCs: "+" | ".join(errors))
+
+          code,code_rpc=rpc("eth_getCode",[backend,"latest"])
+          block_hex,block_rpc=rpc("eth_blockNumber",[])
+          block=int(block_hex,16)
+          if code in ("0x","0x0"): raise SystemExit("Empty deployed runtime bytecode")
+          def keccak_slot(address, root):
+              raw=bytes.fromhex(address[2:].lower().rjust(64,"0"))+int(root).to_bytes(32,"big")
+              h=keccak.new(digest_bits=256); h.update(raw)
+              return int.from_bytes(h.digest(),"big")
+          def get_storage(slot):
+              value,url=rpc("eth_getStorageAt",[backend,"0x"+int(slot).to_bytes(32,"big").hex(),"latest"])
+              return int(value,16)
+          roots={name:slot for name,slot in [("paused",0),("readers",1),("assetPrices",2),("anchorAdmin",3),("pendingAnchorAdmin",4),("poster",5),("maxSwing",6),("anchors",7),("pendingAnchors",8)]}
+          base_slots={name:get_storage(slot) for name,slot in roots.items()}
+          reader_slot=keccak_slot(asset,1)
+          price_slot=keccak_slot(asset,2)
+          anchor_slot=keccak_slot(asset,7)
+          pending_slot=keccak_slot(asset,8)
+          reader=get_storage(reader_slot)
+          asset_price=get_storage(price_slot)
+          anchor_period=get_storage(anchor_slot)
+          anchor_price=get_storage(anchor_slot+1)
+          pending_anchor=get_storage(pending_slot)
+          poster="0x"+(base_slots["poster"] & ((1<<160)-1)).to_bytes(20,"big").hex()
+          if poster.lower()!=poster_expected.lower(): raise SystemExit("Poster storage mismatch: "+poster)
+          if base_slots["paused"] != 0: raise SystemExit("Oracle is paused; refusing to run sequence")
+          if base_slots["maxSwing"] != 10**17: raise SystemExit("Unexpected maxSwing storage: "+str(base_slots["maxSwing"]))
+          if reader != 0: raise SystemExit("jUSDD reader mapping is nonzero; source assumptions need review")
+          if pending_anchor != 0: raise SystemExit("jUSDD has a pending anchor; refusing simplified fork fixture")
+          if not asset_price or not anchor_price or not anchor_period: raise SystemExit("Missing live jUSDD price/anchor storage")
+          current_period=block//600+1
+          if current_period != anchor_period: raise SystemExit("Anchor period does not match current block period: "+str((current_period,anchor_period,block)))
+          storage={
+              "slot_"+str(slot):value for slot,value in base_slots.items()
+          }
+          storage.update({"reader_mapping":reader,"asset_price_mapping":asset_price,"anchor_period_mapping":anchor_period,"anchor_price_mapping":anchor_price,"pending_anchor_mapping":pending_anchor})
+          fixture={
+              "backend":backend,"poster":poster,"asset":asset,"block_number":block,
+              "runtime_code":code,"runtime_bytes":(len(code)-2)//2,
+              "runtime_sha256":hashlib.sha256(bytes.fromhex(code[2:])).hexdigest(),
+              "code_rpc":code_rpc,"block_rpc":block_rpc,
+              "anchor_period":anchor_period,"anchor_price":anchor_price,"asset_price":asset_price,
+              "reader":reader,"pending_anchor":pending_anchor,
+              "storage_slots":{"reader":reader_slot,"asset_price":price_slot,"anchor":anchor_slot,"pending_anchor":pending_slot},
+              "base_storage":base_slots
+          }
+          pathlib.Path("fork-state.json").write_text(json.dumps(fixture,indent=2))
+          first=anchor_price+((anchor_price*base_slots["maxSwing"]+5*10**17)//10**18)
+          second=first+((first*base_slots["maxSwing"]+5*10**17)//10**18)
+          next_block=(block//600+1)*600
+          code_literal=code[2:].lower()
+          lines=[]
+          for i in range(0,len(code_literal),120): lines.append(code_literal[i:i+120])
+          hex_code="".join(lines)
+          test=f'''// SPDX-License-Identifier: MIT
+          pragma solidity 0.8.24;
+          interface VmFork {{
+              function etch(address,bytes calldata) external;
+              function store(address,bytes32,bytes32) external;
+              function roll(uint256) external;
+              function prank(address) external;
+          }}
+          interface IPriceOracleFork {{
+              function setPrices(address[] calldata,uint256[] calldata) external returns(uint256[] memory);
+              function assetPrices(address) external view returns(uint256);
+              function anchors(address) external view returns(uint256,uint256);
+          }}
+          contract JustLendOracleStateBackedForkTest {{
+              VmFork private constant vm = VmFork(address(uint160(uint256(keccak256("hevm cheat code")))));
+              address private constant BACKEND = {backend};
+              address private constant POSTER = {poster};
+              address private constant ASSET = {asset};
+              uint256 private constant CURRENT_BLOCK = {block};
+              uint256 private constant NEXT_BLOCK = {next_block};
+              uint256 private constant PRICE_SLOT = {price_slot};
+              uint256 private constant ANCHOR_SLOT = {anchor_slot};
+              uint256 private constant READER_SLOT = {reader_slot};
+              uint256 private constant PENDING_SLOT = {pending_slot};
+              uint256 private constant ASSET_PRICE = {asset_price};
+              uint256 private constant ANCHOR_PERIOD = {anchor_period};
+              uint256 private constant ANCHOR_PRICE = {anchor_price};
+              uint256 private constant PAUSED = {base_slots["paused"]};
+              uint256 private constant ANCHOR_ADMIN = {base_slots["anchorAdmin"]};
+              uint256 private constant PENDING_ANCHOR_ADMIN = {base_slots["pendingAnchorAdmin"]};
+              uint256 private constant MAX_SWING = {base_slots["maxSwing"]};
+              uint256 private constant PENDING_ANCHOR = {pending_anchor};
+              uint256 private constant READER = {reader};
+              function setUp() public {{
+                  vm.etch(BACKEND,hex"{hex_code}");
+                  vm.store(BACKEND,bytes32(uint256(0)),bytes32(PAUSED));
+                  vm.store(BACKEND,bytes32(uint256(1)),bytes32(0));
+                  vm.store(BACKEND,bytes32(uint256(2)),bytes32(0));
+                  vm.store(BACKEND,bytes32(uint256(3)),bytes32(ANCHOR_ADMIN));
+                  vm.store(BACKEND,bytes32(uint256(4)),bytes32(PENDING_ANCHOR_ADMIN));
+                  vm.store(BACKEND,bytes32(uint256(5)),bytes32(uint256(uint160(POSTER))));
+                  vm.store(BACKEND,bytes32(uint256(6)),bytes32(MAX_SWING));
+                  vm.store(BACKEND,bytes32(uint256(7)),bytes32(0));
+                  vm.store(BACKEND,bytes32(uint256(8)),bytes32(0));
+                  vm.store(BACKEND,bytes32(READER_SLOT),bytes32(READER));
+                  vm.store(BACKEND,bytes32(PRICE_SLOT),bytes32(ASSET_PRICE));
+                  vm.store(BACKEND,bytes32(ANCHOR_SLOT),bytes32(ANCHOR_PERIOD));
+                  vm.store(BACKEND,bytes32(ANCHOR_SLOT+1),bytes32(ANCHOR_PRICE));
+                  vm.store(BACKEND,bytes32(PENDING_SLOT),bytes32(PENDING_ANCHOR));
+                  vm.roll(CURRENT_BLOCK);
+              }}
+              function _maxNext(uint256 value) internal pure returns(uint256) {{
+                  return value+((value*MAX_SWING+5*10**17)/10**18);
+              }}
+              function testDuplicateAssetCompoundsTwoTenPercentStepsOnDeployedRuntime() public {{
+                  vm.roll(NEXT_BLOCK);
+                  uint256 first=_maxNext(ANCHOR_PRICE);
+                  uint256 second=_maxNext(first);
+                  address[] memory assets=new address[](2);
+                  uint256[] memory prices=new uint256[](2);
+                  assets[0]=ASSET; assets[1]=ASSET;
+                  prices[0]=first; prices[1]=second;
+                  vm.prank(POSTER);
+                  uint256[] memory result=IPriceOracleFork(BACKEND).setPrices(assets,prices);
+                  require(result.length==2 && result[0]==0 && result[1]==0,"setPrices failed");
+                  (uint256 p,uint256 a)=IPriceOracleFork(BACKEND).anchors(ASSET);
+                  require(p==NEXT_BLOCK/600+1,"anchor period mismatch");
+                  require(a==first,"anchor should be first update");
+                  require(IPriceOracleFork(BACKEND).assetPrices(ASSET)==second,"final price mismatch");
+              }}
+              function testSingleTwentyOnePercentMoveIsCappedOnDeployedRuntime() public {{
+                  vm.roll(NEXT_BLOCK);
+                  uint256 first=_maxNext(ANCHOR_PRICE);
+                  uint256 second=_maxNext(first);
+                  address[] memory assets=new address[](1);
+                  uint256[] memory prices=new uint256[](1);
+                  assets[0]=ASSET; prices[0]=second;
+                  vm.prank(POSTER);
+                  uint256[] memory result=IPriceOracleFork(BACKEND).setPrices(assets,prices);
+                  require(result.length==1 && result[0]==0,"setPrices failed");
+                  require(IPriceOracleFork(BACKEND).assetPrices(ASSET)==first,"single move not capped");
+              }}
+              function testNonPosterRejectedOnDeployedRuntime() public {{
+                  vm.roll(NEXT_BLOCK);
+                  address[] memory assets=new address[](1);
+                  uint256[] memory prices=new uint256[](1);
+                  assets[0]=ASSET; prices[0]=_maxNext(ANCHOR_PRICE);
+                  vm.prank(address(0xBEEF));
+                  uint256[] memory result=IPriceOracleFork(BACKEND).setPrices(assets,prices);
+                  require(result.length==1 && result[0]==1,"non-poster accepted");
+                  require(IPriceOracleFork(BACKEND).assetPrices(ASSET)==ASSET_PRICE,"price changed");
+              }}
+          }}
+          '''
+          pathlib.Path("JustLendOracleStateBackedForkTest.t.sol").write_text(test)
+          print(json.dumps({"runtime_bytes":(len(code)-2)//2,"block":block,"anchor_period":anchor_period,"anchor_price":anchor_price,"asset_price":asset_price,"first":first,"second":second,"next_block":next_block,"poster":poster,"code_rpc":code_rpc},indent=2))
           PY
-          )
-          CURRENT_BLOCK=$(cast block-number --rpc-url "$LOCAL")
-          TARGET_BLOCK=$(( (CURRENT_BLOCK / 600 + 1) * 600 ))
-          MINE_COUNT=$(( TARGET_BLOCK - CURRENT_BLOCK ))
-          if [ "$MINE_COUNT" -gt 0 ]; then
-            cast rpc anvil_mine "$(printf '0x%x' "$MINE_COUNT")" --rpc-url "$LOCAL" >/dev/null
-          fi
-          cast rpc anvil_impersonateAccount "$POSTER" --rpc-url "$LOCAL" >/dev/null
-          cast rpc anvil_setBalance "$POSTER" 0x56BC75E2D63100000 --rpc-url "$LOCAL" >/dev/null
-          cast send --unlocked --from "$POSTER" --gas-limit 3000000 "$BACKEND" "setPrices(address[],uint256[])" "[$ASSET,$ASSET]" "[$FIRST,$SECOND]" --rpc-url "$LOCAL" >/tmp/fork-tx.txt
-          FINAL_PRICE=$(cast call "$BACKEND" "assetPrices(address)(uint256)" "$ASSET" --rpc-url "$LOCAL" | grep -Eo '[0-9]+' | tail -1)
-          FINAL_ANCHOR=$(cast call "$BACKEND" "anchors(address)(uint256,uint256)" "$ASSET" --rpc-url "$LOCAL")
-          EXPECTED="$SECOND"
-          test "$FINAL_PRICE" = "$EXPECTED"
-          printf '{"rpc":"%s","asset":"%s","poster":"%s","initial_anchor":"%s","first_price":"%s","second_price":"%s","final_price":"%s","final_anchor":"%s","result":"PASS","local_only":true}\n' "$RPC_URL" "$ASSET" "$POSTER" "$ANCHOR_PRICE" "$FIRST" "$SECOND" "$FINAL_PRICE" "$FINAL_ANCHOR" > fork-test-summary.json
-          cat fork-test-summary.json
-          kill "$ANVIL_PID" 2>/dev/null || true
+          mkdir -p /tmp/justlend-statefork/test
+          cp JustLendOracleStateBackedForkTest.t.sol /tmp/justlend-statefork/test/
+          cat > /tmp/justlend-statefork/foundry.toml <<'EOF'
+          [profile.default]
+          src = "src"
+          test = "test"
+          solc_version = "0.8.24"
+          EOF
+          forge test --root /tmp/justlend-statefork --match-contract JustLendOracleStateBackedForkTest -vvv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: justlend-v1-local-fork-test
-          path: fork-test-summary.json
+          name: justlend-v1-state-backed-local-fork
+          path: |
+            fork-state.json
+            JustLendOracleStateBackedForkTest.t.sol
