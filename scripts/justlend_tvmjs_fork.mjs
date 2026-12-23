@@ -102,10 +102,12 @@ async function setupLocal() {
   const slots = fixture.storage_slots;
   await node.tre.setAccountStorageAt(localAddress, storageWord(slots.reader), storageWord(fixture.reader));
   await node.tre.setAccountStorageAt(localAddress, storageWord(slots.asset_price), storageWord(fixture.asset_price));
-  // Normalize only the period number: local chain starts at period 1; retain the exact live anchor price.
-  await node.tre.setAccountStorageAt(localAddress, storageWord(slots.anchor), storageWord(0));
+  // Preserve the live anchor price and place its period immediately before the local test period.
+  await node.tre.setAccountStorageAt(localAddress, storageWord(slots.anchor), storageWord(1));
   await node.tre.setAccountStorageAt(localAddress, storageWord(BigInt(slots.anchor) + 1n), storageWord(fixture.anchor_price));
   await node.tre.setAccountStorageAt(localAddress, storageWord(slots.pending_anchor), storageWord(fixture.pending_anchor));
+  // Local period 2 mirrors a mainnet transition from an existing anchor in period 1.
+  for (let i = 0; i < 6; i++) await node.tre.mine(100);
 
   return { node, provider, localAddress, runtimeMatch };
 }
@@ -189,7 +191,7 @@ const summary = {
   const [period, anchor] = await readAnchor(provider, localAddress);
   assert(finalPrice === second, 'duplicate batch did not produce second 10% step');
   assert(anchor === first, 'anchor did not remain at first update');
-  assert(period === 1n, 'local anchor period should advance to local period 1');
+  assert(period === 2n, 'anchor period should advance to local period 2');
   summary.scenarios.push({
     name: 'duplicate_asset_two_steps',
     result: 'PASS',
