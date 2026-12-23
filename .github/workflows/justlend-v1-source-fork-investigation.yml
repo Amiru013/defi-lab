@@ -132,7 +132,7 @@ jobs:
           FORKED=0
           for RPC_URL in https://tron-rpc.publicnode.com https://tron.drpc.org https://api.trongrid.io/jsonrpc; do
             echo "Trying TRON RPC: $RPC_URL"
-            anvil --fork-url "$RPC_URL" --chain-id 728126428 --port 8545 > /tmp/anvil-tron.log 2>&1 &
+            anvil --fork-url "$RPC_URL" --chain-id 728126428 --accounts 0 --port 8545 > /tmp/anvil-tron.log 2>&1 &
             ANVIL_PID=$!
             for i in $(seq 1 25); do
               if curl --max-time 2 -sS -X POST "$LOCAL" -H 'content-type: application/json' --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' >/tmp/chain.json 2>/dev/null && grep -q '"result"' /tmp/chain.json; then
