@@ -17,4 +17,14 @@ jobs:
         with:
           version: stable
       - name: Run isolated anchor-sequence regression model
-        run: forge test --match-contract JustLendV1AnchorSequenceTest -vvv
+        shell: bash
+        run: |
+          mkdir -p /tmp/justlend-model/test /tmp/justlend-model/src
+          cp test/JustLendV1AnchorSequenceModel.t.sol /tmp/justlend-model/test/
+          cat > /tmp/justlend-model/foundry.toml <<'EOF'
+          [profile.default]
+          src = "src"
+          test = "test"
+          solc_version = "0.8.24"
+          EOF
+          forge test --root /tmp/justlend-model --match-contract JustLendV1AnchorSequenceTest -vvv
