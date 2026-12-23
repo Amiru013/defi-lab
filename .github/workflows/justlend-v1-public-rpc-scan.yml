@@ -1,5 +1,9 @@
 name: JustLend V1 public RPC market scan
 on:
+  push:
+    paths:
+      - "scripts/justlend_v1_public_rpc_scan.py"
+      - ".github/workflows/justlend-v1-public-rpc-scan.yml"
   workflow_dispatch:
   schedule:
     - cron: "17 */6 * * *"
