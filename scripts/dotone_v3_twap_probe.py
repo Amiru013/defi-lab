@@ -80,7 +80,7 @@ def main():
         row={"seconds_ago":window}
         try:
             cumulatives,_=p.functions.observe([window,0]).call()
-            delta=signed(int(cumulatives[1])-int(cumulatives[0]),56)
+            delta=int(cumulatives[1])-int(cumulatives[0])\n            delta=(delta + (1<<55)) % (1<<56) - (1<<55)
             mean_tick=delta/window
             twap=(1.0001**mean_tick)*(10**d0)/(10**d1)
             row.update({"ok":True,"tick_cumulative_old":str(cumulatives[0]),
