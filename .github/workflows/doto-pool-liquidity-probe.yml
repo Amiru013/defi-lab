@@ -1,0 +1,28 @@
+name: DOTO pool liquidity read-only probe
+on:
+  push:
+    paths:
+      - "scripts/doto_pool_liquidity_probe.py"
+      - ".github/workflows/doto-pool-liquidity-probe.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Web3
+        run: pip install "web3>=6,<8"
+      - name: Read DotOne V3 pools (no transactions)
+        run: python scripts/doto_pool_liquidity_probe.py | tee doto-pool-liquidity.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: doto-pool-liquidity
+          path: |
+            doto-pool-liquidity.json
+            reports/doto/pool_liquidity.json
+          if-no-files-found: error
