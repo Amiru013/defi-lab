@@ -89,29 +89,25 @@ def main():
     else:
         timepoint_results={"error":"No DataStorageOperator getter decoded","pool_probe":probe_returns}
     available=[int(k) for k,v in timepoint_results.items() if k.isdigit() and v["available"]]
-    if not available:
-        window=None
-        avg_tick=Decimal(tick)
-    else:
-        window=max(available)
-        avg_tick=Decimal(timepoint_results[str(window)]["avg_tick"])
+    window=max(available) if available else None
+    avg_tick=Decimal(timepoint_results[str(window)]["avg_tick"]) if window is not None else None
     spot_raw=tick_ratio(tick)
-    twap_raw=tick_ratio(avg_tick)
     if token0.lower()==HYDX.lower():
         scale=Decimal(10)**(td-ud)
-        spot_price=spot_raw/scale; twap_price=twap_raw/scale
+        spot_price=spot_raw/scale
         pair_orientation="HYDX/token0, USDC/token1"
     elif token1.lower()==HYDX.lower():
         scale=Decimal(10)**(ud-td)
-        spot_price=Decimal(1)/spot_raw/scale; twap_price=Decimal(1)/twap_raw/scale
+        spot_price=Decimal(1)/spot_raw/scale
         pair_orientation="USDC/token0, HYDX/token1"
     else: raise SystemExit("HYDX not in configured pool")
-    diff=(spot_price/twap_price-1)*100
+    twap_price=(tick_ratio(avg_tick)/scale if token0.lower()==HYDX.lower() else Decimal(1)/tick_ratio(avg_tick)/scale) if avg_tick is not None else None
+    diff=(spot_price/twap_price-1)*100 if twap_price is not None else None
     result={
       "block":block,"chain_id":8453,
       "asset":{"symbol":"HYDX","address":HYDX,"configured":configured,"active":active,"risk_active":risk_active,"ltv_bps":ltv,"max_deviation_bps":dev,"min_sources":min_sources,"source_count":n,"sources":sources},
       "lending":{"matchable_usdc":matchable/1e6,"lender_count":lenders},
-      "pool":{"address":POOL,"data_storage_operator":dso_addr,"pool_probe":probe_returns,"token0":token0,"token1":token1,"orientation":pair_orientation,"tick":tick,"average_tick_selected_window":str(avg_tick),"selected_window_seconds":window,"timepoint_results":timepoint_results,"sqrtPriceX96":str(sqrtp),"liquidity_raw":str(liq),"spot_price_usdc":str(spot_price),"twap_selected_window_price_usdc":str(twap_price),"spot_vs_twap_pct":str(diff),"timepoint_cumulative_delta":timepoint_results[str(window)]["tick_cumulative_delta"]},
+      "pool":{"address":POOL,"data_storage_operator":dso_addr,"pool_probe":probe_returns,"token0":token0,"token1":token1,"orientation":pair_orientation,"tick":tick,"average_tick_selected_window":str(avg_tick),"selected_window_seconds":window,"timepoint_results":timepoint_results,"sqrtPriceX96":str(sqrtp),"liquidity_raw":str(liq),"spot_price_usdc":str(spot_price),"twap_selected_window_price_usdc":str(twap_price),"spot_vs_twap_pct":str(diff),"timepoint_cumulative_delta":timepoint_results[str(window)]["tick_cumulative_delta"] if window is not None else None},
       "test_assertions":{"pool_contains_hydx_and_usdc":True,"1800s_history_available":timepoint_results.get("1800",{}).get("available",False),"single_source_configuration":n==1,"spot_twap_divergence_pct":str(diff),"same_block_spot_change_can_change_1800s_twap":False}
     }
     print("HYDX_DEFENSIVE_TEST="+json.dumps(result,default=str,separators=(",",":")),flush=True)
