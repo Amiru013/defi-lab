@@ -62,7 +62,7 @@ def main():
     desc=call(ORACLE,selector("description()"))
     if desc:
         try:
-            b=bytes.fromhex(desc[2:]); n=int(b[:32].hex(),16); out["oracle_description"]=b[32:32+n].decode(errors="replace")
+            b=bytes.fromhex(desc[2:]); off=int(b[:32].hex(),16); n=int(b[off:off+32].hex(),16); out["oracle_description"]=b[off+32:off+32+n].decode(errors="replace")
         except Exception: out["oracle_description_raw"]=desc
     latest=call(ORACLE,selector("latestRoundData()"))
     if latest and len(latest)>=322:
@@ -72,8 +72,9 @@ def main():
         out["oracle_latest_round"]={"roundId":int(w[0],16),"answer":signed(w[1]),"startedAt":int(w[2],16),
           "updatedAt":int(w[3],16),"answeredInRound":int(w[4],16)}
     else: out["oracle_latest_round"]="unsupported_or_reverted"
-    qdata=selector("quote(uint256,address)")+format(10**18,"064x")+QUOTE[2:].lower().rjust(64,"0")
-    out["oracle_quote_1e18_raw"]=uint(call(ORACLE,qdata))
+    qsel=selector("quote(uint256,address)")
+    out["oracle_quote_1_xusd_raw"]=uint(call(ORACLE,qsel+format(10**6,"064x")+TOKEN[2:].lower().rjust(64,"0")))
+    out["oracle_quote_1e18_xusd_raw"]=uint(call(ORACLE,qsel+format(10**18,"064x")+TOKEN[2:].lower().rjust(64,"0")))
     try:
         req=urllib.request.Request("https://api.dexscreener.com/latest/dex/tokens/"+TOKEN,headers={"User-Agent":"defi-lab-readonly"})
         with urllib.request.urlopen(req,timeout=20) as r: pairs=json.loads(r.read().decode()).get("pairs") or []
