@@ -80,7 +80,7 @@ def main():
         arb=[p for p in pairs if (p.get("chainId") or "").lower()=="arbitrum"]
         out["dexscreener_arbitrum_pairs"]=[{"dexId":p.get("dexId"),"pairAddress":p.get("pairAddress"),
           "baseToken":p.get("baseToken"),"quoteToken":p.get("quoteToken"),"priceUsd":p.get("priceUsd"),
-          "liquidityUsd":(p.get("liquidity") or {}).get("usd"),"volume24h":(p.get("volume") or {}).get("h24),
+          "liquidityUsd":(p.get("liquidity") or {}).get("usd"),"volume24h":(p.get("volume") or {}).get("h24"),
           "url":p.get("url")} for p in arb[:10]]
     except Exception as e: out["dexscreener_error"]=str(e)
     print(json.dumps(out,indent=2))
