@@ -1,0 +1,28 @@
+name: Silo wstUSR Arbitrum read-only validation
+on:
+  push:
+    branches:
+      - research/silo-v2-oracle-market-discovery-2026-12-23
+    paths:
+      - "scripts/silo_wstusr_arbitrum_readonly_rpc.py"
+      - ".github/workflows/silo-wstusr-readonly-validation.yml"
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install read-only ABI helper
+        run: pip install pycryptodome
+      - name: Validate Silo V2 wstUSR/USDC markets (read-only)
+        run: python scripts/silo_wstusr_arbitrum_readonly_rpc.py
+      - name: Upload validation artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: silo-wstusr-readonly-validation
+          path: artifacts/silo_v2/wstusr_arbitrum_rpc_validation.json
