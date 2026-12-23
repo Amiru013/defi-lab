@@ -7,7 +7,7 @@ on:
       - ".github/workflows/justlend-v1-source-fork-investigation.yml"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   source-regression:
     runs-on: ubuntu-latest
@@ -106,6 +106,45 @@ jobs:
                             "runtime_sha256":hashlib.sha256(bytes.fromhex(code[2:])).hexdigest(),
                             "tronscan_fields":list(detail.keys()) if isinstance(detail,dict) else type(detail).__name__}, indent=2))
           PY
+      - name: Save TRONSCAN-verified Solidity source into research repository
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          d=json.load(open("tronscan-verified-source.json"))
+          files=d.get("source_files", [])
+          if not files:
+              raise SystemExit("TRONSCAN source endpoint returned no source files")
+          root=pathlib.Path("vendor/justlend/tronscan_verified")
+          root.mkdir(parents=True, exist_ok=True)
+          for item in files:
+              name=pathlib.Path(item.get("name") or "VerifiedContract.sol").name
+              (root/name).write_text(item.get("source",""))
+          readme = [
+              "# TRONSCAN-verified JustLend PriceOracle source",
+              "",
+              "- Address: TMiNCmvD3zdsv6mk7niBU6NPBzVNjYMQTV",
+              "- TRONSCAN verification status: 2 (fully verified)",
+              f"- Contract name: {d.get('contract_name')}",
+              f"- Compiler: {d.get('compiler')}",
+              f"- Optimizer enabled: {d.get('optimizer')}",
+              f"- Optimizer runs: {d.get('optimizer_runs')}",
+              f"- License identifier: {d.get('license')}",
+              "- Source retrieved from TRONSCAN contract verification API.",
+              "- This is the verified source payload, distinct from the current upstream GitHub source file.",
+              ""
+          ]
+          (root/"README.md").write_text("\n".join(readme))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/justlend/tronscan_verified
+          if git diff --cached --quiet; then
+            echo "Verified source unchanged"
+          else
+            git commit -m "Add TRONSCAN-verified JustLend PriceOracle source"
+            git push
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: justlend-v1-tron-provenance
