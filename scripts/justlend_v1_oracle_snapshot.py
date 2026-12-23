@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Read-only live JustLend V1 oracle configuration and market-price snapshot."""
+import csv, json, os, sys, time, urllib.request, hashlib
+from datetime import datetime, timezone
+
+RPCS = [
+    ("PublicNode FullNode", "https://tron-rpc.publicnode.com"),
+    ("TronGrid", "https://api.trongrid.io"),
+    ("Tatum", "https://tron-mainnet.gateway.tatum.io"),
+]
+OWNER = "T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb"
+COMPTROLLER = "TGjYzgCyPobsNS9n6WcbdLVR9dH7mWqFx7"
+ORACLE_PROXY_EXPECTED = "TGnYnSn4G9PgWFj7QQemh4YMZKp3fkympJ"
+MARKETS = [
+("jTRX","TRX","TE2RzoSV3wFK99w6J9UnnZ4vLfXYoxvRwP"),
+("jUSDT","USDT","TXJgMdjVX5dKiQaUi9QobwNxtSQaFqccvd"),
+("jUSDD","USDD","TKFRELGGoRgiayhwJTNNLqCNjFoLBh3Mnf"),
+("jUSD1","USD1","TBEKggwqFkrc4KckQVR9BLucAmQugafEZf"),
+("jTUSD","TUSD","TSXv71Fy5XdL3Rh2QfBoUu3NAaM4sMif8R"),
+("jwstUSDT","wstUSDT","TD5SdLw5scR6mXgyMK2xKrFJpauDjpKqrW"),
+("jsTRX","sTRX","TJQ9rbVe9ei3nNtyGgBL22Fuu2xYjZaLAQ"),
+("jBTC","BTC","TLeEu311Cbw63BcmMHDgDLu7fnk9fqGcqT"),
+("jWBTC","WBTC","TVyvpmaVmz25z2GaXBDDjzLZi5iR5dBzGd"),
+("jETH","ETH","TR7BUFRQeq1w5jAZf1FKx85SHuX6PfMqsV"),
+("jETHB","ETHB","TWBxQMb6RD3qmkXUXpNwVCYbL8SHNreru6"),
+("jJST","JST","TWQhCXaWz4eHK4Kd1ErSDHjMFPoPc9czts"),
+("jWIN","WIN","TRg6MnpsFXc82ymUPgf5qbj59ibxiEDWvv"),
+("jNFT","NFT","TFpPyDCKvNFgos3g3WVsAqMrdqhB81JXHE"),
+("jBTT","BTT","TUaUHU9Dy8x5yNi1pKnFYqHWojot61Jfto"),
+("jSUN","SUN","TPXDpkg9e3eZzxqxAUyke9S4z4pGJBJw9e"),
+("jHTX","HTX","TDA1mWPyAjTRATMGA55UTswGAHhV2itEXR"),
+("jU","U","TMz7vmyqoq4WKDiztrZpjAZPnzE9XgXaK4"),
+]
+ALPHABET="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+def b58decode(s):
+    n=0
+    for ch in s: n=n*58+ALPHABET.index(ch)
+    raw=n.to_bytes((n.bit_length()+7)//8,"big") if n else b""
+    return b"\\0"*(len(s)-len(s.lstrip("1")))+raw
+
+def b58encode(raw):
+    n=int.from_bytes(raw,"big"); out=""
+    while n: n,r=divmod(n,58); out=ALPHABET[r]+out
+    return "1"*(len(raw)-len(raw.lstrip(b"\\0")))+(out or "")
+
+def addr_param(addr):
+    raw=b58decode(addr)
+    if len(raw)!=25: raise ValueError("invalid Base58 address "+addr)
+    return raw[1:21].hex().rjust(64,"0")
+
+def addr_from_word(word):
+    payload=b"\\x41"+bytes.fromhex(word[-40:])
+    chk=hashlib.sha256(hashlib.sha256(payload).digest()).digest()[:4]
+    return b58encode(payload+chk)
+
+def post(url, body):
+    req=urllib.request.Request(url, data=json.dumps(body).encode(),
+        headers={"Content-Type":"application/json","User-Agent":"defi-lab-justlend-oracle-audit/1.0"})
+    with urllib.request.urlopen(req,timeout=25) as r: return json.loads(r.read())
+
+def call(rpc, contract, signature, args=""):
+    data=post(rpc+"/wallet/triggerconstantcontract",{
+        "contract_address":contract,"function_selector":signature,"parameter":args,
+        "owner_address":OWNER,"visible":True})
+    if data.get("result",{}).get("result") is False:
+        raise RuntimeError(signature+": "+str(data.get("result")))
+    vals=data.get("constant_result") or []
+    if not vals: raise RuntimeError(signature+": empty return "+str(data)[:250])
+    raw=vals[0].removeprefix("0x")
+    if len(raw)%64: raise RuntimeError(signature+": malformed return "+raw[:160])
+    return [raw[i:i+64] for i in range(0,len(raw),64)]
+
+def uint(rpc, contract, signature, args=""):
+    return int(call(rpc,contract,signature,args)[0],16)
+
+def address(rpc, contract, signature, args=""):
+    return addr_from_word(call(rpc,contract,signature,args)[0])
+
+def main():
+    stamp=datetime.now(timezone.utc).isoformat()
+    last_errors=[]
+    for provider,rpc in RPCS:
+        try:
+            block=post(rpc+"/wallet/getnowblock",{})
+            height=block["block_header"]["raw_data"]["number"]
+            # Resolve the live oracle pointers from Comptroller and the proxy.
+            oracle=address(rpc,COMPTROLLER,"oracle()")
+            backend=address(rpc,oracle,"v1PriceOracle()")
+            if oracle != ORACLE_PROXY_EXPECTED:
+                print("WARNING: Comptroller oracle pointer differs from documented address",oracle)
+            paused=bool(uint(rpc,backend,"paused()"))
+            poster=address(rpc,backend,"poster()")
+            anchor_admin=address(rpc,backend,"anchorAdmin()")
+            pending_admin=address(rpc,backend,"pendingAnchorAdmin()")
+            max_swing=uint(rpc,backend,"maxSwingMantissa()")
+            blocks_period=uint(rpc,backend,"numBlocksPerPeriod()")
+            results=[]
+            for market,symbol,jtoken in MARKETS:
+                row={"market":market,"underlying_symbol":symbol,"jtoken":jtoken}
+                try:
+                    underlying=None
+                    if market!="jTRX":
+                        underlying=address(rpc,jtoken,"underlying()")
+                        decimals=uint(rpc,underlying,"decimals()")
+                        oracle_key=underlying
+                    else:
+                        decimals=6
+                        # Native TRX market is a special case; obtain its price through proxy only.
+                        oracle_key=None
+                    row["underlying"]=underlying
+                    row["underlying_decimals"]=decimals
+                    # Comptroller markets(address): isListed, collateralFactorMantissa, ...
+                    m=call(rpc,COMPTROLLER,"markets(address)",addr_param(jtoken))
+                    row["is_listed"]=bool(int(m[0],16))
+                    row["collateral_factor_mantissa"]=str(int(m[1],16))
+                    row["collateral_factor_pct"]=int(m[1],16)/1e16
+                    row["proxy_price_mantissa"]=str(uint(rpc,oracle,"getUnderlyingPrice(address)",addr_param(jtoken)))
+                    if oracle_key:
+                        row["reader"]=address(rpc,backend,"readers(address)",addr_param(oracle_key))
+                        row["backend_asset_price_mantissa"]=str(uint(rpc,backend,"assetPrices(address)",addr_param(oracle_key)))
+                        a=call(rpc,backend,"anchors(address)",addr_param(oracle_key))
+                        row["anchor_period"]=int(a[0],16)
+                        row["anchor_price_mantissa"]=str(int(a[1],16))
+                        row["pending_anchor_mantissa"]=str(uint(rpc,backend,"pendingAnchors(address)",addr_param(oracle_key)))
+                    else:
+                        row["reader"]="native-special-case"
+                        row["backend_asset_price_mantissa"]=""
+                        row["anchor_period"]=""
+                        row["anchor_price_mantissa"]=""
+                        row["pending_anchor_mantissa"]=""
+                    row["status"]="ok"
+                except Exception as e:
+                    row["status"]="partial_error"
+                    row["error"]=str(e)
+                results.append(row)
+                print(market,row.get("status"),"price=",row.get("proxy_price_mantissa"),"cf=",row.get("collateral_factor_pct"),flush=True)
+                time.sleep(0.06)
+            summary={
+                "network":"TRON mainnet","snapshot_utc":stamp,"block_number":height,"rpc_provider":provider,
+                "comptroller":COMPTROLLER,"oracle_proxy":oracle,"oracle_backend":backend,
+                "oracle_proxy_matches_documented":oracle==ORACLE_PROXY_EXPECTED,
+                "oracle_paused":paused,"poster":poster,"anchor_admin":anchor_admin,
+                "pending_anchor_admin":pending_admin,"max_swing_mantissa":str(max_swing),
+                "max_swing_pct":max_swing/1e16,"num_blocks_per_period":blocks_period,
+                "markets_total":len(results),"markets_ok":sum(x["status"]=="ok" for x in results),
+                "markets_partial_error":sum(x["status"]!="ok" for x in results),
+                "read_only":True,"transaction_broadcast":False
+            }
+            os.makedirs("reports/justlend_v1_oracle",exist_ok=True)
+            with open("reports/justlend_v1_oracle/oracle_snapshot.json","w") as f:
+                json.dump({"summary":summary,"markets":results},f,indent=2)
+            with open("reports/justlend_v1_oracle/markets.csv","w",newline="") as f:
+                keys=sorted(set(k for x in results for k in x))
+                w=csv.DictWriter(f,fieldnames=keys);w.writeheader();w.writerows(results)
+            with open("reports/justlend_v1_oracle/summary.json","w") as f:json.dump(summary,f,indent=2)
+            print("SUMMARY",json.dumps(summary),flush=True)
+            if summary["markets_ok"]==0: sys.exit("No markets successfully read")
+            return
+        except Exception as e:
+            last_errors.append(provider+": "+repr(e))
+            print("RPC FAILED",provider,repr(e),flush=True)
+    sys.exit("All public RPCs failed: "+" | ".join(last_errors))
+
+if __name__=="__main__": main()
