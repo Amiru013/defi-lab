@@ -17,8 +17,21 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: stable
-      - name: Run tests against upstream PriceOracleV1 source
-        run: forge test --match-contract PriceOracleV1SourceTest -vvv
+      - name: Run isolated tests against upstream PriceOracleV1 source
+        shell: bash
+        run: |
+          mkdir -p /tmp/justlend-source/vendor/justlend /tmp/justlend-source/test/justlend
+          cp vendor/justlend/PriceOracleV1.sol /tmp/justlend-source/vendor/justlend/
+          cp test/justlend/PriceOracleV1Source.t.sol /tmp/justlend-source/test/justlend/
+          cat > /tmp/justlend-source/foundry.toml <<'EOF'
+          [profile.default]
+          src = "vendor"
+          test = "test"
+          solc_version = "0.5.12"
+          optimizer = true
+          optimizer_runs = 200
+          EOF
+          forge test --root /tmp/justlend-source --match-contract PriceOracleV1SourceTest -vvv
   tron-provenance:
     runs-on: ubuntu-latest
     timeout-minutes: 10
