@@ -111,12 +111,12 @@ def main():
              "rpc_verified":raw is not None,"rpc_errors":" | ".join(errors),"snapshot_utc":stamp}
         if raw:
             scale=Decimal(10)**decimals
-            cash=Decimal(raw["cash"])/scale; borrows=Decimal(raw["borrows"])/scale
+            cash=Decimal(raw["cash"])/scale; borrows=Decimal(raw["borrows"])/scale; reserves=Decimal(raw["reserves"])/scale
             row.update({"cash":str(cash),"total_borrows":str(borrows),
                         "total_supply_jtoken":str(Decimal(raw["supply"])/(Decimal(10)**8)),
                         "total_reserves":str(Decimal(raw["reserves"])/(Decimal(10)**decimals)),
                         "exchange_rate":str((cash+borrows-Decimal(raw["reserves"])/(Decimal(10)**decimals))/(Decimal(raw["supply"])/(Decimal(10)**8))) if raw["supply"] else "0",
-                        "utilization_pct":str((borrows/(cash+borrows)*100) if cash+borrows else Decimal(0))})
+                        "utilization_pct":str((borrows/(cash+borrows-reserves)*100) if cash+borrows-reserves else Decimal(0))})
         else:
             row.update({"cash":"","total_borrows":"","total_supply_jtoken":"","exchange_rate":"","utilization_pct":""})
         rows.append(row)
