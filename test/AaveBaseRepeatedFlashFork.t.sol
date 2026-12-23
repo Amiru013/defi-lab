@@ -11,6 +11,15 @@ interface IERC20Minimal {
 interface IAaveV3Pool {
     function supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode) external;
     function borrow(address asset, uint256 amount, uint256 interestRateMode, uint16 referralCode, address onBehalfOf) external;
+    function flashLoan(
+        address receiverAddress,
+        address[] calldata assets,
+        uint256[] calldata amounts,
+        uint256[] calldata interestRateModes,
+        address onBehalfOf,
+        bytes calldata params,
+        uint16 referralCode
+    ) external;
     function getUserAccountData(address user) external view returns (
         uint256 totalCollateralBase,
         uint256 totalDebtBase,
@@ -26,6 +35,16 @@ interface IFlashLoanSimpleReceiver {
     function executeOperation(address asset, uint256 amount, uint256 premium, address initiator, bytes calldata params) external returns (bool);
 }
 
+interface IFlashLoanReceiver {
+    function executeOperation(
+        address[] calldata assets,
+        uint256[] calldata amounts,
+        uint256[] calldata premiums,
+        address initiator,
+        bytes calldata params
+    ) external returns (bool);
+}
+
 contract RepeatedFlashReceiver is IFlashLoanSimpleReceiver {
     address public immutable pool;
     constructor(address pool_) { pool = pool_; }
@@ -33,6 +52,38 @@ contract RepeatedFlashReceiver is IFlashLoanSimpleReceiver {
     function executeOperation(address asset, uint256 amount, uint256 premium, address, bytes calldata) external returns (bool) {
         require(msg.sender == pool, "only pool");
         require(IERC20Minimal(asset).approve(pool, amount + premium), "approve failed");
+        return true;
+    }
+}
+
+contract SelfCollateralizingDebtReceiver is IFlashLoanReceiver {
+    IAaveV3Pool public immutable pool;
+
+    constructor(address pool_) { pool = IAaveV3Pool(pool_); }
+
+    function attempt(address asset, uint256 amount) external {
+        address[] memory assets = new address[](1);
+        assets[0] = asset;
+        uint256[] memory amounts = new uint256[](1);
+        amounts[0] = amount;
+        uint256[] memory modes = new uint256[](1);
+        modes[0] = 2; // variable-rate debt
+        pool.flashLoan(address(this), assets, amounts, modes, address(this), "", 0);
+    }
+
+    function executeOperation(
+        address[] calldata assets,
+        uint256[] calldata amounts,
+        uint256[] calldata,
+        address initiator,
+        bytes calldata
+    ) external returns (bool) {
+        require(msg.sender == address(pool), "only pool");
+        require(initiator == address(this), "unexpected initiator");
+        require(IERC20Minimal(assets[0]).approve(address(pool), amounts[0]), "approve failed");
+        // Deliberately test the questioned pattern: collateralize the borrowed
+        // asset, then ask Aave to convert the same flash amount into variable debt.
+        pool.supply(assets[0], amounts[0], address(this), 0);
         return true;
     }
 }
@@ -83,13 +134,30 @@ contract AaveBaseRepeatedFlashForkTest is Test {
 
     function testRepeatedFlashLoanSimpleSettlesEachTime() public {
         RepeatedFlashReceiver receiver = new RepeatedFlashReceiver(address(POOL));
-        deal(WETH, address(receiver), 0.01 ether);
+        // Prefund only the fee buffer; the principal is supplied by each flash.
+        deal(WETH, address(receiver), 1 ether);
 
         uint256 amount = 0.1 ether;
         for (uint256 i; i < 5; ++i) {
             POOL.flashLoanSimple(address(receiver), WETH, amount, "", 0);
         }
 
-        assertLe(IERC20Minimal(WETH).balanceOf(address(receiver)), 0.01 ether, "unexpected receiver balance");
+        assertLt(IERC20Minimal(WETH).balanceOf(address(receiver)), 1 ether, "flash fees were not charged");
+    }
+
+    function testFlashLoanCollateralizedBySameAssetCannotBecomeDebt() public {
+        SelfCollateralizingDebtReceiver receiver = new SelfCollateralizingDebtReceiver(address(POOL));
+
+        // Repeat independent atomic attempts. Each must revert and leave no
+        // collateral or debt behind; a reverted flash loan rolls back callback state.
+        for (uint256 i; i < 3; ++i) {
+            (bool success,) = address(receiver).call(
+                abi.encodeCall(receiver.attempt, (WETH, 1 ether))
+            );
+            assertFalse(success, "same-asset collateral unexpectedly backed flash debt");
+            (uint256 collateral, uint256 debt,,,,) = POOL.getUserAccountData(address(receiver));
+            assertEq(collateral, 0, "reverted attempt left collateral");
+            assertEq(debt, 0, "reverted attempt left debt");
+        }
     }
 }
