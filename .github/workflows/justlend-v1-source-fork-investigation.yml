@@ -110,7 +110,6 @@ jobs:
             kill $ANVIL_PID 2>/dev/null || true
             exit 0
           fi
-          for addr in 0x0000000000000000000000000000000000000000; do
-            curl -sS -X POST http://127.0.0.1:8545 -H 'content-type: application/json' --data "{\\"jsonrpc\\":\\"2.0\\",\\"method\\":\\"eth_getCode\\",\\"params\\":[\\"$addr\\",\\"latest\\"],\\"id\\":2}" || true
-          done
+          echo "Checking deployed PriceOracle bytecode through local Anvil fork"
+          cast code 0x80d2f390957701fb7c80de8767203ea1673f83db --rpc-url http://127.0.0.1:8545 || true
           kill $ANVIL_PID 2>/dev/null || true
