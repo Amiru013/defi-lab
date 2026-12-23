@@ -107,7 +107,7 @@ contract AaveBaseRepeatedFlashForkTest is Test {
             POOL.supply(WETH, unit, address(this), 0);
         }
 
-        assertEq(IERC20Minimal(AWETH).balanceOf(address(this)), 10 * unit, "aWETH balance mismatch");
+        assertApproxEqAbs(IERC20Minimal(AWETH).balanceOf(address(this)), 10 * unit, 100, "aWETH rounding tolerance");
         (uint256 collateral, uint256 debt,,,, uint256 hf) = POOL.getUserAccountData(address(this));
         assertGt(collateral, 0, "collateral not recognized");
         assertEq(debt, 0, "unexpected debt");
