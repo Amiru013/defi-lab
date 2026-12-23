@@ -168,7 +168,7 @@ contract AaveBaseRepeatedFlashForkTest is Test {
         POOL.borrow(USDC, 1_000e6, 2, 0, address(this));
         POOL.borrow(WETH, 0.1 ether, 2, 0, address(this));
 
-        (uint256 collateral, uint256 debt, uint256 available,,,,) = _accountData();
+        (uint256 collateral, uint256 debt, uint256 available) = _accountData();
         assertGt(collateral, 0, "mixed collateral missing");
         assertGt(debt, 0, "mixed debt missing");
         assertGt(available, 0, "borrow capacity unexpectedly exhausted");
