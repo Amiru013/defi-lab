@@ -59,6 +59,28 @@ jobs:
           detail_url = "https://apilist.tronscanapi.com/api/contract?contract="+s
           code_url = "https://apilist.tronscanapi.com/api/contracts/code?contract="+s
           list_url = "https://apilist.tronscanapi.com/api/contracts?search="+s+"&limit=10&start=0&verified-only=true"
+          source_url = "https://apilist.tronscanapi.com/api/solidity/contract/info"
+          source_req = urllib.request.Request(source_url, data=json.dumps({"contractAddress":s}).encode(), headers={"Content-Type":"application/json"})
+          try:
+              with urllib.request.urlopen(source_req, timeout=30) as r: source_info = json.load(r)
+          except Exception as e: source_info = {"fetch_error":str(e)}
+          source_data = source_info.get("data", {}) if isinstance(source_info,dict) else {}
+          import base64
+          source_files = []
+          for item in source_data.get("contract_code", []) if isinstance(source_data,dict) else []:
+              encoded = item.get("code", "")
+              try: decoded = base64.b64decode(encoded).decode("utf-8")
+              except Exception: decoded = encoded
+              source_files.append({"name":item.get("name"),"source":decoded})
+          open("tronscan-verified-source.json","w").write(json.dumps({
+              "contract_name":source_data.get("contract_name"),
+              "compiler":source_data.get("compiler"),
+              "optimizer":source_data.get("optimizer"),
+              "optimizer_runs":source_data.get("optimizer_runs"),
+              "license":source_data.get("license"),
+              "source_files":source_files,
+              "raw":source_info
+          }, indent=2))
           try:
               with urllib.request.urlopen(list_url, timeout=30) as r: listing = json.load(r)
           except Exception as e: listing = {"fetch_error":str(e)}
@@ -77,7 +99,8 @@ jobs:
               "tronscan_contract_detail":detail,
               "tronscan_verified_code_fields":list(verified_code.keys()) if isinstance(verified_code,dict) else type(verified_code).__name__,
               "tronscan_verified_code":verified_code,
-              "tronscan_contract_listing":listing
+              "tronscan_contract_listing":listing,
+              "tronscan_verified_source_fields":list(source_data.keys()) if isinstance(source_data,dict) else type(source_data).__name__
           }, indent=2))
           print(json.dumps({"runtime_bytecode_bytes":(len(code)-2)//2,
                             "runtime_sha256":hashlib.sha256(bytes.fromhex(code[2:])).hexdigest(),
@@ -89,6 +112,7 @@ jobs:
           path: |
             tron-contract-evidence.json
             tronscan-verified-code.json\n            tronscan-contract-list.json
+            tronscan-verified-source.json
 
   anvil-fork-compatibility:
     runs-on: ubuntu-latest
