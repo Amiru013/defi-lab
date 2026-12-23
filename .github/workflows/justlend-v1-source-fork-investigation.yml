@@ -1,0 +1,63 @@
+name: JustLend V1 exact-source regression and TRON provenance
+on:
+  push:
+    paths:
+      - "vendor/justlend/PriceOracleV1.sol"
+      - "test/justlend/PriceOracleV1Source.t.sol"
+      - ".github/workflows/justlend-v1-source-fork-investigation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Run tests against upstream PriceOracleV1 source
+        run: forge test --match-contract PriceOracleV1SourceTest -vvv
+  tron-provenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch deployed runtime bytecode and TRONSCAN contract metadata
+        env:
+          ORACLE: TMiNCmvD3zdsv6mk7niBU6NPBzVNjYMQTV
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, urllib.request
+          alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+          s = __import__("os").environ["ORACLE"]
+          n = 0
+          for c in s: n = n * 58 + alphabet.index(c)
+          raw = n.to_bytes((n.bit_length()+7)//8, "big")
+          raw = b"\\x00" * (len(s)-len(s.lstrip("1"))) + raw
+          addr_hex = raw[:-4].hex()
+          rpc_url = "https://api.trongrid.io/jsonrpc"
+          payload = {"jsonrpc":"2.0","method":"eth_getCode","params":["0x"+addr_hex[-40:],"latest"],"id":1}
+          req = urllib.request.Request(rpc_url, data=json.dumps(payload).encode(), headers={"Content-Type":"application/json"})
+          with urllib.request.urlopen(req, timeout=30) as r: rpc = json.load(r)
+          code = rpc.get("result","0x")
+          if code == "0x" or "error" in rpc: raise SystemExit("eth_getCode failed: "+str(rpc))
+          detail_url = "https://apilist.tronscanapi.com/api/contract?contract="+s
+          try:
+              with urllib.request.urlopen(detail_url, timeout=30) as r: detail = json.load(r)
+          except Exception as e: detail = {"fetch_error":str(e)}
+          open("tron-contract-evidence.json","w").write(json.dumps({
+              "address_base58":s,"address_hex":"0x"+addr_hex[-40:],
+              "runtime_bytecode_bytes":(len(code)-2)//2,
+              "runtime_bytecode_keccak_unavailable_sha256":hashlib.sha256(bytes.fromhex(code[2:])).hexdigest(),
+              "tronscan_contract_detail":detail
+          }, indent=2))
+          print(json.dumps({"runtime_bytecode_bytes":(len(code)-2)//2,
+                            "runtime_sha256":hashlib.sha256(bytes.fromhex(code[2:])).hexdigest(),
+                            "tronscan_fields":list(detail.keys()) if isinstance(detail,dict) else type(detail).__name__}, indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: justlend-v1-tron-provenance
+          path: tron-contract-evidence.json
