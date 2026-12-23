@@ -1,0 +1,20 @@
+name: JustLend V1 anchor sequence regression model
+on:
+  push:
+    paths:
+      - "test/JustLendV1AnchorSequenceModel.t.sol"
+      - ".github/workflows/justlend-v1-anchor-sequence-model.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Run isolated anchor-sequence regression model
+        run: forge test --match-contract JustLendV1AnchorSequenceTest -vvv
