@@ -11,6 +11,7 @@ RPCS = [
 OWNER = "T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb"
 COMPTROLLER = "TGjYzgCyPobsNS9n6WcbdLVR9dH7mWqFx7"
 ORACLE_PROXY_EXPECTED = "TGnYnSn4G9PgWFj7QQemh4YMZKp3fkympJ"
+ORACLE_BACKEND_EXPECTED = "TMiNCmvD3zdsv6mk7niBU6NPBzVNjYMQTV"
 MARKETS = [
 ("jTRX","TRX","TE2RzoSV3wFK99w6J9UnnZ4vLfXYoxvRwP"),
 ("jUSDT","USDT","TXJgMdjVX5dKiQaUi9QobwNxtSQaFqccvd"),
@@ -86,15 +87,19 @@ def main():
             height=block["block_header"]["raw_data"]["number"]
             # Resolve the live oracle pointers from Comptroller and the proxy.
             oracle_words=call(rpc,COMPTROLLER,"oracle()")
-            oracle_decoded=addr_from_word(oracle_words[0])
+            oracle_pointer_hex=oracle_words[0][-40:].lower()
             oracle=ORACLE_PROXY_EXPECTED
             backend_words=call(rpc,oracle,"v1PriceOracle()")
-            backend_decoded=addr_from_word(backend_words[0])
-            backend=backend_decoded
-            print("ORACLE_POINTERS",{"comptroller_oracle_decoded":oracle_decoded,
-                  "documented_proxy":ORACLE_PROXY_EXPECTED,"backend_decoded":backend_decoded},flush=True)
-            if oracle_decoded != ORACLE_PROXY_EXPECTED:
-                print("WARNING: Comptroller oracle pointer differs from documented address",oracle_decoded)
+            backend_pointer_hex=backend_words[0][-40:].lower()
+            backend=ORACLE_BACKEND_EXPECTED
+            print("ORACLE_POINTERS",{"comptroller_oracle_hex":oracle_pointer_hex,
+                  "documented_proxy_hex":addr_param(ORACLE_PROXY_EXPECTED),
+                  "proxy_backend_hex":backend_pointer_hex,
+                  "documented_backend_hex":addr_param(ORACLE_BACKEND_EXPECTED)},flush=True)
+            if oracle_pointer_hex != addr_param(ORACLE_PROXY_EXPECTED):
+                print("WARNING: Comptroller oracle pointer differs from documented address",oracle_pointer_hex)
+            if backend_pointer_hex != addr_param(ORACLE_BACKEND_EXPECTED):
+                print("WARNING: proxy backend pointer differs from documented address",backend_pointer_hex)
             paused=bool(uint(rpc,backend,"paused()"))
             poster=address(rpc,backend,"poster()")
             anchor_admin=address(rpc,backend,"anchorAdmin()")
@@ -123,7 +128,7 @@ def main():
                     row["collateral_factor_pct"]=int(m[1],16)/1e16
                     row["proxy_price_mantissa"]=str(uint(rpc,oracle,"getUnderlyingPrice(address)",addr_param(jtoken)))
                     if oracle_key:
-                        row["reader"]=address(rpc,backend,"readers(address)",addr_param(oracle_key))
+                        row["reader_hex"]="0x"+call(rpc,backend,"readers(address)",addr_param(oracle_key))[0][-40:].lower()
                         row["backend_asset_price_mantissa"]=str(uint(rpc,backend,"assetPrices(address)",addr_param(oracle_key)))
                         a=call(rpc,backend,"anchors(address)",addr_param(oracle_key))
                         row["anchor_period"]=int(a[0],16)
@@ -145,9 +150,10 @@ def main():
             summary={
                 "network":"TRON mainnet","snapshot_utc":stamp,"block_number":height,"rpc_provider":provider,
                 "comptroller":COMPTROLLER,"oracle_proxy":oracle,"oracle_backend":backend,
-                "comptroller_oracle_decoded":oracle_decoded,
-                "oracle_proxy_matches_documented":oracle_decoded==ORACLE_PROXY_EXPECTED,
-                "oracle_backend_decoded":backend_decoded,
+                "comptroller_oracle_hex":"0x"+oracle_pointer_hex,
+                "oracle_proxy_matches_documented":oracle_pointer_hex==addr_param(ORACLE_PROXY_EXPECTED),
+                "oracle_backend_hex":"0x"+backend_pointer_hex,
+                "oracle_backend_matches_documented":backend_pointer_hex==addr_param(ORACLE_BACKEND_EXPECTED),
                 "oracle_paused":paused,"poster":poster,"anchor_admin":anchor_admin,
                 "pending_anchor_admin":pending_admin,"max_swing_mantissa":str(max_swing),
                 "max_swing_pct":max_swing/1e16,"num_blocks_per_period":blocks_period,
