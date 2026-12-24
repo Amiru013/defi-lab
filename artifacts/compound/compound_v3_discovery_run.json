@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-23T11:48:46.427207+00:00",
-  "completed_at": "2026-12-23T11:51:32.028130+00:00",
+  "started_at": "2026-12-24T11:56:26.319811+00:00",
+  "completed_at": "2026-12-24T12:00:15.246781+00:00",
   "official_source": "https://github.com/compound-finance/comet/tree/main/deployments",
   "networks_scanned": [
     "arbitrum",
@@ -13,11 +13,11 @@
   "markets_onchain_verified": 20,
   "markets_failed": 0,
   "latest_block_by_network": {
-    "arbitrum": 535966074,
-    "base": 74180973,
-    "mainnet": 26692896,
-    "optimism": 161213889,
-    "polygon": 99547355
+    "arbitrum": 536276172,
+    "base": 74615485,
+    "mainnet": 26700080,
+    "optimism": 161257334,
+    "polygon": 99605284
   },
   "unique_comet_code_hashes": 1,
   "markets_with_nonzero_supply": 20,
@@ -29,12 +29,19 @@
   "oracle_rows_with_round_data": 165,
   "oracle_rows_with_nonpositive_answer": 0,
   "oracle_rows_with_incomplete_round": 0,
-  "oracle_rows_older_than_1h": 37,
-  "oracle_dependency_rows": 111,
+  "oracle_rows_older_than_1h": 41,
+  "oracle_dependency_rows": 113,
   "unique_underlying_dependencies": 60,
-  "underlying_feed_rows": 65,
+  "underlying_feed_rows": 68,
   "unique_underlying_feeds": 46,
-  "failures": [],
+  "failures": [
+    {
+      "stage": "deployment_config",
+      "path": "deployments/base/usds/configuration.json",
+      "error": "429 Client Error: Too Many Requests for url: https://raw.githubusercontent.com/compound-finance/comet/main/deployments/base/usds/configuration.json",
+      "time": "2026-12-24T11:56:32.512219+00:00"
+    }
+  ],
   "method_note": "Reads official Comet roots/configuration, verifies deployed Comet code, reads base/collateral assets and factors, total supply/borrow/reserves/utilization, and traces configured priceFeed addresses. Compound Comet getPrice reads latestRoundData and checks positive answer; it does not check updatedAt or answeredInRound in the reviewed source.",
   "references": [
     "https://github.com/compound-finance/comet/blob/main/contracts/CometCore.sol",

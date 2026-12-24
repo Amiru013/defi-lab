@@ -1,10 +1,10 @@
 {
-  "run_id": "20261223T114534Z",
-  "started_at": "2026-12-23T11:45:34.066415+00:00",
-  "completed_at": "2026-12-23T11:46:13.208292+00:00",
+  "run_id": "20261224T115156Z",
+  "started_at": "2026-12-24T11:51:56.279555+00:00",
+  "completed_at": "2026-12-24T11:52:47.536310+00:00",
   "api_base": "https://api.morpho.org",
   "status": "success",
-  "total_markets": 7480,
+  "total_markets": 7485,
   "sample_enriched": 75,
   "sample_per_chain": 15,
   "priority_market_ids": {
@@ -26,7 +26,7 @@
   "chains": {
     "1": {
       "chain": "Ethereum",
-      "markets_found": 1949,
+      "markets_found": 1950,
       "pages": 2,
       "sample_enriched": 15,
       "errors": 0,
@@ -34,7 +34,7 @@
     },
     "42161": {
       "chain": "Arbitrum",
-      "markets_found": 280,
+      "markets_found": 283,
       "pages": 1,
       "sample_enriched": 15,
       "errors": 0,
@@ -42,7 +42,7 @@
     },
     "8453": {
       "chain": "Base",
-      "markets_found": 4534,
+      "markets_found": 4535,
       "pages": 5,
       "sample_enriched": 15,
       "errors": 0,

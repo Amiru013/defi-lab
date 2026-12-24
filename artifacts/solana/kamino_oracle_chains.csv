@@ -582,7 +582,7 @@ EW9vT7g2VH2aTFfcbaXRUCbF7jEfaLwMiJpckwDZwUZd,twap,0,PythLazerEMA USDC/USD,PythLa
 3u3earD5RAUn66zrjsmZPCGJ1zRFpmMtDTKv7ozDx96p,twap,0,PythLazerEMA USDG/USD,PythLazerEMA,Pyth,459,,Pyth
 5MHbdvbQTegtPfFikifciBopmdEmZvWXDUpcHkQaz1w4,price,0,Checked PAXG/USD,CappedFloored,Scope,454,CappedFloored,Chainlink;Scope
 5MHbdvbQTegtPfFikifciBopmdEmZvWXDUpcHkQaz1w4,twap,0,Chainlink TWAP XAU/USD,ScopeTwap1h,Scope,168,,Scope
-6nk5K3PiV3EHtW4LLFhfMc1uR4kNwEfibvTdWqxCm6WF,price,0,Checked oTFY/USD,CappedFloored,Scope,470,CappedFloored,Chainlink;Scope
+6nk5K3PiV3EHtW4LLFhfMc1uR4kNwEfibvTdWqxCm6WF,price,0,Chainlink oTFY/USD,ChainlinkNAV,Chainlink,466,,Chainlink
 6nk5K3PiV3EHtW4LLFhfMc1uR4kNwEfibvTdWqxCm6WF,twap,0,TWAP Chainlink oTFY/USD,ScopeTwap1h,Scope,467,,Scope
 Au2Cg9CNNTX1KfzVhNnpi1ouHX74CwMMBvmSchmqS5ZW,price,0,Capped USDC/USD,CappedFloored,Scope,13,CappedFloored,Scope
 Au2Cg9CNNTX1KfzVhNnpi1ouHX74CwMMBvmSchmqS5ZW,twap,0,PythLazerEMA USDC/USD,PythLazerEMA,Pyth,456,,Pyth
