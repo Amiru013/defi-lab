@@ -31,35 +31,48 @@ def get_json(url):
   return r.json()
  except Exception as e: return {"error":str(e)}
 
+def token_price_from_pair(pair:dict,token_address:str)->float|None:
+ base=(pair.get("baseToken") or {}).get("address","").lower()
+ quote=(pair.get("quoteToken") or {}).get("address","").lower()
+ price_usd=float(pair.get("priceUsd") or 0)
+ if base==token_address.lower(): return price_usd
+ if quote==token_address.lower():
+  price_native=float(pair.get("priceNative") or 0)
+  return price_usd/price_native if price_native>0 else None
+ return None
+
 def best_pair(token_address:str,chain_name:str,cache:dict)->dict|None:
  key=f"{chain_name}:{token_address.lower()}"
  if key not in cache:
   cache[key]=get_json(f"https://api.dexscreener.com/latest/dex/tokens/{token_address}")
  data=cache[key]
  if not isinstance(data,dict) or data.get("error"): return None
- pairs=[p for p in (data.get("pairs") or []) if p.get("chainId")==chain_name and (p.get("priceUsd") or "0")!="0"]
+ pairs=[p for p in (data.get("pairs") or []) if p.get("chainId")==chain_name and token_price_from_pair(p,token_address)]
  if not pairs: return None
  pairs.sort(key=lambda p:float((p.get("liquidity") or {}).get("usd") or 0),reverse=True)
  p=pairs[0]
  return {"dex":p.get("dexId"),"pair_address":p.get("pairAddress"),
-         "price_usd":float(p.get("priceUsd") or 0),
+         "price_usd":token_price_from_pair(p,token_address),
+         "price_native":p.get("priceNative"),
+         "token_is_base":(p.get("baseToken") or {}).get("address","").lower()==token_address.lower(),
          "liquidity_usd":float((p.get("liquidity") or {}).get("usd") or 0),
          "volume_24h_usd":float((p.get("volume") or {}).get("h24") or 0),
          "base_symbol":(p.get("baseToken") or {}).get("symbol"),
          "quote_symbol":(p.get("quoteToken") or {}).get("symbol")}
 
-def connect(chain_id:int):
- errors=[]
+def connect_all(chain_id:int):
+ providers=[]; errors=[]
  for url in RPCS.get(chain_id,[]):
   try:
    w=Web3(Web3.HTTPProvider(url,request_kwargs={"timeout":15}))
+   if chain_id==137:
+    from web3.middleware import ExtraDataToPOAMiddleware
+    w.middleware_onion.inject(ExtraDataToPOAMiddleware,layer=0)
    if w.is_connected() and int(w.eth.chain_id)==chain_id:
-    if chain_id==137:
-     from web3.middleware import ExtraDataToPOAMiddleware
-     w.middleware_onion.inject(ExtraDataToPOAMiddleware,layer=0)
-    return w,url
-  except Exception as e: errors.append(str(e))
- raise RuntimeError(f"No public RPC for chain {chain_id}: {errors}")
+    providers.append((w,url))
+  except Exception as e: errors.append(f"{url}: {e}")
+ if not providers: raise RuntimeError(f"No public RPC for chain {chain_id}: {errors}")
+ return providers
 
 def classify_candidate(market_value_usd:float,repay_cost_usd:float,oracle_value_usd:float,
                       flashloan_sufficient:bool,max_deviation_pct:float=10.0)->dict:
@@ -90,8 +103,9 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
        "morpho_flashloan_covers_repay":str(r.get("morpho_flashloan_covers_repay")).lower()=="true"}
   try:
    if not chain_name: raise ValueError(f"Unsupported chain {cid}")
-   if cid not in w3_cache: w3_cache[cid]=connect(cid)
-   w3,rpc=w3_cache[cid]
+   if cid not in w3_cache: w3_cache[cid]=connect_all(cid)
+   providers=w3_cache[cid]
+   w3,rpc=providers[0]
    block=int(blocks[str(cid)]["block_number"])
    loan_addr=r["loan_token"]; coll_addr=r["collateral_token"]
    loan_price=best_pair(loan_addr,chain_name,dex_cache)
@@ -100,21 +114,32 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
    coll_decimals=int(r["collateral_decimals"])
    underlying=None; conversion_rate=1.0; exit_token=coll_addr
    if coll_price is None:
-    vault=w3.eth.contract(address=Web3.to_checksum_address(coll_addr),abi=VAULT_ABI)
-    try:
-     underlying=vault.functions.asset().call(block_identifier=block)
-     underlying_amount=int(vault.functions.convertToAssets(coll_amount_raw).call(block_identifier=block))
-     underlying_contract=w3.eth.contract(address=Web3.to_checksum_address(underlying),abi=ERC20_ABI)
-     underlying_decimals=int(underlying_contract.functions.decimals().call(block_identifier=block))
-     underlying_symbol=underlying_contract.functions.symbol().call(block_identifier=block)
-     conversion_rate=underlying_amount/coll_amount_raw if coll_amount_raw else 0
-     exit_token=underlying
-     coll_amount_human=underlying_amount/(10**underlying_decimals)
-     coll_price=best_pair(underlying,chain_name,dex_cache)
-     row.update({"exit_token":underlying,"exit_token_symbol":underlying_symbol,
-                 "erc4626_conversion_rate":conversion_rate,"exit_amount":coll_amount_human})
-    except Exception as e:
-     row.update({"exit_route_error":str(e)})
+    last_error=None; converted_ok=False
+    for candidate_w3,candidate_rpc in providers:
+     try:
+      vault=candidate_w3.eth.contract(address=Web3.to_checksum_address(coll_addr),abi=VAULT_ABI)
+      underlying=vault.functions.asset().call(block_identifier=block)
+      underlying_amount=int(vault.functions.convertToAssets(coll_amount_raw).call(block_identifier=block))
+      underlying_contract=candidate_w3.eth.contract(address=Web3.to_checksum_address(underlying),abi=ERC20_ABI)
+      underlying_decimals=int(underlying_contract.functions.decimals().call(block_identifier=block))
+      underlying_symbol=underlying_contract.functions.symbol().call(block_identifier=block)
+      conversion_rate=underlying_amount/coll_amount_raw if coll_amount_raw else 0
+      exit_token=underlying
+      coll_amount_human=underlying_amount/(10**underlying_decimals)
+      coll_price=best_pair(underlying,chain_name,dex_cache)
+      row.update({"exit_token":underlying,"exit_token_symbol":underlying_symbol,
+                  "erc4626_conversion_rate":conversion_rate,"exit_amount":coll_amount_human,
+                  "exit_rpc":candidate_rpc})
+      converted_ok=True
+      break
+     except Exception as e:
+      last_error=e
+      msg=str(e).lower()
+      if any(x in msg for x in ["403","forbidden","429","timeout","connection"]):
+       continue
+      break
+    if not converted_ok:
+     row.update({"exit_route_error":str(last_error)})
      coll_amount_human=coll_amount_raw/(10**coll_decimals)
    else:
     coll_amount_human=coll_amount_raw/(10**coll_decimals)
@@ -122,7 +147,7 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
    row["collateral_market_pair"]=coll_price
    row["loan_market_pair"]=loan_price
    if coll_price is None:
-    row.update({"status":"NO_COLLATERAL_EXIT_PRICE","reason":"No direct DEX market or ERC4626 underlying market found"})
+    row.update({"status":"NO_COLLATERAL_EXIT_PRICE","reason":"No direct DEX price or recognized ERC4626 underlying price; PT redemption route has not yet been tested"})
    elif loan_price is None:
     row.update({"status":"NO_LOAN_TOKEN_USD_PRICE","reason":"No DEX USD reference for loan token"})
    else:
