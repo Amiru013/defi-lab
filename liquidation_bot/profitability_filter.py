@@ -61,6 +61,22 @@ def connect(chain_id:int):
   except Exception as e: errors.append(str(e))
  raise RuntimeError(f"No public RPC for chain {chain_id}: {errors}")
 
+def classify_candidate(market_value_usd:float,repay_cost_usd:float,oracle_value_usd:float,
+                      flashloan_sufficient:bool,max_deviation_pct:float=10.0)->dict:
+ if not flashloan_sufficient:
+  return {"status":"NO_FLASHLOAN_CAPACITY","net_before_gas_usd":market_value_usd-repay_cost_usd}
+ if market_value_usd<=0:
+  return {"status":"NO_COLLATERAL_EXIT_VALUE","net_before_gas_usd":None}
+ deviation=((oracle_value_usd/market_value_usd)-1)*100
+ net=market_value_usd-repay_cost_usd
+ if deviation>max_deviation_pct:
+  status="ORACLE_MARKET_DEVIATION_HOLD"
+ elif net<=0:
+  status="UNPROFITABLE_BEFORE_GAS"
+ else:
+  status="POSITIVE_BEFORE_GAS_NEEDS_FORK"
+ return {"status":status,"oracle_overvaluation_pct":deviation,"net_before_gas_usd":net}
+
 def run_filter(rows,blocks,max_deviation_pct=10.0):
  dex_cache={}; w3_cache={}; output=[]; errors=[]
  for r in rows:
@@ -119,14 +135,15 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
                 "oracle_collateral_value_usd":oracle_value,"oracle_overvaluation_pct":deviation,
                 "net_before_gas_usd":net_before_gas,
                 "flashloan_capacity_sufficient":row["morpho_flashloan_covers_repay"]})
-    if not row["morpho_flashloan_covers_repay"]:
-     row.update({"status":"NO_FLASHLOAN_CAPACITY","reason":"Morpho token balance is below estimated repayment"})
-    elif deviation is not None and deviation>max_deviation_pct:
-     row.update({"status":"ORACLE_MARKET_DEVIATION_HOLD","reason":"Oracle mark materially exceeds current DEX-derived collateral value"})
-    elif net_before_gas<=0:
-     row.update({"status":"UNPROFITABLE_BEFORE_GAS","reason":"Market-derived collateral proceeds do not cover repayment"})
-    else:
-     row.update({"status":"POSITIVE_BEFORE_GAS_NEEDS_FORK","reason":"Positive indicative margin; gas and exact route still need fork simulation"})
+    decision=classify_candidate(market_value,repay_usd,oracle_value,row["morpho_flashloan_covers_repay"],max_deviation_pct)
+    row.update(decision)
+    reasons={
+     "NO_FLASHLOAN_CAPACITY":"Morpho token balance is below estimated repayment",
+     "NO_COLLATERAL_EXIT_VALUE":"Collateral exit value is zero",
+     "ORACLE_MARKET_DEVIATION_HOLD":"Oracle mark materially exceeds current DEX-derived collateral value",
+     "UNPROFITABLE_BEFORE_GAS":"Market-derived collateral proceeds do not cover repayment",
+     "POSITIVE_BEFORE_GAS_NEEDS_FORK":"Positive indicative margin; gas and exact route still need fork simulation"}
+    row["reason"]=reasons[decision["status"]]
   except Exception as e:
    row.update({"status":"FILTER_ERROR","error":str(e)})
    errors.append({"chain_id":cid,"market_id":r.get("market_id"),"error":str(e)})
