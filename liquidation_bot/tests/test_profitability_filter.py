@@ -1,5 +1,7 @@
 import unittest
-from liquidation_bot.profitability_filter import classify_candidate, token_price_from_pair, pendle_pt_to_sy
+from liquidation_bot.profitability_filter import (
+    classify_candidate, classify_swap_quote, token_price_from_pair, pendle_pt_to_sy
+)
 
 class ProfitabilityFilterTests(unittest.TestCase):
     def test_large_oracle_overvaluation_is_held(self):
@@ -8,20 +10,16 @@ class ProfitabilityFilterTests(unittest.TestCase):
         self.assertGreater(result["oracle_overvaluation_pct"],10)
 
     def test_insufficient_flashloan_capacity(self):
-        result=classify_candidate(10,9,10,False,10)
-        self.assertEqual(result["status"],"NO_FLASHLOAN_CAPACITY")
+        self.assertEqual(classify_swap_quote(1,0,False),"NO_FLASHLOAN_CAPACITY")
 
-    def test_negative_market_margin(self):
-        result=classify_candidate(0.2,0.21,0.22,True,10)
-        self.assertEqual(result["status"],"UNPROFITABLE_BEFORE_GAS")
+    def test_negative_swap_margin(self):
+        self.assertEqual(classify_swap_quote(-0.001,0,True),"UNPROFITABLE_AFTER_SWAP_GAS")
 
-    def test_positive_margin_still_requires_fork(self):
-        result=classify_candidate(110,100,105,True,10)
-        self.assertEqual(result["status"],"POSITIVE_BEFORE_GAS_NEEDS_FORK")
+    def test_oracle_deviation_overrides_positive_swap_margin(self):
+        self.assertEqual(classify_swap_quote(1,25,True),"ORACLE_MARKET_DEVIATION_HOLD")
 
-    def test_zero_exit_value(self):
-        result=classify_candidate(0,1,1,True,10)
-        self.assertEqual(result["status"],"NO_COLLATERAL_EXIT_VALUE")
+    def test_positive_swap_margin_requires_fork(self):
+        self.assertEqual(classify_swap_quote(0.01,2,True),"POSITIVE_AFTER_SWAP_GAS_NEEDS_FULL_FORK")
 
     def test_dex_quote_for_base_token(self):
         pair={"baseToken":{"address":"0xaaa"},"quoteToken":{"address":"0xbbb"},"priceUsd":"1.17","priceNative":"1.17"}
