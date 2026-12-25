@@ -195,15 +195,18 @@ def main():
                             "loan_token":loan,"collateral_token":collateral,
                             "oracle_address":oracle,"lltv_wad":str(lltv)})
                 for addr in [loan,collateral]:
-                    if addr.lower() not in token_info_cache:
+                    token_key=f"{cid}:{addr.lower()}"
+                    if token_key not in token_info_cache:
                         token=w3.eth.contract(address=Web3.to_checksum_address(addr),abi=ERC20_ABI)
-                        token_info_cache[addr.lower()]={"symbol":token.functions.symbol().call(block_identifier=block),
-                                                       "decimals":int(token.functions.decimals().call(block_identifier=block))}
-                loan_info=token_info_cache[loan.lower()]; coll_info=token_info_cache[collateral.lower()]
-                if loan.lower() not in flashloan_balance_cache:
+                        token_info_cache[token_key]={"symbol":token.functions.symbol().call(block_identifier=block),
+                                                     "decimals":int(token.functions.decimals().call(block_identifier=block))}
+                loan_info=token_info_cache[f"{cid}:{loan.lower()}"]
+                coll_info=token_info_cache[f"{cid}:{collateral.lower()}"]
+                loan_key=f"{cid}:{loan.lower()}"
+                if loan_key not in flashloan_balance_cache:
                     loan_contract=w3.eth.contract(address=Web3.to_checksum_address(loan),abi=ERC20_ABI)
-                    flashloan_balance_cache[loan.lower()]=int(loan_contract.functions.balanceOf(morpho_address).call(block_identifier=block))
-                morpho_flashloan_balance=flashloan_balance_cache[loan.lower()]
+                    flashloan_balance_cache[loan_key]=int(loan_contract.functions.balanceOf(morpho_address).call(block_identifier=block))
+                morpho_flashloan_balance=flashloan_balance_cache[loan_key]
                 row.update({"loan_symbol":loan_info["symbol"],"loan_decimals":loan_info["decimals"],
                             "collateral_symbol":coll_info["symbol"],"collateral_decimals":coll_info["decimals"],
                             "morpho_flashloan_balance_raw":str(morpho_flashloan_balance),
