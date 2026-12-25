@@ -1,0 +1,49 @@
+name: Liquidation Read-only Discovery
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    paths:
+      - "liquidation_bot/**"
+      - "scripts/discover_aave_v3_markets.py"
+      - "scripts/discover_morpho_blue_markets.py"
+      - ".github/workflows/liquidation-readonly-discovery.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: liquidation-readonly-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: liquidation_bot/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r liquidation_bot/requirements.txt
+      - name: Unit tests
+        run: python -m unittest discover -s liquidation_bot/tests -v
+      - name: Venus public market discovery
+        run: python liquidation_bot/venus_market_discovery.py --out-dir artifacts/liquidation/venus
+      - name: Aave V3 public market discovery
+        run: python scripts/discover_aave_v3_markets.py --out-dir artifacts/liquidation/aave
+      - name: Morpho Blue public market discovery
+        run: python scripts/discover_morpho_blue_markets.py --out-dir artifacts/liquidation/morpho --sample-per-chain 15
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: liquidation-readonly-discovery-${{ github.run_id }}
+          path: artifacts/liquidation/
+          if-no-files-found: warn
+          retention-days: 30
