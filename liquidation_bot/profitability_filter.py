@@ -92,6 +92,35 @@ def pendle_pt_to_sy(pt_amount:int,py_index:int)->int:
  if py_index<=0: raise ValueError("invalid Pendle PY index")
  return int(pt_amount)*10**18//int(py_index)
 
+def paraswap_quote(src_token:str,dest_token:str,amount_raw:int,src_decimals:int,dest_decimals:int,chain_id:int)->dict:
+ params={"srcToken":src_token,"destToken":dest_token,"amount":str(amount_raw),
+         "srcDecimals":int(src_decimals),"destDecimals":int(dest_decimals),
+         "side":"SELL","network":int(chain_id),"otherExchangePrices":"true"}
+ try:
+  response=requests.get("https://api.paraswap.io/prices",params=params,timeout=18,
+                        headers={"accept":"application/json","user-agent":"defi-lab-liquidation-bot/0.1"})
+  if not response.ok: return {"error":f"HTTP {response.status_code}: {response.text[:300]}"}
+  data=response.json()
+  route=data.get("priceRoute") or data
+  if not route.get("destAmount"): return {"error":str(data)[:500]}
+  return {"src_amount_raw":str(route.get("srcAmount",amount_raw)),
+          "dest_amount_raw":str(route["destAmount"]),
+          "gas_cost_usd":float(route.get("gasCostUSD") or 0),
+          "gas_cost":str(route.get("gasCost") or ""),
+          "block_number":route.get("blockNumber"),
+          "max_impact_reached":route.get("maxImpactReached"),
+          "best_route":route.get("bestRoute"),
+          "src_usd":route.get("srcUSD"),"dest_usd":route.get("destUSD")}
+ except Exception as e: return {"error":str(e)}
+
+def classify_swap_quote(net_after_swap_gas_usd:float,oracle_deviation_pct:float|None,
+                        flashloan_sufficient:bool,max_deviation_pct:float=10.0)->str:
+ if not flashloan_sufficient: return "NO_FLASHLOAN_CAPACITY"
+ if oracle_deviation_pct is not None and oracle_deviation_pct>max_deviation_pct:
+  return "ORACLE_MARKET_DEVIATION_HOLD"
+ if net_after_swap_gas_usd<=0: return "UNPROFITABLE_AFTER_SWAP_GAS"
+ return "POSITIVE_AFTER_SWAP_GAS_NEEDS_FULL_FORK"
+
 def classify_candidate(market_value_usd:float,repay_cost_usd:float,oracle_value_usd:float,
                       flashloan_sufficient:bool,max_deviation_pct:float=10.0)->dict:
  if not flashloan_sufficient:
@@ -118,7 +147,8 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
        "loan_symbol":r.get("loan_symbol"),"collateral_symbol":r.get("collateral_symbol"),
        "oracle_debt_value_loan_raw":r.get("collateral_value_loan_assets_raw"),
        "repaid_assets":r.get("repaid_assets"),"morpho_flashloan_balance":r.get("morpho_flashloan_balance"),
-       "morpho_flashloan_covers_repay":str(r.get("morpho_flashloan_covers_repay")).lower()=="true"}
+       "morpho_flashloan_covers_repay":str(r.get("morpho_flashloan_covers_repay")).lower()=="true",
+       "loan_token":r.get("loan_token")}
   try:
    if not chain_name: raise ValueError(f"Unsupported chain {cid}")
    block=int(blocks[str(cid)]["block_number"])
@@ -127,7 +157,7 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
    coll_price=best_pair(coll_addr,chain_name,dex_cache)
    coll_amount_raw=int(r["onchain_collateral_assets"])
    coll_decimals=int(r["collateral_decimals"])
-   underlying=None; conversion_rate=1.0; exit_token=coll_addr
+   underlying=None; conversion_rate=1.0; exit_token=coll_addr; exit_decimals=coll_decimals
    if coll_price is None and str(r.get("collateral_symbol","")).upper().startswith("PT-"):
     if cid not in w3_cache: w3_cache[cid]=connect_all(cid)
     providers=w3_cache[cid]
@@ -181,9 +211,10 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
      if pt_result["priced_outputs"]:
       best=max(pt_result["priced_outputs"],key=lambda x:x["pair"]["liquidity_usd"])
       exit_token=best["token"]; coll_amount_human=best["amount"]; coll_price=best["pair"]
+      exit_decimals=best["decimals"]
       row.update({"exit_token":exit_token,"exit_token_symbol":best["symbol"],
-                  "exit_amount":coll_amount_human,"exit_route":"PT -> SY -> "+best["symbol"],
-                  "exit_rpc":best["rpc"]})
+                  "exit_token_decimals":exit_decimals,"exit_amount":coll_amount_human,
+                  "exit_route":"PT -> SY -> "+best["symbol"],"exit_rpc":best["rpc"]})
      else:
       coll_amount_human=0
       row.update({"exit_route_error":"PT redeemed to SY, but no SY output token has a DEX USD market"})
@@ -206,9 +237,10 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
       exit_token=underlying
       coll_amount_human=underlying_amount/(10**underlying_decimals)
       coll_price=best_pair(underlying,chain_name,dex_cache)
+      exit_decimals=underlying_decimals
       row.update({"exit_token":underlying,"exit_token_symbol":underlying_symbol,
-                  "erc4626_conversion_rate":conversion_rate,"exit_amount":coll_amount_human,
-                  "exit_rpc":candidate_rpc})
+                  "exit_token_decimals":exit_decimals,"erc4626_conversion_rate":conversion_rate,
+                  "exit_amount":coll_amount_human,"exit_rpc":candidate_rpc})
       converted_ok=True
       break
      except Exception as e:
@@ -222,7 +254,7 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
      coll_amount_human=coll_amount_raw/(10**coll_decimals)
    else:
     coll_amount_human=coll_amount_raw/(10**coll_decimals)
-    row.update({"exit_token":coll_addr,"exit_amount":coll_amount_human})
+    row.update({"exit_token":coll_addr,"exit_token_decimals":exit_decimals,"exit_amount":coll_amount_human})
    row["collateral_market_pair"]=coll_price
    row["loan_market_pair"]=loan_price
    if coll_price is None:
@@ -239,15 +271,27 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
                 "oracle_collateral_value_usd":oracle_value,"oracle_overvaluation_pct":deviation,
                 "net_before_gas_usd":net_before_gas,
                 "flashloan_capacity_sufficient":row["morpho_flashloan_covers_repay"]})
-    decision=classify_candidate(market_value,repay_usd,oracle_value,row["morpho_flashloan_covers_repay"],max_deviation_pct)
-    row.update(decision)
+    quote=paraswap_quote(exit_token,loan_addr,int(coll_amount_human*(10**exit_decimals)),
+                         exit_decimals,int(r["loan_decimals"]),cid)
+    row["paraswap_quote"]=quote
+    if quote.get("dest_amount_raw"):
+     swap_output_loan=float(quote["dest_amount_raw"])/(10**int(r["loan_decimals"]))
+     swap_output_usd=swap_output_loan*float(loan_price["price_usd"])
+     swap_gas_usd=float(quote.get("gas_cost_usd") or 0)
+     net_after_swap_gas=swap_output_usd-repay_usd-swap_gas_usd
+     row.update({"swap_output_loan_assets":swap_output_loan,"swap_output_usd":swap_output_usd,
+                 "paraswap_gas_cost_usd":swap_gas_usd,"net_after_swap_gas_usd":net_after_swap_gas})
+     final_status=classify_swap_quote(net_after_swap_gas,deviation,row["morpho_flashloan_covers_repay"],max_deviation_pct)
+    else:
+     final_status="ORACLE_MARKET_DEVIATION_HOLD" if deviation is not None and deviation>max_deviation_pct else "NO_AGGREGATOR_SWAP_ROUTE"
+    row["status"]=final_status
     reasons={
      "NO_FLASHLOAN_CAPACITY":"Morpho token balance is below estimated repayment",
-     "NO_COLLATERAL_EXIT_VALUE":"Collateral exit value is zero",
      "ORACLE_MARKET_DEVIATION_HOLD":"Oracle mark materially exceeds current DEX-derived collateral value",
-     "UNPROFITABLE_BEFORE_GAS":"Market-derived collateral proceeds do not cover repayment",
-     "POSITIVE_BEFORE_GAS_NEEDS_FORK":"Positive indicative margin; gas and exact route still need fork simulation"}
-    row["reason"]=reasons[decision["status"]]
+     "UNPROFITABLE_AFTER_SWAP_GAS":"Aggregator swap output does not cover repayment plus swap gas",
+     "POSITIVE_AFTER_SWAP_GAS_NEEDS_FULL_FORK":"Positive after swap quote gas only; liquidation and callback gas still require fork simulation",
+     "NO_AGGREGATOR_SWAP_ROUTE":"ParaSwap did not return an executable price route for the collateral-to-loan-token swap"}
+    row["reason"]=reasons[final_status]
   except Exception as e:
    row.update({"status":"FILTER_ERROR","error":str(e)})
    errors.append({"chain_id":cid,"market_id":r.get("market_id"),"error":str(e)})
