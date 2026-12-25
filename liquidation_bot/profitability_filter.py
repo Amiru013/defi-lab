@@ -23,6 +23,20 @@ ERC20_ABI=[
  {"type":"function","name":"symbol","stateMutability":"view","inputs":[],"outputs":[{"type":"string"}]},
  {"type":"function","name":"decimals","stateMutability":"view","inputs":[],"outputs":[{"type":"uint8"}]},
 ]
+PT_ABI=[
+ {"type":"function","name":"SY","stateMutability":"view","inputs":[],"outputs":[{"type":"address"}]},
+ {"type":"function","name":"YT","stateMutability":"view","inputs":[],"outputs":[{"type":"address"}]},
+ {"type":"function","name":"expiry","stateMutability":"view","inputs":[],"outputs":[{"type":"uint256"}]},
+ {"type":"function","name":"isExpired","stateMutability":"view","inputs":[],"outputs":[{"type":"bool"}]},
+]
+YT_ABI=[
+ {"type":"function","name":"getPostExpiryData","stateMutability":"view","inputs":[],"outputs":[{"type":"uint256"},{"type":"uint256"},{"type":"uint256[]"},{"type":"uint256[]"}]},
+]
+SY_ABI=[
+ {"type":"function","name":"exchangeRate","stateMutability":"view","inputs":[],"outputs":[{"type":"uint256"}]},
+ {"type":"function","name":"getTokensOut","stateMutability":"view","inputs":[],"outputs":[{"type":"address[]"}]},
+ {"type":"function","name":"previewRedeem","stateMutability":"view","inputs":[{"name":"tokenOut","type":"address"},{"name":"amountSharesToRedeem","type":"uint256"}],"outputs":[{"type":"uint256"}]},
+]
 
 def get_json(url):
  try:
@@ -74,6 +88,10 @@ def connect_all(chain_id:int):
  if not providers: raise RuntimeError(f"No public RPC for chain {chain_id}: {errors}")
  return providers
 
+def pendle_pt_to_sy(pt_amount:int,py_index:int)->int:
+ if py_index<=0: raise ValueError("invalid Pendle PY index")
+ return int(pt_amount)*10**18//int(py_index)
+
 def classify_candidate(market_value_usd:float,repay_cost_usd:float,oracle_value_usd:float,
                       flashloan_sufficient:bool,max_deviation_pct:float=10.0)->dict:
  if not flashloan_sufficient:
@@ -111,8 +129,67 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
    coll_decimals=int(r["collateral_decimals"])
    underlying=None; conversion_rate=1.0; exit_token=coll_addr
    if coll_price is None and str(r.get("collateral_symbol","")).upper().startswith("PT-"):
-    row.update({"exit_route_error":"Pendle PT redemption path is not yet inspected"})
-    coll_amount_human=coll_amount_raw/(10**coll_decimals)
+    if cid not in w3_cache: w3_cache[cid]=connect_all(cid)
+    providers=w3_cache[cid]
+    pt_result=None; pt_error=None
+    for candidate_w3,candidate_rpc in providers:
+     try:
+      pt=candidate_w3.eth.contract(address=Web3.to_checksum_address(coll_addr),abi=PT_ABI)
+      sy_addr=pt.functions.SY().call(block_identifier=block)
+      yt_addr=pt.functions.YT().call(block_identifier=block)
+      expiry=int(pt.functions.expiry().call(block_identifier=block))
+      expired=bool(pt.functions.isExpired().call(block_identifier=block))
+      if not expired: raise ValueError("Pendle PT has not expired at pinned block")
+      yt=candidate_w3.eth.contract(address=Web3.to_checksum_address(yt_addr),abi=YT_ABI)
+      index_source="post_expiry_snapshot"
+      try:
+       post=yt.functions.getPostExpiryData().call(block_identifier=block)
+       py_index=int(post[0])
+      except Exception:
+       sy_tmp=candidate_w3.eth.contract(address=Web3.to_checksum_address(sy_addr),abi=SY_ABI)
+       py_index=int(sy_tmp.functions.exchangeRate().call(block_identifier=block))
+       index_source="current_sy_exchange_rate_fallback"
+      sy_amount=pendle_pt_to_sy(coll_amount_raw,py_index)
+      sy=candidate_w3.eth.contract(address=Web3.to_checksum_address(sy_addr),abi=SY_ABI)
+      tokens_out=sy.functions.getTokensOut().call(block_identifier=block)
+      priced=[]
+      for token_out in tokens_out:
+       try:
+        token_out_amount=int(sy.functions.previewRedeem(token_out,sy_amount).call(block_identifier=block))
+        if token_out_amount<=0: continue
+        token_contract=candidate_w3.eth.contract(address=Web3.to_checksum_address(token_out),abi=ERC20_ABI)
+        token_decimals=int(token_contract.functions.decimals().call(block_identifier=block))
+        token_symbol=token_contract.functions.symbol().call(block_identifier=block)
+        pair=best_pair(token_out,chain_name,dex_cache)
+        if pair:
+         priced.append({"token":token_out,"symbol":token_symbol,"decimals":token_decimals,
+                        "amount_raw":token_out_amount,"amount":token_out_amount/(10**token_decimals),
+                        "pair":pair,"rpc":candidate_rpc})
+       except Exception:
+        continue
+      pt_result={"pt_sy":sy_addr,"pt_yt":yt_addr,"pt_expiry":expiry,"pt_is_expired":expired,
+                 "py_index":py_index,"py_index_source":index_source,"sy_amount_raw":sy_amount,
+                 "priced_outputs":priced}
+      break
+     except Exception as e:
+      pt_error=e
+      msg=str(e).lower()
+      if any(x in msg for x in ["403","forbidden","429","timeout","connection"]): continue
+      break
+    if pt_result:
+     row["pendle_redemption"]=pt_result
+     if pt_result["priced_outputs"]:
+      best=max(pt_result["priced_outputs"],key=lambda x:x["pair"]["liquidity_usd"])
+      exit_token=best["token"]; coll_amount_human=best["amount"]; coll_price=best["pair"]
+      row.update({"exit_token":exit_token,"exit_token_symbol":best["symbol"],
+                  "exit_amount":coll_amount_human,"exit_route":"PT -> SY -> "+best["symbol"],
+                  "exit_rpc":best["rpc"]})
+     else:
+      coll_amount_human=0
+      row.update({"exit_route_error":"PT redeemed to SY, but no SY output token has a DEX USD market"})
+    else:
+     coll_amount_human=0
+     row.update({"exit_route_error":str(pt_error) if pt_error else "Pendle PT redemption inspection failed"})
    elif coll_price is None:
     if cid not in w3_cache: w3_cache[cid]=connect_all(cid)
     providers=w3_cache[cid]
