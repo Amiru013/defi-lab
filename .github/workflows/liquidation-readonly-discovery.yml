@@ -39,6 +39,8 @@ jobs:
         run: python scripts/discover_aave_v3_markets.py --out-dir artifacts/liquidation/aave
       - name: Morpho Blue public market discovery
         run: python scripts/discover_morpho_blue_markets.py --out-dir artifacts/liquidation/morpho --sample-per-chain 15
+      - name: Morpho Blue borrower candidate discovery
+        run: python liquidation_bot/morpho_borrower_discovery.py --markets-csv artifacts/liquidation/morpho/morpho_blue_markets.csv --out-dir artifacts/liquidation/morpho --markets-per-chain 15
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
