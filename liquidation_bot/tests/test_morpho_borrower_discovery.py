@@ -1,0 +1,18 @@
+import sys, unittest
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from morpho_borrower_discovery import positive_borrow
+
+class MorphoBorrowerDiscoveryTests(unittest.TestCase):
+    def test_positive_assets(self):
+        self.assertTrue(positive_borrow({"borrow_assets":"1","borrow_shares":"0"}))
+    def test_positive_shares(self):
+        self.assertTrue(positive_borrow({"borrow_assets":"0","borrow_shares":"5"}))
+    def test_zero_position_excluded(self):
+        self.assertFalse(positive_borrow({"borrow_assets":"0","borrow_shares":"0"}))
+    def test_missing_values_are_not_positive(self):
+        self.assertFalse(positive_borrow({}))
+    def test_malformed_values_are_not_positive(self):
+        self.assertFalse(positive_borrow({"borrow_assets":"unknown"}))
+
+if __name__=="__main__": unittest.main()
