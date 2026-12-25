@@ -103,9 +103,6 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
        "morpho_flashloan_covers_repay":str(r.get("morpho_flashloan_covers_repay")).lower()=="true"}
   try:
    if not chain_name: raise ValueError(f"Unsupported chain {cid}")
-   if cid not in w3_cache: w3_cache[cid]=connect_all(cid)
-   providers=w3_cache[cid]
-   w3,rpc=providers[0]
    block=int(blocks[str(cid)]["block_number"])
    loan_addr=r["loan_token"]; coll_addr=r["collateral_token"]
    loan_price=best_pair(loan_addr,chain_name,dex_cache)
@@ -117,6 +114,8 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
     row.update({"exit_route_error":"Pendle PT redemption path is not yet inspected"})
     coll_amount_human=coll_amount_raw/(10**coll_decimals)
    elif coll_price is None:
+    if cid not in w3_cache: w3_cache[cid]=connect_all(cid)
+    providers=w3_cache[cid]
     last_error=None; converted_ok=False
     for candidate_w3,candidate_rpc in providers:
      try:
