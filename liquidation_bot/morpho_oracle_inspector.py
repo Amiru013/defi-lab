@@ -79,7 +79,7 @@ def main():
  dex_usr=get_json(f"https://api.dexscreener.com/latest/dex/tokens/{USR}")
  dex_wstusr=get_json(f"https://api.dexscreener.com/latest/dex/tokens/{COLLATERAL}")
  def pair_summary(result):
-  data=(result or {}).get("data") or {}
+  data=(result or {}).get("data") or result or {}
   pairs=data.get("pairs") or []
   selected=[]
   for x in pairs:
