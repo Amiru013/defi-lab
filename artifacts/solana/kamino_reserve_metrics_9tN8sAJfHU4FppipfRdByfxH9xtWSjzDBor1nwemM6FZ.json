@@ -4,35 +4,35 @@
     "liquidityToken": "USDC",
     "liquidityTokenMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
     "maxLtv": "0",
-    "borrowApy": "0.060119685472664",
-    "supplyApy": "0.04937260678547761",
-    "totalSupply": "421724.97235181016447",
-    "totalBorrow": "386801.6041074807568677336861630994269134",
-    "totalBorrowUsd": "386704.9578586784617258227142242747148906",
-    "totalSupplyUsd": "421619.60015021834118"
+    "borrowApy": "0.06210445971594969",
+    "supplyApy": "0.05136953515296838",
+    "totalSupply": "418786.69428385515763",
+    "totalBorrow": "386864.9301008640826042246115583009280492",
+    "totalBorrowUsd": "386773.548735724957499272667662804741787",
+    "totalSupplyUsd": "418687.7726787983682"
   },
   {
     "reserve": "B7sCfsvsDtTLrKrvEAnym5wo8XL2CakD2FhiGRMghJim",
     "liquidityToken": "mF-ONE",
     "liquidityTokenMint": "ESS9fuAbDiyDXy6y1ZAt9VSaiGPSqG8NwaWVX7dePdR7",
     "maxLtv": "0.8",
-    "borrowApy": "0.023418149106465558",
+    "borrowApy": "0.023308982267758127",
     "supplyApy": "0",
     "totalSupply": "3065288.021071869",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "3151820.1823203215403"
+    "totalSupplyUsd": "3152420.610937889098"
   },
   {
     "reserve": "C1AUGC9ni23M2QBweDr4FwdMGHiVUSiKcpKzUpeqguqh",
     "liquidityToken": "USDG",
     "liquidityTokenMint": "2u1tszSeqZ3qBWF3uNGPFc8TzMk2tdiwknnRMWGWjGWH",
     "maxLtv": "0",
-    "borrowApy": "0.055792958097268475",
-    "supplyApy": "0.0451003241558412",
-    "totalSupply": "2195169.0625260126669",
-    "totalBorrow": "1981774.608134204902321548789234650911339",
-    "totalBorrowUsd": "1981774.608134204902321548789234650911339",
-    "totalSupplyUsd": "2195169.0625260126669"
+    "borrowApy": "0.055793150317448914",
+    "supplyApy": "0.04510051442929508",
+    "totalSupply": "2195491.1522293286055",
+    "totalBorrow": "1982066.759082333722980374916835220877598",
+    "totalBorrowUsd": "1982066.759082333722980374916835220877598",
+    "totalSupplyUsd": "2195491.1522293286055"
   }
 ]

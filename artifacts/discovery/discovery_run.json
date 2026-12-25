@@ -1,10 +1,10 @@
 {
-  "run_id": "20261224T115155Z",
-  "started_at": "2026-12-24T11:51:55.635317+00:00",
-  "completed_at": "2026-12-24T11:51:56.119259+00:00",
+  "run_id": "20261225T114426Z",
+  "started_at": "2026-12-25T11:44:26.470602+00:00",
+  "completed_at": "2026-12-25T11:44:27.175208+00:00",
   "source": "https://api.llama.fi/protocols",
   "source_status": "success",
-  "raw_protocol_records": 9342,
+  "raw_protocol_records": 9352,
   "candidate_protocols": 400,
   "networks_in_scope": [
     "Arbitrum",

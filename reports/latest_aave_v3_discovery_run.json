@@ -1,7 +1,7 @@
 {
-  "run_id": "20261224T115425Z",
-  "started_at": "2026-12-24T11:54:25.353604+00:00",
-  "completed_at": "2026-12-24T11:54:26.454422+00:00",
+  "run_id": "20261225T114651Z",
+  "started_at": "2026-12-25T11:46:51.685528+00:00",
+  "completed_at": "2026-12-25T11:46:52.479702+00:00",
   "status": "success",
   "endpoint": "https://api.v3.aave.com/graphql",
   "markets": 9,

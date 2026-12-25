@@ -13,96 +13,96 @@
         "mint": "sctmY8fJucsJatwHz6P48RuWBBkdBMNmSMuBYrWFdrw",
         "name": "adraSOL",
         "maxAgeInSeconds": "120",
-        "price": "67.642761296606950481",
-        "timestamp": "1798113611",
+        "price": "69.816853813487357742",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "Dso1bDeDjCQxTrWHqUUi63oBvV7Mdm6WaobLbQ7gnPQ",
         "name": "dSOL",
         "maxAgeInSeconds": "120",
-        "price": "74.381037396349785056",
-        "timestamp": "1798113612",
+        "price": "76.771694830064844242",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "So11111111111111111111111111111111111111112",
         "name": "SOL",
         "maxAgeInSeconds": "120",
-        "price": "60.4044973072277005",
-        "timestamp": "1798113612",
+        "price": "62.33718371310938",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs",
         "name": "ETH",
         "maxAgeInSeconds": "120",
-        "price": "1562.15539521",
-        "timestamp": "1798113601",
+        "price": "1605.8953886",
+        "timestamp": "1798199502",
         "oracleStatus": "live"
       },
       {
         "mint": "3orqhCKM5admbcHkHQhRAEKbXhUT5VPgsQqz7fBa6QdF",
         "name": "fBTC",
         "maxAgeInSeconds": "120",
-        "price": "48255.6202972",
-        "timestamp": "1798113560",
+        "price": "50285.1852709740305",
+        "timestamp": "1798199485",
         "oracleStatus": "live"
       },
       {
         "mint": "picobAEvs6w7QEknPce34wAE4gknZA9v5tTonnmHYdX",
         "name": "picoSOL",
         "maxAgeInSeconds": "120",
-        "price": "74.694751051272396378",
-        "timestamp": "1798113611",
+        "price": "77.095597010413200508",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "stke7uu3fXHsGqKVVjKnkmj65LRPVrqr4bLG2SJg7rh",
         "name": "stkeSOL",
         "maxAgeInSeconds": "120",
-        "price": "63.786292585125877563",
-        "timestamp": "1798113603",
+        "price": "65.836671446141230966",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       },
       {
         "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
         "name": "PYUSD",
         "maxAgeInSeconds": "300",
-        "price": "0.99963445",
-        "timestamp": "1798113605",
+        "price": "0.99973667",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
         "mint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
         "name": "cbBTC",
         "maxAgeInSeconds": "120",
-        "price": "48255.6202972",
-        "timestamp": "1798113605",
+        "price": "50285.1852709740305",
+        "timestamp": "1798199507",
         "oracleStatus": "live"
       },
       {
         "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
         "name": "JUP",
         "maxAgeInSeconds": "120",
-        "price": "0.20229446",
-        "timestamp": "1798113601",
+        "price": "0.20358578",
+        "timestamp": "1798199502",
         "oracleStatus": "live"
       },
       {
         "mint": "CtzPWv73Sn1dMGVU3ZtLv9yWSyUAanBni19YWDaznnkn",
         "name": "xBTC",
         "maxAgeInSeconds": "120",
-        "price": "48255.6202972",
-        "timestamp": "1798113605",
+        "price": "50285.1852709740305",
+        "timestamp": "1798199507",
         "oracleStatus": "live"
       },
       {
         "mint": "ZScHuTtqZukUrtZS43teTKGs2VqkKL8k4QCouR2n6Uo",
         "name": "wstETH",
         "maxAgeInSeconds": "180",
-        "price": "1562.15539521",
-        "timestamp": "1798113601",
+        "price": "1605.8953886",
+        "timestamp": "1798199502",
         "oracleStatus": "live"
       },
       {
@@ -110,7 +110,7 @@
         "name": "kSOLBSOLOrca",
         "maxAgeInSeconds": "150",
         "price": "1",
-        "timestamp": "1798113188",
+        "timestamp": "1798198748",
         "oracleStatus": "stale"
       },
       {
@@ -118,39 +118,39 @@
         "name": "CHAI",
         "maxAgeInSeconds": "120",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "Bybit2vBJGhPF52GBdNaQfUJ6ZpThSgHBobjWZpLPb4B",
         "name": "bbSOL",
         "maxAgeInSeconds": "120",
-        "price": "71.616563814892410613",
-        "timestamp": "1798113611",
+        "price": "73.918228218701633808",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
         "name": "USD1",
         "maxAgeInSeconds": "180",
-        "price": "0.99885",
-        "timestamp": "1798113605",
+        "price": "0.99947825",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
@@ -158,55 +158,55 @@
         "name": "kSOLJITOSOLRaydium",
         "maxAgeInSeconds": "150",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
         "mint": "sctmTAsDn4tLUcemqoqYijfuRkiEfAMPi84PNq2EueR",
         "name": "nxSOL",
         "maxAgeInSeconds": "120",
-        "price": "66.821218462167343708",
-        "timestamp": "1798113603",
+        "price": "68.969585755133572257",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       },
       {
         "mint": "cPQPBN7WubB3zyQDpzTK2ormx1BMdAym9xkrYUJsctm",
         "name": "fwdSOL",
         "maxAgeInSeconds": "120",
-        "price": "64.271683156796490769",
-        "timestamp": "1798113603",
+        "price": "66.337987157965865234",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       },
       {
         "mint": "7dHbWXmci3dT8UFYWYZweBLXgycu7Y3iL6trKn1Y7ARj",
         "name": "STSOL",
         "maxAgeInSeconds": "120",
-        "price": "60.43178772",
-        "timestamp": "1798113601",
+        "price": "62.32100903",
+        "timestamp": "1798199502",
         "oracleStatus": "live"
       },
       {
         "mint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
         "name": "JTO",
         "maxAgeInSeconds": "120",
-        "price": "0.15839357",
-        "timestamp": "1798113605",
+        "price": "0.17924244",
+        "timestamp": "1798199520",
         "oracleStatus": "live"
       },
       {
         "mint": "strng7mqqc1MBJJV6vMzYbEqnwVGvKKGKedeCvtktWA",
         "name": "strongSOL",
         "maxAgeInSeconds": "120",
-        "price": "73.504130198811754094",
-        "timestamp": "1798113611",
+        "price": "75.866636438814630492",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
@@ -214,7 +214,7 @@
         "name": "CASH",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113605",
+        "timestamp": "1798199472",
         "oracleStatus": "live"
       },
       {
@@ -222,79 +222,79 @@
         "name": "kUXDUSDCOrca",
         "maxAgeInSeconds": "450",
         "price": "1",
-        "timestamp": "1798113567",
+        "timestamp": "1798199524",
         "oracleStatus": "live"
       },
       {
         "mint": "HUBsveNpjo5pWqNkH57QzxjQASdTVXcSK7bVKTSZtcSX",
         "name": "hubSOL",
         "maxAgeInSeconds": "120",
-        "price": "73.21723713271703398",
-        "timestamp": "1798113611",
+        "price": "75.570074455337131009",
+        "timestamp": "1798199484",
         "oracleStatus": "live"
       },
       {
         "mint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
         "name": "USDS",
         "maxAgeInSeconds": "300",
-        "price": "0.99968034",
-        "timestamp": "1798113609",
+        "price": "0.9998996",
+        "timestamp": "1798199516",
         "oracleStatus": "live"
       },
       {
         "mint": "9zNQRsGLjNKwCUU5Gq5LR8beUCPzQMVMqKAi3SSZh54u",
         "name": "FDUSD",
         "maxAgeInSeconds": "300",
-        "price": "0.99743656",
-        "timestamp": "1798113562",
+        "price": "0.99750608",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "CgnTSoL3DgY9SFHxcLj6CgCgKKoTBr6tp4CPAEWy25DE",
         "name": "cgntSOL",
         "maxAgeInSeconds": "120",
-        "price": "79.482852458988139993",
-        "timestamp": "1798113603",
+        "price": "82.037529437799417943",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "he1iusmfkpAdwvxLNGV8Y1iSbj4rUy6yMhEA3fotn9A",
         "name": "hSOL",
         "maxAgeInSeconds": "120",
-        "price": "72.642962351002164914",
-        "timestamp": "1798113612",
+        "price": "74.978023288221897669",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "vSoLxydx6akxyMD9XEcPvGYNGq6Nn66oqVb3UkGkei7",
         "name": "vSOL",
         "maxAgeInSeconds": "120",
-        "price": "71.676327960829525132",
-        "timestamp": "1798113612",
+        "price": "73.979959872738427874",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "sctmB7GPi5L2Q5G9tUSzXvhZ4YiDMEGcRov9KfArQpx",
         "name": "dfdvSOL",
         "maxAgeInSeconds": "120",
-        "price": "67.264129557752966408",
-        "timestamp": "1798113612",
+        "price": "69.42606195059262837",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v",
         "name": "JupSOL",
         "maxAgeInSeconds": "120",
-        "price": "74.073159646436319658",
-        "timestamp": "1798113612",
+        "price": "76.454246061507321324",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
@@ -302,23 +302,23 @@
         "name": "USDH",
         "maxAgeInSeconds": "200",
         "price": "1",
-        "timestamp": "1798113567",
+        "timestamp": "1798199524",
         "oracleStatus": "live"
       },
       {
         "mint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
         "name": "JLP",
         "maxAgeInSeconds": "250",
-        "price": "3.34046469",
-        "timestamp": "1798113602",
+        "price": "3.41048478077485821",
+        "timestamp": "1798199490",
         "oracleStatus": "live"
       },
       {
         "mint": "HzwqbKZw8HxMN6bF2yFZNrht3c2iXXzpKcFu7uBEDKtr",
         "name": "EURC",
         "maxAgeInSeconds": "180",
-        "price": "1.06894881",
-        "timestamp": "1798113605",
+        "price": "1.0691324",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
@@ -326,31 +326,31 @@
         "name": "USDG",
         "maxAgeInSeconds": "180",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
         "name": "JITOSOL",
         "maxAgeInSeconds": "120",
-        "price": "79.63935698687546621",
-        "timestamp": "1798113612",
+        "price": "82.199408685460111589",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
         "name": "MSOL",
         "maxAgeInSeconds": "120",
-        "price": "86.127505836304078493",
-        "timestamp": "1798113612",
+        "price": "88.89536757476238076",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "CDCSoLckzozyktpAp9FWT3w92KFJVEUxAU7cNu2Jn3aX",
         "name": "cdcSOL",
         "maxAgeInSeconds": "120",
-        "price": "67.624302687085433594",
-        "timestamp": "1798113611",
+        "price": "69.795722001384255634",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
@@ -358,15 +358,15 @@
         "name": "kSOLMSOLRaydium",
         "maxAgeInSeconds": "150",
         "price": "1",
-        "timestamp": "1798113188",
+        "timestamp": "1798198748",
         "oracleStatus": "stale"
       },
       {
         "mint": "BNso1VUJnh4zcfpZa6986Ea66P6TCp59hvtNJ8b1X85",
         "name": "bnSOL",
         "maxAgeInSeconds": "120",
-        "price": "69.226037198484414334",
-        "timestamp": "1798113611",
+        "price": "71.450790371902335735",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
@@ -374,7 +374,7 @@
         "name": "STEP",
         "maxAgeInSeconds": "120",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
@@ -382,7 +382,7 @@
         "name": "kSOLJITOSOLOrca",
         "maxAgeInSeconds": "120",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
@@ -390,7 +390,7 @@
         "name": "xSTEP",
         "maxAgeInSeconds": "300",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
@@ -398,79 +398,79 @@
         "name": "UXD",
         "maxAgeInSeconds": "200",
         "price": "1",
-        "timestamp": "1798113188",
+        "timestamp": "1798198748",
         "oracleStatus": "stale"
       },
       {
         "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
         "name": "USDT",
         "maxAgeInSeconds": "300",
-        "price": "0.998985",
-        "timestamp": "1798113562",
+        "price": "0.99928",
+        "timestamp": "1798199486",
         "oracleStatus": "live"
       },
       {
         "mint": "bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1",
         "name": "bSOL",
         "maxAgeInSeconds": "120",
-        "price": "80.503944186876807944",
-        "timestamp": "1798113612",
+        "price": "83.090968247270585452",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "7Q2afV64in6N6SeZsAAB81TJzwDoD6zpqmHkzi9Dcavn",
         "name": "jSOL",
         "maxAgeInSeconds": "120",
-        "price": "84.18545233889223424",
-        "timestamp": "1798113611",
+        "price": "86.890992817041626675",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "LAinEtNLgpmCP9Rvsf5Hn8W6EhNiKLZQti1xfWMLy6X",
         "name": "laineSOL",
         "maxAgeInSeconds": "120",
-        "price": "81.89065327676428151",
-        "timestamp": "1798113611",
+        "price": "84.523038457258118176",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "pSo1f9nQXWgXibFtKf7NWYxb5enAM4qfP6UJSiXRQfL",
         "name": "pSOL",
         "maxAgeInSeconds": "120",
-        "price": "67.240379497633085502",
-        "timestamp": "1798113611",
+        "price": "69.402785929797299432",
+        "timestamp": "1798199469",
         "oracleStatus": "live"
       },
       {
         "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
         "name": "WBTC",
         "maxAgeInSeconds": "120",
-        "price": "48255.6202972",
-        "timestamp": "1798113605",
+        "price": "50285.1852709740305",
+        "timestamp": "1798199507",
         "oracleStatus": "live"
       },
       {
         "mint": "6DNSN2BJsaPFdFFc1zP37kkeNe4Usc1Sqkzr9C9vPWcU",
         "name": "tBTC",
         "maxAgeInSeconds": "120",
-        "price": "48255.6202972",
-        "timestamp": "1798113605",
+        "price": "50285.1852709740305",
+        "timestamp": "1798199507",
         "oracleStatus": "live"
       },
       {
         "mint": "BonK1YhkXEGLZzwtcvRTip3gAL9nCeQD7ppZBLXhtTs",
         "name": "bonkSOL",
         "maxAgeInSeconds": "120",
-        "price": "73.422925865206552216",
-        "timestamp": "1798113605",
+        "price": "75.783121776422522047",
+        "timestamp": "1798199496",
         "oracleStatus": "live"
       },
       {
         "mint": "LnTRntk2kTfWEY6cVB8K9649pgJbt6dJLS1Ns1GZCWg",
         "name": "lanternSOL",
         "maxAgeInSeconds": "120",
-        "price": "75.966136125744358111",
-        "timestamp": "1798113611",
+        "price": "78.408336130936159629",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       }
     ]
@@ -489,16 +489,16 @@
         "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
         "name": "USDT",
         "maxAgeInSeconds": "300",
-        "price": "0.998985",
-        "timestamp": "1798113562",
+        "price": "0.99928",
+        "timestamp": "1798199486",
         "oracleStatus": "live"
       },
       {
         "mint": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
         "name": "USD1",
         "maxAgeInSeconds": "180",
-        "price": "0.99885",
-        "timestamp": "1798113605",
+        "price": "0.99947825",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
@@ -506,39 +506,39 @@
         "name": "USDG",
         "maxAgeInSeconds": "180",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "27G8MtK7VtTcCHkpASjSDdkWWYfoqT6ggEuKidVJidD4",
         "name": "JLP",
         "maxAgeInSeconds": "250",
-        "price": "3.34046469",
-        "timestamp": "1798113602",
+        "price": "3.41048478077485821",
+        "timestamp": "1798199490",
         "oracleStatus": "live"
       },
       {
         "mint": "So11111111111111111111111111111111111111112",
         "name": "SOL",
         "maxAgeInSeconds": "120",
-        "price": "60.43178772",
-        "timestamp": "1798113601",
+        "price": "62.32100903",
+        "timestamp": "1798199502",
         "oracleStatus": "live"
       },
       {
         "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
         "name": "PYUSD",
         "maxAgeInSeconds": "300",
-        "price": "0.99963445",
-        "timestamp": "1798113605",
+        "price": "0.99973667",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -557,8 +557,8 @@
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC 5m 3%",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
@@ -566,15 +566,15 @@
         "name": "GRASS",
         "maxAgeInSeconds": "120",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC 15m 5%",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
@@ -582,31 +582,31 @@
         "name": "MEW",
         "maxAgeInSeconds": "120",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
         "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
         "name": "JUP",
         "maxAgeInSeconds": "120",
-        "price": "0.20229446",
-        "timestamp": "1798113601",
+        "price": "0.20358578",
+        "timestamp": "1798199502",
         "oracleStatus": "live"
       },
       {
         "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
         "name": "POPCAT",
         "maxAgeInSeconds": "120",
-        "price": "0.02368535",
-        "timestamp": "1798113602",
+        "price": "0.02411275",
+        "timestamp": "1798199499",
         "oracleStatus": "live"
       },
       {
         "mint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
         "name": "JTO",
         "maxAgeInSeconds": "120",
-        "price": "0.15839357",
-        "timestamp": "1798113605",
+        "price": "0.17924244",
+        "timestamp": "1798199520",
         "oracleStatus": "live"
       },
       {
@@ -614,23 +614,23 @@
         "name": "DRIFT",
         "maxAgeInSeconds": "120",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS",
         "name": "KMNO",
         "maxAgeInSeconds": "120",
-        "price": "0.01718222",
-        "timestamp": "1798113605",
+        "price": "0.01684748",
+        "timestamp": "1798199520",
         "oracleStatus": "live"
       },
       {
@@ -638,39 +638,39 @@
         "name": "PRCL",
         "maxAgeInSeconds": "120",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
         "mint": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
         "name": "PENGU",
         "maxAgeInSeconds": "120",
-        "price": "0.00336713",
-        "timestamp": "1798113605",
+        "price": "0.00340092",
+        "timestamp": "1798199520",
         "oracleStatus": "live"
       },
       {
         "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
         "name": "BONK",
         "maxAgeInSeconds": "120",
-        "price": "0.0000019487",
-        "timestamp": "1798113611",
+        "price": "0.0000020237",
+        "timestamp": "1798199515",
         "oracleStatus": "live"
       },
       {
         "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
         "name": "PYUSD",
         "maxAgeInSeconds": "300",
-        "price": "0.99963445",
-        "timestamp": "1798113605",
+        "price": "0.99973667",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
         "mint": "85VBFQZC9TZkfaptBWjvUw7YbZjy52A6mjtPGjstQAmQ",
         "name": "W",
         "maxAgeInSeconds": "120",
-        "price": "0.00634835",
-        "timestamp": "1798113611",
+        "price": "0.00645399",
+        "timestamp": "1798199515",
         "oracleStatus": "live"
       },
       {
@@ -678,7 +678,7 @@
         "name": "TNSR",
         "maxAgeInSeconds": "120",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
@@ -686,7 +686,7 @@
         "name": "GOAT",
         "maxAgeInSeconds": "120",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
@@ -694,7 +694,7 @@
         "name": "WEN",
         "maxAgeInSeconds": "120",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
@@ -702,7 +702,7 @@
         "name": "USDH",
         "maxAgeInSeconds": "200",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
@@ -710,15 +710,15 @@
         "name": "TRUMP",
         "maxAgeInSeconds": "120",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
         "mint": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
         "name": "WIF",
         "maxAgeInSeconds": "120",
-        "price": "0.11468356",
-        "timestamp": "1798113602",
+        "price": "0.12008085",
+        "timestamp": "1798199499",
         "oracleStatus": "live"
       },
       {
@@ -726,23 +726,23 @@
         "name": "FWOG",
         "maxAgeInSeconds": "120",
         "price": "0.000001",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       },
       {
         "mint": "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3",
         "name": "PYTH",
         "maxAgeInSeconds": "120",
-        "price": "0.04208177",
-        "timestamp": "1798113605",
+        "price": "0.0420397",
+        "timestamp": "1798199520",
         "oracleStatus": "live"
       },
       {
         "mint": "5oVNBeEEQvYi1cX3ir8Dx5n1P7pdxydbGF2X4TxVusJm",
         "name": "INF",
         "maxAgeInSeconds": "120",
-        "price": "88.9384005717202023",
-        "timestamp": "1798113562",
+        "price": "91.7090882799792671",
+        "timestamp": "1798199473",
         "oracleStatus": "live"
       }
     ]
@@ -762,47 +762,47 @@
         "name": "USDG",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "DEkqHyPN7GMRJ5cArtQFAWefqbZb33Hyf6s5iCwjEonT",
         "name": "USDe",
         "maxAgeInSeconds": "300",
-        "price": "0.998985",
-        "timestamp": "1798113562",
+        "price": "0.99928",
+        "timestamp": "1798199486",
         "oracleStatus": "live"
       },
       {
         "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
         "name": "USDT",
         "maxAgeInSeconds": "300",
-        "price": "0.998985",
-        "timestamp": "1798113597",
+        "price": "0.9994395",
+        "timestamp": "1798199498",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "600",
-        "price": "0.99975008",
-        "timestamp": "1798113597",
+        "price": "0.99975781",
+        "timestamp": "1798199498",
         "oracleStatus": "live"
       },
       {
         "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
         "name": "PYUSD",
         "maxAgeInSeconds": "300",
-        "price": "0.99963445",
-        "timestamp": "1798113605",
+        "price": "0.99973667",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
         "mint": "Eh6XEPhSwoLv5wFApukmnaVSHQ6sAnoD9BmgmwQoN2sN",
         "name": "sUSDe",
         "maxAgeInSeconds": "300",
-        "price": "1.26519862",
-        "timestamp": "1798113602",
+        "price": "1.26536591",
+        "timestamp": "1798199499",
         "oracleStatus": "live"
       }
     ]
@@ -821,32 +821,32 @@
         "mint": "kySo1nETpsZE2NWe5vj2C64mPSciH1SppmHb4XieQ7B",
         "name": "kySOL",
         "maxAgeInSeconds": "120",
-        "price": "79.938630405558583152",
-        "timestamp": "1798113611",
+        "price": "82.50878713053808853",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "So11111111111111111111111111111111111111112",
         "name": "SOL",
         "maxAgeInSeconds": "120",
-        "price": "60.4044973072277005",
-        "timestamp": "1798113612",
+        "price": "62.33718371310938",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "ezSoL6fY1PVdJcJsUpe5CM3xkfmy3zoVCABybm5WtiC",
         "name": "ezSOL",
         "maxAgeInSeconds": "120",
-        "price": "80.006112121921329492",
-        "timestamp": "1798113611",
+        "price": "82.578665197070768959",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
         "name": "JITOSOL",
         "maxAgeInSeconds": "120",
-        "price": "79.63935698687546621",
-        "timestamp": "1798113612",
+        "price": "82.199408685460111589",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       }
     ]
@@ -865,24 +865,24 @@
         "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
         "name": "FARTCOIN",
         "maxAgeInSeconds": "120",
-        "price": "0.06771145",
-        "timestamp": "1798113605",
+        "price": "0.06838813",
+        "timestamp": "1798199520",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
         "name": "USDT",
         "maxAgeInSeconds": "300",
-        "price": "0.998985",
-        "timestamp": "1798113562",
+        "price": "0.99928",
+        "timestamp": "1798199486",
         "oracleStatus": "live"
       }
     ]
@@ -901,24 +901,24 @@
         "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
         "name": "WBTC",
         "maxAgeInSeconds": "120",
-        "price": "48255.6202972",
-        "timestamp": "1798113605",
+        "price": "50285.1852709740305",
+        "timestamp": "1798199507",
         "oracleStatus": "live"
       },
       {
         "mint": "zBTCug3er3tLyffELcvDNrKkCymbPWysGcWihESYfLg",
         "name": "zBTC",
         "maxAgeInSeconds": "120",
-        "price": "48269.33184937",
-        "timestamp": "1798113601",
+        "price": "50287.57675026",
+        "timestamp": "1798199502",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
@@ -926,31 +926,31 @@
         "name": "USDG",
         "maxAgeInSeconds": "180",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
         "name": "USDT",
         "maxAgeInSeconds": "300",
-        "price": "0.998985",
-        "timestamp": "1798113562",
+        "price": "0.99928",
+        "timestamp": "1798199486",
         "oracleStatus": "live"
       },
       {
         "mint": "LBTCgU4b3wsFKsPwBn1rRZDx5DoFutM6RPiEt1TPDsY",
         "name": "LBTC",
         "maxAgeInSeconds": "120",
-        "price": "48597.522784193485297",
-        "timestamp": "1798113568",
+        "price": "50631.379793288088225",
+        "timestamp": "1798199486",
         "oracleStatus": "live"
       },
       {
         "mint": "9zNQRsGLjNKwCUU5Gq5LR8beUCPzQMVMqKAi3SSZh54u",
         "name": "FDUSD",
         "maxAgeInSeconds": "300",
-        "price": "0.99743656",
-        "timestamp": "1798113562",
+        "price": "0.99750608",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -969,24 +969,24 @@
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
         "name": "JUP",
         "maxAgeInSeconds": "120",
-        "price": "0.20229446",
-        "timestamp": "1798113601",
+        "price": "0.20358578",
+        "timestamp": "1798199502",
         "oracleStatus": "live"
       },
       {
         "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
         "name": "USDT",
         "maxAgeInSeconds": "300",
-        "price": "0.998985",
-        "timestamp": "1798113562",
+        "price": "0.99928",
+        "timestamp": "1798199486",
         "oracleStatus": "live"
       },
       {
@@ -994,7 +994,7 @@
         "name": "USDG",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -1013,8 +1013,8 @@
         "mint": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL",
         "name": "JTO",
         "maxAgeInSeconds": "120",
-        "price": "0.15839357",
-        "timestamp": "1798113605",
+        "price": "0.17924244",
+        "timestamp": "1798199520",
         "oracleStatus": "live"
       },
       {
@@ -1022,23 +1022,23 @@
         "name": "USDG",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
         "name": "USDT",
         "maxAgeInSeconds": "300",
-        "price": "0.998985",
-        "timestamp": "1798113562",
+        "price": "0.99928",
+        "timestamp": "1798199486",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -1057,16 +1057,16 @@
         "mint": "mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So",
         "name": "MSOL",
         "maxAgeInSeconds": "120",
-        "price": "86.127505836304078493",
-        "timestamp": "1798113612",
+        "price": "88.89536757476238076",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "So11111111111111111111111111111111111111112",
         "name": "SOL",
         "maxAgeInSeconds": "120",
-        "price": "60.4044973072277005",
-        "timestamp": "1798113612",
+        "price": "62.33718371310938",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       }
     ]
@@ -1085,64 +1085,64 @@
         "mint": "Bw6zsBWadivcKo1n2wEyF79pSrKDGyggif4a7wv3dtVi",
         "name": "PT-bulkSOL-26FEB26",
         "maxAgeInSeconds": "120",
-        "price": "60.4044973072277005",
-        "timestamp": "1798113612",
+        "price": "62.33718371310938",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "FxT7bPGvkS5jKF2vgnJ16MciHqtsNqxbcWTfFg7L136h",
         "name": "PT-kySOL-14JUN25",
         "maxAgeInSeconds": "120",
-        "price": "60.43178772",
-        "timestamp": "1798113601",
+        "price": "62.32100903",
+        "timestamp": "1798199502",
         "oracleStatus": "live"
       },
       {
         "mint": "So11111111111111111111111111111111111111112",
         "name": "SOL",
         "maxAgeInSeconds": "120",
-        "price": "60.4044973072277005",
-        "timestamp": "1798113612",
+        "price": "62.33718371310938",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "WFRGSWjaz8tbAxsJitmbfRuFV2mSNwy7BMWcCwaA28U",
         "name": "fragSOL",
         "maxAgeInSeconds": "300",
-        "price": "60.4044973072277005",
-        "timestamp": "1798113612",
+        "price": "62.33718371310938",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "8adRViFUNTe3yexj2gbQtx929zBJtWJRM8TeTzYbQBgx",
         "name": "PT-fragSOL-10JUL25",
         "maxAgeInSeconds": "120",
-        "price": "60.43178772",
-        "timestamp": "1798113601",
+        "price": "62.32100903",
+        "timestamp": "1798199502",
         "oracleStatus": "live"
       },
       {
         "mint": "HNapfhQhXPCw5DsEJtkQPQqyNLC767Ax7CVxSkFZRtTB",
         "name": "PT-fragSOL-12FEB26",
         "maxAgeInSeconds": "120",
-        "price": "60.4044973072277005",
-        "timestamp": "1798113612",
+        "price": "62.33718371310938",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "Aby6y5DYtTrhQD8i7JXLs4H3jdUTwSXDraYqnwn5tKbt",
         "name": "PT-fragSOL-31OCT25",
         "maxAgeInSeconds": "120",
-        "price": "60.43178772",
-        "timestamp": "1798113601",
+        "price": "62.32100903",
+        "timestamp": "1798199502",
         "oracleStatus": "live"
       },
       {
         "mint": "CuP74kGMbkJqMt5qmTytuFPSi3kjRvnFgiPPrPcMUfxB",
         "name": "PT-kySOL-30SEP25",
         "maxAgeInSeconds": "120",
-        "price": "60.43178772",
-        "timestamp": "1798113601",
+        "price": "62.32100903",
+        "timestamp": "1798199502",
         "oracleStatus": "live"
       }
     ]
@@ -1161,32 +1161,32 @@
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
         "name": "USDT",
         "maxAgeInSeconds": "300",
-        "price": "0.998985",
-        "timestamp": "1798113562",
+        "price": "0.99928",
+        "timestamp": "1798199486",
         "oracleStatus": "live"
       },
       {
         "mint": "So11111111111111111111111111111111111111112",
         "name": "SOL",
         "maxAgeInSeconds": "120",
-        "price": "60.4044973072277005",
-        "timestamp": "1798113612",
+        "price": "62.33718371310938",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "BonK1YhkXEGLZzwtcvRTip3gAL9nCeQD7ppZBLXhtTs",
         "name": "bonkSOL",
         "maxAgeInSeconds": "120",
-        "price": "73.422925865206552216",
-        "timestamp": "1798113605",
+        "price": "75.783121776422522047",
+        "timestamp": "1798199496",
         "oracleStatus": "live"
       },
       {
@@ -1194,15 +1194,15 @@
         "name": "USDG",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
         "name": "BONK",
         "maxAgeInSeconds": "120",
-        "price": "0.0000019487",
-        "timestamp": "1798113611",
+        "price": "0.0000020237",
+        "timestamp": "1798199515",
         "oracleStatus": "live"
       }
     ]
@@ -1221,24 +1221,24 @@
         "mint": "Bybit2vBJGhPF52GBdNaQfUJ6ZpThSgHBobjWZpLPb4B",
         "name": "bbSOL",
         "maxAgeInSeconds": "120",
-        "price": "71.648919776368283749",
-        "timestamp": "1798113601",
+        "price": "73.899048591932693067",
+        "timestamp": "1798199472",
         "oracleStatus": "live"
       },
       {
         "mint": "7qhJsFDPfx4v6eoo3461Um3oL4J8AE2hoB95aqMb7oxE",
         "name": "rstSOL",
         "maxAgeInSeconds": "120",
-        "price": "71.544947250706335998",
-        "timestamp": "1798113611",
+        "price": "73.844309990099820647",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       },
       {
         "mint": "So11111111111111111111111111111111111111112",
         "name": "SOL",
         "maxAgeInSeconds": "120",
-        "price": "60.4044973072277005",
-        "timestamp": "1798113612",
+        "price": "62.33718371310938",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       }
     ]
@@ -1257,32 +1257,32 @@
         "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
         "name": "PYUSD",
         "maxAgeInSeconds": "300",
-        "price": "0.99963445",
-        "timestamp": "1798113605",
+        "price": "0.99973667",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "AvZZF1YaZDziPY2RCK4oJrRVrbN3mTD9NL24hPeaZeUj",
         "name": "syrupUSDC",
         "maxAgeInSeconds": "300",
-        "price": "1.1992547093301202",
-        "timestamp": "1798113562",
+        "price": "1.1994148953391184",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
         "name": "USDS",
         "maxAgeInSeconds": "300",
-        "price": "0.99968034",
-        "timestamp": "1798113609",
+        "price": "0.9998996",
+        "timestamp": "1798199516",
         "oracleStatus": "live"
       },
       {
@@ -1290,15 +1290,15 @@
         "name": "CASH",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113605",
+        "timestamp": "1798199472",
         "oracleStatus": "live"
       },
       {
         "mint": "USD1ttGY1N17NEEHLmELoaybftRBUSErhqYiQzvEmuB",
         "name": "USD1",
         "maxAgeInSeconds": "300",
-        "price": "0.99885",
-        "timestamp": "1798113605",
+        "price": "0.99947825",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
@@ -1306,7 +1306,7 @@
         "name": "USDG",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -1325,32 +1325,32 @@
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
         "name": "USDS",
         "maxAgeInSeconds": "300",
-        "price": "0.99968034",
-        "timestamp": "1798113609",
+        "price": "0.9998996",
+        "timestamp": "1798199516",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "59obFNBzyTBGowrkif5uK7ojS58vsuWz3ZCvg6tfZAGw",
         "name": "PST",
         "maxAgeInSeconds": "600",
-        "price": "1.1560203445682964",
-        "timestamp": "1798113562",
+        "price": "1.1562708753374092",
+        "timestamp": "1798199464",
         "oracleStatus": "live"
       },
       {
@@ -1358,7 +1358,7 @@
         "name": "USDG",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -1378,7 +1378,7 @@
         "name": "USDG",
         "maxAgeInSeconds": "180",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
@@ -1386,15 +1386,15 @@
         "name": "sACRED",
         "maxAgeInSeconds": "2020",
         "price": "1",
-        "timestamp": "1798113188",
+        "timestamp": "1798198748",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -1413,24 +1413,24 @@
         "mint": "9zNQRsGLjNKwCUU5Gq5LR8beUCPzQMVMqKAi3SSZh54u",
         "name": "FDUSD",
         "maxAgeInSeconds": "300",
-        "price": "0.99743656",
-        "timestamp": "1798113562",
+        "price": "0.99750608",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "zBTCug3er3tLyffELcvDNrKkCymbPWysGcWihESYfLg",
         "name": "ZBTC",
         "maxAgeInSeconds": "120",
-        "price": "48255.6202972",
-        "timestamp": "1798113605",
+        "price": "50285.1852709740305",
+        "timestamp": "1798199507",
         "oracleStatus": "live"
       }
     ]
@@ -1449,96 +1449,96 @@
         "mint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
         "name": "SPYx",
         "maxAgeInSeconds": "300",
-        "price": "742.584551116094771",
-        "timestamp": "1798113610",
+        "price": "747.112061768693431",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
         "mint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
         "name": "QQQx",
         "maxAgeInSeconds": "300",
-        "price": "681.891392704263624",
-        "timestamp": "1798113610",
+        "price": "682.955800940416549",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
         "mint": "XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg",
         "name": "HOODx",
         "maxAgeInSeconds": "300",
-        "price": "76.67065",
-        "timestamp": "1798113611",
+        "price": "76.4675",
+        "timestamp": "1798199521",
         "oracleStatus": "live"
       },
       {
         "mint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
         "name": "GOOGLx",
         "maxAgeInSeconds": "300",
-        "price": "290.996699862886637",
-        "timestamp": "1798113611",
+        "price": "292.581310532482918",
+        "timestamp": "1798199521",
         "oracleStatus": "live"
       },
       {
         "mint": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
         "name": "CRCLx",
         "maxAgeInSeconds": "300",
-        "price": "47.441",
-        "timestamp": "1798113611",
+        "price": "47.71785",
+        "timestamp": "1798199521",
         "oracleStatus": "live"
       },
       {
         "mint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
         "name": "cbBTC",
         "maxAgeInSeconds": "120",
-        "price": "48255.6202972",
-        "timestamp": "1798113605",
+        "price": "50285.1852709740305",
+        "timestamp": "1798199507",
         "oracleStatus": "live"
       },
       {
         "mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
         "name": "TSLAx",
         "maxAgeInSeconds": "300",
-        "price": "395.9591",
-        "timestamp": "1798113610",
+        "price": "392.67",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
         "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
         "name": "NVDAx",
         "maxAgeInSeconds": "300",
-        "price": "141.161970608579994",
-        "timestamp": "1798113611",
+        "price": "141.262678816574642",
+        "timestamp": "1798199521",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu",
         "name": "METAx",
         "maxAgeInSeconds": "300",
-        "price": "732.675732952551457",
-        "timestamp": "1798113611",
+        "price": "738.672830953512091",
+        "timestamp": "1798199521",
         "oracleStatus": "live"
       },
       {
         "mint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
         "name": "AAPLx",
         "maxAgeInSeconds": "300",
-        "price": "344.317239379109262",
-        "timestamp": "1798113611",
+        "price": "346.843508635217352",
+        "timestamp": "1798199521",
         "oracleStatus": "live"
       },
       {
         "mint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ",
         "name": "MSTRx",
         "maxAgeInSeconds": "300",
-        "price": "63.3641",
-        "timestamp": "1798113611",
+        "price": "65.002475",
+        "timestamp": "1798199521",
         "oracleStatus": "live"
       },
       {
@@ -1546,7 +1546,7 @@
         "name": "USDG",
         "maxAgeInSeconds": "180",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -1565,16 +1565,16 @@
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
@@ -1582,15 +1582,15 @@
         "name": "AUSD",
         "maxAgeInSeconds": "2020",
         "price": "1",
-        "timestamp": "1798113188",
+        "timestamp": "1798198748",
         "oracleStatus": "live"
       },
       {
         "mint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
         "name": "USDS",
         "maxAgeInSeconds": "300",
-        "price": "0.99968034",
-        "timestamp": "1798113609",
+        "price": "0.9998996",
+        "timestamp": "1798199516",
         "oracleStatus": "live"
       },
       {
@@ -1598,7 +1598,7 @@
         "name": "USDG",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
@@ -1606,47 +1606,47 @@
         "name": "PT-ONyc-10SEP26",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113567",
+        "timestamp": "1798199524",
         "oracleStatus": "live"
       },
       {
         "mint": "5Y8NV33Vv7WbnLfq3zBcKSdYPrk7g2KoiQoe7M2tcxp5",
         "name": "ONyc",
         "maxAgeInSeconds": "600",
-        "price": "1.17924612",
-        "timestamp": "1798113609",
+        "price": "1.179583923",
+        "timestamp": "1798199464",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
@@ -1654,31 +1654,31 @@
         "name": "USDG",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "HH7FiYbEfDwQoK2ZJpkMz1T6wG6TqPsWcxWCtEVgigrZ",
         "name": "PT-ONyc-10JAN27",
         "maxAgeInSeconds": "300",
-        "price": "0.988327555",
-        "timestamp": "1798113609",
+        "price": "0.989007991",
+        "timestamp": "1798199464",
         "oracleStatus": "live"
       },
       {
         "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
         "name": "USDT",
         "maxAgeInSeconds": "300",
-        "price": "0.998985",
-        "timestamp": "1798113562",
+        "price": "0.99928",
+        "timestamp": "1798199486",
         "oracleStatus": "live"
       },
       {
@@ -1686,7 +1686,7 @@
         "name": "USDG",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -1705,16 +1705,16 @@
         "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
         "name": "PUMP",
         "maxAgeInSeconds": "180",
-        "price": "0.00298097",
-        "timestamp": "1798113609",
+        "price": "0.00311283",
+        "timestamp": "1798199473",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
@@ -1722,7 +1722,7 @@
         "name": "USDG",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -1741,16 +1741,16 @@
         "mint": "BNR2FsHo8JrYGWx2V8yxG5GBWiG3uU8voi2eMGBHFwEj",
         "name": "PT-eUSX-01JUN26",
         "maxAgeInSeconds": "300",
-        "price": "0.999884",
-        "timestamp": "1798113560",
+        "price": "1",
+        "timestamp": "1798199517",
         "oracleStatus": "live"
       },
       {
         "mint": "CAuiv9V7HrgxbDTsC9qqvzrbpRM1pqr7he2nY8vFKNfz",
         "name": "PT-eUSX-01DEC26",
         "maxAgeInSeconds": "300",
-        "price": "0.999884",
-        "timestamp": "1798113560",
+        "price": "1",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       },
       {
@@ -1758,79 +1758,79 @@
         "name": "USDG",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "6oiDcfve7ybKUC8ysZmncC9iSuxQG2vrRkh3dgV7EKR4",
         "name": "PT-eUSX-11MAR26",
         "maxAgeInSeconds": "300",
-        "price": "0.999884",
-        "timestamp": "1798113560",
+        "price": "1",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "FVS7CoMmdQRfby3ZrFwLDj236VCzGcd9tytZPxq5Q3rh",
         "name": "PT-USX-01DEC26",
         "maxAgeInSeconds": "300",
-        "price": "0.999884",
-        "timestamp": "1798113560",
+        "price": "1",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       },
       {
         "mint": "3ThdFZQKM6kRyVGLG48kaPg5TRMhYMKY1iCRa9xop1WC",
         "name": "eUSX",
         "maxAgeInSeconds": "300",
-        "price": "1.0562904060978",
-        "timestamp": "1798113560",
+        "price": "1.05650849",
+        "timestamp": "1798199483",
         "oracleStatus": "live"
       },
       {
         "mint": "3kctCXgt6pP3uZcek8SqNK2KZdQ6cqtj9hc3U46jhgBk",
         "name": "PT-USX-01JUN26",
         "maxAgeInSeconds": "300",
-        "price": "0.999884",
-        "timestamp": "1798113560",
+        "price": "1",
+        "timestamp": "1798199517",
         "oracleStatus": "live"
       },
       {
         "mint": "6gUU7UXtGgJ3tmeb2gXxQcVeM2L82bg9MzRYxu2YUspu",
         "name": "PT-USX-16SEP26",
         "maxAgeInSeconds": "300",
-        "price": "0.999884",
-        "timestamp": "1798113560",
+        "price": "1",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       },
       {
         "mint": "7vWj1UriSscGmz5wadAC8EkA8ndoU3M7WUifqxTC3Ysf",
         "name": "PT-USX-9FEB26",
         "maxAgeInSeconds": "300",
-        "price": "0.999884",
-        "timestamp": "1798113560",
+        "price": "1",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       },
       {
         "mint": "2wZkuwSiDyHZuuZfS9C9kFkZNsgwHGjKtCxX3B6Ck6EX",
         "name": "PT-eUSX-16SEP26",
         "maxAgeInSeconds": "300",
-        "price": "0.999884",
-        "timestamp": "1798113560",
+        "price": "1",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       },
       {
         "mint": "6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG",
         "name": "USX",
         "maxAgeInSeconds": "300",
-        "price": "0.999884",
-        "timestamp": "1798113560",
+        "price": "1",
+        "timestamp": "1798199518",
         "oracleStatus": "live"
       }
     ]
@@ -1849,24 +1849,24 @@
         "mint": "7GzQgf6DPo6ZANjnbhe9tNCpkGTv3zqHbsDx74jyQf9",
         "name": "FWDI",
         "maxAgeInSeconds": "185",
-        "price": "2.485",
-        "timestamp": "1798059599",
+        "price": "2.605",
+        "timestamp": "1798135199",
         "oracleStatus": "stale"
       },
       {
         "mint": "2HehXG149TXuVptQhbiWAWDjbbuCsXSAtLTB5wc2aajK",
         "name": "GLXY",
         "maxAgeInSeconds": "185",
-        "price": "9.98",
-        "timestamp": "1798113612",
-        "oracleStatus": "live"
+        "price": "10.555",
+        "timestamp": "1798149599",
+        "oracleStatus": "stale"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC-Dep",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
@@ -1874,31 +1874,31 @@
         "name": "CASH",
         "maxAgeInSeconds": "180",
         "price": "1",
-        "timestamp": "1798113605",
+        "timestamp": "1798199472",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "CCz3SGVziFeLYk2xfEstkiqJfYkjaSWb2GCABYsVcjo2",
         "name": "USTB",
         "maxAgeInSeconds": "300",
-        "price": "11.323927",
-        "timestamp": "1798113609",
+        "price": "11.325101",
+        "timestamp": "1798199516",
         "oracleStatus": "live"
       },
       {
         "mint": "BTRR3sj1Bn2ZjuemgbeQ6SCtf84iXS81CS7UDTSxUCaK",
         "name": "USCC",
         "maxAgeInSeconds": "300",
-        "price": "11.82624",
-        "timestamp": "1798113609",
+        "price": "11.836064",
+        "timestamp": "1798199516",
         "oracleStatus": "live"
       }
     ]
@@ -1917,8 +1917,8 @@
         "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
         "name": "PYUSD",
         "maxAgeInSeconds": "300",
-        "price": "0.99963445",
-        "timestamp": "1798113605",
+        "price": "0.99973667",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
@@ -1926,55 +1926,55 @@
         "name": "USDG",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
         "name": "wYLDS",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA",
         "name": "USDS",
         "maxAgeInSeconds": "300",
-        "price": "0.99968034",
-        "timestamp": "1798113609",
+        "price": "0.9998996",
+        "timestamp": "1798199516",
         "oracleStatus": "live"
       },
       {
         "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
         "name": "wYLDS",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "3b8X44fLF9ooXaUm3hhSgjpmVs6rZZ3pPoGnGahc3Uu7",
         "name": "PRIME",
         "maxAgeInSeconds": "180",
-        "price": "1.0779990789816870695",
-        "timestamp": "1798113562",
+        "price": "1.0781702144323276856",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
         "name": "USDT",
         "maxAgeInSeconds": "300",
-        "price": "0.998985",
-        "timestamp": "1798113562",
+        "price": "0.99928",
+        "timestamp": "1798199486",
         "oracleStatus": "live"
       },
       {
@@ -1982,7 +1982,7 @@
         "name": "CASH",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113605",
+        "timestamp": "1798199472",
         "oracleStatus": "live"
       }
     ]
@@ -2001,16 +2001,16 @@
         "mint": "Xs78JED6PFZxWc2wCEPspZW9kL3Se5J7L5TChKgsidH",
         "name": "STRCx",
         "maxAgeInSeconds": "300",
-        "price": "110.459838509111737",
-        "timestamp": "1798113591",
+        "price": "110.473248902967476",
+        "timestamp": "1798199479",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -2029,24 +2029,24 @@
         "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
         "name": "USDT",
         "maxAgeInSeconds": "180",
-        "price": "0.998985",
-        "timestamp": "1798113562",
+        "price": "0.99928",
+        "timestamp": "1798199486",
         "oracleStatus": "live"
       },
       {
         "mint": "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
         "name": "XAUT0",
         "maxAgeInSeconds": "300",
-        "price": "3642.5",
-        "timestamp": "1798113571",
+        "price": "3636.91",
+        "timestamp": "1798199524",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -2065,64 +2065,64 @@
         "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
         "name": "wYLDS",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
         "name": "wYLDS",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
         "name": "PYUSD",
         "maxAgeInSeconds": "180",
-        "price": "0.99963445",
-        "timestamp": "1798113605",
+        "price": "0.99973667",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
         "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
         "name": "wYLDS",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
         "name": "wYLDS",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
         "name": "wYLDS",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "GNE6oDS6jHrfaV3GQVVCCp37fDnT7PiPuewMKBj2bqNm",
         "name": "AUTO",
         "maxAgeInSeconds": "180",
-        "price": "1.04738613713811902",
-        "timestamp": "1798113572",
+        "price": "1.04753128121712259",
+        "timestamp": "1798199518",
         "oracleStatus": "live"
       }
     ]
@@ -2141,16 +2141,16 @@
         "mint": "ASoL6BTh6vHMpsdC5Ei82gPNbnG3SndccY9faEa1KF4c",
         "name": "aSOL",
         "maxAgeInSeconds": "600",
-        "price": "22822336.983391778026",
-        "timestamp": "1798113612",
+        "price": "23555817.077879745326",
+        "timestamp": "1798199496",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -2169,24 +2169,24 @@
         "mint": "sctmB7GPi5L2Q5G9tUSzXvhZ4YiDMEGcRov9KfArQpx",
         "name": "dfdvSOL",
         "maxAgeInSeconds": "120",
-        "price": "67.29451911386604846",
-        "timestamp": "1798113601",
+        "price": "69.408047910100342429",
+        "timestamp": "1798199472",
         "oracleStatus": "live"
       },
       {
         "mint": "5oVNBeEEQvYi1cX3ir8Dx5n1P7pdxydbGF2X4TxVusJm",
         "name": "INF",
         "maxAgeInSeconds": "180",
-        "price": "88.895514942241524392",
-        "timestamp": "1798113609",
+        "price": "91.75251547274387205",
+        "timestamp": "1798199473",
         "oracleStatus": "live"
       },
       {
         "mint": "So11111111111111111111111111111111111111112",
         "name": "SOL",
         "maxAgeInSeconds": "180",
-        "price": "60.4044973072277005",
-        "timestamp": "1798113612",
+        "price": "62.33718371310938",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       }
     ]
@@ -2205,16 +2205,16 @@
         "mint": "So11111111111111111111111111111111111111112",
         "name": "SOL",
         "maxAgeInSeconds": "180",
-        "price": "60.4044973072277005",
-        "timestamp": "1798113612",
+        "price": "62.33718371310938",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "bSo13r4TkiE4KumL71LsHTPpL2euBYLFx6h9HP3piy1",
         "name": "BSOL",
         "maxAgeInSeconds": "180",
-        "price": "80.503944186876807944",
-        "timestamp": "1798113612",
+        "price": "83.090968247270585452",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       }
     ]
@@ -2233,8 +2233,8 @@
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
@@ -2242,7 +2242,7 @@
         "name": "ALP",
         "maxAgeInSeconds": "180",
         "price": "1",
-        "timestamp": "1798113188",
+        "timestamp": "1798198748",
         "oracleStatus": "stale"
       }
     ]
@@ -2261,8 +2261,8 @@
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
@@ -2270,7 +2270,7 @@
         "name": "FLP",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113567",
+        "timestamp": "1798199524",
         "oracleStatus": "live"
       }
     ]
@@ -2289,32 +2289,32 @@
         "mint": "7zRr8i3LvnaKtZYykmYPZfJNm6WFvUdtnLeM6M35VTYZ",
         "name": "PT-rkuSOL-14JAN27",
         "maxAgeInSeconds": "180",
-        "price": "59.539114692735595138",
-        "timestamp": "1798113603",
+        "price": "61.4865547533247538",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       },
       {
         "mint": "58XmRhDKVsCEt6dD3zxqHth8uzMY8BHhEyeAiUa5UPw9",
         "name": "PT-rkuSOL-31OCT26",
         "maxAgeInSeconds": "180",
-        "price": "60.4044973072277005",
-        "timestamp": "1798113591",
+        "price": "62.33718371310938",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       },
       {
         "mint": "So11111111111111111111111111111111111111112",
         "name": "SOL",
         "maxAgeInSeconds": "180",
-        "price": "60.4044973072277005",
-        "timestamp": "1798113612",
+        "price": "62.33718371310938",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "rkubjTrZYioRSeXwDnhwGQzvW3qkcin72JSxUt3WMVp",
         "name": "rkuSOL",
         "maxAgeInSeconds": "180",
-        "price": "62.234993445952031248",
-        "timestamp": "1798113591",
+        "price": "64.235125257355812448",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       }
     ]
@@ -2333,16 +2333,16 @@
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g",
         "name": "HYPE",
         "maxAgeInSeconds": "180",
-        "price": "68.9449598",
-        "timestamp": "1798113610",
+        "price": "69.82323274",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       }
     ]
@@ -2361,16 +2361,16 @@
         "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
         "name": "ZEC",
         "maxAgeInSeconds": "180",
-        "price": "751.24455281",
-        "timestamp": "1798113610",
+        "price": "821.25946619",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -2390,15 +2390,15 @@
         "name": "USDG",
         "maxAgeInSeconds": "300",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "5GgRAEmv8ZxF2PR5hY72Qs5x1bnQ6UK2RbTPoqJ3wSwW",
         "name": "PAX Gold",
         "maxAgeInSeconds": "180",
-        "price": "3642.5",
-        "timestamp": "1798113571",
+        "price": "3636.91",
+        "timestamp": "1798199461",
         "oracleStatus": "live"
       }
     ]
@@ -2417,16 +2417,16 @@
         "mint": "BwB3tNH92jKw6naNGDYDbDwRo8bvYxZVvZjRZRcoWR2h",
         "name": "oTFY",
         "maxAgeInSeconds": "180",
-        "price": "1.040578",
-        "timestamp": "1798113610",
+        "price": "1.040812",
+        "timestamp": "1798199485",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -2446,23 +2446,23 @@
         "name": "USDG",
         "maxAgeInSeconds": "180",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "2uxaYT1fVrp6Fg2BrxQcyKSW91hefM6dG9krpbeDiirT",
         "name": "reUSD",
         "maxAgeInSeconds": "180",
-        "price": "1.1221174882329543",
-        "timestamp": "1798113560",
+        "price": "1.1223537998190921",
+        "timestamp": "1798199510",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -2481,16 +2481,16 @@
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "ESS9fuAbDiyDXy6y1ZAt9VSaiGPSqG8NwaWVX7dePdR7",
         "name": "mF-ONE",
         "maxAgeInSeconds": "180",
-        "price": "1.0282297",
-        "timestamp": "1798113577",
+        "price": "1.02842558",
+        "timestamp": "1798199485",
         "oracleStatus": "live"
       },
       {
@@ -2498,7 +2498,7 @@
         "name": "USDG",
         "maxAgeInSeconds": "180",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -2517,24 +2517,24 @@
         "mint": "GArhnnDj3GYhmQeApKVXaRv4TQFwhPcs3SNF6FXsTeXq",
         "name": "nOPAL",
         "maxAgeInSeconds": "180",
-        "price": "1.127702",
-        "timestamp": "1798113609",
+        "price": "1.127994",
+        "timestamp": "1798199473",
         "oracleStatus": "live"
       },
       {
         "mint": "G6SkPqYTbtVFYU4krZLDgHf5MVMfARG57G1kog4RYH2n",
         "name": "nBASIS",
         "maxAgeInSeconds": "180",
-        "price": "1.084119",
-        "timestamp": "1798113609",
+        "price": "1.084987",
+        "timestamp": "1798199473",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -2553,32 +2553,32 @@
         "mint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ",
         "name": "QQQx",
         "maxAgeInSeconds": "300",
-        "price": "681.891392704263624",
-        "timestamp": "1798113610",
+        "price": "682.955800940416549",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
         "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
         "name": "NVDAx",
         "maxAgeInSeconds": "300",
-        "price": "141.161970608579994",
-        "timestamp": "1798113611",
+        "price": "141.262678816574642",
+        "timestamp": "1798199521",
         "oracleStatus": "live"
       },
       {
         "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
         "name": "PYUSD",
         "maxAgeInSeconds": "300",
-        "price": "0.99963445",
-        "timestamp": "1798113605",
+        "price": "0.99973667",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
         "mint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
         "name": "SPYx",
         "maxAgeInSeconds": "300",
-        "price": "742.584551116094771",
-        "timestamp": "1798113610",
+        "price": "747.112061768693431",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       }
     ]
@@ -2597,24 +2597,24 @@
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v",
         "name": "JupSOL",
         "maxAgeInSeconds": "120",
-        "price": "74.073159646436319658",
-        "timestamp": "1798113612",
+        "price": "76.454246061507321324",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "euro5sNHrZC2wu2RoLvy6xxoVMc3Qnd1vjxoWf4MftA",
         "name": "EUROP",
         "maxAgeInSeconds": "240",
-        "price": "1.06860675673429274",
-        "timestamp": "1798113608",
+        "price": "1.06982101732857647",
+        "timestamp": "1798199469",
         "oracleStatus": "live"
       }
     ]
@@ -2633,32 +2633,32 @@
         "mint": "2zMqyX4AYCk6mgy5UZ2S7zUaLxwERhK5WjqDzkPPbSpW",
         "name": "tGBP",
         "maxAgeInSeconds": "180",
-        "price": "1.27807",
-        "timestamp": "1798113579",
+        "price": "1.2796",
+        "timestamp": "1798199504",
         "oracleStatus": "live"
       },
       {
         "mint": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
         "name": "JITOSOL",
         "maxAgeInSeconds": "180",
-        "price": "79.63935698687546621",
-        "timestamp": "1798113612",
+        "price": "82.199408685460111589",
+        "timestamp": "1798199511",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
         "name": "cbBTC",
         "maxAgeInSeconds": "180",
-        "price": "48255.6202972",
-        "timestamp": "1798113605",
+        "price": "50285.1852709740305",
+        "timestamp": "1798199507",
         "oracleStatus": "live"
       }
     ]
@@ -2677,16 +2677,16 @@
         "mint": "sUSDai6Y3GxysDEtA9BVcEFTaog6UZpYUVxJiMhAKYE",
         "name": "sUSDai",
         "maxAgeInSeconds": "180",
-        "price": "1.13439926626385304",
-        "timestamp": "1798113585",
+        "price": "1.1347469838434710186",
+        "timestamp": "1798199485",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -2705,24 +2705,24 @@
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "300",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "Ex8hKasfFCfj3yGuN5TyYRUjHePgVs3uYUJRT8geT7rv",
         "name": "apyUSD",
         "maxAgeInSeconds": "300",
-        "price": "1.429524834760091888",
-        "timestamp": "1798113585",
+        "price": "1.4314117165734319374",
+        "timestamp": "1798199464",
         "oracleStatus": "live"
       },
       {
         "mint": "HAYQtfJEQ9DbDbaHEhxfGsWbSZ3ywthdsVB3PuB72DYe",
         "name": "apxUSD",
         "maxAgeInSeconds": "300",
-        "price": "0.98605423589425217",
-        "timestamp": "1798113585",
+        "price": "0.98701009342185595",
+        "timestamp": "1798199475",
         "oracleStatus": "live"
       }
     ]
@@ -2741,32 +2741,32 @@
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "HH7FiYbEfDwQoK2ZJpkMz1T6wG6TqPsWcxWCtEVgigrZ",
         "name": "PT-ONyc-10JAN27",
         "maxAgeInSeconds": "180",
-        "price": "0.988327555",
-        "timestamp": "1798113609",
+        "price": "0.989007991",
+        "timestamp": "1798199464",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -2785,8 +2785,8 @@
         "mint": "HH7FiYbEfDwQoK2ZJpkMz1T6wG6TqPsWcxWCtEVgigrZ",
         "name": "PT-ONyc-10JAN27",
         "maxAgeInSeconds": "185",
-        "price": "0.97900440499918274",
-        "timestamp": "1798113603",
+        "price": "0.9799590577577881",
+        "timestamp": "1798199464",
         "oracleStatus": "live"
       },
       {
@@ -2794,7 +2794,7 @@
         "name": "USDG",
         "maxAgeInSeconds": "180",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -2814,7 +2814,7 @@
         "name": "PT-reUSD-10DEC26",
         "maxAgeInSeconds": "185",
         "price": "1",
-        "timestamp": "1798113560",
+        "timestamp": "1798199488",
         "oracleStatus": "live"
       },
       {
@@ -2822,23 +2822,23 @@
         "name": "USDG",
         "maxAgeInSeconds": "180",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "3BYimjLdXC61d8nPSFPE2Vn45WaTsz8AaLiB6GETA3sN",
         "name": "PT-reUSD-20MAY27",
         "maxAgeInSeconds": "185",
-        "price": "0.87497698216748552",
-        "timestamp": "1798113560",
+        "price": "0.8758242617668272",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -2857,16 +2857,16 @@
         "mint": "E1ovyHMqfSQxEofRP2T1pP5iZ2obug92WBvar1KKQKn8",
         "name": "PT-sUSDai",
         "maxAgeInSeconds": "180",
-        "price": "0.95690591",
-        "timestamp": "1798113585",
+        "price": "0.957586758",
+        "timestamp": "1798199485",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -2885,41 +2885,41 @@
         "mint": "SKHYhSjuRWHgikq8eRKbtBbpABgJSkd7ytQV14i9EQ3",
         "name": "SKHY",
         "maxAgeInSeconds": "180",
-        "price": "127.311523930557068",
-        "timestamp": "1798113603",
-        "oracleStatus": "live"
+        "price": "125.555618122535177",
+        "timestamp": "1798149599",
+        "oracleStatus": "stale"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "SNDKbwMUQvZhnLnxLduradgLHG5KrPuKwpnrkkGRhfH",
         "name": "SNDK",
         "maxAgeInSeconds": "180",
-        "price": "694.818699493426491",
-        "timestamp": "1798113603",
-        "oracleStatus": "live"
+        "price": "698.520060079999137",
+        "timestamp": "1798149599",
+        "oracleStatus": "stale"
       },
       {
         "mint": "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
         "name": "MU",
         "maxAgeInSeconds": "180",
-        "price": "767.740792628503489",
-        "timestamp": "1798113603",
-        "oracleStatus": "live"
+        "price": "757.466939726514462",
+        "timestamp": "1798149599",
+        "oracleStatus": "stale"
       },
       {
         "mint": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
         "name": "SPCX",
         "maxAgeInSeconds": "180",
-        "price": "156.76",
-        "timestamp": "1798113603",
-        "oracleStatus": "live"
+        "price": "154.93755",
+        "timestamp": "1798149599",
+        "oracleStatus": "stale"
       }
     ]
   },
@@ -2937,16 +2937,16 @@
         "mint": "59obFNBzyTBGowrkif5uK7ojS58vsuWz3ZCvg6tfZAGw",
         "name": "PST",
         "maxAgeInSeconds": "600",
-        "price": "1.1560203445682964",
-        "timestamp": "1798113562",
+        "price": "1.1562708753374092",
+        "timestamp": "1798199464",
         "oracleStatus": "live"
       },
       {
         "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
         "name": "PYUSD",
         "maxAgeInSeconds": "300",
-        "price": "0.99963445",
-        "timestamp": "1798113605",
+        "price": "0.99973667",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       }
     ]
@@ -2965,24 +2965,24 @@
         "mint": "9J8VvigcjFTkN3jhZH2ieTi2hdGVBVpEXbcA1JDo7QpA",
         "name": "srONyc",
         "maxAgeInSeconds": "300",
-        "price": "1.038746039438",
-        "timestamp": "1798113603",
+        "price": "1.038946672651",
+        "timestamp": "1798199479",
         "oracleStatus": "live"
       },
       {
         "mint": "HSbdobdvfGAfqKWSWZ7s2XfFx1P1FJutTa96MHJtkm5",
         "name": "PT-srONyc",
         "maxAgeInSeconds": "180",
-        "price": "0.9997624912864538",
-        "timestamp": "1798113555",
+        "price": "0.99973",
+        "timestamp": "1798199486",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -3001,32 +3001,32 @@
         "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
         "name": "PYUSD",
         "maxAgeInSeconds": "180",
-        "price": "0.99963445",
-        "timestamp": "1798113605",
+        "price": "0.99973667",
+        "timestamp": "1798199500",
         "oracleStatus": "live"
       },
       {
         "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
         "name": "wYLDS",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
         "name": "wYLDS",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
         "name": "USDC",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
@@ -3034,23 +3034,23 @@
         "name": "USDG",
         "maxAgeInSeconds": "180",
         "price": "1",
-        "timestamp": "1798113562",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       },
       {
         "mint": "Gbnmn7yywbbzmGjWwvwRD2KBWbNxA35CRyaVk3Faou3C",
         "name": "SMB",
         "maxAgeInSeconds": "180",
-        "price": "1.02089178875608949",
-        "timestamp": "1798113572",
+        "price": "1.02107841008481359",
+        "timestamp": "1798199514",
         "oracleStatus": "live"
       },
       {
         "mint": "8fr7WGTVFszfyNWRMXj6fRjZZAnDwmXwEpCrtzmUkdih",
         "name": "wYLDS",
         "maxAgeInSeconds": "180",
-        "price": "0.99975014",
-        "timestamp": "1798113562",
+        "price": "0.99975692",
+        "timestamp": "1798199493",
         "oracleStatus": "live"
       }
     ]
@@ -3069,8 +3069,8 @@
         "mint": "GvEMgNT6GKiYTvg7TskDio6RKzQdCuhwmH55tVCLaJTe",
         "name": "sUSD.infra",
         "maxAgeInSeconds": "180",
-        "price": "1.02403104373164696",
-        "timestamp": "1798113560",
+        "price": "1.02455907878116648",
+        "timestamp": "1798199478",
         "oracleStatus": "live"
       },
       {
@@ -3078,7 +3078,7 @@
         "name": "USD.tel",
         "maxAgeInSeconds": "180",
         "price": "1",
-        "timestamp": "1798113597",
+        "timestamp": "1798199495",
         "oracleStatus": "live"
       }
     ]
