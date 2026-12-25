@@ -1,0 +1,51 @@
+name: Aave and Venus Borrower Discovery
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "liquidation_bot/aave_venus_borrower_discovery.py"
+      - "liquidation_bot/tests/test_aave_venus_borrower_discovery.py"
+      - ".github/workflows/liquidation-aave-venus-borrowers.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: aave-venus-borrower-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: liquidation_bot/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r liquidation_bot/requirements.txt
+      - name: Unit tests
+        run: python -m unittest liquidation_bot.tests.test_aave_venus_borrower_discovery -v
+      - name: Download latest known public market inventory
+        uses: actions/download-artifact@v4
+        with:
+          name: liquidation-readonly-discovery-51779407646
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 51779407646
+          path: artifacts/liquidation
+      - name: Scan recent Aave and Venus borrowers and verify health on-chain
+        run: python liquidation_bot/aave_venus_borrower_discovery.py --aave-markets-csv artifacts/liquidation/aave/aave_v3_markets.csv --venus-json artifacts/liquidation/venus/venus_market_discovery.json --out-dir artifacts/liquidation/aave_venus --window-days 30 --max-candidates-per-pool 500
+      - name: Upload borrower candidate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aave-venus-borrower-discovery-${{ github.run_id }}
+          path: artifacts/liquidation/aave_venus/
+          if-no-files-found: warn
+          retention-days: 30
