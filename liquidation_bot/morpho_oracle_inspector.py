@@ -73,8 +73,8 @@ def main():
    oracle_getters[name]=c.functions[name]().call(block_identifier=block)
   except Exception as e: oracle_getters[name]={"error":str(e)}
  morpho_api=get_json(f"https://api.morpho.org/v0/oracles/1:{ORACLE}/state")
- sourcify_full=get_json(f"https://repo.sourcify.dev/contracts/full_match/1/{ORACLE}/metadata.json")
- sourcify_partial=get_json(f"https://repo.sourcify.dev/contracts/partial_match/1/{ORACLE}/metadata.json")
+ sourcify_full=get_json(f"https://sourcify.dev/server/v2/contract/1/{ORACLE}?fields=sources,metadata,abi")
+ sourcify_partial=get_json(f"https://sourcify.dev/server/v2/contract/1/{ORACLE}?fields=sources,metadata,abi")
  blockscout=get_json(f"https://eth.blockscout.com/api/v2/smart-contracts/{ORACLE}")
  dex_usr=get_json(f"https://api.dexscreener.com/latest/dex/tokens/{USR}")
  dex_wstusr=get_json(f"https://api.dexscreener.com/latest/dex/tokens/{COLLATERAL}")
