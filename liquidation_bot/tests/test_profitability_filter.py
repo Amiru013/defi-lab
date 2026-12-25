@@ -1,5 +1,5 @@
 import unittest
-from liquidation_bot.profitability_filter import classify_candidate
+from liquidation_bot.profitability_filter import classify_candidate, token_price_from_pair
 
 class ProfitabilityFilterTests(unittest.TestCase):
     def test_large_oracle_overvaluation_is_held(self):
@@ -22,5 +22,13 @@ class ProfitabilityFilterTests(unittest.TestCase):
     def test_zero_exit_value(self):
         result=classify_candidate(0,1,1,True,10)
         self.assertEqual(result["status"],"NO_COLLATERAL_EXIT_VALUE")
+
+    def test_dex_quote_for_base_token(self):
+        pair={"baseToken":{"address":"0xaaa"},"quoteToken":{"address":"0xbbb"},"priceUsd":"1.17","priceNative":"1.17"}
+        self.assertAlmostEqual(token_price_from_pair(pair,"0xaaa"),1.17)
+
+    def test_dex_quote_for_quote_token(self):
+        pair={"baseToken":{"address":"0xaaa"},"quoteToken":{"address":"0xbbb"},"priceUsd":"1.17","priceNative":"1.17"}
+        self.assertAlmostEqual(token_price_from_pair(pair,"0xbbb"),1.0)
 
 if __name__=="__main__": unittest.main()
