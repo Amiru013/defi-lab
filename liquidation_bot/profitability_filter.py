@@ -10,7 +10,7 @@ from web3 import Web3
 CHAIN_NAMES={1:"ethereum",10:"optimism",137:"polygon",8453:"base",42161:"arbitrum"}
 RPCS={
   1:["https://ethereum-rpc.publicnode.com","https://eth.llamarpc.com"],
-  42161:["https://arbitrum-one-rpc.publicnode.com","https://arbitrum.llamarpc.com"],
+  42161:["https://arbitrum-one-rpc.publicnode.com","https://arbitrum.llamarpc.com","https://arb1.arbitrum.io/rpc","https://arbitrum.drpc.org"],
   8453:["https://base-rpc.publicnode.com","https://base.llamarpc.com"],
   10:["https://optimism-rpc.publicnode.com","https://optimism.llamarpc.com"],
   137:["https://polygon-bor-rpc.publicnode.com","https://polygon.llamarpc.com"],
@@ -113,7 +113,10 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
    coll_amount_raw=int(r["onchain_collateral_assets"])
    coll_decimals=int(r["collateral_decimals"])
    underlying=None; conversion_rate=1.0; exit_token=coll_addr
-   if coll_price is None:
+   if coll_price is None and str(r.get("collateral_symbol","")).upper().startswith("PT-"):
+    row.update({"exit_route_error":"Pendle PT redemption path is not yet inspected"})
+    coll_amount_human=coll_amount_raw/(10**coll_decimals)
+   elif coll_price is None:
     last_error=None; converted_ok=False
     for candidate_w3,candidate_rpc in providers:
      try:
@@ -147,7 +150,7 @@ def run_filter(rows,blocks,max_deviation_pct=10.0):
    row["collateral_market_pair"]=coll_price
    row["loan_market_pair"]=loan_price
    if coll_price is None:
-    row.update({"status":"NO_COLLATERAL_EXIT_PRICE","reason":"No direct DEX price or recognized ERC4626 underlying price; PT redemption route has not yet been tested"})
+    row.update({"status":"NO_COLLATERAL_EXIT_PRICE","reason":"No direct DEX price or recognized ERC4626 underlying price; token-specific redemption route remains unverified"})
    elif loan_price is None:
     row.update({"status":"NO_LOAN_TOKEN_USD_PRICE","reason":"No DEX USD reference for loan token"})
    else:
