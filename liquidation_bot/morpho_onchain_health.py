@@ -5,6 +5,7 @@ import argparse, csv, json, time
 from datetime import datetime, timezone
 from pathlib import Path
 from web3 import Web3
+from web3.middleware import ExtraDataToPOAMiddleware
 
 WAD=10**18
 ORACLE_SCALE=10**36
@@ -124,6 +125,8 @@ def connect(chain_id:int):
     for url in RPCS.get(chain_id,[]):
         try:
             w3=Web3(Web3.HTTPProvider(url,request_kwargs={"timeout":20}))
+            if chain_id==137:
+                w3.middleware_onion.inject(ExtraDataToPOAMiddleware,layer=0)
             if w3.is_connected() and int(w3.eth.chain_id)==chain_id:
                 code=w3.eth.get_code(checksum)
                 if code and len(code)>0: return w3,url,checksum
@@ -161,7 +164,9 @@ def main():
     for cid,items in sorted(by_chain.items()):
         try:
             w3,rpc,morpho_address=connect(cid)
-            block=int(w3.eth.block_number); ts=int(w3.eth.get_block(block)["timestamp"])
+            latest=int(w3.eth.block_number)
+            block=max(0,latest-5)
+            ts=int(w3.eth.get_block(block)["timestamp"])
             pinned[str(cid)]={"block_number":block,"block_timestamp":ts,"rpc":rpc,"chain_id":cid,"morpho_address":morpho_address}
             morpho=w3.eth.contract(address=morpho_address,abi=MORPHO_ABI)
         except Exception as exc:
@@ -235,13 +240,16 @@ def main():
     with (out/"morpho_onchain_health.csv").open("w",newline="",encoding="utf-8") as f:
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader(); w.writerows(results)
     liquidatable=[r for r in results if r.get("status")=="ONCHAIN_LIQUIDATABLE"]
-    report={"checked_at":datetime.now(timezone.utc).isoformat(),"status":"success" if not failures else ("partial" if results else "failed"),
+    candidate_count=sum(len(v) for v in by_chain.values())
+    verified_count=sum(r.get("status") in {"ONCHAIN_HEALTHY","ONCHAIN_LIQUIDATABLE","NO_DEBT_AT_VERIFICATION_BLOCK"} for r in results)
+    report={"checked_at":datetime.now(timezone.utc).isoformat(),"status":"success" if not failures else ("partial" if verified_count else "failed"),
             "mode":"READ_ONLY_PINNED_BLOCK_ONCHAIN_HEALTH_AND_SIZING",
-            "candidate_market_positions":sum(len(v) for v in by_chain.values()),
-            "verified_positions":len(results),"onchain_liquidatable_positions":len(liquidatable),
+            "candidate_market_positions":candidate_count,
+            "verified_positions":verified_count,"processed_rows":len(results),
+            "onchain_liquidatable_positions":len(liquidatable),
             "healthy_positions":sum(r.get("status")=="ONCHAIN_HEALTHY" for r in results),
             "no_debt_at_verification_block":sum(r.get("status")=="NO_DEBT_AT_VERIFICATION_BLOCK" for r in results),
-            "errors":len(failures),"unverified_positions":max(0,sum(len(v) for v in by_chain.values())-len(results)),
+            "errors":len(failures),"unverified_positions":max(0,candidate_count-verified_count),
             "pinned_blocks":pinned,"failures":failures,
             "important_limitations":["A below-1 health factor is eligibility screening only; the sizing model reproduces Morpho Blue's current liquidation incentive and rounding, but is not an eth_call simulation of liquidate().",
             "Gross surplus is oracle-valued loan-token amount before gas, flash-loan fees, swap fees, price impact, and collateral liquidity constraints.",
