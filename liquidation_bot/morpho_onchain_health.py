@@ -37,6 +37,7 @@ IRM_ABI=[{"type":"function","name":"borrowRateView","stateMutability":"view","in
 ERC20_ABI=[
  {"type":"function","name":"decimals","stateMutability":"view","inputs":[],"outputs":[{"type":"uint8"}]},
  {"type":"function","name":"symbol","stateMutability":"view","inputs":[],"outputs":[{"type":"string"}]},
+ {"type":"function","name":"balanceOf","stateMutability":"view","inputs":[{"name":"account","type":"address"}],"outputs":[{"type":"uint256"}]},
 ]
 
 def ceil_div(a:int,b:int)->int:
@@ -114,7 +115,7 @@ def calculate_liquidation_plan(borrow_shares:int,collateral:int,current_state:tu
             "gross_surplus_loan_assets_raw":seized_quoted-repay_assets,
             "remaining_borrow_shares":remaining_user_shares,
             "bad_debt_written_off_assets_raw":bad_debt_assets,
-            "market_cash_assets_raw":cash,"market_cash_covers_repay":cash>=repay_assets,
+            "market_cash_assets_raw":cash,
             "collateral_fully_seized":seized==int(collateral)}
 
 def connect(chain_id:int):
@@ -160,7 +161,7 @@ def main():
             mid=str(pos.get("market_id","")).lower()
             meta=markets.get((cid,mid))
             if meta: by_chain.setdefault(cid,[]).append((c,pos,meta))
-    results=[]; failures=[]; pinned={}; token_info_cache={}
+    results=[]; failures=[]; pinned={}; token_info_cache={}; flashloan_balance_cache={}
     for cid,items in sorted(by_chain.items()):
         try:
             w3,rpc,morpho_address=connect(cid)
@@ -199,8 +200,14 @@ def main():
                         token_info_cache[addr.lower()]={"symbol":token.functions.symbol().call(block_identifier=block),
                                                        "decimals":int(token.functions.decimals().call(block_identifier=block))}
                 loan_info=token_info_cache[loan.lower()]; coll_info=token_info_cache[collateral.lower()]
+                if loan.lower() not in flashloan_balance_cache:
+                    loan_contract=w3.eth.contract(address=Web3.to_checksum_address(loan),abi=ERC20_ABI)
+                    flashloan_balance_cache[loan.lower()]=int(loan_contract.functions.balanceOf(morpho_address).call(block_identifier=block))
+                morpho_flashloan_balance=flashloan_balance_cache[loan.lower()]
                 row.update({"loan_symbol":loan_info["symbol"],"loan_decimals":loan_info["decimals"],
-                            "collateral_symbol":coll_info["symbol"],"collateral_decimals":coll_info["decimals"]})
+                            "collateral_symbol":coll_info["symbol"],"collateral_decimals":coll_info["decimals"],
+                            "morpho_flashloan_balance_raw":str(morpho_flashloan_balance),
+                            "morpho_flashloan_balance":morpho_flashloan_balance/10**loan_info["decimals"]})
                 if borrow_shares==0:
                     row.update({"status":"NO_DEBT_AT_VERIFICATION_BLOCK","health_factor":"","is_liquidatable":False})
                 else:
@@ -232,6 +239,8 @@ def main():
                             row["seized_collateral_assets"]=plan["seized_collateral_assets_raw"]/10**coll_info["decimals"]
                             row["gross_surplus_loan_assets"]=plan["gross_surplus_loan_assets_raw"]/10**loan_info["decimals"]
                             row["bad_debt_written_off_assets"]=plan["bad_debt_written_off_assets_raw"]/10**loan_info["decimals"]
+                            row["morpho_flashloan_covers_repay"]=morpho_flashloan_balance>=plan["repaid_assets_raw"]
+                            row["morpho_flashloan_shortfall_raw"]=max(0,plan["repaid_assets_raw"]-morpho_flashloan_balance)
                 row["status"]=row.get("status","ONCHAIN_HEALTHY")
             except Exception as exc:
                 row["error"]=str(exc); failures.append({"chain_id":cid,"market_id":mid,"borrower":borrower,"error":str(exc)})
