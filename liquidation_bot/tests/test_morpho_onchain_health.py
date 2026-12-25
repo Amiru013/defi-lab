@@ -33,7 +33,7 @@ class HealthMathTests(unittest.TestCase):
 
     def test_underwater_plan_seizes_all_collateral_and_writes_off_debt(self):
         state=(1000,1000,500,500_000_000,100,0)
-        plan=calculate_liquidation_plan(100_000_000,50,state,WAD,10**36)
+        plan=calculate_liquidation_plan(100_000_000,50,state,915*10**15,10**36)
         self.assertTrue(plan["plan_valid"])
         self.assertTrue(plan["collateral_fully_seized"])
         self.assertGreater(plan["bad_debt_written_off_assets_raw"],0)
