@@ -1,5 +1,5 @@
 import unittest
-from liquidation_bot.profitability_filter import classify_candidate, token_price_from_pair
+from liquidation_bot.profitability_filter import classify_candidate, token_price_from_pair, pendle_pt_to_sy
 
 class ProfitabilityFilterTests(unittest.TestCase):
     def test_large_oracle_overvaluation_is_held(self):
@@ -30,5 +30,8 @@ class ProfitabilityFilterTests(unittest.TestCase):
     def test_dex_quote_for_quote_token(self):
         pair={"baseToken":{"address":"0xaaa"},"quoteToken":{"address":"0xbbb"},"priceUsd":"1.17","priceNative":"1.17"}
         self.assertAlmostEqual(token_price_from_pair(pair,"0xbbb"),1.0)
+
+    def test_pendle_pt_to_sy_conversion(self):
+        self.assertEqual(pendle_pt_to_sy(10**18, 12*10**17), 833333333333333333)
 
 if __name__=="__main__": unittest.main()
