@@ -13,11 +13,14 @@ RPCS={
  137:["https://polygon-bor-rpc.publicnode.com","https://polygon.llamarpc.com"],
  8453:["https://base-rpc.publicnode.com","https://base.llamarpc.com"],
  42161:["https://arbitrum-one-rpc.publicnode.com","https://arbitrum.llamarpc.com"],
- 56:["https://bsc-rpc.publicnode.com","https://bsc-dataseed.binance.org"],
+ 56:["https://bsc-rpc.publicnode.com","https://bsc.llamarpc.com","https://bsc-dataseed.binance.org"],
 }
 MULTICALL3="0xca11bde05977b3631167028862be2a173976ca11"
-AAVE_BORROW_TOPIC=Web3.keccak(text="Borrow(address,address,address,uint256,uint8,uint256,uint16)").hex()
-VENUS_BORROW_TOPIC=Web3.keccak(text="Borrow(address,uint256,uint256,uint256)").hex()
+def event_topic(signature):
+ value=Web3.keccak(text=signature).hex()
+ return value if value.startswith("0x") else "0x"+value
+AAVE_BORROW_TOPIC=event_topic("Borrow(address,address,address,uint256,uint8,uint256,uint16)")
+VENUS_BORROW_TOPIC=event_topic("Borrow(address,uint256,uint256,uint256)")
 AAVE_POOL_ABI=[{"type":"function","name":"getUserAccountData","stateMutability":"view",
  "inputs":[{"name":"user","type":"address"}],
  "outputs":[{"type":"uint256"},{"type":"uint256"},{"type":"uint256"},{"type":"uint256"},{"type":"uint256"},{"type":"uint256"}]}]
@@ -38,20 +41,32 @@ def aave_is_liquidatable(total_debt_base:int,health_factor:int)->bool:
 def venus_is_liquidatable(error_code:int,shortfall:int)->bool:
  return int(error_code)==0 and int(shortfall)>0
 
-def connect(chain_id:int):
- errors=[]
+def connect_all(chain_id:int):
+ providers=[]; errors=[]
  for url in RPCS.get(chain_id,[]):
   try:
    w=Web3(Web3.HTTPProvider(url,request_kwargs={"timeout":25}))
-   if chain_id==137:
+   if chain_id in (56,137):
     from web3.middleware import ExtraDataToPOAMiddleware
     w.middleware_onion.inject(ExtraDataToPOAMiddleware,layer=0)
    if w.is_connected() and int(w.eth.chain_id)==chain_id:
     latest=int(w.eth.block_number)
     w.eth.get_block(latest)
-    return w,url
+    providers.append((w,url))
   except Exception as e: errors.append(f"{url}: {e}")
- raise RuntimeError(f"No RPC for chain {chain_id}: {errors}")
+ if not providers: raise RuntimeError(f"No RPC for chain {chain_id}: {errors}")
+ return providers
+
+def pinned_window(providers,target_timestamp):
+ errors=[]
+ for w3,url in providers:
+  try:
+   latest=int(w3.eth.block_number)
+   latest_ts=int(w3.eth.get_block(latest)["timestamp"])
+   start=find_start_block(w3,latest,target_timestamp)
+   return w3,url,latest,latest_ts,start
+  except Exception as e: errors.append(f"{url}: {e}")
+ raise RuntimeError(f"Unable to pin window on any RPC: {errors}")
 
 def find_start_block(w3,latest_block,target_timestamp):
  low,high=0,int(latest_block)
@@ -62,51 +77,59 @@ def find_start_block(w3,latest_block,target_timestamp):
   else: high=mid
  return low
 
-def scan_logs(w3,addresses,topic,start_block,end_block):
+def scan_logs(providers,addresses,topic,start_block,end_block):
  logs=[]; cursor=int(start_block); chunk=250_000; min_chunk=10_000
  while cursor<=end_block:
   stop=min(end_block,cursor+chunk-1)
-  try:
-   found=w3.eth.get_logs({"fromBlock":cursor,"toBlock":stop,"address":addresses,"topics":[topic]})
-   if len(found)>=9500 and chunk>min_chunk:
-    chunk=max(min_chunk,chunk//2); continue
-   logs.extend(found); cursor=stop+1
-   if len(found)<500 and chunk<1_000_000: chunk=min(1_000_000,chunk*2)
-   time.sleep(0.01)
-  except Exception as e:
+  found=None; errors=[]
+  for w3,url in providers:
+   try:
+    found=w3.eth.get_logs({"fromBlock":cursor,"toBlock":stop,"address":addresses,"topics":[topic]})
+    break
+   except Exception as e: errors.append(f"{url}: {e}")
+  if found is None:
    if chunk>min_chunk:
-    chunk=max(min_chunk,chunk//2)
-    continue
-   raise RuntimeError(f"eth_getLogs failed at {cursor}-{stop} with chunk {chunk}: {e}")
+    chunk=max(min_chunk,chunk//2); continue
+   raise RuntimeError(f"eth_getLogs failed at {cursor}-{stop} with chunk {chunk}: {errors}")
+  if len(found)>=9500 and chunk>min_chunk:
+   chunk=max(min_chunk,chunk//2); continue
+  logs.extend(found); cursor=stop+1
+  if len(found)<500 and chunk<1_000_000: chunk=min(1_000_000,chunk*2)
+  time.sleep(0.01)
  return logs
 
-def batch_calls(w3,target,users,abi,fn_name,block,outputs):
- contract=w3.eth.contract(address=Web3.to_checksum_address(target),abi=abi)
- multi_addr=Web3.to_checksum_address(MULTICALL3)
- multi_code=w3.eth.get_code(multi_addr,block_identifier=block)
- results={}
- if multi_code:
-  multi=w3.eth.contract(address=multi_addr,abi=MULTICALL_ABI)
-  for offset in range(0,len(users),80):
-   batch=users[offset:offset+80]
-   calls=[]
-   for user in batch:
-    calldata=contract.functions[fn_name](Web3.to_checksum_address(user))._encode_transaction_data()
-    calls.append((Web3.to_checksum_address(target),True,bytes.fromhex(calldata[2:])))
+def batch_calls(providers,target,users,abi,fn_name,block,outputs):
+ results={}; target=Web3.to_checksum_address(target); multi_addr=Web3.to_checksum_address(MULTICALL3)
+ for offset in range(0,len(users),80):
+  batch=users[offset:offset+80]; batch_done=False
+  for w3,url in providers:
    try:
+    multi_code=w3.eth.get_code(multi_addr,block_identifier=block)
+    if not multi_code: continue
+    contract=w3.eth.contract(address=target,abi=abi)
+    multi=w3.eth.contract(address=multi_addr,abi=MULTICALL_ABI)
+    calls=[]
+    for user in batch:
+     calldata=contract.functions[fn_name](Web3.to_checksum_address(user))._encode_transaction_data()
+     calls.append((target,True,bytes.fromhex(calldata[2:])))
     returned=multi.functions.aggregate3(calls).call(block_identifier=block)
     for user,(ok,data) in zip(batch,returned):
      if ok:
       try: results[user]=w3.codec.decode(outputs,data)
       except Exception: pass
+    batch_done=True
+    break
    except Exception:
-    for user in batch:
-     try: results[user]=contract.functions[fn_name](Web3.to_checksum_address(user)).call(block_identifier=block)
-     except Exception: pass
- else:
-  for user in users:
-   try: results[user]=contract.functions[fn_name](Web3.to_checksum_address(user)).call(block_identifier=block)
-   except Exception: pass
+    continue
+  if not batch_done:
+   for user in batch:
+    for w3,url in providers:
+     try:
+      contract=w3.eth.contract(address=target,abi=abi)
+      results[user]=contract.functions[fn_name](Web3.to_checksum_address(user)).call(block_identifier=block)
+      break
+     except Exception:
+      continue
  return results
 
 def read_aave_markets(path):
@@ -148,16 +171,15 @@ def main():
  aave_rows=[]; venus_rows=[]; failures=[]
  for cid in chain_ids:
   try:
-   w3,rpc=connect(cid)
-   latest=int(w3.eth.block_number); latest_ts=int(w3.eth.get_block(latest)["timestamp"])
-   start=find_start_block(w3,latest,target_ts)
+   providers=connect_all(cid)
+   w3,rpc,latest,latest_ts,start=pinned_window(providers,target_ts)
    chain_report={"rpc":rpc,"latest_block":latest,"latest_timestamp":latest_ts,
     "start_block":start,"start_timestamp_target":target_ts,"aave_pools":{},"venus_pools":{}}
    report["chains"][str(cid)]=chain_report
    if cid in aave_pools:
     for pool_addr in aave_pools[cid]:
      try:
-      logs=scan_logs(w3,Web3.to_checksum_address(pool_addr),AAVE_BORROW_TOPIC,start,latest)
+      logs=scan_logs(providers,Web3.to_checksum_address(pool_addr),AAVE_BORROW_TOPIC,start,latest)
       users=defaultdict(lambda:{"event_count":0,"last_borrow_block":0})
       for log in logs:
        topics=log["topics"]
@@ -166,7 +188,7 @@ def main():
        users[user]["event_count"]+=1
        users[user]["last_borrow_block"]=max(users[user]["last_borrow_block"],int(log["blockNumber"]))
       ordered=sorted(users,key=lambda u:users[u]["last_borrow_block"],reverse=True)[:a.max_candidates_per_pool]
-      health=batch_calls(w3,pool_addr,ordered,AAVE_POOL_ABI,"getUserAccountData",latest,["uint256"]*6)
+      health=batch_calls(providers,pool_addr,ordered,AAVE_POOL_ABI,"getUserAccountData",latest,["uint256"]*6)
       pool_liq=[]
       healthy=0
       for user in ordered:
@@ -194,7 +216,7 @@ def main():
     vtokens=[Web3.to_checksum_address(x) for x in vtoken_to_pool]
     if vtokens:
      try:
-      logs=scan_logs(w3,vtokens,VENUS_BORROW_TOPIC,start,latest)
+      logs=scan_logs(providers,vtokens,VENUS_BORROW_TOPIC,start,latest)
       users_by_pool=defaultdict(lambda:defaultdict(lambda:{"event_count":0,"last_borrow_block":0}))
       for log in logs:
        topics=log["topics"]
@@ -206,7 +228,7 @@ def main():
        users_by_pool[pool_addr][user]["last_borrow_block"]=max(users_by_pool[pool_addr][user]["last_borrow_block"],int(log["blockNumber"]))
       for pool_addr,users in users_by_pool.items():
        ordered=sorted(users,key=lambda u:users[u]["last_borrow_block"],reverse=True)[:a.max_candidates_per_pool]
-       health=batch_calls(w3,pool_addr,ordered,VENUS_COMPTROLLER_ABI,"getAccountLiquidity",latest,["uint256"]*3)
+       health=batch_calls(providers,pool_addr,ordered,VENUS_COMPTROLLER_ABI,"getAccountLiquidity",latest,["uint256"]*3)
        liquidatable=[]
        healthy=0
        for user in ordered:
