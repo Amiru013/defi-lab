@@ -10,7 +10,7 @@ from web3 import Web3
 RPCS={
  1:["https://eth.drpc.org","https://1rpc.io/eth","https://ethereum-rpc.publicnode.com","https://eth.llamarpc.com"],
  10:["https://optimism.drpc.org","https://1rpc.io/op","https://optimism-rpc.publicnode.com","https://optimism.llamarpc.com"],
- 137:["https://polygon.drpc.org","https://1rpc.io/matic","https://polygon-bor-rpc.publicnode.com","httpshttps://polygon.llamarpc.com"],
+ 137:["https://polygon.drpc.org","https://1rpc.io/matic","https://polygon-bor-rpc.publicnode.com","https://polygon.llamarpc.com"],
  8453:["https://base.drpc.org","https://1rpc.io/base","https://base-rpc.publicnode.com","https://base.llamarpc.com"],
  42161:["https://arbitrum.drpc.org","https://1rpc.io/arb","https://arbitrum-one-rpc.publicnode.com","https://arbitrum.llamarpc.com"],
  56:["https://bsc.drpc.org","https://1rpc.io/bnb","https://bsc-rpc.publicnode.com","https://bsc-dataseed1.binance.org","https://bsc-dataseed.binance.org"],
@@ -34,6 +34,10 @@ MULTICALL_ABI=[{"type":"function","name":"aggregate3","stateMutability":"payable
 def topic_address(topic)->str:
  raw=bytes(topic)
  return Web3.to_checksum_address("0x"+raw[-20:].hex())
+
+def decode_aave_borrower(data,codec):
+ decoded=codec.decode(["address","uint256","uint8","uint256"],bytes(data))
+ return Web3.to_checksum_address(decoded[0])
 
 def aave_is_liquidatable(total_debt_base:int,health_factor:int)->bool:
  return int(total_debt_base)>0 and int(health_factor)<10**18
@@ -187,8 +191,7 @@ def main():
        # Aave V3 Borrow indexes reserve, onBehalfOf and referralCode.
        # The actual user address is the first ABI word in event data.
        try:
-        decoded=w3.codec.decode(["address","uint256","uint8","uint256"],bytes(log["data"]))
-        user=Web3.to_checksum_address(decoded[0])
+        user=decode_aave_borrower(log["data"],w3.codec)
        except Exception:
         continue
        users[user]["event_count"]+=1
