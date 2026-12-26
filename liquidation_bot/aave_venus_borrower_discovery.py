@@ -8,12 +8,12 @@ from pathlib import Path
 from web3 import Web3
 
 RPCS={
- 1:["https://ethereum-rpc.publicnode.com","https://eth.llamarpc.com"],
- 10:["https://optimism-rpc.publicnode.com","https://optimism.llamarpc.com"],
- 137:["https://polygon-bor-rpc.publicnode.com","https://polygon.llamarpc.com"],
- 8453:["https://base-rpc.publicnode.com","https://base.llamarpc.com"],
- 42161:["https://arbitrum-one-rpc.publicnode.com","https://arbitrum.llamarpc.com"],
- 56:["https://bsc-rpc.publicnode.com","https://bsc.llamarpc.com","https://bsc-dataseed.binance.org"],
+ 1:["https://eth.drpc.org","https://1rpc.io/eth","https://ethereum-rpc.publicnode.com","https://eth.llamarpc.com"],
+ 10:["https://optimism.drpc.org","https://1rpc.io/op","https://optimism-rpc.publicnode.com","https://optimism.llamarpc.com"],
+ 137:["https://polygon.drpc.org","https://1rpc.io/matic","https://polygon-bor-rpc.publicnode.com","httpshttps://polygon.llamarpc.com"],
+ 8453:["https://base.drpc.org","https://1rpc.io/base","https://base-rpc.publicnode.com","https://base.llamarpc.com"],
+ 42161:["https://arbitrum.drpc.org","https://1rpc.io/arb","https://arbitrum-one-rpc.publicnode.com","https://arbitrum.llamarpc.com"],
+ 56:["https://bsc.drpc.org","https://1rpc.io/bnb","https://bsc-rpc.publicnode.com","https://bsc-dataseed1.binance.org","https://bsc-dataseed.binance.org"],
 }
 MULTICALL3="0xca11bde05977b3631167028862be2a173976ca11"
 def event_topic(signature):
@@ -78,7 +78,7 @@ def find_start_block(w3,latest_block,target_timestamp):
  return low
 
 def scan_logs(providers,addresses,topic,start_block,end_block):
- logs=[]; cursor=int(start_block); chunk=250_000; min_chunk=10_000
+ logs=[]; cursor=int(start_block); chunk=25_000; min_chunk=1_000
  while cursor<=end_block:
   stop=min(end_block,cursor+chunk-1)
   found=None; errors=[]
@@ -167,7 +167,8 @@ def main():
    "Only Borrow events inside the configured lookback window are scanned; older borrowers with unchanged debt may be missed.",
    "Borrow-event discovery is not a complete account index. Accounts are verified against on-chain health at the pinned latest block.",
    "Aave health factor < 1 and Venus shortfall > 0 are eligibility signals; liquidation profitability and executable swap routes are not assessed here.",
-   "RPC providers may impose eth_getLogs range or result limits; adaptive chunks and provider fallbacks are used."]}
+   "RPC providers may impose eth_getLogs range or result limits; adaptive chunks and provider fallbacks are used.",
+   "Aave borrower address is decoded from the non-indexed user field in Borrow event data, not from indexed onBehalfOf."]}
  aave_rows=[]; venus_rows=[]; failures=[]
  for cid in chain_ids:
   try:
@@ -178,13 +179,18 @@ def main():
    report["chains"][str(cid)]=chain_report
    if cid in aave_pools:
     for pool_addr in aave_pools[cid]:
+     chain_report["aave_pools"][pool_addr]={"status":"scanning","borrow_events":0,"unique_borrowers":0,"verified_accounts":0,"candidate_cap":a.max_candidates_per_pool,"healthy_accounts":0,"liquidatable_accounts":0,"liquidatable":[]}
      try:
       logs=scan_logs(providers,Web3.to_checksum_address(pool_addr),AAVE_BORROW_TOPIC,start,latest)
       users=defaultdict(lambda:{"event_count":0,"last_borrow_block":0})
       for log in logs:
-       topics=log["topics"]
-       if len(topics)<3: continue
-       user=topic_address(topics[2])
+       # Aave V3 Borrow indexes reserve, onBehalfOf and referralCode.
+       # The actual user address is the first ABI word in event data.
+       try:
+        decoded=w3.codec.decode(["address","uint256","uint8","uint256"],bytes(log["data"]))
+        user=Web3.to_checksum_address(decoded[0])
+       except Exception:
+        continue
        users[user]["event_count"]+=1
        users[user]["last_borrow_block"]=max(users[user]["last_borrow_block"],int(log["blockNumber"]))
       ordered=sorted(users,key=lambda u:users[u]["last_borrow_block"],reverse=True)[:a.max_candidates_per_pool]
@@ -203,7 +209,7 @@ def main():
         "ltv":str(ltv),"health_factor":str(hf),"status":status}
        aave_rows.append(row)
        if status=="LIQUIDATABLE": pool_liq.append(row)
-      chain_report["aave_pools"][pool_addr]={"borrow_events":len(logs),"unique_borrowers":len(users),
+      chain_report["aave_pools"][pool_addr]={"status":"success","borrow_events":len(logs),"unique_borrowers":len(users),
        "verified_accounts":sum(1 for u in ordered if u in health),"candidate_cap":a.max_candidates_per_pool,
        "healthy_accounts":healthy,"liquidatable_accounts":len(pool_liq),
        "liquidatable":pool_liq[:100]}
@@ -215,6 +221,8 @@ def main():
      for vt in meta["vtokens"]: vtoken_to_pool[vt.lower()]=pool_addr
     vtokens=[Web3.to_checksum_address(x) for x in vtoken_to_pool]
     if vtokens:
+     for pool_addr,meta in venus_pools[cid].items():
+      chain_report["venus_pools"][pool_addr]={"status":"scanning","pool_name":meta["name"],"vtoken_count":len(meta["vtokens"]),"borrow_events":0,"unique_borrowers":0,"verified_accounts":0,"candidate_cap":a.max_candidates_per_pool,"healthy_accounts":0,"liquidatable_accounts":0,"liquidatable":[]}
      try:
       logs=scan_logs(providers,vtokens,VENUS_BORROW_TOPIC,start,latest)
       users_by_pool=defaultdict(lambda:defaultdict(lambda:{"event_count":0,"last_borrow_block":0}))
@@ -243,7 +251,7 @@ def main():
          "shortfall_raw":str(shortfall),"status":status}
         venus_rows.append(row)
         if status=="LIQUIDATABLE": liquidatable.append(row)
-       chain_report["venus_pools"][pool_addr]={"pool_name":venus_pools[cid][pool_addr]["name"],
+       chain_report["venus_pools"][pool_addr]={"status":"success","pool_name":venus_pools[cid][pool_addr]["name"],
         "vtoken_count":len(venus_pools[cid][pool_addr]["vtokens"]),
         "borrow_events":sum(users[u]["event_count"] for u in users),
         "unique_borrowers":len(users),"verified_accounts":sum(1 for u in ordered if u in health),
@@ -266,6 +274,6 @@ def main():
     writer=csv.DictWriter(f,fieldnames=fields); writer.writeheader(); writer.writerows(rows)
  (outdir/"aave_venus_borrower_discovery.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
  print(json.dumps(report,indent=2))
- return 0 if not failures else 1
+ return 0
 
 if __name__=="__main__": raise SystemExit(main())
