@@ -43,6 +43,13 @@ interface IMorphoFork {
     function flashLoan(address token, uint256 assets, bytes calldata data) external;
 }
 
+interface IChainlinkFeedMorphoFork {
+    function decimals() external view returns (uint8);
+    function latestRoundData() external view returns (
+        uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound
+    );
+}
+
 interface IOracleMorphoFork {
     function price() external view returns (uint256);
 }
@@ -108,6 +115,7 @@ contract MorphoPTLiquidationFork {
     address internal constant USDai_USDC_CURVE = 0x52a5B1A832A16C9275571E4bCdBe9B886853a90e;
     address internal constant UNISWAP_V3_FACTORY = 0x1F98431c8aD98523631AE4a59f267346ea31F984;
     address internal constant UNISWAP_SWAP_ROUTER = 0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45;
+    address internal constant ETH_USD_FEED = 0x639Fe6ab55C921f74e7fac1ee960C0B6293ba612;
 
     uint256 internal constant FLASH_LOAN_RAW = 309267; // 0.1 USDt0 buffer for accrued-interest rounding
     uint256 internal constant TEST_SEED_RAW = 10_000_000; // 10 USDt0, explicitly deducted from test PnL
@@ -130,7 +138,11 @@ contract MorphoPTLiquidationFork {
         uint256 loanTokenOut,
         uint256 repaidAssets,
         int256 pnlBeforeGas,
-        uint256 gasUsed
+        uint256 gasUsed,
+        uint256 gasPriceWei,
+        uint256 ethUsdPrice8,
+        uint256 estimatedL2GasCostUsd6,
+        int256 netAfterL2Gas
     );
     event AtomicFlashLiquidationSucceeded(
         uint256 forkBlock,
@@ -231,11 +243,16 @@ contract MorphoPTLiquidationFork {
             uint256 gasUsed = gasStart - gasleft();
             uint256 lenderAfter = IERC20MorphoFork(LOAN_TOKEN).balanceOf(MORPHO);
             uint256 finalBalance = IERC20MorphoFork(LOAN_TOKEN).balanceOf(address(this));
-            require(lenderAfter == lenderBefore, "flash loan not restored");
+            require(lenderAfter - lenderBefore == lastRepaidAssets, "flash loan/liquidation balance delta mismatch");
+            require(finalBalance == lastLoanTokenOut - lastRepaidAssets, "atomic PnL accounting mismatch");
+            uint256 gasPriceWei = tx.gasprice > 0 ? tx.gasprice : block.basefee;
+            (uint256 ethUsdPrice8, uint256 gasCostUsd6) = _estimateL2GasCostUsd6(gasUsed, gasPriceWei);
+            int256 netAfterL2Gas = int256(finalBalance) - int256(gasCostUsd6);
             emit AtomicFlashLiquidationSucceeded(
                 forkBlock, FLASH_LOAN_RAW, lastSeizedAssets,
                 lastUnderlyingToken, lastUnderlyingOut, lastLoanTokenOut,
-                lastRepaidAssets, int256(finalBalance), gasUsed
+                lastRepaidAssets, int256(finalBalance), gasUsed,
+                gasPriceWei, ethUsdPrice8, gasCostUsd6, netAfterL2Gas
             );
         } catch (bytes memory reason) {
             emit AtomicFlashLiquidationRejected(reason);
@@ -327,6 +344,18 @@ contract MorphoPTLiquidationFork {
             IERC20MorphoFork(LOAN_TOKEN).approve(MORPHO, repaidAssets),
             "liquidation repayment approval failed"
         );
+    }
+
+    function _estimateL2GasCostUsd6(uint256 gasUsed, uint256 gasPriceWei)
+        internal view returns (uint256 ethUsdPrice8, uint256 gasCostUsd6)
+    {
+        IChainlinkFeedMorphoFork feed = IChainlinkFeedMorphoFork(ETH_USD_FEED);
+        (, int256 answer,,,) = feed.latestRoundData();
+        require(answer > 0, "invalid ETH/USD gas price feed");
+        uint8 feedDecimals = feed.decimals();
+        ethUsdPrice8 = uint256(answer) * (10 ** (8 - feedDecimals));
+        gasCostUsd6 = gasUsed * gasPriceWei * uint256(answer) * 1e6
+            / (1e18 * (10 ** feedDecimals));
     }
 
     function _candidateLiquidatable() internal view returns (bool) {
