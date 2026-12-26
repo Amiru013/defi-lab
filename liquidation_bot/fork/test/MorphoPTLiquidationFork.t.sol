@@ -83,7 +83,6 @@ interface ISwapRouter02MorphoFork {
     struct ExactInputParams {
         bytes path;
         address recipient;
-        uint256 deadline;
         uint256 amountIn;
         uint256 amountOutMinimum;
     }
@@ -398,7 +397,6 @@ contract MorphoPTLiquidationFork {
             ISwapRouter02MorphoFork.ExactInputParams({
                 path: path,
                 recipient: address(this),
-                deadline: block.timestamp + 300,
                 amountIn: amountIn,
                 amountOutMinimum: 1
             })
