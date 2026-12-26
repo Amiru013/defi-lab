@@ -45,6 +45,9 @@ jobs:
         run: python liquidation_bot/morpho_onchain_health.py --candidates-csv artifacts/liquidation/morpho/morpho_borrower_candidates.csv --markets-csv artifacts/liquidation/morpho/morpho_blue_markets.csv --out-dir artifacts/liquidation/morpho
       - name: Aave and Venus recent borrower discovery and on-chain health verification
         run: python liquidation_bot/aave_venus_borrower_discovery.py --aave-markets-csv artifacts/liquidation/aave/aave_v3_markets.csv --venus-json artifacts/liquidation/venus/venus_market_discovery.json --out-dir artifacts/liquidation/aave_venus --window-days 30 --max-candidates-per-pool 500
+      - name: Morpho route and economic preflight
+        if: always() && hashFiles('artifacts/liquidation/morpho/morpho_onchain_health.csv') != ''
+        run: python liquidation_bot/morpho_execution_preflight.py --health-csv artifacts/liquidation/morpho/morpho_onchain_health.csv --out-dir artifacts/liquidation/morpho
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
