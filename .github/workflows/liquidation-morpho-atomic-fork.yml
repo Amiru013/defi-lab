@@ -24,9 +24,25 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: stable
+      - name: Select a public RPC with historical Arbitrum state
+        run: |
+          set -e
+          SEQUENCER_FEED=0xA4b000000000000000000073657175656e636572
+          for url in \
+            https://arbitrum.gateway.tenderly.co \
+            https://rpcfree.com/arbitrum-rpc \
+            https://1rpc.io/arb \
+            https://arbitrum.llamarpc.com; do
+            echo "Checking historical state on $url"
+            if cast call "$SEQUENCER_FEED" "latestRoundData()(uint80,int256,uint256,uint256,uint80)" --block 536793155 --rpc-url "$url" >/dev/null 2>&1; then
+              echo "ARBITRUM_RPC_URL=$url" >> "$GITHUB_ENV"
+              echo "Selected archive-capable endpoint: $url"
+              exit 0
+            fi
+          done
+          echo "No tested public endpoint served the required historical state."
+          exit 1
       - name: Run historical Arbitrum fork liquidation, Pendle redemption and swap tests
-        env:
-          ARBITRUM_RPC_URL: https://arbitrum-one-rpc.publicnode.com
         run: |
           set -o pipefail
           mkdir -p artifacts/liquidation
