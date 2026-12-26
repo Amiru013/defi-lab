@@ -4,35 +4,35 @@
     "liquidityToken": "dfdvSOL",
     "liquidityTokenMint": "sctmB7GPi5L2Q5G9tUSzXvhZ4YiDMEGcRov9KfArQpx",
     "maxLtv": "0",
-    "borrowApy": "0.00023044747927736253",
+    "borrowApy": "0.00023151208972049808",
     "supplyApy": "0",
     "totalSupply": "1.0213617646766191823",
-    "totalBorrow": "0.00000000000006760910437096645519972071269876323640347",
-    "totalBorrowUsd": "0.00000000000469065763687607469806495311910668477573",
-    "totalSupplyUsd": "70.861142239165028572"
+    "totalBorrow": "0.00000000000006760914629571658507334319665460498072207",
+    "totalBorrowUsd": "0.00000000000452171004458949542149289158184823772535",
+    "totalSupplyUsd": "68.308831031497827373"
   },
   {
     "reserve": "HRqCpwgsHBqHWqyuaf683cvPaWJgJf6fGuTWQVv1YZaC",
     "liquidityToken": "INF",
     "liquidityTokenMint": "5oVNBeEEQvYi1cX3ir8Dx5n1P7pdxydbGF2X4TxVusJm",
     "maxLtv": "0.9",
-    "borrowApy": "0.2591221096996268",
+    "borrowApy": "0.2604659890895291",
     "supplyApy": "0",
-    "totalSupply": "8940.3159243",
+    "totalSupply": "8941.524135157",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "819637.20236032694137"
+    "totalSupplyUsd": "790505.4371717400481"
   },
   {
     "reserve": "HaVsdBb4mMoYQ3vnS7wCdvhixg5xFQALmFwyL9QJm3fn",
     "liquidityToken": "SOL",
     "liquidityTokenMint": "So11111111111111111111111111111111111111112",
     "maxLtv": "0",
-    "borrowApy": "0.049911818443348244",
-    "supplyApy": "0.03929724567592374",
-    "totalSupply": "11287.581524178903459",
-    "totalBorrow": "9925.210139979476786975304639181957866434",
-    "totalBorrowUsd": "618213.4699828864439336601717389263462382",
-    "totalSupplyUsd": "703071.75801436355688"
+    "borrowApy": "0.04990934820748261",
+    "supplyApy": "0.039294305540333196",
+    "totalSupply": "11290.88011831051063",
+    "totalBorrow": "9927.859961880373643697472089710530374074",
+    "totalBorrowUsd": "596240.0405605752989420091345007470338233",
+    "totalSupplyUsd": "678099.29285414417248"
   }
 ]

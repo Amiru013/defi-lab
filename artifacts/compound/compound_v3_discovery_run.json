@@ -1,6 +1,6 @@
 {
-  "started_at": "2026-12-25T11:48:45.247045+00:00",
-  "completed_at": "2026-12-25T11:51:41.889870+00:00",
+  "started_at": "2026-12-26T11:18:01.142322+00:00",
+  "completed_at": "2026-12-26T11:21:18.151417+00:00",
   "official_source": "https://github.com/compound-finance/comet/tree/main/deployments",
   "networks_scanned": [
     "arbitrum",
@@ -13,11 +13,11 @@
   "markets_onchain_verified": 20,
   "markets_failed": 0,
   "latest_block_by_network": {
-    "arbitrum": 536574842,
-    "base": 75044970,
-    "mainnet": 26707180,
-    "optimism": 161300288,
-    "polygon": 99662551
+    "arbitrum": 536855067,
+    "base": 75467842,
+    "mainnet": 26714179,
+    "optimism": 161342572,
+    "polygon": 99718931
   },
   "unique_comet_code_hashes": 1,
   "markets_with_nonzero_supply": 20,
@@ -32,7 +32,7 @@
   "oracle_rows_older_than_1h": 35,
   "oracle_dependency_rows": 113,
   "unique_underlying_dependencies": 60,
-  "underlying_feed_rows": 67,
+  "underlying_feed_rows": 66,
   "unique_underlying_feeds": 46,
   "failures": [],
   "method_note": "Reads official Comet roots/configuration, verifies deployed Comet code, reads base/collateral assets and factors, total supply/borrow/reserves/utilization, and traces configured priceFeed addresses. Compound Comet getPrice reads latestRoundData and checks positive answer; it does not check updatedAt or answeredInRound in the reviewed source.",

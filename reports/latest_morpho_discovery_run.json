@@ -1,10 +1,10 @@
 {
-  "run_id": "20261225T114427Z",
-  "started_at": "2026-12-25T11:44:27.381422+00:00",
-  "completed_at": "2026-12-25T11:45:07.005684+00:00",
+  "run_id": "20261226T111344Z",
+  "started_at": "2026-12-26T11:13:44.152857+00:00",
+  "completed_at": "2026-12-26T11:14:29.852945+00:00",
   "api_base": "https://api.morpho.org",
   "status": "success",
-  "total_markets": 7492,
+  "total_markets": 7495,
   "sample_enriched": 75,
   "sample_per_chain": 15,
   "priority_market_ids": {
@@ -26,7 +26,7 @@
   "chains": {
     "1": {
       "chain": "Ethereum",
-      "markets_found": 1953,
+      "markets_found": 1954,
       "pages": 2,
       "sample_enriched": 15,
       "errors": 0,
@@ -50,7 +50,7 @@
     },
     "10": {
       "chain": "Optimism",
-      "markets_found": 18,
+      "markets_found": 20,
       "pages": 1,
       "sample_enriched": 15,
       "errors": 0,

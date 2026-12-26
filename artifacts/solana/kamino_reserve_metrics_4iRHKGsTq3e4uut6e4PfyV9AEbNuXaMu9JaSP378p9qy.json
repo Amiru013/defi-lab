@@ -4,7 +4,7 @@
     "liquidityToken": "SKHY",
     "liquidityTokenMint": "SKHYhSjuRWHgikq8eRKbtBbpABgJSkd7ytQV14i9EQ3",
     "maxLtv": "0.4",
-    "borrowApy": "0.023308982267758127",
+    "borrowApy": "0.023418149106465558",
     "supplyApy": "0",
     "totalSupply": "62.100008",
     "totalBorrow": "0",
@@ -16,12 +16,12 @@
     "liquidityToken": "USDC",
     "liquidityTokenMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
     "maxLtv": "0",
-    "borrowApy": "0.025948051189266685",
-    "supplyApy": "0.009931916704997823",
-    "totalSupply": "700400.18637773666237",
-    "totalBorrow": "300233.3329677735850972170190209889484301",
-    "totalBorrowUsd": "300160.9136855284284307557193038308956858",
-    "totalSupplyUsd": "700231.24284878048851"
+    "borrowApy": "0.025948223607615395",
+    "supplyApy": "0.009932114719502394",
+    "totalSupply": "700435.12656859195723",
+    "totalBorrow": "300252.09045839057937760469257568174406",
+    "totalBorrowUsd": "300203.7919071194426690060110848340198947",
+    "totalSupplyUsd": "700322.45457413213353"
   },
   {
     "reserve": "BeioefxkyAUqWCJZXUWc9NZRWw6qLJ7QPvyH5Pr3QF4K",
@@ -40,23 +40,23 @@
     "liquidityToken": "MU",
     "liquidityTokenMint": "MUxEsUKSMACyw5fZf68wxf5FLnZVhtU9CwH8uNNGay1",
     "maxLtv": "0.4",
-    "borrowApy": "0.023308982267758127",
+    "borrowApy": "0.023418149106465558",
     "supplyApy": "0",
-    "totalSupply": "25.767952",
+    "totalSupply": "25.769569",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "19518.371744459717784"
+    "totalSupplyUsd": "19519.596568501255558"
   },
   {
     "reserve": "GrtBFz6BSky1PiyVBL7jy3w4Z1hKz2wvSjT4vd2iouC3",
     "liquidityToken": "SPCX",
     "liquidityTokenMint": "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
     "maxLtv": "0.3",
-    "borrowApy": "0.2591221096996268",
+    "borrowApy": "0.2604659890895291",
     "supplyApy": "0",
-    "totalSupply": "6620.940381",
+    "totalSupply": "6611.193258",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "1025832.28132820655"
+    "totalSupplyUsd": "1024322.0859710379"
   }
 ]
