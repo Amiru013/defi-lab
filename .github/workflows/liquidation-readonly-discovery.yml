@@ -38,13 +38,13 @@ jobs:
       - name: Aave V3 public market discovery
         run: python scripts/discover_aave_v3_markets.py --out-dir artifacts/liquidation/aave
       - name: Morpho Blue public market discovery
-        run: python scripts/discover_morpho_blue_markets.py --out-dir artifacts/liquidation/morpho --sample-per-chain 15
+        run: python scripts/discover_morpho_blue_markets.py --out-dir artifacts/liquidation/morpho --sample-per-chain 40
       - name: Morpho Blue borrower candidate discovery
-        run: python liquidation_bot/morpho_borrower_discovery.py --markets-csv artifacts/liquidation/morpho/morpho_blue_markets.csv --out-dir artifacts/liquidation/morpho --markets-per-chain 15
+        run: python liquidation_bot/morpho_borrower_discovery.py --markets-csv artifacts/liquidation/morpho/morpho_blue_markets.csv --out-dir artifacts/liquidation/morpho --markets-per-chain 40 --workers 4
       - name: Morpho Blue pinned-block on-chain health verification
         run: python liquidation_bot/morpho_onchain_health.py --candidates-csv artifacts/liquidation/morpho/morpho_borrower_candidates.csv --markets-csv artifacts/liquidation/morpho/morpho_blue_markets.csv --out-dir artifacts/liquidation/morpho
       - name: Aave and Venus recent borrower discovery and on-chain health verification
-        run: python liquidation_bot/aave_venus_borrower_discovery.py --aave-markets-csv artifacts/liquidation/aave/aave_v3_markets.csv --venus-json artifacts/liquidation/venus/venus_market_discovery.json --out-dir artifacts/liquidation/aave_venus --window-days 30 --max-candidates-per-pool 500
+        run: python liquidation_bot/aave_venus_borrower_discovery.py --aave-markets-csv artifacts/liquidation/aave/aave_v3_markets.csv --venus-json artifacts/liquidation/venus/venus_market_discovery.json --out-dir artifacts/liquidation/aave_venus --window-days 30 --max-candidates-per-pool 750
       - name: Morpho route and economic preflight
         if: always() && hashFiles('artifacts/liquidation/morpho/morpho_onchain_health.csv') != ''
         run: python liquidation_bot/morpho_execution_preflight.py --health-csv artifacts/liquidation/morpho/morpho_onchain_health.csv --out-dir artifacts/liquidation/morpho
