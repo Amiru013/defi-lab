@@ -10,6 +10,7 @@ import argparse
 import csv
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -162,7 +163,8 @@ def main() -> int:
     parser.add_argument("--out-dir", default="artifacts/liquidation/morpho")
     parser.add_argument("--loan-token-usd-price", type=float, default=1.0,
                         help="Explicit USD price assumption for the loan token; default 1.0 for stablecoin screening")
-    parser.add_argument("--pause", type=float, default=0.15)
+    parser.add_argument("--pause", type=float, default=0.0)
+    parser.add_argument("--workers", type=int, default=6)
     args = parser.parse_args()
 
     source = Path(args.health_csv)
@@ -177,28 +179,18 @@ def main() -> int:
         and str(row.get("morpho_flashloan_covers_repay", "")).lower() == "true"
     ]
 
-    session = requests.Session()
-
-    def quote_fn(**kwargs):
-        return request_quote(session, **kwargs)
+    def run_one(row):
+        try:
+            with requests.Session() as session:
+                return evaluate_candidate(row, lambda **kw: request_quote(session, **kw), loan_token_usd_price=args.loan_token_usd_price)
+        except Exception as exc:
+            return {"chain_id":row.get("chain_id"),"market_id":row.get("market_id"),"borrower_address":row.get("borrower_address"),"status":"PREFLIGHT_ERROR","error":str(exc),"candidate_for_fork_simulation":False,"execution_status":"NOT_EXECUTED_READ_ONLY_PREFLIGHT"}
 
     results = []
-    for row in candidates:
-        try:
-            results.append(evaluate_candidate(
-                row, quote_fn, loan_token_usd_price=args.loan_token_usd_price
-            ))
-        except Exception as exc:
-            results.append({
-                "chain_id": row.get("chain_id"),
-                "market_id": row.get("market_id"),
-                "borrower_address": row.get("borrower_address"),
-                "status": "PREFLIGHT_ERROR",
-                "error": str(exc),
-                "candidate_for_fork_simulation": False,
-                "execution_status": "NOT_EXECUTED_READ_ONLY_PREFLIGHT",
-            })
-        time.sleep(args.pause)
+    with ThreadPoolExecutor(max_workers=max(1,min(args.workers,12))) as pool:
+        futures=[pool.submit(run_one,row) for row in candidates]
+        for future in as_completed(futures): results.append(future.result())
+    results.sort(key=lambda x:(int(x.get("chain_id",0)),str(x.get("market_id","")),str(x.get("borrower_address",""))))
 
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
