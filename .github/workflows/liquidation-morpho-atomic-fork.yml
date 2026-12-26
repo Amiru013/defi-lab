@@ -45,6 +45,7 @@ jobs:
             echo "Checking historical Morpho position state on $url"
             if output=$(cast call "$MORPHO" "position(bytes32,address)(uint256,uint128,uint128)" "$MARKET" "$BORROWER" --block 536793155 --rpc-url "$url" 2>&1); then
               echo "ARBITRUM_RPC_URL=$url" >> "$GITHUB_ENV"
+              echo "FORK_BLOCK=536793155" >> "$GITHUB_ENV"
               echo "Selected historical endpoint: $url"
               echo "$output"
               exit 0
@@ -52,9 +53,24 @@ jobs:
               echo "$output" | tail -n 3
             fi
           done
-          echo "No tested public endpoint served the required historical Morpho state."
+          echo "No public endpoint served the old archive block; trying the latest state instead."
+          for url in https://arb1.arbitrum.io/rpc https://arb-mainnet.g.alchemy.com/public; do
+            latest=$(cast block-number --rpc-url "$url" 2>/dev/null || true)
+            if [ -z "$latest" ]; then
+              continue
+            fi
+            fork_block=$((latest - 2))
+            if output=$(cast call "$MORPHO" "position(bytes32,address)(uint256,uint128,uint128)" "$MARKET" "$BORROWER" --block "$fork_block" --rpc-url "$url" 2>&1); then
+              echo "ARBITRUM_RPC_URL=$url" >> "$GITHUB_ENV"
+              echo "FORK_BLOCK=$fork_block" >> "$GITHUB_ENV"
+              echo "Selected recent-state endpoint: $url at block $fork_block"
+              echo "$output"
+              exit 0
+            fi
+          done
+          echo "No tested public endpoint served either historical or recent Morpho state."
           exit 1
-      - name: Run historical Arbitrum fork liquidation, Pendle redemption and swap tests
+      - name: Run Arbitrum fork liquidation, Pendle redemption and swap tests
         run: |
           set -o pipefail
           mkdir -p artifacts/liquidation
