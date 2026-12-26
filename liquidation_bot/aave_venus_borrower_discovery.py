@@ -82,7 +82,7 @@ def find_start_block(w3,latest_block,target_timestamp):
  return low
 
 def scan_logs(providers,addresses,topic,start_block,end_block):
- logs=[]; cursor=int(start_block); chunk=25_000; min_chunk=1_000
+ logs=[]; cursor=int(start_block); chunk=100_000; min_chunk=2_000
  while cursor<=end_block:
   stop=min(end_block,cursor+chunk-1)
   found=None; errors=[]
@@ -99,13 +99,13 @@ def scan_logs(providers,addresses,topic,start_block,end_block):
    chunk=max(min_chunk,chunk//2); continue
   logs.extend(found); cursor=stop+1
   if len(found)<500 and chunk<1_000_000: chunk=min(1_000_000,chunk*2)
-  time.sleep(0.01)
+  
  return logs
 
 def batch_calls(providers,target,users,abi,fn_name,block,outputs):
  results={}; target=Web3.to_checksum_address(target); multi_addr=Web3.to_checksum_address(MULTICALL3)
- for offset in range(0,len(users),80):
-  batch=users[offset:offset+80]; batch_done=False
+ for offset in range(0,len(users),160):
+  batch=users[offset:offset+160]; batch_done=False
   for w3,url in providers:
    try:
     multi_code=w3.eth.get_code(multi_addr,block_identifier=block)
