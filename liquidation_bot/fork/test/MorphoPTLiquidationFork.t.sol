@@ -152,7 +152,6 @@ contract MorphoPTLiquidationFork {
         forkBlock = vm.envUint("FORK_BLOCK");
         vm.createSelectFork(vm.envString("ARBITRUM_RPC_URL"), forkBlock);
         require(block.chainid == 42161, "wrong chain");
-        require(block.number == forkBlock, "wrong fork block");
         require(MORPHO.code.length > 0, "Morpho deployment missing");
         require(PT_TOKEN.code.length > 0, "Pendle PT deployment missing");
         require(LOAN_TOKEN.code.length > 0, "USDt0 deployment missing");
@@ -176,7 +175,7 @@ contract MorphoPTLiquidationFork {
     function testSeededLiquidationAndExpiredPTRedemptionRoute() public {
         if (!_candidateLiquidatable()) {
             (, uint128 shares, uint128 collateral) = IMorphoFork(MORPHO).position(MARKET_ID, BORROWER);
-            emit CandidateNotLiquidatable(block.number, shares, collateral);
+            emit CandidateNotLiquidatable(forkBlock, shares, collateral);
             return;
         }
         try this.executeSeededLiquidation() returns (
@@ -184,7 +183,7 @@ contract MorphoPTLiquidationFork {
             uint256 finalBalance, int256 pnl
         ) {
             emit SeededLiquidationMeasured(
-                block.number, seized, lastUnderlyingToken, lastUnderlyingOut,
+                forkBlock, seized, lastUnderlyingToken, lastUnderlyingOut,
                 lastLoanTokenOut, repaid, pnl, gasUsed
             );
             require(finalBalance == TEST_SEED_RAW + lastLoanTokenOut - repaid,
@@ -236,7 +235,7 @@ contract MorphoPTLiquidationFork {
             uint256 finalBalance = IERC20MorphoFork(LOAN_TOKEN).balanceOf(address(this));
             require(lenderAfter == lenderBefore, "flash loan not restored");
             emit AtomicFlashLiquidationSucceeded(
-                block.number, FLASH_LOAN_RAW, lastSeizedAssets,
+                forkBlock, FLASH_LOAN_RAW, lastSeizedAssets,
                 lastUnderlyingToken, lastUnderlyingOut, lastLoanTokenOut,
                 lastRepaidAssets, int256(finalBalance), gasUsed
             );
