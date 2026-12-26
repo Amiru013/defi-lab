@@ -2,7 +2,7 @@ import unittest
 from web3 import Web3
 from liquidation_bot.aave_venus_borrower_discovery import (
     topic_address, aave_is_liquidatable, venus_is_liquidatable,
-    AAVE_BORROW_TOPIC, VENUS_BORROW_TOPIC
+    AAVE_BORROW_TOPIC, VENUS_BORROW_TOPIC, decode_aave_borrower
 )
 
 class AaveVenusBorrowerDiscoveryTests(unittest.TestCase):
@@ -10,6 +10,12 @@ class AaveVenusBorrowerDiscoveryTests(unittest.TestCase):
         address="0x1234567890abcdef1234567890abcdef12345678"
         topic=bytes.fromhex("00"*12+address[2:])
         self.assertEqual(topic_address(topic).lower(),address.lower())
+
+    def test_aave_borrower_decoded_from_non_indexed_user_data(self):
+        codec=Web3().codec
+        expected="0x1234567890abcdef1234567890abcdef12345678"
+        data=codec.encode(["address","uint256","uint8","uint256"],[expected,100,2,12345])
+        self.assertEqual(decode_aave_borrower(data,codec).lower(),expected.lower())
 
     def test_event_topics_have_rpc_prefix(self):
         self.assertTrue(AAVE_BORROW_TOPIC.startswith("0x"))
