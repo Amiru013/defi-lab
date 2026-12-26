@@ -1,0 +1,41 @@
+name: Morpho PT liquidation atomic fork simulation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "test/MorphoPTLiquidationFork.t.sol"
+      - ".github/workflows/liquidation-morpho-atomic-fork.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: morpho-pt-liquidation-fork
+  cancel-in-progress: false
+
+jobs:
+  arbitrum-fork:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Run historical Arbitrum fork liquidation, Pendle redemption and swap tests
+        env:
+          ARBITRUM_RPC_URL: https://arbitrum-one-rpc.publicnode.com
+        run: |
+          set -o pipefail
+          mkdir -p artifacts/liquidation
+          forge test --match-contract MorphoPTLiquidationFork -vvvv 2>&1 | tee artifacts/liquidation/morpho-pt-liquidation-fork.log
+      - name: Upload fork simulation trace
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: morpho-pt-liquidation-fork-${{ github.run_id }}
+          path: artifacts/liquidation/
+          if-no-files-found: warn
+          retention-days: 30
