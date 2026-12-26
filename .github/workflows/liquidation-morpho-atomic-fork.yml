@@ -31,10 +31,17 @@ jobs:
           MARKET=0x090ff0cd57a258b342c870691a180bb79691e97b31ddda2b7cdd4b5a362c3cca
           BORROWER=0x47a4a2A1382CfA2C45749372bc3C1F2FA870398A
           for url in \
+            https://arb-mainnet.g.alchemy.com/v2/docs-demo \
+            https://arb-mainnet.g.alchemy.com/v2/demo \
+            https://arbitrum-one.public.blastapi.io \
+            https://arbitrum.public.blockpi.network/v1/rpc/public \
+            https://rpc.arb1.arbitrum.gateway.fm \
+            https://arbitrum.meowrpc.com \
+            https://arbitrum-one-public.nodies.app \
+            https://api.stateless.solutions/arbitrum-one/v1/demo \
             https://arbitrum.gateway.tenderly.co \
             https://rpcfree.com/arbitrum-rpc \
-            https://1rpc.io/arb \
-            https://arbitrum.llamarpc.com; do
+            https://1rpc.io/arb; do
             echo "Checking historical Morpho position state on $url"
             if output=$(cast call "$MORPHO" "position(bytes32,address)(uint256,uint128,uint128)" "$MARKET" "$BORROWER" --block 536793155 --rpc-url "$url" 2>&1); then
               echo "ARBITRUM_RPC_URL=$url" >> "$GITHUB_ENV"
