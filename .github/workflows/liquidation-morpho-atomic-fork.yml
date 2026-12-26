@@ -31,9 +31,10 @@ jobs:
           MARKET=0x090ff0cd57a258b342c870691a180bb79691e97b31ddda2b7cdd4b5a362c3cca
           BORROWER=0x47a4a2A1382CfA2C45749372bc3C1F2FA870398A
           for url in \
+            https://arbitrum-one.public.blastapi.io \
+            https://arbitrum.public.blockpi.network/v1/rpc/public \
             https://arb-mainnet.g.alchemy.com/v2/docs-demo \
             https://arb-mainnet.g.alchemy.com/v2/demo \
-            https://arbitrum-one.public.blastapi.io \
             https://arbitrum.public.blockpi.network/v1/rpc/public \
             https://rpc.arb1.arbitrum.gateway.fm \
             https://arbitrum.meowrpc.com \
