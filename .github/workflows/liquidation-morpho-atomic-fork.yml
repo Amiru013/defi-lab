@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "test/MorphoPTLiquidationFork.t.sol"
+      - "liquidation_bot/fork/**"
       - ".github/workflows/liquidation-morpho-atomic-fork.yml"
 
 permissions:
@@ -30,7 +30,8 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p artifacts/liquidation
-          forge test --match-contract MorphoPTLiquidationFork -vvvv 2>&1 | tee artifacts/liquidation/morpho-pt-liquidation-fork.log
+          cd liquidation_bot/fork
+          forge test --match-contract MorphoPTLiquidationFork -vvvv 2>&1 | tee ../../artifacts/liquidation/morpho-pt-liquidation-fork.log
       - name: Upload fork simulation trace
         if: always()
         uses: actions/upload-artifact@v4
