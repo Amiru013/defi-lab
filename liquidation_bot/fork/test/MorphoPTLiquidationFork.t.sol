@@ -171,7 +171,7 @@ contract MorphoPTLiquidationFork {
     }
 
     /// @notice Measures actual liquidation + PT redemption + swap proceeds.
-    /// The test harness seeds exactly the repay amount; PnL subtracts that seed.
+    /// The test harness seeds 10 USDt0 as a measurement buffer; PnL subtracts the full seed.
     /// This isolates the route's realizable output even if the route cannot repay a flash loan.
     function testSeededLiquidationAndExpiredPTRedemptionRoute() public {
         if (!_candidateLiquidatable()) {
@@ -260,7 +260,7 @@ contract MorphoPTLiquidationFork {
         require(assets == FLASH_LOAN_RAW, "unexpected flash amount");
 
         IMorphoFork(MORPHO).liquidate(
-            activeParams, BORROWER, 0, REPAY_SHARES, abi.encode(uint8(1))
+            activeParams, BORROWER, 0, activeRepayShares, abi.encode(uint8(1))
         );
 
         require(
