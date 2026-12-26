@@ -109,12 +109,12 @@ contract MorphoPTLiquidationFork {
     address internal constant UNISWAP_SWAP_ROUTER = 0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45;
 
     uint256 internal constant REPAY_SHARES = 45337910714;
-    uint256 internal constant EXPECTED_REPAY_RAW = 209267; // pinned-block estimate; shares are re-evaluated by Morpho
     uint256 internal constant FLASH_LOAN_RAW = 309267; // 0.1 USDt0 buffer for accrued-interest rounding
     uint256 internal constant TEST_SEED_RAW = 10_000_000; // 10 USDt0, explicitly deducted from test PnL
     uint24[4] internal FEE_TIERS = [uint24(100), 500, 3000, 10000];
 
     MarketParamsMorphoFork internal activeParams;
+    uint256 internal activeRepayShares;
     uint256 public lastRepaidAssets;
     uint256 public lastSeizedAssets;
     uint256 public lastUnderlyingOut;
@@ -162,6 +162,9 @@ contract MorphoPTLiquidationFork {
         require(activeParams.collateralToken == PT_TOKEN, "PT collateral mismatch");
         require(IPendlePTMorphoFork(PT_TOKEN).isExpired(), "PT not expired at fork block");
 
+        (, uint128 currentBorrowShares,) = IMorphoFork(MORPHO).position(MARKET_ID, BORROWER);
+        activeRepayShares = currentBorrowShares < REPAY_SHARES
+            ? currentBorrowShares : REPAY_SHARES;
         // Position eligibility is checked in each test because the fallback RPC may select
         // a recent block rather than the historical discovery snapshot.
     }
@@ -204,7 +207,7 @@ contract MorphoPTLiquidationFork {
         );
 
         (seized, repaid) = IMorphoFork(MORPHO).liquidate(
-            activeParams, BORROWER, 0, REPAY_SHARES, abi.encode(uint8(1))
+            activeParams, BORROWER, 0, activeRepayShares, abi.encode(uint8(1))
         );
         gasUsed = gasStart - gasleft();
         finalBalance = IERC20MorphoFork(LOAN_TOKEN).balanceOf(address(this));
