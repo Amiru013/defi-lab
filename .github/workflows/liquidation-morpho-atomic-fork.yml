@@ -27,20 +27,25 @@ jobs:
       - name: Select a public RPC with historical Arbitrum state
         run: |
           set -e
-          SEQUENCER_FEED=0xA4b000000000000000000073657175656e636572
+          MORPHO=0x6c247b1F6182318877311737BaC0844bAa518F5e
+          MARKET=0x090ff0cd57a258b342c870691a180bb79691e97b31ddda2b7cdd4b5a362c3cca
+          BORROWER=0x47a4a2A1382CfA2C45749372bc3C1F2FA870398A
           for url in \
             https://arbitrum.gateway.tenderly.co \
             https://rpcfree.com/arbitrum-rpc \
             https://1rpc.io/arb \
             https://arbitrum.llamarpc.com; do
-            echo "Checking historical state on $url"
-            if cast call "$SEQUENCER_FEED" "latestRoundData()(uint80,int256,uint256,uint256,uint80)" --block 536793155 --rpc-url "$url" >/dev/null 2>&1; then
+            echo "Checking historical Morpho position state on $url"
+            if output=$(cast call "$MORPHO" "position(bytes32,address)(uint256,uint128,uint128)" "$MARKET" "$BORROWER" --block 536793155 --rpc-url "$url" 2>&1); then
               echo "ARBITRUM_RPC_URL=$url" >> "$GITHUB_ENV"
-              echo "Selected archive-capable endpoint: $url"
+              echo "Selected historical endpoint: $url"
+              echo "$output"
               exit 0
+            else
+              echo "$output" | tail -n 3
             fi
           done
-          echo "No tested public endpoint served the required historical state."
+          echo "No tested public endpoint served the required historical Morpho state."
           exit 1
       - name: Run historical Arbitrum fork liquidation, Pendle redemption and swap tests
         run: |
