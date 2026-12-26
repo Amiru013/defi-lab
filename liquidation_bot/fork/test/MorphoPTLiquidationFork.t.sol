@@ -104,6 +104,7 @@ contract MorphoPTLiquidationFork {
     address internal constant LOAN_TOKEN = 0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9; // USDt0
     address internal constant PT_TOKEN = 0x5B2C615E22272234AACF187632a0531cA1243279;
     address internal constant USDC = 0xaf88d065e77c8cC2239327C5EDb3A432268e5831;
+    address internal constant USDAI = 0x0A1a1A107E45b7Ced86833863f482BC5f4ed82EF;
     address internal constant USDai_USDC_CURVE = 0x52a5B1A832A16C9275571E4bCdBe9B886853a90e;
     address internal constant UNISWAP_V3_FACTORY = 0x1F98431c8aD98523631AE4a59f267346ea31F984;
     address internal constant UNISWAP_SWAP_ROUTER = 0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45;
@@ -350,18 +351,20 @@ contract MorphoPTLiquidationFork {
         if (tokenIn == LOAN_TOKEN) return amountIn;
         if (tokenIn == USDC) return _swapV3(tokenIn, LOAN_TOKEN, amountIn);
 
-        if (_hasV3Pool(tokenIn, LOAN_TOKEN)) {
-            return _swapV3(tokenIn, LOAN_TOKEN, amountIn);
+        // The expired PT redeems to USDai. Prefer the verified USDai/USDC Curve pool
+        // over a thin direct USDai/USDt0 V3 pool, then bridge USDC to USDt0 on V3.
+        if (tokenIn == USDAI) {
+            uint256 curveUsdcOut = _swapUsdaiCurveToUsdc(tokenIn, amountIn);
+            require(curveUsdcOut > 0, "Curve USDai/USDC output is zero");
+            return _swapV3(USDC, LOAN_TOKEN, curveUsdcOut);
         }
 
-        uint256 usdcOut;
         if (_hasV3Pool(tokenIn, USDC)) {
-            usdcOut = _swapV3(tokenIn, USDC, amountIn);
-        } else {
-            usdcOut = _swapUsdaiCurveToUsdc(tokenIn, amountIn);
+            uint256 usdcOut = _swapV3(tokenIn, USDC, amountIn);
+            require(usdcOut > 0, "underlying-to-USDC swap returned zero");
+            return _swapV3(USDC, LOAN_TOKEN, usdcOut);
         }
-        require(usdcOut > 0, "underlying-to-USDC swap returned zero");
-        return _swapV3(USDC, LOAN_TOKEN, usdcOut);
+        return _swapV3(tokenIn, LOAN_TOKEN, amountIn);
     }
 
     function _hasV3Pool(address tokenA, address tokenB) internal view returns (bool) {
