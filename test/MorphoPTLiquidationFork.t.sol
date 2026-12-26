@@ -23,9 +23,7 @@ struct MarketParamsMorphoFork {
 }
 
 interface IMorphoFork {
-    function idToMarketParams(bytes32 id) external view returns (
-        address loanToken, address collateralToken, address oracle, address irm, uint256 lltv
-    );
+    function idToMarketParams(bytes32 id) external view returns (MarketParamsMorphoFork memory);
     function position(bytes32 id, address user) external view returns (
         uint256 supplyShares, uint128 borrowShares, uint128 collateral
     );
@@ -151,13 +149,7 @@ contract MorphoPTLiquidationFork {
         require(PT_TOKEN.code.length > 0, "Pendle PT deployment missing");
         require(LOAN_TOKEN.code.length > 0, "USDt0 deployment missing");
 
-        (
-            activeParams.loanToken,
-            activeParams.collateralToken,
-            activeParams.oracle,
-            activeParams.irm,
-            activeParams.lltv
-        ) = IMorphoFork(MORPHO).idToMarketParams(MARKET_ID);
+        activeParams = IMorphoFork(MORPHO).idToMarketParams(MARKET_ID);
 
         require(activeParams.loanToken == LOAN_TOKEN, "loan token mismatch");
         require(activeParams.collateralToken == PT_TOKEN, "PT collateral mismatch");
@@ -172,7 +164,6 @@ contract MorphoPTLiquidationFork {
     /// The test harness seeds exactly the repay amount; PnL subtracts that seed.
     /// This isolates the route's realizable output even if the route cannot repay a flash loan.
     function testSeededLiquidationAndExpiredPTRedemptionRoute() public {
-        uint256 gasStart = gasleft();
         try this.executeSeededLiquidation() returns (
             uint256 seized, uint256 repaid, uint256 gasUsed,
             uint256 finalBalance, int256 pnl
@@ -186,7 +177,6 @@ contract MorphoPTLiquidationFork {
         } catch (bytes memory reason) {
             emit RouteUnavailable(PT_TOKEN, reason);
         }
-        gasStart; // keep the wrapper's gas scope explicit; detailed gas is measured in the child call.
     }
 
     function executeSeededLiquidation() external returns (
