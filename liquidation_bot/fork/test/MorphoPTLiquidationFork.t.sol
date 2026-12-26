@@ -257,7 +257,7 @@ contract MorphoPTLiquidationFork {
         require(assets == FLASH_LOAN_RAW, "unexpected flash amount");
 
         IMorphoFork(MORPHO).liquidate(
-            activeParams, BORROWER, 0, activeRepayShares, abi.encode(uint8(1))
+            activeParams, BORROWER, activeSeizedAssets, 0, abi.encode(uint8(1))
         );
 
         require(
