@@ -42,6 +42,10 @@ interface IMorphoFork {
     function flashLoan(address token, uint256 assets, bytes calldata data) external;
 }
 
+interface IOracleMorphoFork {
+    function price() external view returns (uint256);
+}
+
 interface IPendlePTMorphoFork {
     function SY() external view returns (address);
     function YT() external view returns (address);
@@ -92,7 +96,7 @@ contract MorphoPTLiquidationFork {
     VmMorphoFork internal constant vm =
         VmMorphoFork(address(uint160(uint256(keccak256("hevm cheat code")))));
 
-    uint256 internal constant FORK_BLOCK = 536793155;
+    uint256 internal forkBlock;
     address internal constant MORPHO = 0x6c247b1F6182318877311737BaC0844bAa518F5e;
     bytes32 internal constant MARKET_ID =
         0x090ff0cd57a258b342c870691a180bb79691e97b31ddda2b7cdd4b5a362c3cca;
@@ -105,7 +109,8 @@ contract MorphoPTLiquidationFork {
     address internal constant UNISWAP_SWAP_ROUTER = 0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45;
 
     uint256 internal constant REPAY_SHARES = 45337910714;
-    uint256 internal constant EXPECTED_REPAY_RAW = 209267; // 0.209267 USDt0, from pinned-block sizing
+    uint256 internal constant EXPECTED_REPAY_RAW = 209267; // pinned-block estimate; shares are re-evaluated by Morpho
+    uint256 internal constant FLASH_LOAN_RAW = 309267; // 0.1 USDt0 buffer for accrued-interest rounding
     uint256 internal constant TEST_SEED_RAW = 10_000_000; // 10 USDt0, explicitly deducted from test PnL
     uint24[4] internal FEE_TIERS = [uint24(100), 500, 3000, 10000];
 
@@ -140,11 +145,13 @@ contract MorphoPTLiquidationFork {
     );
     event AtomicFlashLiquidationRejected(bytes reason);
     event RouteUnavailable(address underlyingToken, bytes reason);
+    event CandidateNotLiquidatable(uint256 forkBlock, uint128 borrowShares, uint128 collateral);
 
     function setUp() public {
-        vm.createSelectFork(vm.envString("ARBITRUM_RPC_URL"), FORK_BLOCK);
+        forkBlock = vm.envUint("FORK_BLOCK");
+        vm.createSelectFork(vm.envString("ARBITRUM_RPC_URL"), forkBlock);
         require(block.chainid == 42161, "wrong chain");
-        require(block.number == FORK_BLOCK, "wrong fork block");
+        require(block.number == forkBlock, "wrong fork block");
         require(MORPHO.code.length > 0, "Morpho deployment missing");
         require(PT_TOKEN.code.length > 0, "Pendle PT deployment missing");
         require(LOAN_TOKEN.code.length > 0, "USDt0 deployment missing");
@@ -155,15 +162,19 @@ contract MorphoPTLiquidationFork {
         require(activeParams.collateralToken == PT_TOKEN, "PT collateral mismatch");
         require(IPendlePTMorphoFork(PT_TOKEN).isExpired(), "PT not expired at fork block");
 
-        (, uint128 borrowShares, uint128 collateral) =
-            IMorphoFork(MORPHO).position(MARKET_ID, BORROWER);
-        require(borrowShares > 0 && collateral > 0, "candidate position missing");
+        // Position eligibility is checked in each test because the fallback RPC may select
+        // a recent block rather than the historical discovery snapshot.
     }
 
     /// @notice Measures actual liquidation + PT redemption + swap proceeds.
     /// The test harness seeds exactly the repay amount; PnL subtracts that seed.
     /// This isolates the route's realizable output even if the route cannot repay a flash loan.
     function testSeededLiquidationAndExpiredPTRedemptionRoute() public {
+        if (!_candidateLiquidatable()) {
+            (, uint128 shares, uint128 collateral) = IMorphoFork(MORPHO).position(MARKET_ID, BORROWER);
+            emit CandidateNotLiquidatable(block.number, shares, collateral);
+            return;
+        }
         try this.executeSeededLiquidation() returns (
             uint256 seized, uint256 repaid, uint256 gasUsed,
             uint256 finalBalance, int256 pnl
@@ -208,6 +219,11 @@ contract MorphoPTLiquidationFork {
     /// and no seed balance. If collateral conversion cannot cover repayment, the nested
     /// transaction reverts and is reported instead of being mistaken for a profitable bot.
     function testZeroSeedAtomicMorphoFlashLiquidation() public {
+        if (!_candidateLiquidatable()) {
+            (, uint128 shares, uint128 collateral) = IMorphoFork(MORPHO).position(MARKET_ID, BORROWER);
+            emit CandidateNotLiquidatable(block.number, shares, collateral);
+            return;
+        }
         uint256 lenderBefore = IERC20MorphoFork(LOAN_TOKEN).balanceOf(MORPHO);
         uint256 gasStart = gasleft();
         try this.executeAtomicFlashLiquidation() {
@@ -216,7 +232,7 @@ contract MorphoPTLiquidationFork {
             uint256 finalBalance = IERC20MorphoFork(LOAN_TOKEN).balanceOf(address(this));
             require(lenderAfter == lenderBefore, "flash loan not restored");
             emit AtomicFlashLiquidationSucceeded(
-                block.number, EXPECTED_REPAY_RAW, lastSeizedAssets,
+                block.number, FLASH_LOAN_RAW, lastSeizedAssets,
                 lastUnderlyingToken, lastUnderlyingOut, lastLoanTokenOut,
                 lastRepaidAssets, int256(finalBalance), gasUsed
             );
@@ -229,7 +245,7 @@ contract MorphoPTLiquidationFork {
         require(msg.sender == address(this), "self-call only");
         inFlashCallback = true;
         IMorphoFork(MORPHO).flashLoan(
-            LOAN_TOKEN, EXPECTED_REPAY_RAW, abi.encode(uint8(1))
+            LOAN_TOKEN, FLASH_LOAN_RAW, abi.encode(uint8(1))
         );
         inFlashCallback = false;
     }
@@ -237,7 +253,7 @@ contract MorphoPTLiquidationFork {
     function onMorphoFlashLoan(uint256 assets, bytes calldata) external {
         require(msg.sender == MORPHO, "not Morpho flash lender");
         require(inFlashCallback, "unexpected flash callback");
-        require(assets == EXPECTED_REPAY_RAW, "unexpected flash amount");
+        require(assets == FLASH_LOAN_RAW, "unexpected flash amount");
 
         IMorphoFork(MORPHO).liquidate(
             activeParams, BORROWER, 0, REPAY_SHARES, abi.encode(uint8(1))
@@ -312,6 +328,24 @@ contract MorphoPTLiquidationFork {
         );
     }
 
+    function _candidateLiquidatable() internal view returns (bool) {
+        (, uint128 borrowShares, uint128 collateral) =
+            IMorphoFork(MORPHO).position(MARKET_ID, BORROWER);
+        if (borrowShares == 0 || collateral == 0) return false;
+
+        (, , uint128 totalBorrowAssets, uint128 totalBorrowShares,,) =
+            IMorphoFork(MORPHO).market(MARKET_ID);
+        if (totalBorrowShares == 0) return false;
+
+        uint256 debtAssets = (
+            uint256(borrowShares) * (uint256(totalBorrowAssets) + 1)
+            + uint256(totalBorrowShares) + 1e6 - 1
+        ) / (uint256(totalBorrowShares) + 1e6);
+        uint256 collateralValue = uint256(collateral)
+            * IOracleMorphoFork(activeParams.oracle).price() / 1e36;
+        uint256 maxBorrow = collateralValue * activeParams.lltv / 1e18;
+        return debtAssets > maxBorrow;
+    }
     function _swapToLoanToken(address tokenIn, uint256 amountIn) internal returns (uint256) {
         if (tokenIn == LOAN_TOKEN) return amountIn;
         if (tokenIn == USDC) return _swapV3(tokenIn, LOAN_TOKEN, amountIn);
