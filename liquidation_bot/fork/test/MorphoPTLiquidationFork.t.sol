@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 interface VmMorphoFork {
     function createSelectFork(string calldata urlOrAlias, uint256 blockNumber) external returns (uint256);
     function envString(string calldata name) external returns (string memory);
+    function envUint(string calldata name) external returns (uint256);
     function load(address target, bytes32 slot) external view returns (bytes32);
     function store(address target, bytes32 slot, bytes32 value) external;
 }
