@@ -93,16 +93,16 @@ contract MorphoPTLiquidationFork {
         VmMorphoFork(address(uint160(uint256(keccak256("hevm cheat code")))));
 
     uint256 internal constant FORK_BLOCK = 536793155;
-    address internal constant MORPHO = 0x6c247b1f6182318877311737bac0844baa518f5e;
+    address internal constant MORPHO = 0x6c247b1F6182318877311737BaC0844bAa518F5e;
     bytes32 internal constant MARKET_ID =
         0x090ff0cd57a258b342c870691a180bb79691e97b31ddda2b7cdd4b5a362c3cca;
-    address internal constant BORROWER = 0x47a4a2a1382cfa2c45749372bc3c1f2fa870398a;
-    address internal constant LOAN_TOKEN = 0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9; // USDt0
-    address internal constant PT_TOKEN = 0x5b2c615e22272234aacf187632a0531ca1243279;
-    address internal constant USDC = 0xaf88d065e77c8cc2239327c5edb3a432268e5831;
-    address internal constant USDai_USDC_CURVE = 0x52a5b1a832a16c9275571e4bcdbe9b886853a90e;
-    address internal constant UNISWAP_V3_FACTORY = 0x1f98431c8ad98523631ae4a59f267346ea31f984;
-    address internal constant UNISWAP_SWAP_ROUTER = 0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45;
+    address internal constant BORROWER = 0x47a4a2A1382CfA2C45749372bc3C1F2FA870398A;
+    address internal constant LOAN_TOKEN = 0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9; // USDt0
+    address internal constant PT_TOKEN = 0x5B2C615E22272234AACF187632a0531cA1243279;
+    address internal constant USDC = 0xaf88d065e77c8cC2239327C5EDb3A432268e5831;
+    address internal constant USDai_USDC_CURVE = 0x52a5B1A832A16C9275571E4bCdBe9B886853a90e;
+    address internal constant UNISWAP_V3_FACTORY = 0x1F98431c8aD98523631AE4a59f267346ea31F984;
+    address internal constant UNISWAP_SWAP_ROUTER = 0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45;
 
     uint256 internal constant REPAY_SHARES = 45337910714;
     uint256 internal constant EXPECTED_REPAY_RAW = 209267; // 0.209267 USDt0, from pinned-block sizing
