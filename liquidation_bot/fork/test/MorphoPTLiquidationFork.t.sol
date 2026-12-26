@@ -138,11 +138,7 @@ contract MorphoPTLiquidationFork {
         uint256 loanTokenOut,
         uint256 repaidAssets,
         int256 pnlBeforeGas,
-        uint256 gasUsed,
-        uint256 gasPriceWei,
-        uint256 ethUsdPrice8,
-        uint256 estimatedL2GasCostUsd6,
-        int256 netAfterL2Gas
+        uint256 gasUsed
     );
     event AtomicFlashLiquidationSucceeded(
         uint256 forkBlock,
@@ -153,7 +149,11 @@ contract MorphoPTLiquidationFork {
         uint256 loanTokenOut,
         uint256 repaidAssets,
         int256 pnlBeforeGas,
-        uint256 gasUsed
+        uint256 gasUsed,
+        uint256 gasPriceWei,
+        uint256 ethUsdPrice8,
+        uint256 estimatedL2GasCostUsd6,
+        int256 netAfterL2Gas
     );
     event AtomicFlashLiquidationRejected(bytes reason);
     event RouteUnavailable(address underlyingToken, bytes reason);
