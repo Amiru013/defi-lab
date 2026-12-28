@@ -1,7 +1,7 @@
 {
   "chain_id": 1,
-  "block_number": 26729184,
-  "block_timestamp": 1798465307,
+  "block_number": 26729185,
+  "block_timestamp": 1798465319,
   "rpc": "https://ethereum-rpc.publicnode.com",
   "rpc_failures": [],
   "vault": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
@@ -9,41 +9,41 @@
   "asset_matches_expected": true,
   "share_decimals": 18,
   "asset_decimals": 18,
-  "total_assets_usds": "3372127602.343789172552010467",
+  "total_assets_usds": "3372127650.200009141239347446",
   "total_supply_susds": "3007210712.928175813305891623",
   "usds_balance_held_directly_by_vault": "3372127315.206483622810111664",
-  "assets_per_share": "1.121347296299130013",
+  "assets_per_share": "1.121347312212953332",
   "redemption_previews": [
     {
       "susds_in": "10000",
-      "usds_preview_raw": "11213472962991300138103",
-      "usds_preview": "11213.472962991300138103"
+      "usds_preview_raw": "11213473122129533328583",
+      "usds_preview": "11213.473122129533328583"
     },
     {
       "susds_in": "100000",
-      "usds_preview_raw": "112134729629913001381035",
-      "usds_preview": "112134.729629913001381035"
+      "usds_preview_raw": "112134731221295333285834",
+      "usds_preview": "112134.731221295333285834"
     },
     {
       "susds_in": "639960",
-      "usds_preview_raw": "717617415739591243638073",
-      "usds_preview": "717617.415739591243638073"
+      "usds_preview_raw": "717617425923801614896025",
+      "usds_preview": "717617.425923801614896025"
     }
   ],
   "paraswap_indicative_quotes": [
     {
       "susds_in": "10000",
-      "usds_in": "11213.472962991300138103",
+      "usds_in": "11213.473122129533328583",
       "error": "HTTP Error 400: Bad Request"
     },
     {
       "susds_in": "100000",
-      "usds_in": "112134.729629913001381035",
+      "usds_in": "112134.731221295333285834",
       "error": "HTTP Error 400: Bad Request"
     },
     {
       "susds_in": "639960",
-      "usds_in": "717617.415739591243638073",
+      "usds_in": "717617.425923801614896025",
       "error": "HTTP Error 400: Bad Request"
     }
   ],
