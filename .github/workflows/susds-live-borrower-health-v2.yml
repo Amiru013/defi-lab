@@ -1,0 +1,40 @@
+name: sUSDS USDT live borrower health screening v2
+
+on:
+  push:
+    branches:
+      - research/susds-oracle-stale-feed-fork
+    paths:
+      - "scripts/susds_live_borrower_health.py"
+      - ".github/workflows/susds-live-borrower-health-v2.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  borrower-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/susds-oracle-stale-feed-fork
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Ethereum Keccak helper
+        run: pip install "eth-hash[pycryptodome]"
+      - name: Fetch indexed borrowers and compute read-only health factors
+        run: python scripts/susds_live_borrower_health.py
+      - name: Commit screening outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/susds-usdt-live-borrower-health.json reports/susds-usdt-live-borrower-health.csv reports/susds-usdt-live-borrower-health.md
+          if git diff --cached --quiet; then
+            echo "No report changes."
+          else
+            git commit -m "Add latest sUSDS USDT borrower health screening"
+            git push origin HEAD:research/susds-oracle-stale-feed-fork
+          fi
