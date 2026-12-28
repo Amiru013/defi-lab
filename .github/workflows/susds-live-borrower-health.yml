@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install Ethereum Keccak helper
+        run: pip install "eth-hash[pycryptodome]"
       - name: Fetch indexed borrowers and compute read-only health factors
         run: python scripts/susds_live_borrower_health.py
       - name: Commit screening outputs
