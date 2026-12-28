@@ -1,0 +1,27 @@
+name: sUSDS USDT oracle stale-feed fork probe
+
+on:
+  push:
+    branches:
+      - research/susds-oracle-stale-feed-fork
+    paths:
+      - "test/SUSDSOracleStaleFeedFork.t.sol"
+      - ".github/workflows/susds-oracle-stale-feed-fork.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stale-feed-fork:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Run pinned Ethereum fork probe
+        env:
+          RPC_URL: https://ethereum-rpc.publicnode.com
+        run: forge test --match-contract SUSDSOracleStaleFeedForkTest -vvv
