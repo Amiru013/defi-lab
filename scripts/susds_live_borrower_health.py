@@ -11,6 +11,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from eth_hash.auto import keccak
 from decimal import Decimal, getcontext
 from pathlib import Path
 
@@ -94,7 +95,8 @@ def main():
             if chain_id != 1:
                 raise RuntimeError(f"wrong chain id {chain_id}")
             latest_block = int(rpc_call(rpc, "eth_blockNumber", []), 16)
-            price = eth_call(rpc, ORACLE, "0x" + "feaf968c") # price()
+            price_selector = "0x" + keccak(b"price()")[:4].hex()
+            price = eth_call(rpc, ORACLE, price_selector)
             coll_dec = eth_call(rpc, COLLATERAL, "0x313ce567")
             loan_dec = eth_call(rpc, LOAN, "0x313ce567")
             if price <= 0 or coll_dec > 36 or loan_dec > 36:
