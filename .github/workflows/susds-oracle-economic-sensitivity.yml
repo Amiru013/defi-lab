@@ -1,0 +1,82 @@
+name: sUSDS USDT Morpho economic sensitivity fork probe
+
+on:
+  push:
+    branches:
+      - research/susds-oracle-stale-feed-fork
+    paths:
+      - "test/SUSDSOracleEconomicSensitivityFork.t.sol"
+      - ".github/workflows/susds-oracle-economic-sensitivity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  economic-sensitivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Probe public RPCs and run pinned economic fork tests
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p /tmp/susds-economic/test /tmp/susds-economic/src
+          cp test/SUSDSOracleEconomicSensitivityFork.t.sol /tmp/susds-economic/test/
+          cat > /tmp/susds-economic/foundry.toml <<'EOF'
+          [profile.default]
+          src = "src"
+          test = "test"
+          solc_version = "0.8.24"
+          EOF
+
+          SLOT=0x38c429fad09ab5b04531ded84f385588bc58049105d669c89468d30be0fbc00c
+          ADDRESS=0x592700e4FcDd674dC54d2681DED3B63f54F63f9A
+          BLOCK=0x197bc41
+          RPCS=(
+            "https://eth.drpc.org"
+            "https://1rpc.io/eth"
+            "https://eth-mainnet.public.blastapi.io"
+            "https://ethereum-rpc.publicnode.com"
+            "https://eth.llamarpc.com"
+            "https://cloudflare-eth.com"
+          )
+
+          mkdir -p reports
+          : > reports/susds-economic-rpc-log.txt
+          for RPC in "${RPCS[@]}"; do
+            echo "=== Checking $RPC ===" | tee -a reports/susds-economic-rpc-log.txt
+            RESPONSE=$(curl -sS --max-time 15 -H 'content-type: application/json' \
+              --data "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getStorageAt\",\"params\":[\"$ADDRESS\",\"$SLOT\",\"$BLOCK\"]}" "$RPC" 2>&1 || true)
+            if ! echo "$RESPONSE" | grep -Eq '"result"[[:space:]]*:[[:space:]]*"0x[0-9a-fA-F]*"'; then
+              echo "PREFLIGHT_FAIL: $RESPONSE" | tee -a reports/susds-economic-rpc-log.txt
+              continue
+            fi
+            echo "PREFLIGHT_OK" | tee -a reports/susds-economic-rpc-log.txt
+            RPC_URL="$RPC" forge test --root /tmp/susds-economic --match-contract SUSDSOracleEconomicSensitivityForkTest -vvv 2>&1 | tee /tmp/susds-economic-forge.log
+            TEST_STATUS=${PIPESTATUS[0]}
+            cat /tmp/susds-economic-forge.log >> reports/susds-economic-rpc-log.txt
+            if [ "$TEST_STATUS" -eq 0 ]; then
+              echo "SUCCESS_RPC=$RPC" | tee -a reports/susds-economic-rpc-log.txt
+              exit 0
+            fi
+            if grep -Eqi 'state not available|historical state|HTTP 522|HTTP 5[0-9][0-9]|timeout|timed out|connection reset|failed to send/recv|rate limit|429|502|503|504' /tmp/susds-economic-forge.log; then
+              echo "INFRASTRUCTURE_FAILURE: trying next RPC" | tee -a reports/susds-economic-rpc-log.txt
+              continue
+            fi
+            echo "TEST_FAILURE_NOT_CLASSIFIED_AS_RPC" | tee -a reports/susds-economic-rpc-log.txt
+            exit "$TEST_STATUS"
+          done
+          echo "All RPC candidates failed." | tee -a reports/susds-economic-rpc-log.txt
+          exit 1
+      - name: Upload economic test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: susds-economic-sensitivity-diagnostics
+          path: reports/susds-economic-rpc-log.txt
+          if-no-files-found: warn
