@@ -48,7 +48,7 @@ contract SUSDSOracleStaleFeedForkTest {
 
     uint256 private constant SNAPSHOT_BLOCK = 26_721_345;
     address private constant ORACLE = 0x1C7DBd66dF93594bA08af8e72c75Ba2004d92F9C;
-    address private constant BASE_FEED = 0xff30586cd0f29ed462364c7e81375fc0c71219b1;
+    address private constant BASE_FEED = 0xfF30586cD0F29eD462364C7e81375FC0C71219b1;
 
     IMorphoOracle private oracle;
 
