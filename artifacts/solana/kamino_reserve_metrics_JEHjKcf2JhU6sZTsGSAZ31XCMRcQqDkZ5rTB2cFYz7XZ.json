@@ -9,7 +9,7 @@
     "totalSupply": "0.1",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "0.099978917"
+    "totalSupplyUsd": "0.0999795"
   },
   {
     "reserve": "BjYjt425msuKSNtf6kMT9dvUWdieXnnYHANYLHKsW77D",
@@ -17,11 +17,11 @@
     "liquidityTokenMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
     "maxLtv": "0",
     "borrowApy": "0.08004207659231888",
-    "supplyApy": "0.040412214509145006",
-    "totalSupply": "9.1736723159657588995",
-    "totalBorrow": "5.244347887893908883641311963197395584757",
-    "totalBorrowUsd": "5.243242222028704210831373865396194677846",
-    "totalSupplyUsd": "9.1717382306313838386"
+    "supplyApy": "0.03277269689280593",
+    "totalSupply": "9.1746004222034020321",
+    "totalBorrow": "4.269184078643770238245746043159734028904",
+    "totalBorrowUsd": "4.268308895907648265346905665220886283428",
+    "totalSupplyUsd": "9.1727196291168503347"
   },
   {
     "reserve": "CZVzoUE7gcroadLu5nqB59sBEEJkxSnCVWFugDLTvMCC",
@@ -30,21 +30,21 @@
     "maxLtv": "0.65",
     "borrowApy": "0.01005016656266422",
     "supplyApy": "0",
-    "totalSupply": "7951.745005118",
+    "totalSupply": "7950.757699321",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "7875.1384185538635258"
+    "totalSupplyUsd": "7880.1419714621911302"
   },
   {
     "reserve": "FmSEWWt4ZhCvaHdoyziAk9G2WpmBRNs642n49KbttfxK",
     "liquidityToken": "USDC",
     "liquidityTokenMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
     "maxLtv": "0",
-    "borrowApy": "0.038464035674845354",
-    "supplyApy": "0.013151633578059485",
-    "totalSupply": "7056.4426792226002385",
-    "totalBorrow": "2714.245619370086998112858008881664861889",
-    "totalBorrowUsd": "2713.673374966155202671045875027652340486",
-    "totalSupplyUsd": "7054.9549694125397377"
+    "borrowApy": "0.03846777335550433",
+    "supplyApy": "0.013154613268930415",
+    "totalSupply": "7056.7201572496543364",
+    "totalBorrow": "2714.704537289035995785587138291738984464",
+    "totalBorrowUsd": "2714.148022858891743406451092928389177972",
+    "totalSupplyUsd": "7055.2735296174181573"
   }
 ]
