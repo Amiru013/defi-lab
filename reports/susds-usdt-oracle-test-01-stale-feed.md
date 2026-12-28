@@ -1,6 +1,6 @@
 # Morpho Blue sUSDS/USDT — Test 01: stale-feed acceptance
 
-**Status:** Test harness committed; latest CI execution pending at report time. No pass/fail claim is made.
+**Status:** Inconclusive; alternate-RPC retry queued.
 **Branch:** `research/susds-oracle-stale-feed-fork`
 **Pinned fork block:** Ethereum `26,721,345`
 **Market:** `0x26b178d49895f80ca3c39b2745efc4cd9adcddfcc73dae93e531e86977ec4d96`
@@ -13,27 +13,27 @@ Check whether the deployed MorphoChainlinkOracleV2 price view rejects a positive
 
 ## Source-level observation
 
-The reviewed deployed-source snapshot records that the oracle reader rejects negative answers but does not validate `updatedAt`. The corresponding Morpho Chainlink data-feed library implementation reads `latestRoundData()`, uses only the `answer`, and explicitly documents that staleness is not checked. This is a defense-in-depth concern, not proof of a profitable exploit.
+The reviewed deployed-source snapshot indicates that the oracle reader rejects negative answers but does not validate `updatedAt`. The corresponding Morpho Chainlink data-feed library reads `latestRoundData()`, uses the answer, and documents that staleness is not checked. This is a defense-in-depth concern, not proof of a profitable exploit.
 
-Chainlink's integration documentation recommends checking `updatedAt` against an application-appropriate freshness limit and pausing or switching modes when the value is too old:
+Chainlink integration guidance recommends checking `updatedAt` against an application-appropriate freshness limit and pausing or switching modes when the value is too old:
 - https://docs.chain.link/data-feeds/overview
 - https://docs.chain.link/docs/consuming-data-feeds
 
 ## Fork test design
 
-The Foundry test creates a fork at the pinned block and performs only oracle view calls. In the local fork, it replaces the base feed's code with a synthetic Chainlink-compatible feed that returns the original positive answer but `updatedAt = 1`. It checks whether the oracle still returns a non-zero price. A second test supplies a negative answer as a control and expects the oracle call to revert.
+The Foundry test creates a fork at the pinned block and performs only oracle view calls. In the local fork, it replaces the base feed's code with a synthetic Chainlink-compatible feed that returns a positive answer but `updatedAt = 1`. It checks whether the oracle still returns a non-zero price. A second test supplies a negative answer as a control and expects the oracle call to revert.
 
 No Morpho supply, borrow, liquidation, token transfer, wallet signing, or mainnet state change is included.
 
 ## Execution history
 
-- Initial CI run `52298935274`: failed before compiling the probe because the repository contains legacy Solidity 0.5.12 tests and the workflow initially compiled the whole repository.
-- Isolated CI run `52299072481`: failed at compile time due to an address checksum typo in the new test.
-- Corrected test commit: `68a64d1716e37857adc5733115d7d6bbaf1d4947`.
-- CI run `52299132573`: queued when this report was written.
+- Run `52298935274`: failed before compiling the probe because the repository contains legacy Solidity 0.5.12 tests and the workflow initially compiled the whole repository.
+- Run `52299072481`: isolated compile failed due to an address checksum typo.
+- Run `52299132573`, commit `68a64d1716e37857adc5733115d7d6bbaf1d4947`: isolated compile succeeded. `testNegativeAnswerIsRejected()` **PASS**. The stale-positive test did not reach an assertion: the PublicNode endpoint returned `state not available: historical state` while Foundry attempted to read storage for a dependency at the pinned block. This is an RPC historical-state failure, not a test assertion result.
+- Run `52300307373`, commit `fc38dd2434558b0c054f4e37bb69d53ede8b39bc`: queued with alternate endpoint `https://eth.llamarpc.com`. Result pending.
 
-## Interpretation pending execution
+## Interpretation
 
-If the positive stale answer is accepted in the local fork, record the result as **stale answer accepted by oracle view**. This does not establish that an attacker can change a Chainlink feed, that the live feed is currently stale, or that a Morpho position can be profitably liquidated or made insolvent.
+The stale-positive behavior remains **unconfirmed by fork execution**. The source review suggests missing freshness validation, but this test has not yet established the behavior on a fork. Even if the synthetic stale answer is accepted, that would only show that the oracle view consumes a stale answer in the controlled local fork. It would not establish that an attacker can change a Chainlink feed, that the live feed is stale, or that a Morpho position can be profitably liquidated or made insolvent.
 
-The next safe step after this test is to inspect the capped USDT quote wrapper and its underlying feed with the same read-only/fork-only discipline.
+The next safe step is to complete this test before proceeding to the capped USDT quote wrapper or other hypotheses.
