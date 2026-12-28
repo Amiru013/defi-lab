@@ -1,6 +1,6 @@
 # Morpho Blue sUSDS/USDT — Test 02: oracle economic sensitivity
 
-**Status:** Test code and CI workflow committed; execution pending.
+**Status:** Confirmed in a controlled local fork; 2 tests passed.
 **Branch:** `research/susds-oracle-stale-feed-fork`
 **Pinned fork block:** Ethereum `26,721,345`
 **Market ID:** `0x26b178d49895f80ca3c39b2745efc4cd9adcddfcc73dae93e531e86977ec4d96`
@@ -17,20 +17,33 @@ Determine whether a positive but stale synthetic base-feed answer changes the Mo
 
 The test reads the real feed answer and the real oracle price at the pinned fork block. It then uses `vm.etch` to replace only the base feed's runtime code inside the local fork with a Chainlink-compatible synthetic feed. The synthetic feed returns a positive answer with `updatedAt = 1`.
 
-Two scenarios are tested:
+Two scenarios were tested:
 
-1. A 2% lower positive answer. The test checks that the oracle price falls and models a hypothetical position with 100 sUSDS collateral and debt equal to 99% of its baseline LLTV borrowing capacity. It applies Morpho Blue's health-factor relation:
-   `HF = collateral × oraclePrice × LLTV / (1e36 × debt)`.
-   The model should move from healthy to below 1 after the 2% price decline.
-2. A 2% higher positive answer. The test checks that oracle price and modeled maximum borrowing capacity both increase.
+1. **2% lower positive answer:** the oracle price falls. A hypothetical position with 100 sUSDS collateral and debt equal to 99% of its baseline LLTV borrowing capacity moves from a modeled health factor of approximately **1.0101** to **0.9899**. This crosses the Morpho health threshold of 1.
+2. **2% higher positive answer:** the oracle price and modeled maximum borrowing capacity both increase.
+
+The model follows Morpho Blue's health relation:
+`HF = collateral × oraclePrice × LLTV / (1e36 × debt)`.
+The modeled position is intentionally near the LLTV boundary; it is not an identified live borrower.
+
+## Execution
+
+- GitHub Actions run: [52303926199](https://github.com/Amiru013/defi-lab/actions/runs/52303926199)
+- Commit tested: `1fef7c5c9c7d4708813fd7d946338b107e942dcc`
+- RPC: `https://eth.drpc.org`
+- Foundry result: **2 passed, 0 failed**.
+  - `testStalePositiveTwoPercentDropCanFlipNearThresholdHealthModel()`: **PASS**
+  - `testStalePositiveTwoPercentRiseIncreasesModeledBorrowCapacity()`: **PASS**
 
 ## Safety boundary
 
-These are local-fork, read-only economic sensitivity tests. The position is explicitly hypothetical, not an identified live borrower. The test does not call Morpho state-changing methods, supply collateral, borrow, repay, liquidate, transfer tokens, sign transactions, or broadcast anything. It does not claim that a third party can manipulate Chainlink's production feed.
+These are local-fork, read-only economic sensitivity tests. The test does not call Morpho state-changing methods, supply collateral, borrow, repay, liquidate, transfer tokens, sign transactions, or broadcast anything. It does not claim that a third party can manipulate Chainlink's production feed.
 
-## Interpretation limits
+## Interpretation limits and next proof required
 
-A passing result would establish price propagation and the expected mathematical sensitivity of the Morpho health formula under the synthetic feed. It would not establish a production attack path, attacker control of the Chainlink answer, an actual borrower crossing the liquidation threshold, or positive liquidation profitability.
+The test establishes that a changed positive base-feed answer propagates into the Morpho oracle price and that the protocol's health formula is linearly sensitive to that price. It does **not** establish that the real Chainlink answer can be manipulated by an ordinary attacker, that the live feed was stale at the snapshot, or that any current borrower crossed the liquidation threshold.
+
+To establish position-level economic impact, the next step is to retrieve the actual borrower positions at a single pinned block, independently recompute their health factors from on-chain market and position state, and run the same read-only sensitivity against those real positions. No liquidation transaction is needed.
 
 ## References
 
