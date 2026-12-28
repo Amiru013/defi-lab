@@ -1,4 +1,4 @@
-name: sUSDS redemption exit-path read-only probe
+name: sUSDS redemption exit-path read-only probe # latest trigger
 
 on:
   push:
