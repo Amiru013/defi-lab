@@ -21,7 +21,17 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: stable
-      - name: Run pinned Ethereum fork probe
+      - name: Run isolated pinned Ethereum fork probe
         env:
           RPC_URL: https://ethereum-rpc.publicnode.com
-        run: forge test --match-contract SUSDSOracleStaleFeedForkTest -vvv
+        shell: bash
+        run: |
+          mkdir -p /tmp/susds-probe/test /tmp/susds-probe/src
+          cp test/SUSDSOracleStaleFeedFork.t.sol /tmp/susds-probe/test/
+          cat > /tmp/susds-probe/foundry.toml <<'EOF'
+          [profile.default]
+          src = "src"
+          test = "test"
+          solc_version = "0.8.24"
+          EOF
+          forge test --root /tmp/susds-probe --match-contract SUSDSOracleStaleFeedForkTest -vvv
