@@ -19,6 +19,7 @@ getcontext().prec = 70
 MARKET_ID = "0x26b178d49895f80ca3c39b2745efc4cd9adcddfcc73dae93e531e86977ec4d96"
 MORPHO_API = "https://api.morpho.org/v0/blue/markets/1%3A" + MARKET_ID
 ORACLE = "0x1C7DBd66dF93594bA08af8e72c75Ba2004d92F9C"
+MORPHO = "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb"
 COLLATERAL = "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"
 LOAN = "0xdac17f958d2ee523a2206206994597c13d831ec7"
 LLTV = 965_000_000_000_000_000
@@ -108,6 +109,42 @@ def main():
     if not rpc_used:
         raise RuntimeError("All RPCs failed: " + json.dumps(errors))
 
+    # Verify each indexed borrower's raw position fields directly against Morpho Blue
+    # at the exact RPC block used for the oracle price.
+    position_selector = "0x" + keccak(b"position(bytes32,address)")[:4].hex()
+    onchain_verified = 0
+    onchain_mismatches = []
+    onchain_positions = {}
+    block_tag = hex(latest_block)
+    for addr, p in positions.items():
+        calldata = position_selector + MARKET_ID[2:] + addr[2:].rjust(64, "0")
+        raw = rpc_call(rpc_used, "eth_call", [{"to": MORPHO, "data": calldata}, block_tag])
+        payload = bytes.fromhex(raw[2:])
+        if len(payload) < 96:
+            raise RuntimeError(f"Malformed Morpho position() response for {addr}")
+        supply_shares = int.from_bytes(payload[0:32], "big")
+        borrow_shares = int.from_bytes(payload[32:64], "big")
+        collateral_raw = int.from_bytes(payload[64:96], "big")
+        api_borrow_shares = int(p.get("borrow_shares", "0"))
+        api_collateral = int(p.get("collateral_assets", "0"))
+        verified = borrow_shares == api_borrow_shares and collateral_raw == api_collateral
+        onchain_positions[addr] = {
+            "supply_shares": str(supply_shares),
+            "borrow_shares": str(borrow_shares),
+            "collateral_assets_raw": str(collateral_raw),
+            "verified_against_api": verified
+        }
+        if verified:
+            onchain_verified += 1
+        else:
+            onchain_mismatches.append({
+                "borrower": addr,
+                "api_borrow_shares": str(api_borrow_shares),
+                "onchain_borrow_shares": str(borrow_shares),
+                "api_collateral_raw": str(api_collateral),
+                "onchain_collateral_raw": str(collateral_raw)
+            })
+
     index_block = min(index_blocks) if index_blocks else None
     index_block_max = max(index_blocks) if index_blocks else None
     block_lag = latest_block - index_block if index_block is not None else None
@@ -124,6 +161,8 @@ def main():
         hf = max_debt / debt
         records.append({
             "borrower": addr,
+            "onchain_position_verified": onchain_positions[addr]["verified_against_api"],
+            "onchain_borrow_shares": onchain_positions[addr]["borrow_shares"],
             "borrow_assets_raw": str(int(debt)),
             "collateral_assets_raw": str(int(collateral)),
             "debt_human": str(debt / (Decimal(10) ** loan_dec)),
@@ -159,6 +198,9 @@ def main():
         "collateral_decimals": coll_dec,
         "loan_decimals": loan_dec,
         "borrower_count": len(records),
+        "onchain_position_verified_count": onchain_verified,
+        "onchain_position_mismatch_count": len(onchain_mismatches),
+        "onchain_position_mismatches": onchain_mismatches,
         "total_debt": str(sum(Decimal(r["debt_human"]) for r in records)),
         "total_collateral": str(sum(Decimal(r["collateral_human"]) for r in records)),
         "health_factor_below_1": count_lt("1"),
@@ -170,6 +212,7 @@ def main():
         "would_cross_below_1_after_price_drop_1pct": crosses("crosses_below_1_after_minus_1pct"),
         "would_cross_below_1_after_price_drop_2pct": crosses("crosses_below_1_after_minus_2pct"),
         "pagination_pages": len(pages),
+        "onchain_verification": "Morpho Blue position(bytes32,address) borrowShares and collateral were read at latest_chain_block and compared with indexed API values.",
         "rpc_failures_before_success": errors,
         "methodology": "HF = collateral_raw * oracle_price_1e36 * LLTV_wad / (1e36 * 1e18 * debt_raw). Borrower balances are Morpho public indexed API values; oracle price and decimals are direct eth_call reads. Counterfactual price shocks are sensitivity analysis only.",
         "limitations": [
@@ -194,6 +237,7 @@ def main():
         f"- Index lag: `{block_lag}` blocks",
         f"- Oracle price (1e36 scale): `{price}`",
         f"- Borrowers with debt: **{len(records)}**",
+        f"- Positions verified directly against Morpho Blue at the same block: **{onchain_verified}/{len(records)}**",
         f"- Total debt: **{summary['total_debt']} USDT**",
         f"- Total collateral: **{summary['total_collateral']} sUSDS**",
         "",
@@ -227,7 +271,7 @@ def main():
         "## Caveats",
         "",
         "- Morpho's public borrow-position API is cursor-paginated and not snapshot-isolated. The block fields above expose its indexing point.",
-        "- API borrower balances and the direct on-chain oracle read are not atomic. If the index lag is material, treat rankings as indicative and re-run/verify at a common block.",
+        "- API borrow amounts and the direct oracle read are not atomic; raw collateral and borrow-share fields are separately checked against Morpho Blue at the exact latest block. Debt assets are still the indexed API amount.",
         "- This screening calculation uses the market's LLTV and Morpho oracle's 1e36 price scale. It does not submit liquidation calls or prove a feed can be manipulated.",
         "- Positions with HF below 1 are candidates for immediate on-chain re-check, not an instruction to liquidate.",
         "",
