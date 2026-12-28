@@ -15,17 +15,16 @@ permissions:
 jobs:
   stale-feed-fork:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: foundry-rs/foundry-toolchain@v1
         with:
           version: stable
-      - name: Run isolated pinned Ethereum fork probe
-        env:
-          RPC_URL: https://eth.llamarpc.com
+      - name: Probe public RPCs and run pinned fork test with fallback
         shell: bash
         run: |
+          set -uo pipefail
           mkdir -p /tmp/susds-probe/test /tmp/susds-probe/src
           cp test/SUSDSOracleStaleFeedFork.t.sol /tmp/susds-probe/test/
           cat > /tmp/susds-probe/foundry.toml <<'EOF'
@@ -34,4 +33,53 @@ jobs:
           test = "test"
           solc_version = "0.8.24"
           EOF
-          forge test --root /tmp/susds-probe --match-contract SUSDSOracleStaleFeedForkTest -vvv
+
+          # Check historical state at the exact pinned block and the dependency
+          # storage slot that failed on the previous public RPC endpoints.
+          SLOT=0x38c429fad09ab5b04531ded84f385588bc58049105d669c89468d30be0fbc00c
+          ADDRESS=0x592700e4FcDd674dC54d2681DED3B63f54F63f9A
+          BLOCK=0x197bc41
+
+          RPCS=(
+            "https://1rpc.io/eth"
+            "https://eth.drpc.org"
+            "https://eth-mainnet.public.blastapi.io"
+            "https://ethereum-rpc.publicnode.com"
+            "https://eth.llamarpc.com"
+            "https://cloudflare-eth.com"
+          )
+
+          mkdir -p reports
+          : > reports/susds-rpc-fallback-log.txt
+          for RPC in "${RPCS[@]}"; do
+            echo "=== Checking $RPC ===" | tee -a reports/susds-rpc-fallback-log.txt
+            RESPONSE=$(curl -sS --max-time 15 -H 'content-type: application/json' \
+              --data "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"eth_getStorageAt\",\"params\":[\"$ADDRESS\",\"$SLOT\",\"$BLOCK\"]}" "$RPC" 2>&1 || true)
+            if ! echo "$RESPONSE" | grep -Eq '"result"[[:space:]]*:[[:space:]]*"0x[0-9a-fA-F]*"'; then
+              echo "PREFLIGHT_FAIL: $RESPONSE" | tee -a reports/susds-rpc-fallback-log.txt
+              continue
+            fi
+            echo "PREFLIGHT_OK: historical storage available" | tee -a reports/susds-rpc-fallback-log.txt
+            RPC_URL="$RPC" forge test --root /tmp/susds-probe --match-contract SUSDSOracleStaleFeedForkTest -vvv 2>&1 | tee /tmp/susds-forge.log
+            TEST_STATUS=${PIPESTATUS[0]}
+            cat /tmp/susds-forge.log >> reports/susds-rpc-fallback-log.txt
+            if [ "$TEST_STATUS" -eq 0 ]; then
+              echo "SUCCESS_RPC=$RPC" | tee -a reports/susds-rpc-fallback-log.txt
+              exit 0
+            fi
+            if grep -Eqi 'state not available|historical state|HTTP 522|HTTP 5[0-9][0-9]|timeout|timed out|connection reset|failed to send/recv|rate limit|429|502|503|504' /tmp/susds-forge.log; then
+              echo "INFRASTRUCTURE_FAILURE: trying next public RPC" | tee -a reports/susds-rpc-fallback-log.txt
+              continue
+            fi
+            echo "TEST_FAILURE_NOT_CLASSIFIED_AS_RPC: stopping fallback" | tee -a reports/susds-rpc-fallback-log.txt
+            exit "$TEST_STATUS"
+          done
+          echo "All public RPC candidates failed historical-state preflight or fork execution." | tee -a reports/susds-rpc-fallback-log.txt
+          exit 1
+      - name: Upload RPC fallback diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: susds-rpc-fallback-diagnostics
+          path: reports/susds-rpc-fallback-log.txt
+          if-no-files-found: warn
