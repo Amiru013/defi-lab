@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only sUSDS redemption capacity and USDS->USDT aggregator quote probe."""
+"""Read-only sUSDS redemption capacity and USDS->USDT aggregator quote probe. CI trigger revision."""
 import json, os, sys, time, urllib.parse, urllib.request
 from decimal import Decimal, getcontext
 from pathlib import Path
