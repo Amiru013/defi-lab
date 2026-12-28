@@ -1,0 +1,40 @@
+name: sUSDS redemption exit-path read-only probe
+
+on:
+  push:
+    branches:
+      - research/susds-oracle-stale-feed-fork
+    paths:
+      - "scripts/susds_redemption_exit_probe.py"
+      - ".github/workflows/susds-redemption-exit-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  exit-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/susds-oracle-stale-feed-fork
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Keccak helper
+        run: pip install "eth-hash[pycryptodome]"
+      - name: Run read-only vault and quote probe
+        run: python scripts/susds_redemption_exit_probe.py
+      - name: Commit reports
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/susds-usdt-redemption-exit-probe.json reports/susds-usdt-redemption-exit-probe.md
+          if git diff --cached --quiet; then
+            echo "No report changes."
+          else
+            git commit -m "Add read-only sUSDS redemption exit-path probe"
+            git push origin HEAD:research/susds-oracle-stale-feed-fork
+          fi
