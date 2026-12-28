@@ -23,7 +23,7 @@ jobs:
           version: stable
       - name: Run isolated pinned Ethereum fork probe
         env:
-          RPC_URL: https://ethereum-rpc.publicnode.com
+          RPC_URL: https://eth.llamarpc.com
         shell: bash
         run: |
           mkdir -p /tmp/susds-probe/test /tmp/susds-probe/src
