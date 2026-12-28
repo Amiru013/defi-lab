@@ -39,7 +39,8 @@ contract NegativeSyntheticFeed {
     }
 }
 
-/// @notice First isolated fork probe for Morpho Blue sUSDS/USDT.
+/// CI retry marker: compile this probe in an isolated Foundry root.
+// @notice First isolated fork probe for Morpho Blue sUSDS/USDT.
 /// @dev It only calls the oracle's view method. No Morpho supply, borrow,
 /// liquidation, token transfer, or live-chain transaction is performed.
 contract SUSDSOracleStaleFeedForkTest {
