@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T13:14:06.919090+00:00",
+  "generated_at": "2026-12-30T12:13:00.520589+00:00",
   "summary": {
     "chains": 3,
     "asset_feed_rows": 18,
@@ -9,15 +9,15 @@
     "steward_cache_present": 15,
     "guardian_rollback_simulation_successes": 10,
     "guardian_rollback_simulation_reverts": 8,
-    "unique_svr_aggregators": 11,
+    "unique_svr_aggregators": 10,
     "cutoff_time_event_values_found": 0,
     "errors": 0
   },
   "stewards": [
     {
       "chain_id": 1,
-      "block_number": 26736196,
-      "block_timestamp": 1798549991,
+      "block_number": 26743039,
+      "block_timestamp": 1798632743,
       "steward": "0x8b493f416f5f7933cc146b1899c069f2361cad60",
       "steward_code_present": true,
       "steward_owner": "0x5300a1a15135ea4dc7ad5a167152c01efc9b192a",
@@ -33,8 +33,8 @@
     },
     {
       "chain_id": 8453,
-      "block_number": 76798147,
-      "block_timestamp": 1798550005,
+      "block_number": 77211924,
+      "block_timestamp": 1798632760,
       "steward": "0x4b09daeae857b93c9103392028294f0602c5fd5b",
       "steward_code_present": true,
       "steward_owner": "0x9390b1735def18560c509e2d0bc090e9d6ba257a",
@@ -50,8 +50,8 @@
     },
     {
       "chain_id": 42161,
-      "block_number": 537753074,
-      "block_timestamp": 1798550006,
+      "block_number": 538045440,
+      "block_timestamp": 1798632761,
       "steward": "0x94e54d858e9293964b4acd6f8938c831827a31f4",
       "steward_code_present": true,
       "steward_owner": "0xff1137243698caa18ee364cc966cf0e02a4e6327",
