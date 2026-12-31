@@ -6,22 +6,22 @@
     "maxLtv": "0.4",
     "borrowApy": "0.023418149106465558",
     "supplyApy": "0",
-    "totalSupply": "165.224573",
+    "totalSupply": "207.445109",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "19817.554282596157819"
+    "totalSupplyUsd": "24223.091623966783578"
   },
   {
     "reserve": "7gHxajRCcU5sb9rQrpYDvkugSqgGsi9EG947pW7xJueT",
     "liquidityToken": "USDC",
     "liquidityTokenMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
     "maxLtv": "0",
-    "borrowApy": "0.027148511580489254",
-    "supplyApy": "0.011278208522659261",
-    "totalSupply": "700448.84400674547419",
-    "totalBorrow": "325851.5102328526284185909936341393744463",
-    "totalBorrowUsd": "325770.5947858316064539020891186001449568",
-    "totalSupplyUsd": "700274.90854980171915"
+    "borrowApy": "0.027341130493880428",
+    "supplyApy": "0.011501480536869169",
+    "totalSupply": "700480.21072517087652",
+    "totalBorrow": "329970.8055742141865587059765610455919216",
+    "totalBorrowUsd": "329894.4074335995887480920393662924130357",
+    "totalSupplyUsd": "700318.02854198167771"
   },
   {
     "reserve": "BeioefxkyAUqWCJZXUWc9NZRWw6qLJ7QPvyH5Pr3QF4K",
@@ -33,7 +33,7 @@
     "totalSupply": "21.518421",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "15161.880750030740225"
+    "totalSupplyUsd": "14639.848979511384358"
   },
   {
     "reserve": "GiM78NnSkY43MbU1s8VpgPP8xZhXnWGZocw5L2nfLuwK",
@@ -42,10 +42,10 @@
     "maxLtv": "0.4",
     "borrowApy": "0.023418149106465558",
     "supplyApy": "0",
-    "totalSupply": "70.954369",
+    "totalSupply": "79.711316",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "51049.63386212960005"
+    "totalSupplyUsd": "54739.41614348905894"
   },
   {
     "reserve": "GrtBFz6BSky1PiyVBL7jy3w4Z1hKz2wvSjT4vd2iouC3",
@@ -57,6 +57,6 @@
     "totalSupply": "7000",
     "totalBorrow": "0",
     "totalBorrowUsd": "0",
-    "totalSupplyUsd": "1087170"
+    "totalSupplyUsd": "1053885"
   }
 ]
